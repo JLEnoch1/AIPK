@@ -50,6 +50,24 @@ class ScenarioPack:
         """List all scenario IDs in the pack."""
         return list(self._scenarios.keys())
 
+    def scenario_ids_for_profile(self, profile: str) -> list[str]:
+        """List scenario IDs available for a given profile.
+
+        Each scenario may specify which profiles it belongs to via
+        a "profiles" list. If no "profiles" field is present, the
+        scenario is included in all profiles. The "static-m0" profile
+        includes only scenarios that explicitly list it or have no
+        profiles field; "static-m1" includes all scenarios.
+        """
+        if profile == "static-m1":
+            return list(self._scenarios.keys())
+        result = []
+        for sid, sc in self._scenarios.items():
+            raw_profiles = sc.raw.get("profiles")
+            if raw_profiles is None or profile in raw_profiles:
+                result.append(sid)
+        return result
+
 
 class ScenarioConfig:
     """Configuration for a single scenario."""

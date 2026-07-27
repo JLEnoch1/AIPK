@@ -1,9 +1,10 @@
 {
   "schema_version": "scenario-pack/v1",
-  "pack_id": "static-m0@1.0.0",
+  "pack_id": "static-m0@1.1.0",
   "scenarios": [
     {
       "scenario_id": "android.deeplink-webview",
+      "profiles": ["static-m0", "static-m1"],
       "title": "外部 DeepLink 数据到达 WebView.loadUrl",
       "semgrep_rules": "rules/semgrep/static-m0.yml",
       "appshark_rules": {
@@ -39,6 +40,46 @@
       },
       "remediation": "仅允许业务需要的 https host；校验失败立即返回，并复测本场景。",
       "inconclusive_title": "DeepLink 到 WebView 路径分析未完成",
+      "inconclusive_remediation": "修复工具链或提高受控资源后重扫；当前结果不能解释为安全。"
+    },
+    {
+      "scenario_id": "android.intent-redirect",
+      "profiles": ["static-m1"],
+      "title": "外部 Intent 对象通过 startActivity 传递到非预期组件",
+      "semgrep_rules": "rules/semgrep/static-m0.yml",
+      "appshark_rules": {
+        "rule_file": "rules/appshark/IntentRedirect.json",
+        "rule_name": "IntentRedirect",
+        "category": "IntentRisk",
+        "slice_mode": true
+      },
+      "selector": {
+        "manifest_required": ["exported_activity"],
+        "semgrep_required_kinds": ["source", "sink"],
+        "force_deep_on_coverage_degraded": true
+      },
+      "guard": {
+        "policy": "intent-target-allowlist/v1",
+        "sink_method_signature": "<android.content.Context: void startActivity(android.content.Intent)>",
+        "set_package_pattern": "$INTENT.setPackage($PKG)",
+        "set_component_pattern": "$INTENT.setComponent($COMP)",
+        "permission_check_pattern": "enforcePermission|checkPermission",
+        "fail_closed_required": true,
+        "dominates_sink_required": true,
+        "attacker_controlled_allowlist_check": true
+      },
+      "verdicts": {
+        "proven": "suppressed",
+        "seen_not_proven": "needs_review",
+        "not_seen": "actionable_static"
+      },
+      "titles": {
+        "proven": "Intent 目标已被 fail-closed allowlist 约束",
+        "seen_not_proven": "Intent 重定向路径存在 guard，但 guard 未能证明有效",
+        "not_seen": "外部 Intent 对象通过 startActivity 传递到非预期组件"
+      },
+      "remediation": "使用 setPackage/setComponent 限定目标组件，或添加签名级 permission 保护入口。",
+      "inconclusive_title": "Intent 重定向路径分析未完成",
       "inconclusive_remediation": "修复工具链或提高受控资源后重扫；当前结果不能解释为安全。"
     }
   ]

@@ -1,21 +1,14 @@
 <!--
 Sync Impact Report
-- Version change: 0.0.0 → 1.0.0 (initial ratification, template → concrete)
-- Modified principles: N/A (first adoption)
-- Added sections:
-  - I. Role Separation & Evidence Discipline
-  - II. Regression Baseline & Fixture-Gated Expansion
-  - III. Data Contract Backward Compatibility
-  - IV. Scenario Pack Governance
-  - V. Decision Integrity Rules
-  - Operational Boundaries
-  - Quality & Acceptance Gates
-  - Governance
-- Removed sections: none (all template placeholders resolved)
+- Version change: 1.0.0 → 1.1.0 (MINOR: material expansion of Principle II fixture gate definition)
+- Modified principles:
+  - II. Regression Baseline & Fixture-Gated Expansion (expanded fixture gate to include guard counter-example class)
+- Added sections: none
+- Removed sections: none
 - Templates requiring updates:
-  - .specify/templates/plan-template.md ✅ updated (Constitution Check now references 5 principles)
-  - .specify/templates/spec-template.md ✅ updated (Constitution Compliance note added)
-  - .specify/templates/tasks-template.md ✅ updated (Constitution-driven task categories added)
+  - .specify/templates/plan-template.md ✅ (Constitution Check table already generic)
+  - .specify/templates/spec-template.md ✅ (Constitution Compliance section already generic)
+  - .specify/templates/tasks-template.md ✅ (Constitution tags already generic)
 - Follow-up TODOs: none
 -->
 
@@ -41,16 +34,22 @@ Admission, making the pipeline auditable and falsifiable.
 ### II. Regression Baseline & Fixture-Gated Expansion
 
 The M0-frozen `android.deeplink-webview` scenario MUST serve as the
-regression baseline. Every new scenario MUST pass four-fixture
-acceptance (vulnerable fixture confirmed, safe fixture false_positive,
-environment failure inconclusive, and coverage-gaps explicitly listed)
-before entering the active scenario pack. No scenario MUST be added
-that causes a previously correct regression verdict to flip.
+regression baseline. Every new scenario MUST pass fixture-gated
+acceptance before entering the active scenario pack. The fixture gate
+requires four verdict-class fixtures (vulnerable fixture confirmed,
+safe fixture suppressed, environment failure inconclusive, and
+coverage-gaps explicitly listed) AND guard counter-example fixtures
+for every guard state the scenario produces (each counter-example
+MUST yield `needs_review` with `seen_not_proven`; none MUST be
+suppressed). No scenario MUST be added that causes a previously
+correct regression verdict to flip.
 
 Rationale: Adding scenarios without fixture validation risks
 regression — a new rule or guard could misclassify a previously
-correct verdict. The four-fixture gate guarantees that new coverage
-does not degrade existing quality.
+correct verdict. The verdict-class fixtures guarantee baseline
+correctness; guard counter-example fixtures guarantee that no
+guard pattern can cause invisible suppression. Together they
+ensure new coverage does not degrade existing quality.
 
 ### III. Data Contract Backward Compatibility
 
@@ -130,4 +129,4 @@ and task MUST verify compliance against current principles before
 advancing. Use `.specify/memory/constitution.md` for runtime
 constitution reference.
 
-**Version**: 1.0.0 | **Ratified**: 2026-07-27 | **Last Amended**: 2026-07-27
+**Version**: 1.1.0 | **Ratified**: 2026-07-27 | **Last Amended**: 2026-07-27
