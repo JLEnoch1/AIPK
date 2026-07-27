@@ -265,12 +265,22 @@ def inspect_manifest(apk: Path, stage_dir: Path, inject_fault: str | None) -> di
         and "android:exported" in result["stdout"],
         "browsable": "android.intent.category.BROWSABLE" in result["stdout"],
         "view_action": "android.intent.action.VIEW" in result["stdout"],
+        "has_intent_filter": "E: intent-filter" in result["stdout"]
+        or "intent-filter" in result["stdout"],
+        "exported_false_explicit": 'android:exported(0x010100f0)="false"' in result["stdout"]
+        or "=false" in result["stdout"] and "android:exported" in result["stdout"],
         "component_name_candidates": [
             name for name in names if not name.startswith("android.")
         ],
     }
     facts["exported_browsable"] = all(
         (facts["exported_true"], facts["browsable"], facts["view_action"])
+    )
+    # exported_activity: true when android:exported="true" explicitly set,
+    # OR when has intent-filter without explicit android:exported="false"
+    # (Android implicit-export rule for activities with intent-filters)
+    facts["exported_activity"] = facts["exported_true"] or (
+        facts["has_intent_filter"] and not facts["exported_false_explicit"]
     )
     return {
         "stage": "manifest",
@@ -415,6 +425,19 @@ def find_semgrep() -> Path | None:
     )
 
 
+def derive_scenario_id(check_id: str) -> str:
+    """Derive scenario_id from Semgrep rule_id prefix.
+
+    Matches pattern: ampkit.android.{scenario_id}.{kind_suffix}
+    Falls back to "android.deeplink-webview" for legacy rules
+    without the prefix convention.
+    """
+    prefix_match = re.match(r"ampkit\.android\.([a-z0-9_-]+)\.", check_id)
+    if prefix_match:
+        return "android." + prefix_match.group(1)
+    return "android.deeplink-webview"
+
+
 def normalize_semgrep(raw: dict[str, Any], artifact_sha: str) -> list[dict[str, Any]]:
     facts = []
     for item in raw.get("results", []):
@@ -426,6 +449,7 @@ def normalize_semgrep(raw: dict[str, Any], artifact_sha: str) -> list[dict[str, 
             kind = "sink"
         elif ".guard-" in check_id:
             kind = "guard"
+        scenario_id = derive_scenario_id(check_id)
         path = item.get("path")
         if path:
             normalized_path = str(path).replace("\\", "/")
@@ -447,6 +471,7 @@ def normalize_semgrep(raw: dict[str, Any], artifact_sha: str) -> list[dict[str, 
                 ),
                 "kind": kind,
                 "rule_id": check_id,
+                "scenario_id": scenario_id,
                 "anchor": anchor,
                 "evidence_ref": "stage/semgrep/results.json",
                 "coverage_ref": "coverage.json",
@@ -462,11 +487,28 @@ def run_semgrep(
     cache_dir: Path,
     use_cache: bool,
     inject_fault: str | None,
+    scenario_pack: Any | None = None,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     semgrep = find_semgrep()
     version = tool_version([str(semgrep), "--version"]) if semgrep else "unavailable"
-    rule = ROOT / "rules/semgrep/static-m0.yml"
-    rule_sha = sha256_file(rule)
+    # Collect all Semgrep rule file paths from the scenario pack
+    if scenario_pack is None:
+        scenario_pack = load_scenario_pack()
+    rule_paths: list[Path] = []
+    rule_shas: list[str] = []
+    for sid in scenario_pack.all_scenario_ids():
+        sc = scenario_pack.scenario(sid)
+        rule_path = ROOT / sc.semgrep_rules
+        if rule_path.is_file():
+            if rule_path not in rule_paths:
+                rule_paths.append(rule_path)
+                rule_shas.append(sha256_file(rule_path))
+    # Fallback: use the default rule file if pack has no entries
+    if not rule_paths:
+        default_rule = ROOT / "rules/semgrep/static-m0.yml"
+        if default_rule.is_file():
+            rule_paths = [default_rule]
+            rule_shas = [sha256_file(default_rule)]
     if not semgrep or not sources:
         reason = "semgrep unavailable" if not semgrep else "JADX source tree unavailable"
         return (
@@ -480,7 +522,9 @@ def run_semgrep(
             },
             [],
         )
-    cache_key = stable_hash(artifact_sha, version, rule_sha)
+    # Cache key must include hashes of ALL rule files
+    combined_rule_sha = stable_hash(*rule_shas)
+    cache_key = stable_hash(artifact_sha, version, combined_rule_sha)
     cache_file = cache_dir / "semgrep" / cache_key / "results.json"
     if use_cache and cache_file.is_file():
         raw = json.loads(cache_file.read_text(encoding="utf-8"))
@@ -501,18 +545,22 @@ def run_semgrep(
             },
             facts,
         )
+    # Combine all rule files into one Semgrep invocation (--config accepts comma-separated paths)
+    config_arg = ",".join(str(rp) for rp in rule_paths)
     command = [
         str(semgrep),
         "scan",
         "--metrics=off",
         "--disable-version-check",
         "--json",
+        "--no-gitignore",
         "--config",
-        str(rule),
+        config_arg,
         str(sources),
     ]
     if inject_fault == "semgrep":
-        command[command.index(str(rule))] = str(ROOT / "rules/semgrep/invalid.yml")
+        invalid_rule = ROOT / "rules/semgrep/invalid.yml"
+        command[command.index(config_arg)] = str(invalid_rule)
     result = run_process(command, timeout_seconds=120)
     stage_dir.mkdir(parents=True, exist_ok=True)
     (stage_dir / "stdout.txt").write_text(result["stdout"], encoding="utf-8")
@@ -660,6 +708,7 @@ def run_appshark(
     timeout_seconds: int,
     inject_fault: str | None,
     scenario: Any | None = None,
+    selected_rule_names: list[str] | None = None,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     if scenario is None:
         scenario = load_scenario_pack().first_scenario()
@@ -694,9 +743,18 @@ def run_appshark(
             },
             [],
         )
+    # Multi-rule batching: collect all selected rule names and their JSON files
+    effective_rule_names = selected_rule_names or [scenario.appshark_rule_name]
+    rules_field = ",".join(rn + ".json" for rn in effective_rule_names)
     engine_sha = sha256_file(jar)
-    rule_sha = sha256_file(rule)
-    cache_key = stable_hash(artifact_sha, engine_sha, rule_sha, "maxThread=1")
+    # Cache key must include hashes of ALL rule files in the batch
+    rule_shas = []
+    for rn in effective_rule_names:
+        rule_path = ROOT / "rules/appshark" / (rn + ".json")
+        if rule_path.is_file():
+            rule_shas.append(sha256_file(rule_path))
+    combined_rule_sha = stable_hash(*rule_shas) if rule_shas else "no-rules"
+    cache_key = stable_hash(artifact_sha, engine_sha, combined_rule_sha, "maxThread=1")
     cached = cache_dir / "appshark" / cache_key
     if use_cache and (cached / "results.json").is_file() and (cached / "completion.json").is_file():
         raw = json.loads((cached / "results.json").read_text(encoding="utf-8"))
@@ -716,8 +774,7 @@ def run_appshark(
                 "peak_rss_kb": None,
                 "process_start_count": 0,
                 "cache": {"hit": True, "key": cache_key},
-                "rule_ids": [scenario.appshark_rule_name],
-                "path_count": len(paths),
+                "rule_ids": effective_rule_names,                "path_count": len(paths),
                 "errors": [],
                 "producer": {
                     "name": "AppShark",
@@ -733,8 +790,8 @@ def run_appshark(
     config = {
         "apkPath": str(apk.resolve()),
         "out": str(out),
-        "rules": scenario.appshark_rule_name + ".json",
-        "rulePath": str(rule.parent.resolve()),
+        "rules": rules_field,
+        "rulePath": str((ROOT / "rules/appshark").resolve()),
         "maxPointerAnalyzeTime": 60,
         "maxThread": 1,
         "maxPathLength": 8,
@@ -778,7 +835,7 @@ def run_appshark(
     combined_log = "\n".join((result["stdout"], result["stderr"], main_log))
     actual_package = (raw.get("AppInfo") or {}).get("PackageName")
     complete_markers = (
-        f"process rule {scenario.appshark_rule_name}" in combined_log
+        all(f"process rule {rn}" in combined_log for rn in effective_rule_names)
         and "write json to" in combined_log
         and "dropped" not in combined_log.lower()
     )
@@ -809,7 +866,7 @@ def run_appshark(
         "timed_out": result["timed_out"],
         "expected_package": expected_package,
         "actual_package": actual_package,
-        "rule_ids": [scenario.appshark_rule_name],
+        "rule_ids": effective_rule_names,
         "rule_completion_markers": complete_markers,
         "path_count": len(paths),
         "errors": errors,
@@ -830,7 +887,7 @@ def run_appshark(
             "peak_rss_kb": result["peak_rss_kb"],
             "process_start_count": 1,
             "cache": {"hit": False, "key": cache_key},
-            "rule_ids": [scenario.appshark_rule_name],
+            "rule_ids": effective_rule_names,
             "path_count": len(paths),
             "errors": errors,
             "producer": {
@@ -961,49 +1018,104 @@ def judge(
             json.dumps(path.get("source"), sort_keys=True),
             json.dumps(path.get("sink"), sort_keys=True),
         )
-        findings.append(
-            {
-                "schema_version": SCHEMA_VERSIONS["finding"],
-                "finding_id": finding_id,
-                "scenario_id": scenario.scenario_id,
-                "verdict": verdict,
-                "evidence_level": "static_taint_path",
-                "artifact_sha256": artifact_sha,
-                "entry": {
-                    "package": package_name,
-                    "method": path.get("entry_method"),
-                    "exported_browsable": manifest.get("facts", {}).get(
-                        "exported_browsable"
+        # Build entry dict with backward-compatible fields
+        entry_dict = {
+            "package": package_name,
+            "method": path.get("entry_method"),
+            "exported_browsable": manifest.get("facts", {}).get(
+                "exported_browsable"
+            ),
+        }
+        # Add component-level export info for intent-redirect
+        if scenario.scenario_id == "android.intent-redirect":
+            entry_dict["component_exported"] = manifest.get("facts", {}).get(
+                "exported_activity"
+            )
+
+        finding_dict = {
+            "schema_version": SCHEMA_VERSIONS["finding"],
+            "finding_id": finding_id,
+            "scenario_id": scenario.scenario_id,
+            "verdict": verdict,
+            "evidence_level": "static_taint_path",
+            "artifact_sha256": artifact_sha,
+            "entry": entry_dict,
+            "source": {
+                "engine_anchor": path.get("source"),
+                "display": (
+                    path_source_fact["anchor"] if path_source_fact else None
+                ),
+            },
+            "sink": {
+                "method_signature": scenario.guard_config.get("sink_method_signature", ""),
+                "engine_anchor": path.get("sink"),
+                "display": path_sink_fact["anchor"] if path_sink_fact else None,
+            },
+            "taint_path": path.get("target"),
+            "guard": {
+                "status": guard["status"],
+                "policy": guard["policy"],
+                "evidence_ref": "stage/judge/guard-traces.json",
+            },
+            "coverage_gaps": [],
+            "evidence_refs": [
+                "stage/appshark/results.json",
+                "stage/appshark/completion.json",
+                "stage/semgrep/results.json",
+                "stage/judge/guard-traces.json",
+            ],
+            "title": title,
+            "remediation": scenario.remediation,
+        }
+
+        # Add extensions.intent_redirect for intent-redirect findings
+        if scenario.scenario_id == "android.intent-redirect":
+            # Determine target_intent_control based on guard evaluation
+            guard_semsource = guard.get("proof_obligations", {})
+            guard_seen = guard_semsource.get("guard_seen", False)
+            allowlist_not_attacker = guard_semsource.get("allowlist_not_attacker_controlled", False)
+
+            # target_intent_control: tainted (no guard), constrained (guard seen), unresolved
+            if guard["status"] == "not_seen":
+                target_intent_control = "tainted"
+            elif guard_seen:
+                target_intent_control = "constrained"
+            else:
+                target_intent_control = "unresolved"
+
+            # target_allowlist mirrors guard.status for Intent-target constraints
+            target_allowlist = guard["status"]
+            # Map: proven → proven, seen_not_proven → seen_not_proven, not_seen → not_proven
+            if guard["status"] == "not_seen":
+                target_allowlist = "not_proven"
+            elif guard["status"] == "proven":
+                target_allowlist = "proven"
+            else:
+                target_allowlist = "seen_not_proven"
+
+            # signature_permission: check if permission check was found in source
+            source_text = ""
+            if source_file and source_file.is_file():
+                source_text = source_file.read_text(encoding="utf-8", errors="replace")
+            has_permission = bool(re.search(
+                r"enforcePermission|checkPermission", source_text,
+            ))
+            signature_permission = "seen" if has_permission else "not_proven"
+            if guard["status"] == "proven" and has_permission:
+                signature_permission = "proven"
+
+            finding_dict["extensions"] = {
+                "intent_redirect": {
+                    "entry_component_exported": manifest.get("facts", {}).get(
+                        "exported_activity", False
                     ),
-                },
-                "source": {
-                    "engine_anchor": path.get("source"),
-                    "display": (
-                        path_source_fact["anchor"] if path_source_fact else None
-                    ),
-                },
-                "sink": {
-                    "method_signature": scenario.guard_config.get("sink_method_signature", ""),
-                    "engine_anchor": path.get("sink"),
-                    "display": path_sink_fact["anchor"] if path_sink_fact else None,
-                },
-                "taint_path": path.get("target"),
-                "guard": {
-                    "status": guard["status"],
-                    "policy": guard["policy"],
-                    "evidence_ref": "stage/judge/guard-traces.json",
-                },
-                "coverage_gaps": [],
-                "evidence_refs": [
-                    "stage/appshark/results.json",
-                    "stage/appshark/completion.json",
-                    "stage/semgrep/results.json",
-                    "stage/judge/guard-traces.json",
-                ],
-                "title": title,
-                "remediation": scenario.remediation,
+                    "target_intent_control": target_intent_control,
+                    "target_allowlist": target_allowlist,
+                    "signature_permission": signature_permission,
+                }
             }
-        )
+
+        findings.append(finding_dict)
     return findings, guard_traces
 
 
@@ -1014,9 +1126,12 @@ def render_report(
     findings: list[dict[str, Any]],
     coverage: dict[str, Any],
     scenario: Any | None = None,
+    active_scenario_ids: list[str] | None = None,
 ) -> str:
     if scenario is None:
         scenario = load_scenario_pack().first_scenario()
+    if active_scenario_ids is None:
+        active_scenario_ids = [scenario.scenario_id]
     counts = Counter(finding["verdict"] for finding in findings)
     gap_summary = [
         {
@@ -1025,16 +1140,18 @@ def render_report(
         }
         for gap in coverage.get("gaps", [])
     ]
+    # Use scenario list for header when multiple scenarios are active
+    scenario_display = ", ".join(active_scenario_ids)
     lines = [
         "# AMPKIT Static M0 扫描报告",
         "",
         f"- Scan ID：`{scan_id}`",
         f"- 运行状态：`{state}`",
         f"- APK SHA-256：`{artifact['sha256']}`",
-        f"- 场景：`{scenario.scenario_id}`",
-        f"- 结论：actionable_static={counts['actionable_static']}，"
-        f"needs_review={counts['needs_review']}，suppressed={counts['suppressed']}，"
-        f"inconclusive={counts['inconclusive']}",
+        f"- 场景：`{scenario_display}`",
+        f"- 结论：actionable_static={counts.get('actionable_static', 0)}，"
+        f"needs_review={counts.get('needs_review', 0)}，suppressed={counts.get('suppressed', 0)}，"
+        f"inconclusive={counts.get('inconclusive', 0)}",
         "",
         "> 静态扫描未发现 finding 不等于应用安全；结论只覆盖本报告列出的场景与 coverage。",
         "",
@@ -1042,7 +1159,7 @@ def render_report(
     if gap_summary:
         lines.extend(
             [
-                "> 本次存在覆盖缺口，结果为部分完成。不得将“0 finding”解释为不存在风险；详细错误见 `coverage.json`。",
+                "> 本次存在覆盖缺口，结果为部分完成。不得将”0 finding”解释为不存在风险；详细错误见 `coverage.json`。",
                 "",
             ]
         )
@@ -1054,20 +1171,46 @@ def render_report(
                 "",
             ]
         )
-    for finding in findings:
-        display = (finding.get("sink") or {}).get("display") or {}
-        lines.extend(
-            [
-                f"### {finding['finding_id']} · {finding['verdict']}",
-                "",
-                finding["title"],
-                "",
-                f"- 展示位置：`{display.get('path', 'unavailable')}:{display.get('line', '-')}`",
-                f"- Guard：`{finding['guard']['status']}`",
-                f"- 修复：{finding['remediation']}",
-                "",
-            ]
-        )
+    # Group findings by scenario_id when multiple scenarios are active
+    multi_scenario = len(active_scenario_ids) > 1
+    if multi_scenario:
+        # Group findings by scenario_id
+        grouped: dict[str, list[dict[str, Any]]] = {}
+        for finding in findings:
+            sid = finding.get("scenario_id", scenario.scenario_id)
+            grouped.setdefault(sid, []).append(finding)
+        for sid in active_scenario_ids:
+            group_findings = grouped.get(sid, [])
+            lines.extend([f"## {sid}", ""])
+            for finding in group_findings:
+                display = (finding.get("sink") or {}).get("display") or {}
+                lines.extend(
+                    [
+                        f"### {finding['finding_id']} · {finding['verdict']}",
+                        "",
+                        finding["title"],
+                        "",
+                        f"- 展示位置：`{display.get('path', 'unavailable')}:{display.get('line', '-')}`",
+                        f"- Guard：`{finding['guard']['status']}`",
+                        f"- 修复：{finding['remediation']}",
+                        "",
+                    ]
+                )
+    else:
+        for finding in findings:
+            display = (finding.get("sink") or {}).get("display") or {}
+            lines.extend(
+                [
+                    f"### {finding['finding_id']} · {finding['verdict']}",
+                    "",
+                    finding["title"],
+                    "",
+                    f"- 展示位置：`{display.get('path', 'unavailable')}:{display.get('line', '-')}`",
+                    f"- Guard：`{finding['guard']['status']}`",
+                    f"- 修复：{finding['remediation']}",
+                    "",
+                ]
+            )
     lines.extend(
         [
             "## Coverage",
@@ -1151,6 +1294,7 @@ def scan_apk(
         cache_dir,
         use_cache,
         inject_fault,
+        scenario_pack=pack,
     )
     partial_elapsed_ms = round((time.monotonic() - started) * 1000)
 
@@ -1167,28 +1311,118 @@ def scan_apk(
         "semgrep": semgrep["coverage"],
     }
 
-    for scenario in pack.all_scenario_ids():
-        sc = pack.scenario(scenario)
+    # ─── Phase 1: Selectors for all scenarios → collect selected rule names ───
+    active_scenario_ids = pack.scenario_ids_for_profile(profile)
+    selected_rule_names: list[str] = []
+    selector_results: dict[str, dict[str, Any]] = {}
+    for scenario_id in active_scenario_ids:
+        sc = pack.scenario(scenario_id)
         selector = select_deep(manifest, jadx, semgrep, facts, always_deep, sc)
-        sc_dir = output / "stage" / sc.scenario_id
-        appshark, paths = run_appshark(
+        selector_results[scenario_id] = selector
+        if selector["selected"]:
+            selected_rule_names.append(sc.appshark_rule_name)
+
+    # ─── Phase 2: Run AppShark ONCE for all selected scenarios ───
+    # Per FR-013: "AppShark MUST continue to run one rule batch per APK per process"
+    # We run AppShark once with all selected rule names, then each scenario
+    # extracts its results from the combined output via appshark_paths().
+    appshark_combined_result: dict[str, Any] = {}
+    appshark_combined_paths: dict[str, list[dict[str, Any]]] = {}
+    appshark_combined_raw: dict[str, Any] = {}
+    appshark_primary_stage_dir: Path | None = None
+    appshark_had_cache_hit = False
+    appshark_actual_process_count = 0
+
+    # Find the first selected scenario to use as the primary AppShark invocation point
+    first_selected_scenario: Any | None = None
+    for scenario_id in active_scenario_ids:
+        if selector_results[scenario_id]["selected"]:
+            first_selected_scenario = pack.scenario(scenario_id)
+            break
+
+    if first_selected_scenario and selected_rule_names:
+        sc_dir_primary = output / "stage" / first_selected_scenario.scenario_id
+        appshark_primary_stage_dir = sc_dir_primary / "appshark"
+        appshark, combined_paths = run_appshark(
             apk,
             artifact["sha256"],
             manifest.get("facts", {}).get("package"),
-            sc_dir / "appshark",
+            appshark_primary_stage_dir,
             cache_dir,
             use_cache,
-            selector["selected"],
+            True,  # always selected since we have selected scenarios
             appshark_timeout_seconds,
             inject_fault,
-            sc,
+            first_selected_scenario,
+            selected_rule_names=selected_rule_names,
         )
+        appshark_combined_result = appshark
+        appshark_actual_process_count = appshark.get("process_start_count", 0)
+        appshark_had_cache_hit = appshark.get("cache", {}).get("hit", False)
+        # Read the combined raw results for path extraction per scenario
+        raw_path = appshark_primary_stage_dir / "results.json"
+        if raw_path.is_file():
+            appshark_combined_raw = json.loads(raw_path.read_text(encoding="utf-8"))
+
+        # Copy AppShark results to each selected scenario's stage directory
+        for scenario_id in active_scenario_ids:
+            sc = pack.scenario(scenario_id)
+            selector = selector_results[scenario_id]
+            if not selector["selected"]:
+                continue
+            sc_dir = output / "stage" / sc.scenario_id
+            sc_appshark_dir = sc_dir / "appshark"
+            sc_appshark_dir.mkdir(parents=True, exist_ok=True)
+            # Only copy if different from primary
+            if sc.scenario_id != first_selected_scenario.scenario_id:
+                for fname in ("results.json", "completion.json", "main.log", "stdout.txt", "stderr.txt"):
+                    src = appshark_primary_stage_dir / fname
+                    if src.is_file():
+                        shutil.copy2(src, sc_appshark_dir / fname)
+
+    # ─── Phase 3: Per-scenario judge using combined AppShark results ───
+    for scenario_id in active_scenario_ids:
+        sc = pack.scenario(scenario_id)
+        selector = selector_results[scenario_id]
+        sc_dir = output / "stage" / sc.scenario_id
+
+        if selector["selected"] and first_selected_scenario and selected_rule_names:
+            # Extract per-scenario paths from combined AppShark results
+            paths = appshark_paths(appshark_combined_raw, sc)
+            # Build the appshark stage dict for this scenario
+            appshark_stage = {
+                "stage": "appshark",
+                "status": appshark_combined_result.get("status", "complete"),
+                "coverage": appshark_combined_result.get("coverage", "complete"),
+                "elapsed_ms": appshark_combined_result.get("elapsed_ms", 0),
+                "peak_rss_kb": appshark_combined_result.get("peak_rss_kb"),
+                "process_start_count": 0,  # not this scenario's process — shared
+                "cache": appshark_combined_result.get("cache"),
+                "rule_ids": selected_rule_names,
+                "path_count": len(paths),
+                "errors": appshark_combined_result.get("errors", []),
+                "producer": appshark_combined_result.get("producer"),
+            }
+            # For the primary scenario, record the actual process count
+            if sc.scenario_id == first_selected_scenario.scenario_id:
+                appshark_stage["process_start_count"] = appshark_actual_process_count
+        else:
+            appshark_stage = {
+                "stage": "appshark",
+                "status": "skipped",
+                "coverage": "not_applicable",
+                "elapsed_ms": 0,
+                "process_start_count": 0,
+                "errors": [],
+            }
+            paths = []
+
         findings, guard_traces = judge(
             artifact["sha256"],
             manifest.get("facts", {}).get("package"),
             manifest,
             facts,
-            appshark,
+            appshark_stage,
             paths,
             sources,
             selector["selected"],
@@ -1225,23 +1459,23 @@ def scan_apk(
             "selected": selector["selected"],
             "selection_reason": selector["reason"],
         })
-        coverage_stages_map[sc.scenario_id + "/appshark"] = appshark["coverage"]
-        if appshark["coverage"] in ("degraded", "incomplete"):
+        coverage_stages_map[sc.scenario_id + "/appshark"] = appshark_stage["coverage"]
+        if appshark_stage["coverage"] in ("degraded", "incomplete"):
             all_coverage_gaps.append({
                 "stage": sc.scenario_id + "/appshark",
-                "errors": appshark.get("errors") or [],
+                "errors": appshark_stage.get("errors") or [],
             })
         scenario_stages.append({
             "scenario_id": sc.scenario_id,
             "selector": selector,
-            "appshark": appshark,
+            "appshark": appshark_stage,
         })
         appshark_process_events.append({
             "event": "process_start",
             "engine": "AppShark",
-            "count": appshark["process_start_count"],
-            "rule_ids": appshark.get("rule_ids", []),
-            "cache_hit": appshark.get("cache", {}).get("hit", False),
+            "count": appshark_stage.get("process_start_count", 0),
+            "rule_ids": appshark_stage.get("rule_ids", []),
+            "cache_hit": appshark_stage.get("cache", {}).get("hit", False),
             "scenario_id": sc.scenario_id,
         })
 
@@ -1329,7 +1563,10 @@ def scan_apk(
     write_json(output / "run.json", run)
     # Use first scenario for report header (all findings included)
     primary_scenario = pack.first_scenario()
-    report = render_report(scan_id, state, artifact, all_findings, coverage, primary_scenario)
+    report = render_report(
+        scan_id, state, artifact, all_findings, coverage,
+        primary_scenario, active_scenario_ids=active_scenario_ids,
+    )
     (output / "report.md").write_text(report, encoding="utf-8")
     manifest_files = []
     for evidence_file in sorted(output.rglob("*")):
