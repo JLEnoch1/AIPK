@@ -1,0 +1,24 @@
+[main] WARN soot.Scene - Android API version '36' not available, using minApkVersion '23' instead
+[31m2026-07-23 16:52:26:138:memory usage=init = 268435456(262144K) used = 10080248(9843K) committed = 268435456(262144K) max = 4294967296(4194304K)
+java.lang.ClassCastException: class java.lang.String cannot be cast to class java.lang.Integer (java.lang.String and java.lang.Integer are in module java.base of loader 'bootstrap')
+	at net.bytedance.security.app.android.AndroidUtils.getAppLabelNameIfNeeded(AndroidUtils.kt:370)
+	at net.bytedance.security.app.android.AndroidUtils.parseApkInternal(AndroidUtils.kt:326)
+	at net.bytedance.security.app.android.AndroidUtils.parseApk(AndroidUtils.kt:252)
+	at net.bytedance.security.app.StaticAnalyzeMain.startAnalyze(StaticAnalyzeMain.kt:52)
+	at net.bytedance.security.app.StaticAnalyzeMainKt$main$2.invokeSuspend(StaticAnalyzeMain.kt:100)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:106)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:284)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:85)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:59)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:38)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)
+	at net.bytedance.security.app.StaticAnalyzeMainKt.main(StaticAnalyzeMain.kt:100)
+	at net.bytedance.security.app.KotlinEntry$Companion.callMain(KotlinEntry.kt:24)
+	at net.bytedance.security.app.KotlinEntry.callMain(KotlinEntry.kt)
+	at net.bytedance.security.app.JavaEntry.main(JavaEntry.java:6)
+[31m2026-07-23 16:52:27:204:getAppLabelNameIfNeeded error
+[31m2026-07-23 16:52:27:524:stage= Write profiler json to /var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-appshark-13ztimj2/out/vulnerability/2-profiler.json
+[31m2026-07-23 16:52:27:588:write json to /var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-appshark-13ztimj2/out/results.json
+[31m2026-07-23 16:52:27:588:Write All Vulnerabilities to /var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-appshark-13ztimj2/out/vulnerability/3-results_com.ampkit.sample_3e0d0ce96bba7.json

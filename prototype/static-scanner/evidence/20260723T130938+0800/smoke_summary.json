@@ -1,0 +1,48 @@
+{
+  "evidence_id": "EXP-APPSHARK-001",
+  "observed_at": "2026-07-23T13:09:38+08:00",
+  "purpose": "Validate that the current AppShark main branch builds on JDK 11 and accepts a targeted SliceMode rule against the fixed DeepLink/WebView fixtures.",
+  "upstream": {
+    "repository": "https://github.com/bytedance/appshark",
+    "commit": "60ab8911eabd6b93c0967dbcf634468d274402b0",
+    "commit_time": "2026-03-04T15:22:47+08:00",
+    "jdk": "OpenJDK 11.0.31",
+    "jar_sha256": "fff9b821d27f8e8d16bd0fd0ce787872e101f2f155c69f17e457c579f0e81202",
+    "build_result": "success",
+    "cold_build_elapsed_seconds": 363
+  },
+  "rule": {
+    "file": "DeepLinkWebView.json",
+    "sha256": "1e3dac7d87f810110037efa17da7c9783ff06fb1bc47d63778137a9ae59a94bc",
+    "mode": "SliceMode",
+    "whole_program": false,
+    "max_pointer_analyze_seconds": 60,
+    "max_threads_per_process": 1
+  },
+  "runs": [
+    {
+      "fixture": "FIX-VULN-001",
+      "apk_sha256": "7c4d60600dfd1308cf15e3e4bdad5a4817ecce0eb81cb95bf1baf5c89086e99f",
+      "package": "dev.ampkit.fixture.vulnerable",
+      "engine_elapsed_ms": 2007,
+      "taint_paths": 1,
+      "result_sha256": "7f600746abe709379345ac9e5af1cc0f99c774ae79e4a6404b297cbefa00310f",
+      "result": "path_found"
+    },
+    {
+      "fixture": "FIX-SAFE-001",
+      "apk_sha256": "49eb7f3b964d3b6e85d3368ffb4eadac3046c120ac1a2c1723e771945c6940c2",
+      "package": "dev.ampkit.fixture.safe",
+      "engine_elapsed_ms": 1940,
+      "taint_paths": 1,
+      "result_sha256": "51754df0c28da23665dc251fdeab7fee442417c0c1a2e94400a1bd85be62cab6",
+      "result": "path_found_guard_not_modeled"
+    }
+  ],
+  "limitations_observed": [
+    "Both fixtures produce a source-to-sink path until the safe fixture's branch guard is modeled and independently verified.",
+    "AppShark logged an app-label ClassCastException but returned process exit code 0 and a usable results.json; exit code alone is not a sufficient stage success signal.",
+    "The JSON result exposes Jimple method signatures and SSA variables, not stable JADX file-line coordinates.",
+    "The timing only covers tiny fixtures and must not be extrapolated to the five-minute standard-APK target."
+  ]
+}

@@ -1,0 +1,228 @@
+{
+  "command": [
+    "./ampkit scan <vulnerable|safe> --profile static-m0"
+  ],
+  "exit_code": 0,
+  "files": [
+    {
+      "bytes": 455,
+      "path": "safe/candidates.jsonl",
+      "sha256": "73225a651de56ecbcbb9b8e2a53939c09564b2e6ece748b745799c265b0da689"
+    },
+    {
+      "bytes": 285,
+      "path": "safe/coverage.json",
+      "sha256": "4cae36f2af1a0b30251cdf0f128b2416071d264f2ab1ec65df946e401902c577"
+    },
+    {
+      "bytes": 4982,
+      "path": "safe/evidence-index.json",
+      "sha256": "74b80797e1eb05fb5132dec8b7082a9455af28ab7210b293ec43f3563ca154c5"
+    },
+    {
+      "bytes": 2077,
+      "path": "safe/facts.jsonl",
+      "sha256": "295d872aa7ccc34726d28ca84c2517d7e60e9016c750f479ca5096f3848593dd"
+    },
+    {
+      "bytes": 1987,
+      "path": "safe/findings.json",
+      "sha256": "29a7865fe449355cfb1c576cf2c4bc658ecde23dfd04c2d542a6594f78cd7ab2"
+    },
+    {
+      "bytes": 991,
+      "path": "safe/report.md",
+      "sha256": "66b0c90f6a8a93c6d6b56ff62f377e25e892fb4be6f63b4240aa6406ef429d92"
+    },
+    {
+      "bytes": 3911,
+      "path": "safe/run.json",
+      "sha256": "1610f71ff1a9b6bc8964baed604f1b67a31e1a2df8a8c3c2252f0bc98fb0ce54"
+    },
+    {
+      "bytes": 318,
+      "path": "safe/stage/appshark/completion.json",
+      "sha256": "54535729f572e6660ba3b332f864d3b34f5b98d0825e1be5dd3266f7ab42fe92"
+    },
+    {
+      "bytes": 0,
+      "path": "safe/stage/appshark/main.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4026,
+      "path": "safe/stage/appshark/results.json",
+      "sha256": "a98a83fb84971c6901372bd32613e9194c7b972ca912672969955f3891b29a82"
+    },
+    {
+      "bytes": 2240,
+      "path": "safe/stage/appshark/stderr.txt",
+      "sha256": "4e1e8cb69bd87030466bbda238c89d94d8282e975c8ce57b9468d280d2450d93"
+    },
+    {
+      "bytes": 1775,
+      "path": "safe/stage/appshark/stdout.txt",
+      "sha256": "ebe7d00745a2d4a1312adb1131e1d04bfd575d261adc5851717e4e6844ada9fa"
+    },
+    {
+      "bytes": 0,
+      "path": "safe/stage/jadx/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 148,
+      "path": "safe/stage/jadx/stdout.txt",
+      "sha256": "b55e50ad6030a1e6157e333a590a51f486d361d1bbf6bd442bce33fcf1924172"
+    },
+    {
+      "bytes": 1099,
+      "path": "safe/stage/judge/guard-traces.json",
+      "sha256": "a41c6cb5466a07731eef8d46e9f34384e464b38ec12a1afd9e57ad1124c6b297"
+    },
+    {
+      "bytes": 1615,
+      "path": "safe/stage/judge/source/57910e48544438ddb94f-MainActivity.java",
+      "sha256": "af38a2e2bf7fcdb859473e0d0aef873b8e144fac88d107709cb245dd49314c7d"
+    },
+    {
+      "bytes": 2225,
+      "path": "safe/stage/manifest/manifest_xmltree.txt",
+      "sha256": "e1a422b820b13010bd350c28022ab9534271fac21cf45d1137fed373930542e6"
+    },
+    {
+      "bytes": 0,
+      "path": "safe/stage/manifest/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 5512,
+      "path": "safe/stage/semgrep/results.json",
+      "sha256": "625777cc8dc9a34b2f9f205cd0a29d27de005371fa6e128dc38822a53f9de1ce"
+    },
+    {
+      "bytes": 593,
+      "path": "safe/stage/semgrep/stderr.txt",
+      "sha256": "759a0e17f2a772b2da50947562b62acf4ad540273a8dc7526844cccbcfc347ce"
+    },
+    {
+      "bytes": 3914,
+      "path": "safe/stage/semgrep/stdout.txt",
+      "sha256": "1db1367b3fe3e6761092086f04d25876b99457afc1b6a050679a8c92eae3f50e"
+    },
+    {
+      "bytes": 397,
+      "path": "vulnerable/candidates.jsonl",
+      "sha256": "098e805844d157630314ee3e8df226522f8426b0d86e1c6b475ec764de7efd0c"
+    },
+    {
+      "bytes": 285,
+      "path": "vulnerable/coverage.json",
+      "sha256": "4cae36f2af1a0b30251cdf0f128b2416071d264f2ab1ec65df946e401902c577"
+    },
+    {
+      "bytes": 4981,
+      "path": "vulnerable/evidence-index.json",
+      "sha256": "055e38169fff7d8c359f7e1f47ab059fc8d62bf813763f41a6ddea32e0d200a1"
+    },
+    {
+      "bytes": 1251,
+      "path": "vulnerable/facts.jsonl",
+      "sha256": "0351cde2038f42e935af9a63ec2fae3ad474398ff52b886d094f035a0d34832d"
+    },
+    {
+      "bytes": 2029,
+      "path": "vulnerable/findings.json",
+      "sha256": "1e9d98d3cbb2c5fe0c464ec1707452e75142d879d68d4bb78fd9915596be97b3"
+    },
+    {
+      "bytes": 997,
+      "path": "vulnerable/report.md",
+      "sha256": "c5b31e692f9ff7840b345de55d592ab8cf8372019a7269302851c9897df0c473"
+    },
+    {
+      "bytes": 3902,
+      "path": "vulnerable/run.json",
+      "sha256": "6f2fdbb1c53cf39593cb6fd622b2bb7237538422dd83f5b1b0b917e6324aa820"
+    },
+    {
+      "bytes": 330,
+      "path": "vulnerable/stage/appshark/completion.json",
+      "sha256": "65f1ca36f2c0a786e5c9b8b2bab825acd4c20c22cff83a6752dcbe595a74edb4"
+    },
+    {
+      "bytes": 0,
+      "path": "vulnerable/stage/appshark/main.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4074,
+      "path": "vulnerable/stage/appshark/results.json",
+      "sha256": "cd56b7442b131a004c10752ab27ac80a394d4b722d46d4807dd89d7dc0c8fc06"
+    },
+    {
+      "bytes": 2246,
+      "path": "vulnerable/stage/appshark/stderr.txt",
+      "sha256": "c4be3f562f3d33b48e08d95f792aec4bd46eb3a3c296ae07760faed90bd01a5a"
+    },
+    {
+      "bytes": 1798,
+      "path": "vulnerable/stage/appshark/stdout.txt",
+      "sha256": "48215700b282dbd828575581293dfe7367b8cf715412d53263a07b65d917790b"
+    },
+    {
+      "bytes": 0,
+      "path": "vulnerable/stage/jadx/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 148,
+      "path": "vulnerable/stage/jadx/stdout.txt",
+      "sha256": "b55e50ad6030a1e6157e333a590a51f486d361d1bbf6bd442bce33fcf1924172"
+    },
+    {
+      "bytes": 704,
+      "path": "vulnerable/stage/judge/guard-traces.json",
+      "sha256": "0bf1cdd6203a4813ee3c935a0585a6f8096b2052b9a24c029488003fa5752a37"
+    },
+    {
+      "bytes": 1168,
+      "path": "vulnerable/stage/judge/source/180f7a7128fd187a0f22-MainActivity.java",
+      "sha256": "bc40202ec6736745fdf37f2c1d5cfb09869a40e804d2e6357e9e20603bcd54bc"
+    },
+    {
+      "bytes": 2249,
+      "path": "vulnerable/stage/manifest/manifest_xmltree.txt",
+      "sha256": "4da23b243f4e1bdd99a0e0d0122987191b97118c73ccb8dfe95e26c6ac09ab68"
+    },
+    {
+      "bytes": 0,
+      "path": "vulnerable/stage/manifest/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4180,
+      "path": "vulnerable/stage/semgrep/results.json",
+      "sha256": "6b13141547a20bbb55b09567353aa11159f8965685010520685f2d096ee72f02"
+    },
+    {
+      "bytes": 593,
+      "path": "vulnerable/stage/semgrep/stderr.txt",
+      "sha256": "ef42198718f213ea0400817bf68b0e2f974c41134bfcb0590b3227ebdfc54485"
+    },
+    {
+      "bytes": 2984,
+      "path": "vulnerable/stage/semgrep/stdout.txt",
+      "sha256": "64a58b862f1352f381f49e23bc8c0f32d08a345e71f61137097bdb216d67bba9"
+    }
+  ],
+  "host": {
+    "machine": "arm64",
+    "platform": "macOS-14.7.6-arm64-arm-64bit",
+    "python": "3.12.13"
+  },
+  "observed_at": "2026-07-23T16:31:45+08:00",
+  "purpose": "SCN-STATIC-001 primary double-fixture E2E",
+  "run_id": "20260723T163107+0800",
+  "schema_version": "evidence-manifest/v1",
+  "status": "PASS"
+}

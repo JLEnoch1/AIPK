@@ -1,0 +1,33 @@
+{
+  "intent_version": "1.0",
+  "run_id": "20260723T101039+0800",
+  "scenario_id": "SCN-001",
+  "candidate_path_id": "PATH-DEV-001",
+  "fixture_id": "FIX-DEV-001",
+  "generated_by": "ai",
+  "input_facts": [
+    "SchemaActivity accepts zcy://app/client",
+    "SchemaActivity reads the eUrl query parameter",
+    "static analysis found a zcygov.cn/cai-inc.com suffix guard on an eUrl route",
+    "runtime sink or guard outcome was not previously observed"
+  ],
+  "evidence_gap": "distinguish external-input rejection from arrival at WebView.loadUrl",
+  "action": "execute_single_deeplink_probe",
+  "target_package": "cn.gov.zcy.gpcclient",
+  "uri": "zcy://app/client?eUrl=https%3A%2F%2Fscn001-20260722-001.invalid%2F",
+  "marker": "scn001-20260722-001",
+  "ai_derived_fields": [
+    "eUrl parameter selected from recovered route logic",
+    ".invalid domain selected to avoid a real service and exercise the uncertain guard",
+    "unique marker selected for source/sink/guard correlation"
+  ],
+  "required_evidence": [
+    "environment_healthy",
+    "activity_complete",
+    "source_marker",
+    "sink_marker_or_guard_marker"
+  ],
+  "side_effect": "non_destructive",
+  "stop_condition": "one authorized probe, then stop regardless of branch observability",
+  "scope_validation": "pass"
+}

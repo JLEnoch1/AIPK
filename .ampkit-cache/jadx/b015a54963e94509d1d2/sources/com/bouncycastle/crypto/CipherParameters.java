@@ -1,0 +1,5 @@
+package com.bouncycastle.crypto;
+
+/* JADX INFO: loaded from: classes2.dex */
+public interface CipherParameters {
+}

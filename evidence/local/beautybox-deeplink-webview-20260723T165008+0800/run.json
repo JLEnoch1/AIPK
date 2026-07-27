@@ -1,0 +1,288 @@
+{
+  "artifact": {
+    "bytes": 4710980,
+    "dex": [
+      {
+        "bytes": 4990104,
+        "method_ids": 41584,
+        "name": "classes.dex"
+      },
+      {
+        "bytes": 279312,
+        "method_ids": 3342,
+        "name": "classes2.dex"
+      }
+    ],
+    "dex_count": 2,
+    "method_ids_total": 44926,
+    "native_library_count": 2,
+    "path": "/Users/zcy/Downloads/BeautyBox_5.1.5.apk",
+    "sha256": "39161ffa49cb22d334e8899a2727467de7cee94af74c953fcd9a1746f22dbcac",
+    "uncompressed_bytes": 8839508,
+    "zip_entries": 1076
+  },
+  "fault_injection": null,
+  "finished_at": "2026-07-23T16:50:35+08:00",
+  "host": {
+    "cpu_count": 8,
+    "machine": "arm64",
+    "platform": "macOS-14.7.6-arm64-arm-64bit",
+    "python": "3.12.13"
+  },
+  "process_events": [
+    {
+      "cache_hit": false,
+      "count": 1,
+      "engine": "AppShark",
+      "event": "process_start",
+      "rule_ids": [
+        "DeepLinkWebView"
+      ]
+    }
+  ],
+  "profile": "static-m0",
+  "scan_id": "scan-20260723T165008+0800",
+  "scenario_pack": "static-m0@1.0.0",
+  "schema_version": "run/v1",
+  "stages": [
+    {
+      "coverage": "complete",
+      "elapsed_ms": 11,
+      "stage": "preflight",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 35,
+      "errors": [],
+      "facts": {
+        "browsable": false,
+        "component_name_candidates": [
+          "com.secret.prettyhezi.MainApplication",
+          "com.secret.prettyhezi.User.AboLAWQcR",
+          "com.secret.prettyhezi.Registration.Digital.Yx66Z",
+          "com.secret.prettyhezi.Registration.Digital.Mh056S",
+          "com.secret.prettyhezi.Registration.Digital.MADeAYL",
+          "com.secret.prettyhezi.Registration.LbOH8SUL",
+          "com.secret.prettyhezi.User.H31XrKXH",
+          "com.secret.prettyhezi.Game.Qn2zNO7xW",
+          "com.secret.prettyhezi.Upload.GNWAUvF",
+          "com.secret.prettyhezi.share.LtslwoLiN",
+          "com.secret.prettyhezi.Game.Try.HO1dL",
+          "com.secret.prettyhezi.Game.Try.NmszvX",
+          "com.secret.prettyhezi.Game.DHfemlxB",
+          "com.secret.prettyhezi.ZmymsHP",
+          "com.secret.prettyhezi.Game.NBlMeA",
+          "com.secret.prettyhezi.share.digital.CExiNYJkS",
+          "com.secret.prettyhezi.share.digital.CMaRR",
+          "com.secret.prettyhezi.share.digital2.WuiXR4N",
+          "com.secret.prettyhezi.Game.GdIsbP",
+          "com.secret.prettyhezi.Game.ZEVY6ZI",
+          "com.secret.prettyhezi.Game.EtG7tLLR",
+          "com.secret.prettyhezi.Game.Pg9LpZuWU",
+          "com.secret.prettyhezi.Game.ZMGlL",
+          "com.secret.prettyhezi.Game.XUDZFR",
+          "com.secret.prettyhezi.Game.StIlU2J",
+          "com.secret.prettyhezi.Game.RAWYIzrC",
+          "com.secret.prettyhezi.Game.UaqlB",
+          "com.secret.prettyhezi.Game.ShvRu5E",
+          "com.secret.prettyhezi.Game.Number.GFccD2FL",
+          "com.secret.prettyhezi.Game.I848yB",
+          "com.secret.prettyhezi.Game.QYcbE",
+          "com.secret.prettyhezi.ScoreExchange.DmPULkH",
+          "com.secret.prettyhezi.ScoreExchange.XWO8XRKV",
+          "com.secret.prettyhezi.Payment.AxluG",
+          "com.secret.prettyhezi.Payment.HRIkwzDBN",
+          "com.secret.prettyhezi.Upload.XZRSIRnHS",
+          "com.secret.prettyhezi.Upload.CIb31BSF",
+          "com.secret.prettyhezi.Device.M1wBQT",
+          "com.secret.prettyhezi.Device.CLMOi1Z",
+          "com.secret.prettyhezi.Device.Q8ZRX",
+          "com.secret.prettyhezi.BbNzcWfxR",
+          "com.secret.prettyhezi.Upload.V7WyqI",
+          "com.secret.prettyhezi.Upload.YWZxnhU",
+          "com.secret.prettyhezi.Upload.YcSWX",
+          "com.secret.prettyhezi.Upload.QDilmhN",
+          "com.secret.prettyhezi.Upload.TKZPIOvQ",
+          "com.secret.prettyhezi.Upload.AJVbdjmiL",
+          "com.secret.prettyhezi.share.digital.Cf0QwC",
+          "com.secret.prettyhezi.Device.BrmpD",
+          "com.secret.prettyhezi.Registration.QbndCR",
+          "com.secret.prettyhezi.Registration.AmpQEoT",
+          "com.secret.prettyhezi.Registration.BdjWNIeF",
+          "com.secret.prettyhezi.Registration.XLP4p1wpM",
+          "com.secret.prettyhezi.User.DGrteWQ",
+          "com.secret.prettyhezi.Registration.O1VMGyaW",
+          "com.secret.prettyhezi.Registration.RC31m6p2J",
+          "com.secret.prettyhezi.Registration.B8mgA",
+          "com.secret.prettyhezi.XqHnBW",
+          "com.secret.prettyhezi.share.digital.JDBFXN",
+          "com.secret.prettyhezi.share.digital.TXtUFIZ",
+          "com.secret.prettyhezi.share.digital.ChpV0sOD",
+          "com.secret.prettyhezi.share.digital.JcdqTJ3uX",
+          "com.secret.prettyhezi.share.digital2.P6r9K87EI",
+          "com.secret.prettyhezi.share.digital2.RA6PB",
+          "com.secret.prettyhezi.share.digital2.ED3oPN",
+          "com.secret.prettyhezi.Upload.Ze2FK",
+          "com.secret.prettyhezi.User.NbNhY",
+          "com.secret.prettyhezi.User.DkxXZP",
+          "com.secret.prettyhezi.OuiCrGxF",
+          "com.secret.prettyhezi.ZIgnJ",
+          "com.secret.prettyhezi.JHRkvG",
+          "com.secret.prettyhezi.User.Erz2upqUN",
+          "com.secret.prettyhezi.UQ71C",
+          "com.secret.prettyhezi.HjGjS6Q",
+          "com.secret.prettyhezi.WV6yEmE",
+          "com.secret.prettyhezi.Video.DDnZkFhT",
+          "com.secret.prettyhezi.Video.RgO4o3I0L",
+          "com.secret.prettyhezi.User.NWkqT",
+          "com.secret.prettyhezi.B0xzEmZ",
+          "com.secret.prettyhezi.User.CfTs9fWO",
+          "com.secret.prettyhezi.T8qahoxN",
+          "com.secret.prettyhezi.FCd0Bs2CH",
+          "com.secret.prettyhezi.NoVpG",
+          "com.secret.prettyhezi.UeNRoK",
+          "com.secret.prettyhezi.EM3E4sXX",
+          "com.secret.prettyhezi.IfiGsMFRT",
+          "com.secret.prettyhezi.NT2hO",
+          "com.secret.prettyhezi.T02FXV",
+          "com.secret.prettyhezi.JQqz5C",
+          "com.secret.prettyhezi.EhFmSgT",
+          "com.secret.prettyhezi.User.UytRUHE",
+          "com.secret.prettyhezi.JDlkMCY",
+          "com.secret.prettyhezi.M8ap1rhM",
+          "com.secret.prettyhezi.share.FDl9tX",
+          "com.secret.prettyhezi.DPn7B",
+          "com.secret.prettyhezi.N7hXgY",
+          "com.secret.prettyhezi.share.Fr0m1CD",
+          "com.secret.prettyhezi.YejsEebRJ",
+          "com.secret.prettyhezi.TT1Mz2uDC",
+          "com.secret.prettyhezi.share.HYAOV",
+          "com.secret.prettyhezi.share.QT6hWnXR",
+          "com.secret.prettyhezi.message.Did3OM",
+          "com.secret.prettyhezi.message.LN8s2nY",
+          "com.secret.prettyhezi.ScoreExchange.RJ94ToSQ",
+          "com.secret.prettyhezi.Upload.WThecgSfT",
+          "com.secret.prettyhezi.VOGkBN",
+          "com.secret.prettyhezi.Upload.BaAmY",
+          "com.secret.prettyhezi.User.I7yJ3zY",
+          "com.secret.prettyhezi.User.Ticket.O3FiaPAJ",
+          "com.secret.prettyhezi.share.STt3KWO9I",
+          "com.secret.prettyhezi.User.U1JcP",
+          "com.secret.prettyhezi.Upload.FewY8G",
+          "com.secret.prettyhezi.share.Ywm3TdX",
+          "com.secret.prettyhezi.O0icrqwX",
+          "com.secret.prettyhezi.LGskX9UQH",
+          "androidx.core.content.FileProvider"
+        ],
+        "exported_browsable": false,
+        "exported_true": true,
+        "package": "com.secret.prettyhezi",
+        "view_action": false
+      },
+      "peak_rss_kb": null,
+      "producer": {
+        "name": "aapt2",
+        "version": "Android Asset Packaging Tool (aapt) 2.20-15087165"
+      },
+      "stage": "manifest",
+      "status": "complete"
+    },
+    {
+      "cache": {
+        "hit": false,
+        "key": "9a3926a0486e5f8d7471"
+      },
+      "coverage": "degraded",
+      "elapsed_ms": 7202,
+      "errors": [
+        "INFO  - loading ...\nINFO  - processing ...\nINFO  - progress: 0 of 1938 (0%)\nINFO  - progress: 52 of 1938 (2%)\nINFO  - progress: 506 of 1938 (26%)\nINFO  - progress: 763 of 1938 (39%)\nINFO  - progress: 990 of 1938 (51%)\nINFO  - progress: 1162 of 1938 (59%)\nINFO  - progress: 1341 of 1938 (69%)\nINFO  - progress: 1546 of 1938 (79%)\nINFO  - progress: 1732 of 1938 (89%)\nINFO  - progress: 1903 of 1938 (98%)\n                                                             \nERROR - finished with errors, count: 9\n"
+      ],
+      "peak_rss_kb": 1973760,
+      "producer": {
+        "name": "jadx",
+        "version": "1.5.5"
+      },
+      "source_files": 3253,
+      "stage": "jadx",
+      "status": "degraded",
+      "warning_count": 0
+    },
+    {
+      "cache": {
+        "hit": false,
+        "key": "a732d1d10680a162a87b"
+      },
+      "coverage": "complete",
+      "elapsed_ms": 2460,
+      "errors": [],
+      "fact_count": 3,
+      "parse_error_count": 0,
+      "peak_rss_kb": 105280,
+      "producer": {
+        "name": "semgrep",
+        "version": "1.171.0"
+      },
+      "stage": "semgrep",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "guard": 1,
+        "sink": 1,
+        "source": 1
+      },
+      "reason": "coverage_degraded_force_deep",
+      "rule_ids": [
+        "DeepLinkWebView"
+      ],
+      "selected": true,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "cache": {
+        "hit": false,
+        "key": "1ca9cba6b498bfc69753"
+      },
+      "coverage": "complete",
+      "elapsed_ms": 15523,
+      "errors": [],
+      "path_count": 0,
+      "peak_rss_kb": 1203408,
+      "process_start_count": 1,
+      "producer": {
+        "commit": "60ab8911eabd6b93c0967dbcf634468d274402b0",
+        "jar_sha256": "fff9b821d27f8e8d16bd0fd0ce787872e101f2f155c69f17e457c579f0e81202",
+        "jdk": "openjdk version \"11.0.31\" 2026-04-21",
+        "name": "AppShark",
+        "version": "0.1.2"
+      },
+      "rule_ids": [
+        "DeepLinkWebView"
+      ],
+      "stage": "appshark",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge",
+      "status": "complete"
+    }
+  ],
+  "started_at": "2026-07-23T16:50:08+08:00",
+  "state": "COMPLETED_PARTIAL",
+  "timing": {
+    "partial_elapsed_ms": 11254,
+    "total_elapsed_ms": 26851
+  },
+  "tool_lock": {
+    "ampkit": "0.1.0",
+    "appshark_commit": "60ab8911eabd6b93c0967dbcf634468d274402b0",
+    "scenario_pack": "static-m0@1.0.0"
+  }
+}

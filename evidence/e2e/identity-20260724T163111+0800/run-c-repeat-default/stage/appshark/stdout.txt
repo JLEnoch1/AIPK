@@ -1,0 +1,27 @@
+this message should only appear in test case
+[0m2026-07-24 16:31:28:69:welcome to appshark 0.1.2
+[0m2026-07-24 16:31:28:80:started...
+[0m2026-07-24 16:31:28:105:loadNecessaryClasses
+[0m2026-07-24 16:31:29:22:loadNecessaryClasses Done classes=6281
+[0m2026-07-24 16:31:29:22:soot init done
+[0m2026-07-24 16:31:29:24:[/Users/zcy/Documents/AIPK/.tools/appshark/config/tools/ApkName.sh, /Users/zcy/Documents/AIPK/prototype/falsification-001/apks/vulnerable.apk]
+[0m2026-07-24 16:31:29:75:apk parse done
+[0m2026-07-24 16:31:29:76:Load config file /Users/zcy/Documents/AIPK/rules/appshark/DeepLinkWebView.json
+[0m2026-07-24 16:31:29:99:rules loaded
+[0m2026-07-24 16:31:29:109:Load config file /Users/zcy/Documents/AIPK/.tools/appshark/config/EngineConfig.json5
+[0m2026-07-24 16:31:29:137:processMethods........
+[0m2026-07-24 16:31:29:211:exportActivities=[dev.ampkit.fixture.vulnerable.MainActivity]
+[0m2026-07-24 16:31:29:211:entryMethod addMethod <CustomClass: void Main_Entry_dev_ampkit_fixture_vulnerable_MainActivity()>
+[0m2026-07-24 16:31:29:214:net.bytedance.security.app.ruleprocessor.SliceModeProcessor process rule DeepLinkWebView
+[0m2026-07-24 16:31:29:218:DeepLinkWebView collected 2 analyzers
+[0m2026-07-24 16:31:29:218:analyzers: 2
+[0m2026-07-24 16:31:29:223:entryMethod addMethod <CustomClass: void Main_Entry_CustomClass()>
+[0m2026-07-24 16:31:29:226:<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>- DeepLinkWebView fistStageAnalyze finished
+[0m2026-07-24 16:31:29:229:<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>- DeepLinkWebView secondStageAnalyze finished, 
+baseInfo=rm=11,
+pointerToObjectSet={33},
+pointerFlowGraph={31},
+taintPtrFlowGraph={43},
+objects=18,
+pointers=62
+[0m2026-07-24 16:31:29:249:SliceAnalyzeWrapper finished 1/1

@@ -1,0 +1,4 @@
+this message should only appear in test case
+[0m2026-07-24 16:50:42:23:welcome to appshark 0.1.2
+[0m2026-07-24 16:50:42:36:started...
+[0m2026-07-24 16:50:42:72:loadNecessaryClasses

@@ -1,0 +1,101 @@
+{
+    "AppInfo": {
+        "AppName": "unknown",
+        "PackageName": "dev.ampkit.fixture.safe",
+        "min_sdk": 23,
+        "target_sdk": 28,
+        "versionCode": -1,
+        "versionName": "",
+        "classCount": 1,
+        "methodCount": 2,
+        "appsharkTakeTime": 1940
+    },
+    "ProcessMethodStatistics": {
+        "availableMethods": 2,
+        "availableClasses": 1,
+        "DirectCallGraph": 2,
+        "HeirCallGraph": 2,
+        "DirectReverseCallGraph": 16,
+        "HeirReverseCallGraph": 16
+    },
+    "totalRange": {
+        "startTime": "2026-07-23 13:09:38 785",
+        "takes": 1940
+    },
+    "fragments": {
+    },
+    "parseApk": {
+        "startTime": "2026-07-23 13:09:40 243",
+        "takes": 106
+    },
+    "preProcessor": {
+        "startTime": "2026-07-23 13:09:40 349",
+        "takes": 278
+    },
+    "ruleAnalyzerCount": {
+        "DeepLinkWebView": 2
+    },
+    "checkAndParseMethodSigInternalUse": 5,
+    "taintAnalyzerCount": 2,
+    "twoStagePointerAnalyzeCount": 1,
+    "ptrLocalCount": 76,
+    "ptrObjectFieldCount": 21,
+    "objectCount": 31,
+    "pointAnalyze": {
+        "<dev.ampkit.fixture.safe.MainActivity: void onCreate(android.os.Bundle)>- DeepLinkWebView": {
+            "startTime": "2026-07-23 13:09:40 658",
+            "takes": 17
+        }
+    },
+    "taintPathCalc": {
+        "<dev.ampkit.fixture.safe.MainActivity: void onCreate(android.os.Bundle)>": {
+            "startTime": "2026-07-23 13:09:40 683",
+            "takes": 41
+        }
+    },
+    "AnalyzeContextMap": {
+        "<dev.ampkit.fixture.safe.MainActivity: void onCreate(android.os.Bundle)>- DeepLinkWebView": {
+            "reachableMethods": 15,
+            "pointerToObjectSet": 51,
+            "pointerFlowGraph": 48,
+            "variableFlowGraph": 66,
+            "objects": 31,
+            "pointers": 95
+        }
+    },
+    "vulnerabilitiesCount": {
+        "total": 1,
+        "categoryMap": {
+            "DeepLinkWebView": 1
+        }
+    },
+    "maxMemoryUsage": 10098392,
+    "analyzers": [
+        {
+            "entry": "<dev.ampkit.fixture.safe.MainActivity: void onCreate(android.os.Bundle)>",
+            "rule": "DeepLinkWebView",
+            "sourceSize": 1,
+            "sinkSize": 1,
+            "depth": 8,
+            "sources": [
+                "<dev.ampkit.fixture.safe.MainActivity: void onCreate(android.os.Bundle)>->$r6_2"
+            ],
+            "sinks": [
+                "<dev.ampkit.fixture.safe.MainActivity: void onCreate(android.os.Bundle)>->$r5_2"
+            ]
+        },
+        {
+            "entry": "<dev.ampkit.fixture.safe.MainActivity: void onCreate(android.os.Bundle)>",
+            "rule": "DeepLinkWebView",
+            "sourceSize": 1,
+            "sinkSize": 1,
+            "depth": 8,
+            "sources": [
+                "<dev.ampkit.fixture.safe.MainActivity: void onCreate(android.os.Bundle)>->$r5_2"
+            ],
+            "sinks": [
+                "<dev.ampkit.fixture.safe.MainActivity: void onCreate(android.os.Bundle)>->$r5_2"
+            ]
+        }
+    ]
+}

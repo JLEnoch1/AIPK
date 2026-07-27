@@ -1,0 +1,47 @@
+{
+  "experiment_id": "FALSIFY-DL-WEBVIEW-001",
+  "run_id": "20260722T171450+0800",
+  "run_role": "user_initiated_replay",
+  "operator_independence": "unverified",
+  "judge_rule": {
+    "id": "JUDGE-DL-WEBVIEW-001",
+    "version": "1.0.0",
+    "sha256": "a12d6b4f761c6819237a7e71666063011e65e4fef21756a8e5cd4f63d20083c6"
+  },
+  "environment": {
+    "device_serial": "492b05e2",
+    "device_model": "MI 5",
+    "android_release": "8.0.0",
+    "api_level": 26,
+    "install": "passed_for_both_fixtures",
+    "activity_start": "complete_for_both_fixtures",
+    "host_collected_at": "2026-07-22T17:14:50+08:00",
+    "device_clock_observed": "Thu Jun 11 20:54:43 CST 2026",
+    "clock_note": "device clock is not trusted; correlation uses the unique marker and per-fixture log capture"
+  },
+  "marker": "AMPKIT_20260722T171450",
+  "fixtures": [
+    {
+      "id": "FIX-VULN-001",
+      "apk_sha256": "7c4d60600dfd1308cf15e3e4bdad5a4817ecce0eb81cb95bf1baf5c89086e99f",
+      "source_event_count": 1,
+      "sink_event_count": 1,
+      "guard_reject_event_count": 0,
+      "judge_outcome": "confirmed"
+    },
+    {
+      "id": "FIX-SAFE-001",
+      "apk_sha256": "49eb7f3b964d3b6e85d3368ffb4eadac3046c120ac1a2c1723e771945c6940c2",
+      "source_event_count": 1,
+      "sink_event_count": 0,
+      "guard_reject_event_count": 1,
+      "judge_outcome": "false_positive"
+    }
+  ],
+  "gate": {
+    "command_level_replay": "passed",
+    "same_rule_discrimination": "passed",
+    "independent_security_engineer_attestation": "missing",
+    "ready_for_product_candidate": false
+  }
+}

@@ -1,0 +1,429 @@
+package com.google.android.exoplayer2.source.hls;
+
+import android.net.Uri;
+import android.text.TextUtils;
+import androidx.annotation.Nullable;
+import com.google.android.exoplayer2.drm.DrmInitData;
+import com.google.android.exoplayer2.drm.h;
+import com.google.android.exoplayer2.metadata.Metadata;
+import com.google.android.exoplayer2.source.b0;
+import com.google.android.exoplayer2.source.hls.i;
+import com.google.android.exoplayer2.source.hls.playlist.HlsPlaylistTracker;
+import com.google.android.exoplayer2.source.hls.playlist.e;
+import com.google.android.exoplayer2.source.n;
+import com.google.android.exoplayer2.source.p;
+import com.google.android.exoplayer2.upstream.c;
+import com.google.android.exoplayer2.v0;
+import com.google.common.primitives.Ints;
+import com.xiaomi.mipush.sdk.Constants;
+import defpackage.eb2;
+import defpackage.mf;
+import defpackage.n10;
+import defpackage.nb3;
+import defpackage.p54;
+import defpackage.pd1;
+import defpackage.qd1;
+import defpackage.qx2;
+import defpackage.td3;
+import defpackage.u5;
+import defpackage.xx3;
+import defpackage.xy3;
+import defpackage.xz3;
+import defpackage.zy3;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+
+/* JADX INFO: loaded from: classes3.dex */
+public final class e implements n, HlsPlaylistTracker.b {
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    private final qd1 f9787a;
+
+    /* JADX INFO: renamed from: b, reason: collision with root package name */
+    private final HlsPlaylistTracker f9788b;
+
+    /* JADX INFO: renamed from: c, reason: collision with root package name */
+    private final pd1 f9789c;
+
+    @Nullable
+    private final xz3 d;
+    private final com.google.android.exoplayer2.drm.i e;
+    private final h.a f;
+    private final com.google.android.exoplayer2.upstream.c g;
+    private final p.a h;
+    private final u5 i;
+    private final n10 l;
+    private final boolean m;
+    private final int n;
+    private final boolean o;
+    private final qx2 p;
+
+    @Nullable
+    private n.a r;
+    private int s;
+    private zy3 t;
+    private int x;
+    private b0 y;
+    private final i.b q = new b();
+    private final IdentityHashMap<nb3, Integer> j = new IdentityHashMap<>();
+    private final xx3 k = new xx3();
+    private i[] u = new i[0];
+    private i[] v = new i[0];
+    private int[][] w = new int[0][];
+
+    private class b implements i.b {
+        private b() {
+        }
+
+        @Override // com.google.android.exoplayer2.source.b0.a
+        /* JADX INFO: renamed from: a, reason: merged with bridge method [inline-methods] */
+        public void f(i iVar) {
+            e.this.r.f(e.this);
+        }
+
+        @Override // com.google.android.exoplayer2.source.hls.i.b
+        public void i(Uri uri) {
+            e.this.f9788b.e(uri);
+        }
+
+        @Override // com.google.android.exoplayer2.source.hls.i.b
+        public void onPrepared() {
+            if (e.i(e.this) > 0) {
+                return;
+            }
+            int i = 0;
+            for (i iVar : e.this.u) {
+                i += iVar.t().f28813a;
+            }
+            xy3[] xy3VarArr = new xy3[i];
+            int i2 = 0;
+            for (i iVar2 : e.this.u) {
+                int i3 = iVar2.t().f28813a;
+                int i4 = 0;
+                while (i4 < i3) {
+                    xy3VarArr[i2] = iVar2.t().b(i4);
+                    i4++;
+                    i2++;
+                }
+            }
+            e.this.t = new zy3(xy3VarArr);
+            e.this.r.k(e.this);
+        }
+    }
+
+    public e(qd1 qd1Var, HlsPlaylistTracker hlsPlaylistTracker, pd1 pd1Var, @Nullable xz3 xz3Var, com.google.android.exoplayer2.drm.i iVar, h.a aVar, com.google.android.exoplayer2.upstream.c cVar, p.a aVar2, u5 u5Var, n10 n10Var, boolean z, int i, boolean z2, qx2 qx2Var) {
+        this.f9787a = qd1Var;
+        this.f9788b = hlsPlaylistTracker;
+        this.f9789c = pd1Var;
+        this.d = xz3Var;
+        this.e = iVar;
+        this.f = aVar;
+        this.g = cVar;
+        this.h = aVar2;
+        this.i = u5Var;
+        this.l = n10Var;
+        this.m = z;
+        this.n = i;
+        this.o = z2;
+        this.p = qx2Var;
+        this.y = n10Var.a(new b0[0]);
+    }
+
+    private static v0 A(v0 v0Var) {
+        String strL = p54.L(v0Var.i, 2);
+        return new v0.b().U(v0Var.f10199a).W(v0Var.f10200b).M(v0Var.k).g0(eb2.g(strL)).K(strL).Z(v0Var.j).I(v0Var.f).b0(v0Var.g).n0(v0Var.q).S(v0Var.r).R(v0Var.s).i0(v0Var.d).e0(v0Var.e).G();
+    }
+
+    static /* synthetic */ int i(e eVar) {
+        int i = eVar.s - 1;
+        eVar.s = i;
+        return i;
+    }
+
+    private void s(long j, List<e.a> list, List<i> list2, List<int[]> list3, Map<String, DrmInitData> map) {
+        ArrayList arrayList = new ArrayList(list.size());
+        ArrayList arrayList2 = new ArrayList(list.size());
+        ArrayList arrayList3 = new ArrayList(list.size());
+        HashSet hashSet = new HashSet();
+        for (int i = 0; i < list.size(); i++) {
+            String str = list.get(i).d;
+            if (hashSet.add(str)) {
+                arrayList.clear();
+                arrayList2.clear();
+                arrayList3.clear();
+                boolean z = true;
+                for (int i2 = 0; i2 < list.size(); i2++) {
+                    if (p54.c(str, list.get(i2).d)) {
+                        e.a aVar = list.get(i2);
+                        arrayList3.add(Integer.valueOf(i2));
+                        arrayList.add(aVar.f9826a);
+                        arrayList2.add(aVar.f9827b);
+                        z &= p54.K(aVar.f9827b.i, 1) == 1;
+                    }
+                }
+                String str2 = "audio:" + str;
+                i iVarX = x(str2, 1, (Uri[]) arrayList.toArray((Uri[]) p54.k(new Uri[0])), (v0[]) arrayList2.toArray(new v0[0]), null, Collections.emptyList(), map, j);
+                list3.add(Ints.n(arrayList3));
+                list2.add(iVarX);
+                if (this.m && z) {
+                    iVarX.d0(new xy3[]{new xy3(str2, (v0[]) arrayList2.toArray(new v0[0]))}, 0, new int[0]);
+                }
+            }
+        }
+    }
+
+    /* JADX WARN: Removed duplicated region for block: B:25:0x0064  */
+    /* JADX WARN: Removed duplicated region for block: B:46:0x00af  */
+    /*
+        Code decompiled incorrectly, please refer to instructions dump.
+        To view partially-correct add '--show-bad-code' argument
+    */
+    private void v(com.google.android.exoplayer2.source.hls.playlist.e r21, long r22, java.util.List<com.google.android.exoplayer2.source.hls.i> r24, java.util.List<int[]> r25, java.util.Map<java.lang.String, com.google.android.exoplayer2.drm.DrmInitData> r26) {
+        /*
+            Method dump skipped, instruction units count: 444
+            To view this dump add '--comments-level debug' option
+        */
+        throw new UnsupportedOperationException("Method not decompiled: com.google.android.exoplayer2.source.hls.e.v(com.google.android.exoplayer2.source.hls.playlist.e, long, java.util.List, java.util.List, java.util.Map):void");
+    }
+
+    private void w(long j) {
+        com.google.android.exoplayer2.source.hls.playlist.e eVar = (com.google.android.exoplayer2.source.hls.playlist.e) mf.e(this.f9788b.d());
+        Map<String, DrmInitData> mapZ = this.o ? z(eVar.m) : Collections.emptyMap();
+        boolean z = !eVar.e.isEmpty();
+        List<e.a> list = eVar.g;
+        List<e.a> list2 = eVar.h;
+        this.s = 0;
+        ArrayList arrayList = new ArrayList();
+        ArrayList arrayList2 = new ArrayList();
+        if (z) {
+            v(eVar, j, arrayList, arrayList2, mapZ);
+        }
+        s(j, list, arrayList, arrayList2, mapZ);
+        this.x = arrayList.size();
+        int i = 0;
+        while (i < list2.size()) {
+            e.a aVar = list2.get(i);
+            String str = "subtitle:" + i + Constants.COLON_SEPARATOR + aVar.d;
+            ArrayList arrayList3 = arrayList2;
+            int i2 = i;
+            i iVarX = x(str, 3, new Uri[]{aVar.f9826a}, new v0[]{aVar.f9827b}, null, Collections.emptyList(), mapZ, j);
+            arrayList3.add(new int[]{i2});
+            arrayList.add(iVarX);
+            iVarX.d0(new xy3[]{new xy3(str, aVar.f9827b)}, 0, new int[0]);
+            i = i2 + 1;
+            arrayList2 = arrayList3;
+        }
+        this.u = (i[]) arrayList.toArray(new i[0]);
+        this.w = (int[][]) arrayList2.toArray(new int[0][]);
+        this.s = this.u.length;
+        for (int i3 = 0; i3 < this.x; i3++) {
+            this.u[i3].m0(true);
+        }
+        for (i iVar : this.u) {
+            iVar.B();
+        }
+        this.v = this.u;
+    }
+
+    private i x(String str, int i, Uri[] uriArr, v0[] v0VarArr, @Nullable v0 v0Var, @Nullable List<v0> list, Map<String, DrmInitData> map, long j) {
+        return new i(str, i, this.q, new com.google.android.exoplayer2.source.hls.b(this.f9787a, this.f9788b, uriArr, v0VarArr, this.f9789c, this.d, this.k, list, this.p), map, this.i, j, v0Var, this.e, this.f, this.g, this.h, this.n);
+    }
+
+    private static v0 y(v0 v0Var, @Nullable v0 v0Var2, boolean z) {
+        String strL;
+        Metadata metadata;
+        int i;
+        String str;
+        String str2;
+        int i2;
+        int i3;
+        if (v0Var2 != null) {
+            strL = v0Var2.i;
+            metadata = v0Var2.j;
+            i2 = v0Var2.y;
+            i = v0Var2.d;
+            i3 = v0Var2.e;
+            str = v0Var2.f10201c;
+            str2 = v0Var2.f10200b;
+        } else {
+            strL = p54.L(v0Var.i, 1);
+            metadata = v0Var.j;
+            if (z) {
+                i2 = v0Var.y;
+                i = v0Var.d;
+                i3 = v0Var.e;
+                str = v0Var.f10201c;
+                str2 = v0Var.f10200b;
+            } else {
+                i = 0;
+                str = null;
+                str2 = null;
+                i2 = -1;
+                i3 = 0;
+            }
+        }
+        return new v0.b().U(v0Var.f10199a).W(str2).M(v0Var.k).g0(eb2.g(strL)).K(strL).Z(metadata).I(z ? v0Var.f : -1).b0(z ? v0Var.g : -1).J(i2).i0(i).e0(i3).X(str).G();
+    }
+
+    private static Map<String, DrmInitData> z(List<DrmInitData> list) {
+        ArrayList arrayList = new ArrayList(list);
+        HashMap map = new HashMap();
+        int i = 0;
+        while (i < arrayList.size()) {
+            DrmInitData drmInitDataF = list.get(i);
+            String str = drmInitDataF.f9383c;
+            i++;
+            int i2 = i;
+            while (i2 < arrayList.size()) {
+                DrmInitData drmInitData = (DrmInitData) arrayList.get(i2);
+                if (TextUtils.equals(drmInitData.f9383c, str)) {
+                    drmInitDataF = drmInitDataF.f(drmInitData);
+                    arrayList.remove(i2);
+                } else {
+                    i2++;
+                }
+            }
+            map.put(str, drmInitDataF);
+        }
+        return map;
+    }
+
+    public void B() {
+        this.f9788b.a(this);
+        for (i iVar : this.u) {
+            iVar.f0();
+        }
+        this.r = null;
+    }
+
+    @Override // com.google.android.exoplayer2.source.hls.playlist.HlsPlaylistTracker.b
+    public void a() {
+        for (i iVar : this.u) {
+            iVar.b0();
+        }
+        this.r.f(this);
+    }
+
+    @Override // com.google.android.exoplayer2.source.n, com.google.android.exoplayer2.source.b0
+    public boolean b() {
+        return this.y.b();
+    }
+
+    @Override // com.google.android.exoplayer2.source.n, com.google.android.exoplayer2.source.b0
+    public long c() {
+        return this.y.c();
+    }
+
+    @Override // com.google.android.exoplayer2.source.n
+    public long d(long j, td3 td3Var) {
+        for (i iVar : this.v) {
+            if (iVar.R()) {
+                return iVar.d(j, td3Var);
+            }
+        }
+        return j;
+    }
+
+    @Override // com.google.android.exoplayer2.source.n, com.google.android.exoplayer2.source.b0
+    public boolean e(long j) {
+        if (this.t != null) {
+            return this.y.e(j);
+        }
+        for (i iVar : this.u) {
+            iVar.B();
+        }
+        return false;
+    }
+
+    @Override // com.google.android.exoplayer2.source.hls.playlist.HlsPlaylistTracker.b
+    public boolean f(Uri uri, c.C0438c c0438c, boolean z) {
+        boolean zA0 = true;
+        for (i iVar : this.u) {
+            zA0 &= iVar.a0(uri, c0438c, z);
+        }
+        this.r.f(this);
+        return zA0;
+    }
+
+    @Override // com.google.android.exoplayer2.source.n, com.google.android.exoplayer2.source.b0
+    public long g() {
+        return this.y.g();
+    }
+
+    @Override // com.google.android.exoplayer2.source.n, com.google.android.exoplayer2.source.b0
+    public void h(long j) {
+        this.y.h(j);
+    }
+
+    /* JADX WARN: Removed duplicated region for block: B:56:0x00df  */
+    @Override // com.google.android.exoplayer2.source.n
+    /*
+        Code decompiled incorrectly, please refer to instructions dump.
+        To view partially-correct add '--show-bad-code' argument
+    */
+    public long j(defpackage.bs0[] r22, boolean[] r23, defpackage.nb3[] r24, boolean[] r25, long r26) {
+        /*
+            Method dump skipped, instruction units count: 276
+            To view this dump add '--comments-level debug' option
+        */
+        throw new UnsupportedOperationException("Method not decompiled: com.google.android.exoplayer2.source.hls.e.j(bs0[], boolean[], nb3[], boolean[], long):long");
+    }
+
+    @Override // com.google.android.exoplayer2.source.n
+    public long l(long j) {
+        i[] iVarArr = this.v;
+        if (iVarArr.length > 0) {
+            boolean zI0 = iVarArr[0].i0(j, false);
+            int i = 1;
+            while (true) {
+                i[] iVarArr2 = this.v;
+                if (i >= iVarArr2.length) {
+                    break;
+                }
+                iVarArr2[i].i0(j, zI0);
+                i++;
+            }
+            if (zI0) {
+                this.k.b();
+            }
+        }
+        return j;
+    }
+
+    @Override // com.google.android.exoplayer2.source.n
+    public long m() {
+        return -9223372036854775807L;
+    }
+
+    @Override // com.google.android.exoplayer2.source.n
+    public void n(n.a aVar, long j) {
+        this.r = aVar;
+        this.f9788b.f(this);
+        w(j);
+    }
+
+    @Override // com.google.android.exoplayer2.source.n
+    public void r() throws IOException {
+        for (i iVar : this.u) {
+            iVar.r();
+        }
+    }
+
+    @Override // com.google.android.exoplayer2.source.n
+    public zy3 t() {
+        return (zy3) mf.e(this.t);
+    }
+
+    @Override // com.google.android.exoplayer2.source.n
+    public void u(long j, boolean z) {
+        for (i iVar : this.v) {
+            iVar.u(j, z);
+        }
+    }
+}

@@ -1,0 +1,24 @@
+{
+  "engine_requested": "OSS",
+  "errors": [
+    {
+      "code": 5,
+      "level": "error",
+      "message": "Invalid YAML file /Users/zcy/Documents/AIPK/rules/semgrep/invalid.yml:\n\twhile parsing a flow node\n\texpected the node content, but found '<stream end>'\n\t  in \"<file>\", line 6, column 1",
+      "type": "SemgrepError"
+    },
+    {
+      "code": 7,
+      "level": "error",
+      "message": "invalid configuration file found (1 configs were invalid)",
+      "type": "SemgrepError"
+    }
+  ],
+  "paths": {
+    "scanned": []
+  },
+  "profiling_results": [],
+  "results": [],
+  "skipped_rules": [],
+  "version": "1.171.0"
+}

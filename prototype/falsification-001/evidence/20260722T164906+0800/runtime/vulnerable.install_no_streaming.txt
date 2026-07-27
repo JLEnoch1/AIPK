@@ -1,0 +1,3 @@
+prototype/falsification-001/apks/vulnerable.apk: 1 file pushed, 0 skipped. 6.3 MB/s (8619 bytes in 0.001s)
+Failure [INSTALL_FAILED_USER_RESTRICTED: Install canceled by user]
+Performing Push Install

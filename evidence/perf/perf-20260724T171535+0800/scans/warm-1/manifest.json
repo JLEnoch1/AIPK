@@ -1,0 +1,126 @@
+{
+  "command": [
+    "./ampkit",
+    "scan",
+    "/Users/zcy/Downloads/1__prod__ONLINE__testing_main_20260421__20260422174319.apk",
+    "--profile",
+    "static-m0",
+    "--output",
+    "/Users/zcy/Documents/AIPK/evidence/perf/perf-20260724T171535+0800/scans/warm-1",
+    "--always-deep"
+  ],
+  "exit_code": 0,
+  "files": [
+    {
+      "bytes": 7447,
+      "path": "candidates.jsonl",
+      "sha256": "933ae3f26bdf5d37e211834ee5a8f5046f820ea5953210651a470366800f6757"
+    },
+    {
+      "bytes": 25908,
+      "path": "coverage.json",
+      "sha256": "c4d60abb6d04cadd3df3058795de0891878d9357c3621c1efa1d57df7641ca82"
+    },
+    {
+      "bytes": 102326,
+      "path": "facts.jsonl",
+      "sha256": "41f1b2b57d80426e7a39b6b7ccd39e64b854fa5ac7978495b3d57bf6ee0c357e"
+    },
+    {
+      "bytes": 3,
+      "path": "findings.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 995,
+      "path": "report.md",
+      "sha256": "ab58195916a002964aa96f6d0be356936107b2debb50368b16a83e637a399838"
+    },
+    {
+      "bytes": 52505,
+      "path": "run.json",
+      "sha256": "a717ad2ae5a3a1e46e37bdb3901dd0db4c38a885b4632bf55c16fe0f43efde90"
+    },
+    {
+      "bytes": 312,
+      "path": "stage/appshark/completion.json",
+      "sha256": "3fc95fb7b4a500cae5b8b224e59370b0c5d158581a7224a484865141431c2796"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/appshark/main.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 97674,
+      "path": "stage/appshark/results.json",
+      "sha256": "d8d68f8be5b9e97ad29d0d764d5c588c6250af5a2fbc6d0ca3c1a14755b685c7"
+    },
+    {
+      "bytes": 3754,
+      "path": "stage/appshark/stderr.txt",
+      "sha256": "d856bc60ea6c29de8b1c52a030709b5465cb935d8f0f224425ab15524832b5e1"
+    },
+    {
+      "bytes": 68134,
+      "path": "stage/appshark/stdout.txt",
+      "sha256": "8ee335fd88e06b9b799230804d9c119d391f5c6f09af686d3e5fad8fb75143cc"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/jadx/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 2173,
+      "path": "stage/jadx/stdout.txt",
+      "sha256": "686f904956805605be364533be95bb46e462179f3c518d152309c8ea55456f27"
+    },
+    {
+      "bytes": 3,
+      "path": "stage/judge/guard-traces.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 174910,
+      "path": "stage/manifest/manifest_xmltree.txt",
+      "sha256": "1bd1706b797b98de681145561eb828ea1c6447c1e3b75f58548547ea6cbcb2a4"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/manifest/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4821029,
+      "path": "stage/semgrep/results.json",
+      "sha256": "27aa4a2d7c48dcea3480009f779feb1fb5ae683fe7709c25ac66d7b86303eb82"
+    },
+    {
+      "bytes": 778,
+      "path": "stage/semgrep/stderr.txt",
+      "sha256": "607cf8735aa0884df38e1611359d962ca0e6a39868faae04dd363f310a39cee2"
+    },
+    {
+      "bytes": 4570085,
+      "path": "stage/semgrep/stdout.txt",
+      "sha256": "09ac1098d36cde60f4fe428600e2e2d11b8ce0e8fd38ed10492c32d1db93375a"
+    }
+  ],
+  "host": {
+    "cpu_count": 8,
+    "machine": "arm64",
+    "platform": "macOS-14.7.6-arm64-arm-64bit",
+    "python": "3.12.13"
+  },
+  "input_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+  "observed_at": "2026-07-24T17:33:06+08:00",
+  "purpose": "SCN-STATIC-001 scan evidence bundle",
+  "run_id": "scan-20260724T173018+0800",
+  "schema_version": "evidence-manifest/v1",
+  "tool_lock": {
+    "ampkit": "0.1.0",
+    "appshark_commit": "60ab8911eabd6b93c0967dbcf634468d274402b0",
+    "scenario_pack": "static-m0@1.0.0"
+  }
+}

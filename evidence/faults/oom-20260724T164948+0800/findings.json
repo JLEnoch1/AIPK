@@ -1,0 +1,40 @@
+[
+  {
+    "artifact_sha256": "342215e533d58ee22d1a4e2e053ac07644992d522048749a5dea678e74b3069b",
+    "coverage_gaps": [
+      "AppShark exceeded 240s process timeout",
+      "results.json missing"
+    ],
+    "entry": {
+      "exported_browsable": true,
+      "package": "dev.ampkit.fixture.vulnerable"
+    },
+    "evidence_level": "static_incomplete",
+    "evidence_refs": [
+      "stage/appshark/completion.json"
+    ],
+    "finding_id": "fnd_aadeec1cd7d4e5df6f3b",
+    "guard": {
+      "status": "not_evaluated"
+    },
+    "remediation": "修复工具链或提高受控资源后重扫；当前结果不能解释为安全。",
+    "scenario_id": "android.deeplink-webview",
+    "schema_version": "finding/v1",
+    "sink": {
+      "column": 13,
+      "engine": "semgrep",
+      "line": 26,
+      "path": "dev/ampkit/fixture/vulnerable/MainActivity.java",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    "source": {
+      "column": 55,
+      "engine": "semgrep",
+      "line": 19,
+      "path": "dev/ampkit/fixture/vulnerable/MainActivity.java",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    "title": "DeepLink 到 WebView 路径分析未完成",
+    "verdict": "inconclusive"
+  }
+]

@@ -1,0 +1,131 @@
+{
+  "command": [
+    "./ampkit",
+    "scan",
+    "/Users/zcy/Documents/AIPK/prototype/falsification-001/apks/vulnerable.apk",
+    "--profile",
+    "static-m0",
+    "--output",
+    "/Users/zcy/Documents/AIPK/evidence/e2e/identity-20260724T172058+0800/run-b-no-show-bad-code",
+    "--always-deep"
+  ],
+  "exit_code": 0,
+  "files": [
+    {
+      "bytes": 400,
+      "path": "candidates.jsonl",
+      "sha256": "88c3259f62dbd4e5c357fa50d520c62349bcd75c23484307e533f681317b4870"
+    },
+    {
+      "bytes": 285,
+      "path": "coverage.json",
+      "sha256": "4cae36f2af1a0b30251cdf0f128b2416071d264f2ab1ec65df946e401902c577"
+    },
+    {
+      "bytes": 1251,
+      "path": "facts.jsonl",
+      "sha256": "0351cde2038f42e935af9a63ec2fae3ad474398ff52b886d094f035a0d34832d"
+    },
+    {
+      "bytes": 2029,
+      "path": "findings.json",
+      "sha256": "1e9d98d3cbb2c5fe0c464ec1707452e75142d879d68d4bb78fd9915596be97b3"
+    },
+    {
+      "bytes": 932,
+      "path": "report.md",
+      "sha256": "829f9aca7bd2043bd4dcfcd228290408a4920de67905053434218fca75b509f0"
+    },
+    {
+      "bytes": 3942,
+      "path": "run.json",
+      "sha256": "35377aa9c6aaaf0be4eb33f563d7b8cac4cdd1c4f1546bd37a74ede032a64b77"
+    },
+    {
+      "bytes": 330,
+      "path": "stage/appshark/completion.json",
+      "sha256": "65f1ca36f2c0a786e5c9b8b2bab825acd4c20c22cff83a6752dcbe595a74edb4"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/appshark/main.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4074,
+      "path": "stage/appshark/results.json",
+      "sha256": "cbf1b0c4588ae8c3b3b10c38114ab0d1a3f2b7abaa1d985532e619bed4ae916a"
+    },
+    {
+      "bytes": 2246,
+      "path": "stage/appshark/stderr.txt",
+      "sha256": "95a705b51205f21571a875c8767c81ffb665648c36322d2b73d41ba271010775"
+    },
+    {
+      "bytes": 1826,
+      "path": "stage/appshark/stdout.txt",
+      "sha256": "f7689263b47ccc6284252761870dd779002a9394e0cdd1691a4da2c6d21fa431"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/jadx/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 148,
+      "path": "stage/jadx/stdout.txt",
+      "sha256": "b55e50ad6030a1e6157e333a590a51f486d361d1bbf6bd442bce33fcf1924172"
+    },
+    {
+      "bytes": 744,
+      "path": "stage/judge/guard-traces.json",
+      "sha256": "0602c43aabb80a9c9d1e71daea3d4cb5d66e0ecbe2b238ce5dd0112408eda5cd"
+    },
+    {
+      "bytes": 1168,
+      "path": "stage/judge/source/180f7a7128fd187a0f22-MainActivity.java",
+      "sha256": "bc40202ec6736745fdf37f2c1d5cfb09869a40e804d2e6357e9e20603bcd54bc"
+    },
+    {
+      "bytes": 2249,
+      "path": "stage/manifest/manifest_xmltree.txt",
+      "sha256": "4da23b243f4e1bdd99a0e0d0122987191b97118c73ccb8dfe95e26c6ac09ab68"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/manifest/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4380,
+      "path": "stage/semgrep/results.json",
+      "sha256": "7895d7572ebdf9c98e256e3023c6331e2a28f2a83938cf838865128211810a7c"
+    },
+    {
+      "bytes": 593,
+      "path": "stage/semgrep/stderr.txt",
+      "sha256": "ef42198718f213ea0400817bf68b0e2f974c41134bfcb0590b3227ebdfc54485"
+    },
+    {
+      "bytes": 3184,
+      "path": "stage/semgrep/stdout.txt",
+      "sha256": "17a73098e4e081be22045168d941945906cb47b1f21d87e0ba336a91eb026e82"
+    }
+  ],
+  "host": {
+    "cpu_count": 8,
+    "machine": "arm64",
+    "platform": "macOS-14.7.6-arm64-arm-64bit",
+    "python": "3.12.13"
+  },
+  "input_sha256": "342215e533d58ee22d1a4e2e053ac07644992d522048749a5dea678e74b3069b",
+  "observed_at": "2026-07-24T17:21:11+08:00",
+  "purpose": "SCN-STATIC-001 scan evidence bundle",
+  "run_id": "scan-20260724T172105+0800",
+  "schema_version": "evidence-manifest/v1",
+  "tool_lock": {
+    "ampkit": "0.1.0",
+    "appshark_commit": "60ab8911eabd6b93c0967dbcf634468d274402b0",
+    "scenario_pack": "static-m0@1.0.0"
+  }
+}

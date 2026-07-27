@@ -1,0 +1,4 @@
+--------- beginning of main
+--------- beginning of system
+06-11 20:34:19.234 22069 22069 I AMPKIT_EVIDENCE: event=source fixture=FIX-VULN-001 marker=null url=about:blank#AMPKIT_20260722T165544 0800
+06-11 20:34:19.234 22069 22069 I AMPKIT_EVIDENCE: event=sink fixture=FIX-VULN-001 marker=null loadUrl=about:blank#AMPKIT_20260722T165544 0800

@@ -1,0 +1,635 @@
+{
+  "gaps": [
+    {
+      "errors": [
+        " (1%)\nINFO  - progress: 774 of 17355 (4%)\nINFO  - progress: 1779 of 17355 (10%)\nINFO  - progress: 2645 of 17355 (15%)\nINFO  - progress: 3548 of 17355 (20%)\nINFO  - progress: 4257 of 17355 (24%)\nINFO  - progress: 4645 of 17355 (26%)\nINFO  - progress: 4855 of 17355 (27%)\nINFO  - progress: 5496 of 17355 (31%)\nINFO  - progress: 6124 of 17355 (35%)\nINFO  - progress: 6706 of 17355 (38%)\nINFO  - progress: 7170 of 17355 (41%)\nINFO  - progress: 7575 of 17355 (43%)\nINFO  - progress: 8115 of 17355 (46%)\nINFO  - progress: 8610 of 17355 (49%)\nINFO  - progress: 8830 of 17355 (50%)\nINFO  - progress: 9200 of 17355 (53%)\nINFO  - progress: 9722 of 17355 (56%)\nINFO  - progress: 10120 of 17355 (58%)\nINFO  - progress: 10310 of 17355 (59%)\nINFO  - progress: 10456 of 17355 (60%)\nINFO  - progress: 10758 of 17355 (61%)\nINFO  - progress: 11020 of 17355 (63%)\nINFO  - progress: 11248 of 17355 (64%)\nINFO  - progress: 11371 of 17355 (65%)\nINFO  - progress: 11739 of 17355 (67%)\nINFO  - progress: 12126 of 17355 (69%)\nINFO  - progress: 12316 of 17355 (70%)\nINFO  - progress: 12786 of 17355 (73%)\nINFO  - progress: 13300 of 17355 (76%)\nINFO  - progress: 13398 of 17355 (77%)\nINFO  - progress: 13736 of 17355 (79%)\nINFO  - progress: 14082 of 17355 (81%)\nINFO  - progress: 14152 of 17355 (81%)\nINFO  - progress: 14354 of 17355 (82%)\nINFO  - progress: 14660 of 17355 (84%)\nINFO  - progress: 14795 of 17355 (85%)\nINFO  - progress: 15048 of 17355 (86%)\nINFO  - progress: 15291 of 17355 (88%)\nINFO  - progress: 15469 of 17355 (89%)\nINFO  - progress: 15699 of 17355 (90%)\nINFO  - progress: 15950 of 17355 (91%)\nINFO  - progress: 16118 of 17355 (92%)\nINFO  - progress: 16376 of 17355 (94%)\nINFO  - progress: 16513 of 17355 (95%)\nINFO  - progress: 16549 of 17355 (95%)\nINFO  - progress: 16639 of 17355 (95%)\nINFO  - progress: 16828 of 17355 (96%)\nINFO  - progress: 17023 of 17355 (98%)\nINFO  - progress: 17248 of 17355 (99%)\n                                                             \nERROR - finished with errors, count: 85\n"
+      ],
+      "stage": "jadx"
+    },
+    {
+      "errors": [
+        {
+          "code": 3,
+          "level": "warn",
+          "message": "Syntax error at line /private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/androidx/fragment/app/Fragment.java:267:\n `super()` was unexpected",
+          "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/androidx/fragment/app/Fragment.java",
+          "spans": [
+            {
+              "end": {
+                "col": 28,
+                "line": 267,
+                "offset": 7
+              },
+              "file": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/androidx/fragment/app/Fragment.java",
+              "start": {
+                "col": 21,
+                "line": 267,
+                "offset": 0
+              }
+            }
+          ],
+          "type": [
+            "PartialParsing",
+            [
+              {
+                "end": {
+                  "col": 28,
+                  "line": 267,
+                  "offset": 7
+                },
+                "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/androidx/fragment/app/Fragment.java",
+                "start": {
+                  "col": 21,
+                  "line": 267,
+                  "offset": 0
+                }
+              }
+            ]
+          ]
+        },
+        {
+          "code": 3,
+          "level": "warn",
+          "message": "Syntax error at line /private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/androidx/fragment/app/FragmentManager.java:585:\n `??` was unexpected",
+          "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/androidx/fragment/app/FragmentManager.java",
+          "spans": [
+            {
+              "end": {
+                "col": 11,
+                "line": 585,
+                "offset": 2
+              },
+              "file": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/androidx/fragment/app/FragmentManager.java",
+              "start": {
+                "col": 9,
+                "line": 585,
+                "offset": 0
+              }
+            }
+          ],
+          "type": [
+            "PartialParsing",
+            [
+              {
+                "end": {
+                  "col": 11,
+                  "line": 585,
+                  "offset": 2
+                },
+                "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/androidx/fragment/app/FragmentManager.java",
+                "start": {
+                  "col": 9,
+                  "line": 585,
+                  "offset": 0
+                }
+              }
+            ]
+          ]
+        },
+        {
+          "code": 3,
+          "level": "warn",
+          "message": "Syntax error at line /private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/cn/gov/zcy/gpcclient/ui/activity/SchemaActivity.java:124:\n `super` was unexpected",
+          "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/cn/gov/zcy/gpcclient/ui/activity/SchemaActivity.java",
+          "spans": [
+            {
+              "end": {
+                "col": 38,
+                "line": 124,
+                "offset": 5
+              },
+              "file": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/cn/gov/zcy/gpcclient/ui/activity/SchemaActivity.java",
+              "start": {
+                "col": 33,
+                "line": 124,
+                "offset": 0
+              }
+            },
+            {
+              "end": {
+                "col": 38,
+                "line": 141,
+                "offset": 5
+              },
+              "file": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/cn/gov/zcy/gpcclient/ui/activity/SchemaActivity.java",
+              "start": {
+                "col": 33,
+                "line": 141,
+                "offset": 0
+              }
+            },
+            {
+              "end": {
+                "col": 38,
+                "line": 158,
+                "offset": 5
+              },
+              "file": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/cn/gov/zcy/gpcclient/ui/activity/SchemaActivity.java",
+              "start": {
+                "col": 33,
+                "line": 158,
+                "offset": 0
+              }
+            }
+          ],
+          "type": [
+            "PartialParsing",
+            [
+              {
+                "end": {
+                  "col": 38,
+                  "line": 124,
+                  "offset": 5
+                },
+                "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/cn/gov/zcy/gpcclient/ui/activity/SchemaActivity.java",
+                "start": {
+                  "col": 33,
+                  "line": 124,
+                  "offset": 0
+                }
+              },
+              {
+                "end": {
+                  "col": 38,
+                  "line": 141,
+                  "offset": 5
+                },
+                "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/cn/gov/zcy/gpcclient/ui/activity/SchemaActivity.java",
+                "start": {
+                  "col": 33,
+                  "line": 141,
+                  "offset": 0
+                }
+              },
+              {
+                "end": {
+                  "col": 38,
+                  "line": 158,
+                  "offset": 5
+                },
+                "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/cn/gov/zcy/gpcclient/ui/activity/SchemaActivity.java",
+                "start": {
+                  "col": 33,
+                  "line": 158,
+                  "offset": 0
+                }
+              }
+            ]
+          ]
+        },
+        {
+          "code": 3,
+          "level": "warn",
+          "message": "Syntax error at line /private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/cn/gov/zcy/gpcclient/ui/activity/ZcyMainActivity.java:436:\n `super` was unexpected",
+          "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/cn/gov/zcy/gpcclient/ui/activity/ZcyMainActivity.java",
+          "spans": [
+            {
+              "end": {
+                "col": 22,
+                "line": 436,
+                "offset": 5
+              },
+              "file": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/cn/gov/zcy/gpcclient/ui/activity/ZcyMainActivity.java",
+              "start": {
+                "col": 17,
+                "line": 436,
+                "offset": 0
+              }
+            }
+          ],
+          "type": [
+            "PartialParsing",
+            [
+              {
+                "end": {
+                  "col": 22,
+                  "line": 436,
+                  "offset": 5
+                },
+                "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/cn/gov/zcy/gpcclient/ui/activity/ZcyMainActivity.java",
+                "start": {
+                  "col": 17,
+                  "line": 436,
+                  "offset": 0
+                }
+              }
+            ]
+          ]
+        },
+        {
+          "code": 3,
+          "level": "warn",
+          "message": "Syntax error at line /private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/baidu/location/h/g.java:327:\n `??` was unexpected",
+          "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/baidu/location/h/g.java",
+          "spans": [
+            {
+              "end": {
+                "col": 23,
+                "line": 327,
+                "offset": 2
+              },
+              "file": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/baidu/location/h/g.java",
+              "start": {
+                "col": 21,
+                "line": 327,
+                "offset": 0
+              }
+            },
+            {
+              "end": {
+                "col": 23,
+                "line": 1401,
+                "offset": 2
+              },
+              "file": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/baidu/location/h/g.java",
+              "start": {
+                "col": 21,
+                "line": 1401,
+                "offset": 0
+              }
+            },
+            {
+              "end": {
+                "col": 27,
+                "line": 1609,
+                "offset": 2
+              },
+              "file": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/baidu/location/h/g.java",
+              "start": {
+                "col": 25,
+                "line": 1609,
+                "offset": 0
+              }
+            },
+            {
+              "end": {
+                "col": 27,
+                "line": 1616,
+                "offset": 2
+              },
+              "file": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/baidu/location/h/g.java",
+              "start": {
+                "col": 25,
+                "line": 1616,
+                "offset": 0
+              }
+            }
+          ],
+          "type": [
+            "PartialParsing",
+            [
+              {
+                "end": {
+                  "col": 23,
+                  "line": 327,
+                  "offset": 2
+                },
+                "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/baidu/location/h/g.java",
+                "start": {
+                  "col": 21,
+                  "line": 327,
+                  "offset": 0
+                }
+              },
+              {
+                "end": {
+                  "col": 23,
+                  "line": 1401,
+                  "offset": 2
+                },
+                "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/baidu/location/h/g.java",
+                "start": {
+                  "col": 21,
+                  "line": 1401,
+                  "offset": 0
+                }
+              },
+              {
+                "end": {
+                  "col": 27,
+                  "line": 1609,
+                  "offset": 2
+                },
+                "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/baidu/location/h/g.java",
+                "start": {
+                  "col": 25,
+                  "line": 1609,
+                  "offset": 0
+                }
+              },
+              {
+                "end": {
+                  "col": 27,
+                  "line": 1616,
+                  "offset": 2
+                },
+                "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/baidu/location/h/g.java",
+                "start": {
+                  "col": 25,
+                  "line": 1616,
+                  "offset": 0
+                }
+              }
+            ]
+          ]
+        },
+        {
+          "code": 3,
+          "level": "warn",
+          "message": "Syntax error at line /private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/icinfo/fastjson/serializer/MiscCodec.java:135:\n `??` was unexpected",
+          "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/icinfo/fastjson/serializer/MiscCodec.java",
+          "spans": [
+            {
+              "end": {
+                "col": 19,
+                "line": 135,
+                "offset": 2
+              },
+              "file": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/icinfo/fastjson/serializer/MiscCodec.java",
+              "start": {
+                "col": 17,
+                "line": 135,
+                "offset": 0
+              }
+            }
+          ],
+          "type": [
+            "PartialParsing",
+            [
+              {
+                "end": {
+                  "col": 19,
+                  "line": 135,
+                  "offset": 2
+                },
+                "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/icinfo/fastjson/serializer/MiscCodec.java",
+                "start": {
+                  "col": 17,
+                  "line": 135,
+                  "offset": 0
+                }
+              }
+            ]
+          ]
+        },
+        {
+          "code": 3,
+          "level": "warn",
+          "message": "Syntax error at line /private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/netease/nimlib/d/a.java:47:\n `??` was unexpected",
+          "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/netease/nimlib/d/a.java",
+          "spans": [
+            {
+              "end": {
+                "col": 11,
+                "line": 47,
+                "offset": 2
+              },
+              "file": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/netease/nimlib/d/a.java",
+              "start": {
+                "col": 9,
+                "line": 47,
+                "offset": 0
+              }
+            }
+          ],
+          "type": [
+            "PartialParsing",
+            [
+              {
+                "end": {
+                  "col": 11,
+                  "line": 47,
+                  "offset": 2
+                },
+                "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/netease/nimlib/d/a.java",
+                "start": {
+                  "col": 9,
+                  "line": 47,
+                  "offset": 0
+                }
+              }
+            ]
+          ]
+        },
+        {
+          "code": 3,
+          "level": "warn",
+          "message": "Syntax error at line /private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/uc/crashsdk/e.java:3329:\n `??` was unexpected",
+          "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/uc/crashsdk/e.java",
+          "spans": [
+            {
+              "end": {
+                "col": 15,
+                "line": 3329,
+                "offset": 2
+              },
+              "file": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/uc/crashsdk/e.java",
+              "start": {
+                "col": 13,
+                "line": 3329,
+                "offset": 0
+              }
+            },
+            {
+              "end": {
+                "col": 11,
+                "line": 3437,
+                "offset": 2
+              },
+              "file": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/uc/crashsdk/e.java",
+              "start": {
+                "col": 9,
+                "line": 3437,
+                "offset": 0
+              }
+            },
+            {
+              "end": {
+                "col": 11,
+                "line": 3759,
+                "offset": 2
+              },
+              "file": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/uc/crashsdk/e.java",
+              "start": {
+                "col": 9,
+                "line": 3759,
+                "offset": 0
+              }
+            }
+          ],
+          "type": [
+            "PartialParsing",
+            [
+              {
+                "end": {
+                  "col": 15,
+                  "line": 3329,
+                  "offset": 2
+                },
+                "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/uc/crashsdk/e.java",
+                "start": {
+                  "col": 13,
+                  "line": 3329,
+                  "offset": 0
+                }
+              },
+              {
+                "end": {
+                  "col": 11,
+                  "line": 3437,
+                  "offset": 2
+                },
+                "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/uc/crashsdk/e.java",
+                "start": {
+                  "col": 9,
+                  "line": 3437,
+                  "offset": 0
+                }
+              },
+              {
+                "end": {
+                  "col": 11,
+                  "line": 3759,
+                  "offset": 2
+                },
+                "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/uc/crashsdk/e.java",
+                "start": {
+                  "col": 9,
+                  "line": 3759,
+                  "offset": 0
+                }
+              }
+            ]
+          ]
+        },
+        {
+          "code": 3,
+          "level": "warn",
+          "message": "Syntax error at line /private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/umeng/umcrash/UMCrash.java:651:\n `??` was unexpected",
+          "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/umeng/umcrash/UMCrash.java",
+          "spans": [
+            {
+              "end": {
+                "col": 11,
+                "line": 651,
+                "offset": 2
+              },
+              "file": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/umeng/umcrash/UMCrash.java",
+              "start": {
+                "col": 9,
+                "line": 651,
+                "offset": 0
+              }
+            }
+          ],
+          "type": [
+            "PartialParsing",
+            [
+              {
+                "end": {
+                  "col": 11,
+                  "line": 651,
+                  "offset": 2
+                },
+                "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/umeng/umcrash/UMCrash.java",
+                "start": {
+                  "col": 9,
+                  "line": 651,
+                  "offset": 0
+                }
+              }
+            ]
+          ]
+        },
+        {
+          "code": 3,
+          "level": "warn",
+          "message": "Syntax error at line /private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/yalantis/ucrop/util/FileUtils.java:98:\n `??` was unexpected",
+          "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/yalantis/ucrop/util/FileUtils.java",
+          "spans": [
+            {
+              "end": {
+                "col": 11,
+                "line": 98,
+                "offset": 2
+              },
+              "file": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/yalantis/ucrop/util/FileUtils.java",
+              "start": {
+                "col": 9,
+                "line": 98,
+                "offset": 0
+              }
+            }
+          ],
+          "type": [
+            "PartialParsing",
+            [
+              {
+                "end": {
+                  "col": 11,
+                  "line": 98,
+                  "offset": 2
+                },
+                "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/com/yalantis/ucrop/util/FileUtils.java",
+                "start": {
+                  "col": 9,
+                  "line": 98,
+                  "offset": 0
+                }
+              }
+            ]
+          ]
+        },
+        {
+          "code": 3,
+          "level": "warn",
+          "message": "Syntax error at line /private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/defpackage/cv2.java:295:\n `??` was unexpected",
+          "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/defpackage/cv2.java",
+          "spans": [
+            {
+              "end": {
+                "col": 11,
+                "line": 295,
+                "offset": 2
+              },
+              "file": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/defpackage/cv2.java",
+              "start": {
+                "col": 9,
+                "line": 295,
+                "offset": 0
+              }
+            }
+          ],
+          "type": [
+            "PartialParsing",
+            [
+              {
+                "end": {
+                  "col": 11,
+                  "line": 295,
+                  "offset": 2
+                },
+                "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-cold-2-jtss3foy/jadx/b015a54963e94509d1d2/sources/defpackage/cv2.java",
+                "start": {
+                  "col": 9,
+                  "line": 295,
+                  "offset": 0
+                }
+              }
+            ]
+          ]
+        }
+      ],
+      "stage": "semgrep"
+    }
+  ],
+  "scenario_id": "android.deeplink-webview",
+  "schema_version": "coverage/v1",
+  "scope": "DeepLink query parameter to WebView.loadUrl only",
+  "stages": {
+    "appshark": "complete",
+    "jadx": "degraded",
+    "manifest": "complete",
+    "semgrep": "degraded"
+  }
+}

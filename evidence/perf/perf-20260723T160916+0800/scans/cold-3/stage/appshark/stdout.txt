@@ -1,0 +1,889 @@
+this message should only appear in test case
+[0m2026-07-23 16:16:24:645:welcome to appshark 0.1.2
+[0m2026-07-23 16:16:24:658:started...
+[0m2026-07-23 16:16:24:687:loadNecessaryClasses
+[0m2026-07-23 16:16:29:125:loadNecessaryClasses Done classes=57326
+[0m2026-07-23 16:16:29:125:soot init done
+[0m2026-07-23 16:16:29:127:[/private/tmp/aipk-appshark/config/tools/ApkName.sh, /Users/zcy/Downloads/1__prod__ONLINE__testing_main_20260421__20260422174319.apk]
+2131886127
+[0m2026-07-23 16:16:29:245:apk parse done
+[0m2026-07-23 16:16:29:246:Load config file /Users/zcy/Documents/AIPK/rules/appshark/DeepLinkWebView.json
+[0m2026-07-23 16:16:29:266:rules loaded
+[0m2026-07-23 16:16:29:273:Load config file /private/tmp/aipk-appshark/config/EngineConfig.json5
+[0m2026-07-23 16:16:29:304:processed 100 classes
+[0m2026-07-23 16:16:29:305:processed 200 classes
+[0m2026-07-23 16:16:29:306:processed 300 classes
+[0m2026-07-23 16:16:29:307:processed 400 classes
+[0m2026-07-23 16:16:29:308:processed 500 classes
+[0m2026-07-23 16:16:29:309:processed 600 classes
+[0m2026-07-23 16:16:29:310:processed 700 classes
+[0m2026-07-23 16:16:29:311:processed 800 classes
+[0m2026-07-23 16:16:29:312:processed 900 classes
+[0m2026-07-23 16:16:29:313:processed 1000 classes
+[0m2026-07-23 16:16:29:314:processed 1100 classes
+[0m2026-07-23 16:16:29:315:processed 1200 classes
+[0m2026-07-23 16:16:29:315:processed 1300 classes
+[0m2026-07-23 16:16:29:317:processed 1400 classes
+[0m2026-07-23 16:16:29:317:processed 1500 classes
+[0m2026-07-23 16:16:29:318:processed 1600 classes
+[0m2026-07-23 16:16:29:319:processed 1700 classes
+[0m2026-07-23 16:16:29:320:processed 1800 classes
+[0m2026-07-23 16:16:29:321:processed 1900 classes
+[0m2026-07-23 16:16:29:322:processed 2000 classes
+[0m2026-07-23 16:16:29:323:processed 2100 classes
+[0m2026-07-23 16:16:29:324:processed 2200 classes
+[0m2026-07-23 16:16:29:325:processed 2300 classes
+[0m2026-07-23 16:16:29:325:processed 2400 classes
+[0m2026-07-23 16:16:29:326:processed 2500 classes
+[0m2026-07-23 16:16:29:328:processed 2600 classes
+[0m2026-07-23 16:16:29:328:processed 2700 classes
+[0m2026-07-23 16:16:29:329:processed 2800 classes
+[0m2026-07-23 16:16:29:329:processed 2900 classes
+[0m2026-07-23 16:16:29:330:processed 3000 classes
+[0m2026-07-23 16:16:29:331:processed 3100 classes
+[0m2026-07-23 16:16:29:332:processed 3200 classes
+[0m2026-07-23 16:16:29:333:processed 3300 classes
+[0m2026-07-23 16:16:29:333:processed 3400 classes
+[0m2026-07-23 16:16:29:334:processed 3500 classes
+[0m2026-07-23 16:16:29:335:processed 3600 classes
+[0m2026-07-23 16:16:29:335:processed 3700 classes
+[0m2026-07-23 16:16:29:336:processed 3800 classes
+[0m2026-07-23 16:16:29:337:processed 3900 classes
+[0m2026-07-23 16:16:29:337:processed 4000 classes
+[0m2026-07-23 16:16:29:338:processed 4100 classes
+[0m2026-07-23 16:16:29:338:processed 4200 classes
+[0m2026-07-23 16:16:29:339:processed 4300 classes
+[0m2026-07-23 16:16:29:339:processed 4400 classes
+[0m2026-07-23 16:16:29:340:processed 4500 classes
+[0m2026-07-23 16:16:29:340:processed 4600 classes
+[0m2026-07-23 16:16:29:341:processed 4700 classes
+[0m2026-07-23 16:16:29:341:processed 4800 classes
+[0m2026-07-23 16:16:29:342:processed 4900 classes
+[0m2026-07-23 16:16:29:342:processed 5000 classes
+[0m2026-07-23 16:16:29:343:processed 5100 classes
+[0m2026-07-23 16:16:29:343:processed 5200 classes
+[0m2026-07-23 16:16:29:344:processed 5300 classes
+[0m2026-07-23 16:16:29:344:processed 5400 classes
+[0m2026-07-23 16:16:29:345:processed 5500 classes
+[0m2026-07-23 16:16:29:345:processed 5600 classes
+[0m2026-07-23 16:16:29:346:processed 5700 classes
+[0m2026-07-23 16:16:29:346:processed 5800 classes
+[0m2026-07-23 16:16:29:346:processed 5900 classes
+[0m2026-07-23 16:16:29:347:processed 6000 classes
+[0m2026-07-23 16:16:29:347:processed 6100 classes
+[0m2026-07-23 16:16:29:348:processed 6200 classes
+[0m2026-07-23 16:16:29:348:processed 6300 classes
+[0m2026-07-23 16:16:29:348:processed 6400 classes
+[0m2026-07-23 16:16:29:349:processed 6500 classes
+[0m2026-07-23 16:16:29:350:processed 6600 classes
+[0m2026-07-23 16:16:29:350:processed 6700 classes
+[0m2026-07-23 16:16:29:351:processed 6800 classes
+[0m2026-07-23 16:16:29:352:processed 6900 classes
+[0m2026-07-23 16:16:29:352:processed 7000 classes
+[0m2026-07-23 16:16:29:353:processed 7100 classes
+[0m2026-07-23 16:16:29:353:processed 7200 classes
+[0m2026-07-23 16:16:29:354:processed 7300 classes
+[0m2026-07-23 16:16:29:354:processed 7400 classes
+[0m2026-07-23 16:16:29:354:processed 7500 classes
+[0m2026-07-23 16:16:29:355:processed 7600 classes
+[0m2026-07-23 16:16:29:355:processed 7700 classes
+[0m2026-07-23 16:16:29:356:processed 7800 classes
+[0m2026-07-23 16:16:29:356:processed 7900 classes
+[0m2026-07-23 16:16:29:356:processed 8000 classes
+[0m2026-07-23 16:16:29:357:processed 8100 classes
+[0m2026-07-23 16:16:29:357:processed 8200 classes
+[0m2026-07-23 16:16:29:358:processed 8300 classes
+[0m2026-07-23 16:16:29:358:processed 8400 classes
+[0m2026-07-23 16:16:29:358:processed 8500 classes
+[0m2026-07-23 16:16:29:359:processed 8600 classes
+[0m2026-07-23 16:16:29:359:processed 8700 classes
+[0m2026-07-23 16:16:29:359:processed 8800 classes
+[0m2026-07-23 16:16:29:360:processed 8900 classes
+[0m2026-07-23 16:16:29:360:processed 9000 classes
+[0m2026-07-23 16:16:29:360:processed 9100 classes
+[0m2026-07-23 16:16:29:361:processed 9200 classes
+[0m2026-07-23 16:16:29:361:processed 9300 classes
+[0m2026-07-23 16:16:29:361:processed 9400 classes
+[0m2026-07-23 16:16:29:362:processed 9500 classes
+[0m2026-07-23 16:16:29:362:processed 9600 classes
+[0m2026-07-23 16:16:29:362:processed 9700 classes
+[0m2026-07-23 16:16:29:363:processed 9800 classes
+[0m2026-07-23 16:16:29:363:processed 9900 classes
+[0m2026-07-23 16:16:29:363:processed 10000 classes
+[0m2026-07-23 16:16:29:364:processed 10100 classes
+[0m2026-07-23 16:16:29:364:processed 10200 classes
+[0m2026-07-23 16:16:29:364:processed 10300 classes
+[0m2026-07-23 16:16:29:365:processed 10400 classes
+[0m2026-07-23 16:16:29:365:processed 10500 classes
+[0m2026-07-23 16:16:29:366:processed 10600 classes
+[0m2026-07-23 16:16:29:366:processed 10700 classes
+[0m2026-07-23 16:16:29:367:processed 10800 classes
+[0m2026-07-23 16:16:29:367:processed 10900 classes
+[0m2026-07-23 16:16:29:367:processed 11000 classes
+[0m2026-07-23 16:16:29:368:processed 11100 classes
+[0m2026-07-23 16:16:29:368:processed 11200 classes
+[0m2026-07-23 16:16:29:368:processed 11300 classes
+[0m2026-07-23 16:16:29:369:processed 11400 classes
+[0m2026-07-23 16:16:29:369:processed 11500 classes
+[0m2026-07-23 16:16:29:369:processed 11600 classes
+[0m2026-07-23 16:16:29:370:processed 11700 classes
+[0m2026-07-23 16:16:29:370:processed 11800 classes
+[0m2026-07-23 16:16:29:371:processed 11900 classes
+[0m2026-07-23 16:16:29:371:processed 12000 classes
+[0m2026-07-23 16:16:29:371:processed 12100 classes
+[0m2026-07-23 16:16:29:372:processed 12200 classes
+[0m2026-07-23 16:16:29:372:processed 12300 classes
+[0m2026-07-23 16:16:29:372:processed 12400 classes
+[0m2026-07-23 16:16:29:373:processed 12500 classes
+[0m2026-07-23 16:16:29:373:processed 12600 classes
+[0m2026-07-23 16:16:29:373:processed 12700 classes
+[0m2026-07-23 16:16:29:374:processed 12800 classes
+[0m2026-07-23 16:16:29:374:processed 12900 classes
+[0m2026-07-23 16:16:29:375:processed 13000 classes
+[0m2026-07-23 16:16:29:375:processed 13100 classes
+[0m2026-07-23 16:16:29:375:processed 13200 classes
+[0m2026-07-23 16:16:29:376:processed 13300 classes
+[0m2026-07-23 16:16:29:376:processed 13400 classes
+[0m2026-07-23 16:16:29:376:processed 13500 classes
+[0m2026-07-23 16:16:29:377:processed 13600 classes
+[0m2026-07-23 16:16:29:377:processed 13700 classes
+[0m2026-07-23 16:16:29:377:processed 13800 classes
+[0m2026-07-23 16:16:29:378:processed 13900 classes
+[0m2026-07-23 16:16:29:378:processed 14000 classes
+[0m2026-07-23 16:16:29:378:processed 14100 classes
+[0m2026-07-23 16:16:29:379:processed 14200 classes
+[0m2026-07-23 16:16:29:379:processed 14300 classes
+[0m2026-07-23 16:16:29:379:processed 14400 classes
+[0m2026-07-23 16:16:29:380:processed 14500 classes
+[0m2026-07-23 16:16:29:380:processed 14600 classes
+[0m2026-07-23 16:16:29:380:processed 14700 classes
+[0m2026-07-23 16:16:29:381:processed 14800 classes
+[0m2026-07-23 16:16:29:381:processed 14900 classes
+[0m2026-07-23 16:16:29:382:processed 15000 classes
+[0m2026-07-23 16:16:29:382:processed 15100 classes
+[0m2026-07-23 16:16:29:383:processed 15200 classes
+[0m2026-07-23 16:16:29:383:processed 15300 classes
+[0m2026-07-23 16:16:29:383:processed 15400 classes
+[0m2026-07-23 16:16:29:384:processed 15500 classes
+[0m2026-07-23 16:16:29:384:processed 15600 classes
+[0m2026-07-23 16:16:29:384:processed 15700 classes
+[0m2026-07-23 16:16:29:385:processed 15800 classes
+[0m2026-07-23 16:16:29:385:processed 15900 classes
+[0m2026-07-23 16:16:29:385:processed 16000 classes
+[0m2026-07-23 16:16:29:386:processed 16100 classes
+[0m2026-07-23 16:16:29:386:processed 16200 classes
+[0m2026-07-23 16:16:29:386:processed 16300 classes
+[0m2026-07-23 16:16:29:387:processed 16400 classes
+[0m2026-07-23 16:16:29:387:processed 16500 classes
+[0m2026-07-23 16:16:29:387:processed 16600 classes
+[0m2026-07-23 16:16:29:388:processed 16700 classes
+[0m2026-07-23 16:16:29:388:processed 16800 classes
+[0m2026-07-23 16:16:29:388:processed 16900 classes
+[0m2026-07-23 16:16:29:389:processed 17000 classes
+[0m2026-07-23 16:16:29:389:processed 17100 classes
+[0m2026-07-23 16:16:29:389:processed 17200 classes
+[0m2026-07-23 16:16:29:390:processed 17300 classes
+[0m2026-07-23 16:16:29:390:processed 17400 classes
+[0m2026-07-23 16:16:29:390:processed 17500 classes
+[0m2026-07-23 16:16:29:391:processed 17600 classes
+[0m2026-07-23 16:16:29:391:processed 17700 classes
+[0m2026-07-23 16:16:29:391:processed 17800 classes
+[0m2026-07-23 16:16:29:392:processed 17900 classes
+[0m2026-07-23 16:16:29:392:processed 18000 classes
+[0m2026-07-23 16:16:29:393:processed 18100 classes
+[0m2026-07-23 16:16:29:393:processed 18200 classes
+[0m2026-07-23 16:16:29:393:processed 18300 classes
+[0m2026-07-23 16:16:29:394:processed 18400 classes
+[0m2026-07-23 16:16:29:394:processed 18500 classes
+[0m2026-07-23 16:16:29:394:processed 18600 classes
+[0m2026-07-23 16:16:29:395:processed 18700 classes
+[0m2026-07-23 16:16:29:395:processed 18800 classes
+[0m2026-07-23 16:16:29:395:processed 18900 classes
+[0m2026-07-23 16:16:29:396:processed 19000 classes
+[0m2026-07-23 16:16:29:396:processed 19100 classes
+[0m2026-07-23 16:16:29:396:processed 19200 classes
+[0m2026-07-23 16:16:29:397:processed 19300 classes
+[0m2026-07-23 16:16:29:397:processed 19400 classes
+[0m2026-07-23 16:16:29:398:processed 19500 classes
+[0m2026-07-23 16:16:29:398:processed 19600 classes
+[0m2026-07-23 16:16:29:398:processed 19700 classes
+[0m2026-07-23 16:16:29:398:processed 19800 classes
+[0m2026-07-23 16:16:29:399:processed 19900 classes
+[0m2026-07-23 16:16:29:400:processed 20000 classes
+[0m2026-07-23 16:16:29:400:processed 20100 classes
+[0m2026-07-23 16:16:29:400:processed 20200 classes
+[0m2026-07-23 16:16:29:401:processed 20300 classes
+[0m2026-07-23 16:16:29:401:processed 20400 classes
+[0m2026-07-23 16:16:29:401:processed 20500 classes
+[0m2026-07-23 16:16:29:402:processed 20600 classes
+[0m2026-07-23 16:16:29:402:processed 20700 classes
+[0m2026-07-23 16:16:29:402:processed 20800 classes
+[0m2026-07-23 16:16:29:403:processed 20900 classes
+[0m2026-07-23 16:16:29:403:processed 21000 classes
+[0m2026-07-23 16:16:29:403:processed 21100 classes
+[0m2026-07-23 16:16:29:404:processed 21200 classes
+[0m2026-07-23 16:16:29:404:processed 21300 classes
+[0m2026-07-23 16:16:29:404:processed 21400 classes
+[0m2026-07-23 16:16:29:405:processed 21500 classes
+[0m2026-07-23 16:16:29:405:processed 21600 classes
+[0m2026-07-23 16:16:29:405:processed 21700 classes
+[0m2026-07-23 16:16:29:406:processed 21800 classes
+[0m2026-07-23 16:16:29:406:processed 21900 classes
+[0m2026-07-23 16:16:29:406:processed 22000 classes
+[0m2026-07-23 16:16:29:407:processed 22100 classes
+[0m2026-07-23 16:16:29:407:processed 22200 classes
+[0m2026-07-23 16:16:29:407:processed 22300 classes
+[0m2026-07-23 16:16:29:408:processed 22400 classes
+[0m2026-07-23 16:16:29:408:processed 22500 classes
+[0m2026-07-23 16:16:29:408:processed 22600 classes
+[0m2026-07-23 16:16:29:409:processed 22700 classes
+[0m2026-07-23 16:16:29:409:processed 22800 classes
+[0m2026-07-23 16:16:29:409:processed 22900 classes
+[0m2026-07-23 16:16:29:410:processed 23000 classes
+[0m2026-07-23 16:16:29:410:processed 23100 classes
+[0m2026-07-23 16:16:29:410:processed 23200 classes
+[0m2026-07-23 16:16:29:411:processed 23300 classes
+[0m2026-07-23 16:16:29:411:processed 23400 classes
+[0m2026-07-23 16:16:29:411:processed 23500 classes
+[0m2026-07-23 16:16:29:412:processed 23600 classes
+[0m2026-07-23 16:16:29:412:processed 23700 classes
+[0m2026-07-23 16:16:29:412:processed 23800 classes
+[0m2026-07-23 16:16:29:413:processed 23900 classes
+[0m2026-07-23 16:16:29:413:processed 24000 classes
+[0m2026-07-23 16:16:29:413:processed 24100 classes
+[0m2026-07-23 16:16:29:414:processed 24200 classes
+[0m2026-07-23 16:16:29:414:processed 24300 classes
+[0m2026-07-23 16:16:29:414:processed 24400 classes
+[0m2026-07-23 16:16:29:415:processed 24500 classes
+[0m2026-07-23 16:16:29:415:processed 24600 classes
+[0m2026-07-23 16:16:29:416:processed 24700 classes
+[0m2026-07-23 16:16:29:416:processed 24800 classes
+[0m2026-07-23 16:16:29:417:processed 24900 classes
+[0m2026-07-23 16:16:29:417:processed 25000 classes
+[0m2026-07-23 16:16:29:417:processed 25100 classes
+[0m2026-07-23 16:16:29:418:processed 25200 classes
+[0m2026-07-23 16:16:29:418:processed 25300 classes
+[0m2026-07-23 16:16:29:418:processed 25400 classes
+[0m2026-07-23 16:16:29:419:processed 25500 classes
+[0m2026-07-23 16:16:29:419:processed 25600 classes
+[0m2026-07-23 16:16:29:420:processed 25700 classes
+[0m2026-07-23 16:16:29:420:processed 25800 classes
+[0m2026-07-23 16:16:29:420:processed 25900 classes
+[0m2026-07-23 16:16:29:421:processed 26000 classes
+[0m2026-07-23 16:16:29:421:processed 26100 classes
+[0m2026-07-23 16:16:29:421:processed 26200 classes
+[0m2026-07-23 16:16:29:422:processed 26300 classes
+[0m2026-07-23 16:16:29:422:processed 26400 classes
+[0m2026-07-23 16:16:29:422:processed 26500 classes
+[0m2026-07-23 16:16:29:423:processed 26600 classes
+[0m2026-07-23 16:16:29:423:processed 26700 classes
+[0m2026-07-23 16:16:29:423:processed 26800 classes
+[0m2026-07-23 16:16:29:424:processed 26900 classes
+[0m2026-07-23 16:16:29:424:processed 27000 classes
+[0m2026-07-23 16:16:29:424:processed 27100 classes
+[0m2026-07-23 16:16:29:425:processed 27200 classes
+[0m2026-07-23 16:16:29:425:processed 27300 classes
+[0m2026-07-23 16:16:29:425:processed 27400 classes
+[0m2026-07-23 16:16:29:426:processed 27500 classes
+[0m2026-07-23 16:16:29:426:processed 27600 classes
+[0m2026-07-23 16:16:29:426:processed 27700 classes
+[0m2026-07-23 16:16:29:427:processed 27800 classes
+[0m2026-07-23 16:16:29:427:processed 27900 classes
+[0m2026-07-23 16:16:29:427:processed 28000 classes
+[0m2026-07-23 16:16:29:428:processed 28100 classes
+[0m2026-07-23 16:16:29:428:processed 28200 classes
+[0m2026-07-23 16:16:29:428:processed 28300 classes
+[0m2026-07-23 16:16:29:429:processed 28400 classes
+[0m2026-07-23 16:16:29:429:processed 28500 classes
+[0m2026-07-23 16:16:29:429:processed 28600 classes
+[0m2026-07-23 16:16:29:430:processed 28700 classes
+[0m2026-07-23 16:16:29:430:processed 28800 classes
+[0m2026-07-23 16:16:29:430:processed 28900 classes
+[0m2026-07-23 16:16:29:431:processed 29000 classes
+[0m2026-07-23 16:16:29:431:processed 29100 classes
+[0m2026-07-23 16:16:29:431:processed 29200 classes
+[0m2026-07-23 16:16:29:432:processed 29300 classes
+[0m2026-07-23 16:16:29:432:processed 29400 classes
+[0m2026-07-23 16:16:29:433:processed 29500 classes
+[0m2026-07-23 16:16:29:433:processed 29600 classes
+[0m2026-07-23 16:16:29:433:processed 29700 classes
+[0m2026-07-23 16:16:29:434:processed 29800 classes
+[0m2026-07-23 16:16:29:434:processed 29900 classes
+[0m2026-07-23 16:16:29:435:processed 30000 classes
+[0m2026-07-23 16:16:29:435:processed 30100 classes
+[0m2026-07-23 16:16:29:435:processed 30200 classes
+[0m2026-07-23 16:16:29:436:processed 30300 classes
+[0m2026-07-23 16:16:29:436:processed 30400 classes
+[0m2026-07-23 16:16:29:436:processed 30500 classes
+[0m2026-07-23 16:16:29:437:processed 30600 classes
+[0m2026-07-23 16:16:29:437:processed 30700 classes
+[0m2026-07-23 16:16:29:437:processed 30800 classes
+[0m2026-07-23 16:16:29:438:processed 30900 classes
+[0m2026-07-23 16:16:29:438:processed 31000 classes
+[0m2026-07-23 16:16:29:438:processed 31100 classes
+[0m2026-07-23 16:16:29:439:processed 31200 classes
+[0m2026-07-23 16:16:29:439:processed 31300 classes
+[0m2026-07-23 16:16:29:439:processed 31400 classes
+[0m2026-07-23 16:16:29:440:processed 31500 classes
+[0m2026-07-23 16:16:29:440:processed 31600 classes
+[0m2026-07-23 16:16:29:440:processed 31700 classes
+[0m2026-07-23 16:16:29:441:processed 31800 classes
+[0m2026-07-23 16:16:29:441:processed 31900 classes
+[0m2026-07-23 16:16:29:441:processed 32000 classes
+[0m2026-07-23 16:16:29:442:processed 32100 classes
+[0m2026-07-23 16:16:29:442:processed 32200 classes
+[0m2026-07-23 16:16:29:442:processed 32300 classes
+[0m2026-07-23 16:16:29:443:processed 32400 classes
+[0m2026-07-23 16:16:29:443:processed 32500 classes
+[0m2026-07-23 16:16:29:443:processed 32600 classes
+[0m2026-07-23 16:16:29:444:processed 32700 classes
+[0m2026-07-23 16:16:29:444:processed 32800 classes
+[0m2026-07-23 16:16:29:444:processed 32900 classes
+[0m2026-07-23 16:16:29:444:processed 33000 classes
+[0m2026-07-23 16:16:29:445:processed 33100 classes
+[0m2026-07-23 16:16:29:445:processed 33200 classes
+[0m2026-07-23 16:16:29:446:processed 33300 classes
+[0m2026-07-23 16:16:29:446:processed 33400 classes
+[0m2026-07-23 16:16:29:446:processed 33500 classes
+[0m2026-07-23 16:16:29:447:processed 33600 classes
+[0m2026-07-23 16:16:29:447:processed 33700 classes
+[0m2026-07-23 16:16:29:447:processed 33800 classes
+[0m2026-07-23 16:16:29:448:processed 33900 classes
+[0m2026-07-23 16:16:29:448:processed 34000 classes
+[0m2026-07-23 16:16:29:448:processed 34100 classes
+[0m2026-07-23 16:16:29:449:processed 34200 classes
+[0m2026-07-23 16:16:29:449:processed 34300 classes
+[0m2026-07-23 16:16:29:450:processed 34400 classes
+[0m2026-07-23 16:16:29:450:processed 34500 classes
+[0m2026-07-23 16:16:29:450:processed 34600 classes
+[0m2026-07-23 16:16:29:451:processed 34700 classes
+[0m2026-07-23 16:16:29:451:processed 34800 classes
+[0m2026-07-23 16:16:29:451:processed 34900 classes
+[0m2026-07-23 16:16:29:452:processed 35000 classes
+[0m2026-07-23 16:16:29:452:processed 35100 classes
+[0m2026-07-23 16:16:29:452:processed 35200 classes
+[0m2026-07-23 16:16:29:452:processed 35300 classes
+[0m2026-07-23 16:16:29:453:processed 35400 classes
+[0m2026-07-23 16:16:29:453:processed 35500 classes
+[0m2026-07-23 16:16:29:453:processed 35600 classes
+[0m2026-07-23 16:16:29:454:processed 35700 classes
+[0m2026-07-23 16:16:29:454:processed 35800 classes
+[0m2026-07-23 16:16:29:454:processed 35900 classes
+[0m2026-07-23 16:16:29:455:processed 36000 classes
+[0m2026-07-23 16:16:29:455:processed 36100 classes
+[0m2026-07-23 16:16:29:455:processed 36200 classes
+[0m2026-07-23 16:16:29:455:processed 36300 classes
+[0m2026-07-23 16:16:29:456:processed 36400 classes
+[0m2026-07-23 16:16:29:456:processed 36500 classes
+[0m2026-07-23 16:16:29:456:processed 36600 classes
+[0m2026-07-23 16:16:29:457:processed 36700 classes
+[0m2026-07-23 16:16:29:457:processed 36800 classes
+[0m2026-07-23 16:16:29:457:processed 36900 classes
+[0m2026-07-23 16:16:29:458:processed 37000 classes
+[0m2026-07-23 16:16:29:458:processed 37100 classes
+[0m2026-07-23 16:16:29:458:processed 37200 classes
+[0m2026-07-23 16:16:29:459:processed 37300 classes
+[0m2026-07-23 16:16:29:459:processed 37400 classes
+[0m2026-07-23 16:16:29:459:processed 37500 classes
+[0m2026-07-23 16:16:29:460:processed 37600 classes
+[0m2026-07-23 16:16:29:460:processed 37700 classes
+[0m2026-07-23 16:16:29:460:processed 37800 classes
+[0m2026-07-23 16:16:29:461:processed 37900 classes
+[0m2026-07-23 16:16:29:461:processed 38000 classes
+[0m2026-07-23 16:16:29:461:processed 38100 classes
+[0m2026-07-23 16:16:29:462:processed 38200 classes
+[0m2026-07-23 16:16:29:463:processMethods........
+[0m2026-07-23 16:16:31:269:processed 1000 methods
+[0m2026-07-23 16:16:32:804:processed 2000 methods
+[0m2026-07-23 16:16:33:609:processed 3000 methods
+[0m2026-07-23 16:16:34:153:processed 4000 methods
+[0m2026-07-23 16:16:34:690:processed 5000 methods
+[0m2026-07-23 16:16:35:377:processed 6000 methods
+[0m2026-07-23 16:16:36:107:processed 7000 methods
+[0m2026-07-23 16:16:36:653:processed 8000 methods
+[0m2026-07-23 16:16:37:407:processed 9000 methods
+[0m2026-07-23 16:16:38:284:processed 10000 methods
+[0m2026-07-23 16:16:39:135:processed 11000 methods
+[0m2026-07-23 16:16:39:693:processed 12000 methods
+[0m2026-07-23 16:16:40:390:processed 13000 methods
+[0m2026-07-23 16:16:40:895:processed 14000 methods
+[0m2026-07-23 16:16:41:436:processed 15000 methods
+[0m2026-07-23 16:16:41:798:processed 16000 methods
+[0m2026-07-23 16:16:42:264:processed 17000 methods
+[0m2026-07-23 16:16:43:94:processed 18000 methods
+[0m2026-07-23 16:16:43:871:processed 19000 methods
+[0m2026-07-23 16:16:47:199:processed 20000 methods
+[0m2026-07-23 16:16:49:348:processed 21000 methods
+[0m2026-07-23 16:16:50:88:processed 22000 methods
+[0m2026-07-23 16:16:50:411:processed 23000 methods
+[0m2026-07-23 16:16:50:868:processed 24000 methods
+[0m2026-07-23 16:16:51:99:processed 25000 methods
+[0m2026-07-23 16:16:51:353:processed 26000 methods
+[0m2026-07-23 16:16:51:824:processed 27000 methods
+[0m2026-07-23 16:16:52:527:processed 28000 methods
+[0m2026-07-23 16:16:52:928:processed 29000 methods
+[0m2026-07-23 16:16:53:287:processed 30000 methods
+[0m2026-07-23 16:16:53:711:processed 31000 methods
+[0m2026-07-23 16:16:54:51:processed 32000 methods
+[0m2026-07-23 16:16:54:294:processed 33000 methods
+[0m2026-07-23 16:16:54:757:processed 34000 methods
+[0m2026-07-23 16:16:54:947:processed 35000 methods
+[0m2026-07-23 16:16:55:313:processed 36000 methods
+[0m2026-07-23 16:16:55:643:processed 37000 methods
+[0m2026-07-23 16:16:56:44:processed 38000 methods
+[0m2026-07-23 16:16:56:354:processed 39000 methods
+[0m2026-07-23 16:16:56:828:processed 40000 methods
+[0m2026-07-23 16:16:57:182:processed 41000 methods
+[0m2026-07-23 16:16:57:595:processed 42000 methods
+[0m2026-07-23 16:16:58:45:processed 43000 methods
+[0m2026-07-23 16:16:58:624:processed 44000 methods
+[0m2026-07-23 16:16:59:74:processed 45000 methods
+[0m2026-07-23 16:16:59:591:processed 46000 methods
+[0m2026-07-23 16:17:00:8:processed 47000 methods
+[0m2026-07-23 16:17:00:380:processed 48000 methods
+[0m2026-07-23 16:17:02:168:processed 49000 methods
+[0m2026-07-23 16:17:02:613:processed 50000 methods
+[0m2026-07-23 16:17:03:662:processed 51000 methods
+[0m2026-07-23 16:17:04:432:processed 52000 methods
+[0m2026-07-23 16:17:05:699:processed 53000 methods
+[0m2026-07-23 16:17:06:110:processed 54000 methods
+[0m2026-07-23 16:17:07:663:processed 55000 methods
+[0m2026-07-23 16:17:08:317:processed 56000 methods
+[0m2026-07-23 16:17:09:893:processed 57000 methods
+[0m2026-07-23 16:17:10:671:processed 58000 methods
+[0m2026-07-23 16:17:12:704:processed 59000 methods
+[0m2026-07-23 16:17:13:522:processed 60000 methods
+[0m2026-07-23 16:17:14:283:processed 61000 methods
+[0m2026-07-23 16:17:14:406:getAllHeirMethods method error, method:<com.xiaomi.push.cg$a: java.lang.Object a()>, class:com.xiaomi.push.cg$b
+[0m2026-07-23 16:17:15:238:processed 62000 methods
+[0m2026-07-23 16:17:16:153:processed 63000 methods
+[0m2026-07-23 16:17:16:967:processed 64000 methods
+[0m2026-07-23 16:17:17:455:processed 65000 methods
+[0m2026-07-23 16:17:17:930:processed 66000 methods
+[0m2026-07-23 16:17:19:361:processed 67000 methods
+[0m2026-07-23 16:17:20:70:processed 68000 methods
+[0m2026-07-23 16:17:20:518:processed 69000 methods
+[0m2026-07-23 16:17:21:120:processed 70000 methods
+[0m2026-07-23 16:17:21:734:processed 71000 methods
+[0m2026-07-23 16:17:22:469:processed 72000 methods
+[0m2026-07-23 16:17:23:223:processed 73000 methods
+[0m2026-07-23 16:17:23:843:processed 74000 methods
+[0m2026-07-23 16:17:24:283:processed 75000 methods
+[0m2026-07-23 16:17:24:884:processed 76000 methods
+[0m2026-07-23 16:17:25:385:processed 77000 methods
+[0m2026-07-23 16:17:25:766:processed 78000 methods
+[0m2026-07-23 16:17:26:426:processed 79000 methods
+[0m2026-07-23 16:17:27:285:processed 80000 methods
+[0m2026-07-23 16:17:28:199:processed 81000 methods
+[0m2026-07-23 16:17:28:675:processed 82000 methods
+[0m2026-07-23 16:17:29:70:processed 83000 methods
+[0m2026-07-23 16:17:29:724:processed 84000 methods
+[0m2026-07-23 16:17:30:346:processed 85000 methods
+[0m2026-07-23 16:17:30:988:processed 86000 methods
+[0m2026-07-23 16:17:31:583:processed 87000 methods
+[0m2026-07-23 16:17:33:89:processed 88000 methods
+[0m2026-07-23 16:17:34:357:processed 89000 methods
+[0m2026-07-23 16:17:34:784:processed 90000 methods
+[0m2026-07-23 16:17:35:252:processed 91000 methods
+[0m2026-07-23 16:17:35:851:processed 92000 methods
+[0m2026-07-23 16:17:37:36:processed 93000 methods
+[0m2026-07-23 16:17:38:7:processed 94000 methods
+[0m2026-07-23 16:17:38:518:processed 95000 methods
+[0m2026-07-23 16:17:39:349:processed 96000 methods
+[0m2026-07-23 16:17:39:671:processed 97000 methods
+[0m2026-07-23 16:17:39:868:processed 98000 methods
+[0m2026-07-23 16:17:40:351:processed 99000 methods
+[0m2026-07-23 16:17:40:853:processed 100000 methods
+[0m2026-07-23 16:17:41:42:processed 101000 methods
+[0m2026-07-23 16:17:41:233:processed 102000 methods
+[0m2026-07-23 16:17:41:854:processed 103000 methods
+[0m2026-07-23 16:17:42:250:processed 104000 methods
+[0m2026-07-23 16:17:42:747:processed 105000 methods
+[0m2026-07-23 16:17:43:230:processed 106000 methods
+[0m2026-07-23 16:17:43:807:processed 107000 methods
+[0m2026-07-23 16:17:44:263:processed 108000 methods
+[0m2026-07-23 16:17:44:763:processed 109000 methods
+[0m2026-07-23 16:17:45:195:processed 110000 methods
+[0m2026-07-23 16:17:45:834:processed 111000 methods
+[0m2026-07-23 16:17:46:428:processed 112000 methods
+[0m2026-07-23 16:17:46:927:processed 113000 methods
+[0m2026-07-23 16:17:47:300:processed 114000 methods
+[0m2026-07-23 16:17:47:565:processed 115000 methods
+[0m2026-07-23 16:17:48:27:processed 116000 methods
+[0m2026-07-23 16:17:48:749:processed 117000 methods
+[0m2026-07-23 16:17:49:384:processed 118000 methods
+[0m2026-07-23 16:17:49:964:processed 119000 methods
+[0m2026-07-23 16:17:50:421:processed 120000 methods
+[0m2026-07-23 16:17:51:229:processed 121000 methods
+[0m2026-07-23 16:17:51:648:processed 122000 methods
+[0m2026-07-23 16:17:52:128:processed 123000 methods
+[0m2026-07-23 16:17:52:637:processed 124000 methods
+[0m2026-07-23 16:17:52:998:processed 125000 methods
+[0m2026-07-23 16:17:53:519:processed 126000 methods
+[0m2026-07-23 16:17:54:17:processed 127000 methods
+[0m2026-07-23 16:17:54:552:processed 128000 methods
+[0m2026-07-23 16:17:55:139:processed 129000 methods
+[0m2026-07-23 16:17:55:463:processed 130000 methods
+[0m2026-07-23 16:17:55:655:processed 131000 methods
+[0m2026-07-23 16:17:56:105:processed 132000 methods
+[0m2026-07-23 16:17:56:509:processed 133000 methods
+[0m2026-07-23 16:17:57:94:processed 134000 methods
+[0m2026-07-23 16:17:57:560:processed 135000 methods
+[0m2026-07-23 16:17:58:31:processed 136000 methods
+[0m2026-07-23 16:17:58:540:processed 137000 methods
+[0m2026-07-23 16:17:59:266:processed 138000 methods
+[0m2026-07-23 16:17:59:729:processed 139000 methods
+[0m2026-07-23 16:18:00:296:processed 140000 methods
+[0m2026-07-23 16:18:00:686:processed 141000 methods
+[0m2026-07-23 16:18:01:56:processed 142000 methods
+[0m2026-07-23 16:18:01:450:processed 143000 methods
+[0m2026-07-23 16:18:01:887:processed 144000 methods
+[0m2026-07-23 16:18:02:269:processed 145000 methods
+[0m2026-07-23 16:18:02:900:processed 146000 methods
+[0m2026-07-23 16:18:03:374:processed 147000 methods
+[0m2026-07-23 16:18:04:5:processed 148000 methods
+[0m2026-07-23 16:18:04:821:processed 149000 methods
+[0m2026-07-23 16:18:05:312:processed 150000 methods
+[0m2026-07-23 16:18:05:854:processed 151000 methods
+[0m2026-07-23 16:18:06:227:processed 152000 methods
+[0m2026-07-23 16:18:06:680:processed 153000 methods
+[0m2026-07-23 16:18:07:88:processed 154000 methods
+[0m2026-07-23 16:18:07:698:processed 155000 methods
+[0m2026-07-23 16:18:08:231:processed 156000 methods
+[0m2026-07-23 16:18:08:885:processed 157000 methods
+[0m2026-07-23 16:18:09:444:processed 158000 methods
+[0m2026-07-23 16:18:09:875:processed 159000 methods
+[0m2026-07-23 16:18:10:356:processed 160000 methods
+[0m2026-07-23 16:18:10:689:processed 161000 methods
+[0m2026-07-23 16:18:11:235:processed 162000 methods
+[0m2026-07-23 16:18:11:924:processed 163000 methods
+[0m2026-07-23 16:18:12:404:processed 164000 methods
+[0m2026-07-23 16:18:12:936:processed 165000 methods
+[0m2026-07-23 16:18:13:389:processed 166000 methods
+[0m2026-07-23 16:18:14:94:processed 167000 methods
+[0m2026-07-23 16:18:14:701:processed 168000 methods
+[0m2026-07-23 16:18:15:403:processed 169000 methods
+[0m2026-07-23 16:18:16:423:processed 170000 methods
+[0m2026-07-23 16:18:17:127:processed 171000 methods
+[0m2026-07-23 16:18:18:378:processed 172000 methods
+[0m2026-07-23 16:18:19:291:processed 173000 methods
+[0m2026-07-23 16:18:19:991:processed 174000 methods
+[0m2026-07-23 16:18:20:594:processed 175000 methods
+[0m2026-07-23 16:18:21:313:processed 176000 methods
+[0m2026-07-23 16:18:23:70:processed 177000 methods
+[0m2026-07-23 16:18:23:843:processed 178000 methods
+[0m2026-07-23 16:18:24:749:processed 179000 methods
+[0m2026-07-23 16:18:25:472:processed 180000 methods
+[0m2026-07-23 16:18:26:338:processed 181000 methods
+[0m2026-07-23 16:18:27:587:processed 182000 methods
+[0m2026-07-23 16:18:28:310:processed 183000 methods
+[0m2026-07-23 16:18:29:61:processed 184000 methods
+[0m2026-07-23 16:18:29:749:processed 185000 methods
+[0m2026-07-23 16:18:30:415:processed 186000 methods
+[0m2026-07-23 16:18:31:110:processed 187000 methods
+[0m2026-07-23 16:18:31:598:processed 188000 methods
+[0m2026-07-23 16:18:32:171:processed 189000 methods
+[0m2026-07-23 16:18:32:802:processed 190000 methods
+[0m2026-07-23 16:18:33:531:processed 191000 methods
+[0m2026-07-23 16:18:34:46:processed 192000 methods
+[0m2026-07-23 16:18:34:711:processed 193000 methods
+[0m2026-07-23 16:18:35:218:processed 194000 methods
+[0m2026-07-23 16:18:36:25:processed 195000 methods
+[0m2026-07-23 16:18:36:708:processed 196000 methods
+[0m2026-07-23 16:18:37:516:processed 197000 methods
+[0m2026-07-23 16:18:38:251:processed 198000 methods
+[0m2026-07-23 16:18:38:964:processed 199000 methods
+[0m2026-07-23 16:18:39:384:processed 200000 methods
+[0m2026-07-23 16:18:39:722:processed 201000 methods
+[0m2026-07-23 16:18:41:550:exportActivities=[cn.gov.zcy.gpcclient.ui.activity.ZCYPopupPushActivity, com.mob.id.MobIDActivity, com.sina.weibo.sdk.share.ShareTransActivity, cn.gov.zcy.gpcclient.ui.activity.SchemaActivity, com.bytedance.android.openliveplugin.stub.activity.DouyinAuthorizeActivityLiveProcessProxy, com.mob.guard.MobTranPullLockActivity, cn.gov.zcy.gpcclient.splash.SplashActivity, com.mob.tools.MobUIShell, cn.sharesdk.loopshare.LoopShareActivity, com.mob.id.MobIDSYActivity, cn.gov.zcy.gpcclient.ui.activity.AppLinksActivity, androidx.biometric.DeviceCredentialHandlerActivity, com.mob.guard.MobTranPullUpActivity, cn.gov.zcy.gpcclient.ui.activity.ZcyMainActivity, cn.gov.zcy.gpcclient.im.MixPushActivity, com.bytedance.android.openliveplugin.stub.activity.DouyinAuthorizeActivityProxy]
+[0m2026-07-23 16:18:41:551:entryMethod addMethod <CustomClass: void Main_Entry_cn_gov_zcy_gpcclient_ui_activity_ZCYPopupPushActivity()>
+[0m2026-07-23 16:18:41:551:entryMethod addMethod <CustomClass: void Main_Entry_com_mob_id_MobIDActivity()>
+[0m2026-07-23 16:18:41:551:entryMethod addMethod <CustomClass: void Main_Entry_com_sina_weibo_sdk_share_ShareTransActivity()>
+[0m2026-07-23 16:18:41:551:entryMethod addMethod <CustomClass: void Main_Entry_cn_gov_zcy_gpcclient_ui_activity_SchemaActivity()>
+[0m2026-07-23 16:18:41:551:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_android_openliveplugin_stub_activity_DouyinAuthorizeActivityLiveProcessProxy()>
+[0m2026-07-23 16:18:41:552:entryMethod addMethod <CustomClass: void Main_Entry_com_mob_guard_MobTranPullLockActivity()>
+[0m2026-07-23 16:18:41:552:entryMethod addMethod <CustomClass: void Main_Entry_cn_gov_zcy_gpcclient_splash_SplashActivity()>
+[0m2026-07-23 16:18:41:552:entryMethod addMethod <CustomClass: void Main_Entry_com_mob_tools_MobUIShell()>
+[0m2026-07-23 16:18:41:552:entryMethod addMethod <CustomClass: void Main_Entry_cn_sharesdk_loopshare_LoopShareActivity()>
+[0m2026-07-23 16:18:41:552:entryMethod addMethod <CustomClass: void Main_Entry_com_mob_id_MobIDSYActivity()>
+[0m2026-07-23 16:18:41:552:entryMethod addMethod <CustomClass: void Main_Entry_cn_gov_zcy_gpcclient_ui_activity_AppLinksActivity()>
+[0m2026-07-23 16:18:41:552:entryMethod addMethod <CustomClass: void Main_Entry_androidx_biometric_DeviceCredentialHandlerActivity()>
+[0m2026-07-23 16:18:41:553:entryMethod addMethod <CustomClass: void Main_Entry_com_mob_guard_MobTranPullUpActivity()>
+[0m2026-07-23 16:18:41:553:entryMethod addMethod <CustomClass: void Main_Entry_cn_gov_zcy_gpcclient_ui_activity_ZcyMainActivity()>
+[0m2026-07-23 16:18:41:553:entryMethod addMethod <CustomClass: void Main_Entry_cn_gov_zcy_gpcclient_im_MixPushActivity()>
+[0m2026-07-23 16:18:41:553:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_android_openliveplugin_stub_activity_DouyinAuthorizeActivityProxy()>
+[0m2026-07-23 16:18:41:553:entryMethod addMethod <CustomClass: void Main_Entry_com_icinfo_hxcertcore_activity_HXCertCoreActivity()>
+[0m2026-07-23 16:18:41:553:entryMethod addMethod <CustomClass: void Main_Entry_com_luck_picture_lib_PictureSelectorPreviewWeChatStyleActivity()>
+[0m2026-07-23 16:18:41:554:entryMethod addMethod <CustomClass: void Main_Entry_com_byted_live_lite_Activity_bytelive_singleTask2()>
+[0m2026-07-23 16:18:41:554:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_sdk_openadsdk_stub_activity_Stub_Activity()>
+[0m2026-07-23 16:18:41:554:entryMethod addMethod <CustomClass: void Main_Entry_com_beizi_ad_v2_activity_BeiZiNewInterstitialActivity()>
+[0m2026-07-23 16:18:41:554:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_sdk_openadsdk_core_activity_base_TTWebPageActivity()>
+[0m2026-07-23 16:18:41:554:entryMethod addMethod <CustomClass: void Main_Entry_com_example_flutter_official_webview_activity_ScanActivity()>
+[0m2026-07-23 16:18:41:555:entryMethod addMethod <CustomClass: void Main_Entry_com_qq_e_ads_DialogActivity()>
+[0m2026-07-23 16:18:41:555:entryMethod addMethod <CustomClass: void Main_Entry_com_sina_weibo_sdk_web_WebActivity()>
+[0m2026-07-23 16:18:41:555:entryMethod addMethod <CustomClass: void Main_Entry_com_byted_live_lite_Activity_main_singleTop1()>
+[0m2026-07-23 16:18:41:555:entryMethod addMethod <CustomClass: void Main_Entry_com_byted_live_lite_Activity_main_singleTop2()>
+[0m2026-07-23 16:18:41:555:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_sdk_openadsdk_downloadnew_ApiDownloadHandleNotificationActivity()>
+[0m2026-07-23 16:18:41:555:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_sdk_openadsdk_core_component_reward_activity_TTRewardVideoLandscapeActivity()>
+[0m2026-07-23 16:18:41:555:entryMethod addMethod <CustomClass: void Main_Entry_com_byted_live_lite_Activity_bytelive_singleTop1()>
+[0m2026-07-23 16:18:41:556:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_sdk_openadsdk_stub_activity_Stub_Standard_Activity_T()>
+[0m2026-07-23 16:18:41:556:entryMethod addMethod <CustomClass: void Main_Entry_com_example_app_barcode_scanner_plugin_CustomScannerActivity()>
+[0m2026-07-23 16:18:41:556:entryMethod addMethod <CustomClass: void Main_Entry_com_byted_live_lite_Activity_bytelive_singleTask1()>
+[0m2026-07-23 16:18:41:556:entryMethod addMethod <CustomClass: void Main_Entry_com_yalantis_ucrop_PictureMultiCuttingActivity()>
+[0m2026-07-23 16:18:41:556:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_sdk_openadsdk_core_component_reward_activity_TTFullScreenVideoLandscapeActivity()>
+[0m2026-07-23 16:18:41:556:entryMethod addMethod <CustomClass: void Main_Entry_com_ss_android_downloadlib_addownload_compliance_AppPrivacyPolicyActivity()>
+[0m2026-07-23 16:18:41:556:entryMethod addMethod <CustomClass: void Main_Entry_cn_gov_zcy_gpcclient_ui_activity_PreviewActivity()>
+[0m2026-07-23 16:18:41:556:entryMethod addMethod <CustomClass: void Main_Entry_com_byted_live_lite_Activity_main_singleTop5()>
+[0m2026-07-23 16:18:41:556:entryMethod addMethod <CustomClass: void Main_Entry_com_ss_android_downloadlib_activity_TTDelegateActivity()>
+[0m2026-07-23 16:18:41:556:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_sdk_openadsdk_core_activity_base_TTVideoWebPageActivity()>
+[0m2026-07-23 16:18:41:556:entryMethod addMethod <CustomClass: void Main_Entry_cn_sharesdk_alipay_utils_AlipayHandlerActivity()>
+[0m2026-07-23 16:18:41:556:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_sdk_openadsdk_core_activity_base_TTDelegateActivity()>
+[0m2026-07-23 16:18:41:556:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_msdk_api_activity_TTTransparentActivity()>
+[0m2026-07-23 16:18:41:556:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_sdk_openadsdk_stub_activity_Stub_SingleTask_Activity_T()>
+[0m2026-07-23 16:18:41:556:entryMethod addMethod <CustomClass: void Main_Entry_cn_sharesdk_dingding_utils_DingdingHandlerActivity()>
+[0m2026-07-23 16:18:41:556:entryMethod addMethod <CustomClass: void Main_Entry_cn_gov_zcy_gpcclient_ui_activity_ScanActivity()>
+[0m2026-07-23 16:18:41:556:entryMethod addMethod <CustomClass: void Main_Entry_com_byted_live_lite_Activity_bytelive_singleTask3()>
+[0m2026-07-23 16:18:41:557:entryMethod addMethod <CustomClass: void Main_Entry_com_ss_android_downloadlib_activity_JumpKllkActivity()>
+[0m2026-07-23 16:18:41:557:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_sdk_openadsdk_stub_activity_Stub_Standard_Landscape_Activity()>
+[0m2026-07-23 16:18:41:557:entryMethod addMethod <CustomClass: void Main_Entry_com_beizi_ad_internal_activity_BeiZiDownloadDialogActivity()>
+[0m2026-07-23 16:18:41:557:entryMethod addMethod <CustomClass: void Main_Entry_com_byted_live_lite_Activity_main_singleTop3()>
+[0m2026-07-23 16:18:41:557:entryMethod addMethod <CustomClass: void Main_Entry_com_byted_live_lite_Activity_main_singleInstance1()>
+[0m2026-07-23 16:18:41:557:entryMethod addMethod <CustomClass: void Main_Entry_com_qq_e_ads_PortraitADActivity()>
+[0m2026-07-23 16:18:41:557:entryMethod addMethod <CustomClass: void Main_Entry_com_byted_live_lite_Activity_main_singleTask3()>
+[0m2026-07-23 16:18:41:557:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_msdk_core_admanager_reward_rewardagain_GMRewardAgainDialogActivity()>
+[0m2026-07-23 16:18:41:557:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_android_openliveplugin_stub_activity_StubActivity_Activity_Portrait()>
+[0m2026-07-23 16:18:41:557:entryMethod addMethod <CustomClass: void Main_Entry_com_google_android_gms_common_api_GoogleApiActivity()>
+[0m2026-07-23 16:18:41:557:entryMethod addMethod <CustomClass: void Main_Entry_com_qq_e_ads_RewardvideoLandscapeADActivity()>
+[0m2026-07-23 16:18:41:557:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_sdk_openadsdk_core_activity_base_TTVideoScrollWebPageActivity()>
+[0m2026-07-23 16:18:41:557:entryMethod addMethod <CustomClass: void Main_Entry_com_huawei_hms_activity_EnableServiceActivity()>
+[0m2026-07-23 16:18:41:557:entryMethod addMethod <CustomClass: void Main_Entry_com_byted_live_lite_Activity_main_singleTask2()>
+[0m2026-07-23 16:18:41:557:entryMethod addMethod <CustomClass: void Main_Entry_com_luck_picture_lib_PictureExternalPreviewActivity()>
+[0m2026-07-23 16:18:41:557:entryMethod addMethod <CustomClass: void Main_Entry_com_qq_e_ads_LandscapeADActivity()>
+[0m2026-07-23 16:18:41:557:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_msdk_api_activity_TTDelegateActivity()>
+[0m2026-07-23 16:18:41:557:entryMethod addMethod <CustomClass: void Main_Entry_pub_devrel_easypermissions_AppSettingsDialogHolderActivity()>
+[0m2026-07-23 16:18:41:558:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_sdk_openadsdk_core_component_reward_activity_TTFullScreenVideoActivity()>
+[0m2026-07-23 16:18:41:558:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_android_openliveplugin_stub_activity_StubActivity_Activity_Portrait2()>
+[0m2026-07-23 16:18:41:558:entryMethod addMethod <CustomClass: void Main_Entry_com_byted_live_lite_Activity_bytelive_singleTop6()>
+[0m2026-07-23 16:18:41:558:entryMethod addMethod <CustomClass: void Main_Entry_com_journeyapps_barcodescanner_CaptureActivity()>
+[0m2026-07-23 16:18:41:558:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_android_openliveplugin_stub_activity_StubActivity_Activity_Portrait5()>
+[0m2026-07-23 16:18:41:558:entryMethod addMethod <CustomClass: void Main_Entry_com_luck_picture_lib_PictureSelectorCameraEmptyActivity()>
+[0m2026-07-23 16:18:41:558:entryMethod addMethod <CustomClass: void Main_Entry_com_byted_live_lite_Activity_bytelive_standard()>
+[0m2026-07-23 16:18:41:558:entryMethod addMethod <CustomClass: void Main_Entry_cn_gov_zcy_gpcclient_ui_activity_H5Activity()>
+[0m2026-07-23 16:18:41:558:entryMethod addMethod <CustomClass: void Main_Entry_com_qq_e_ads_ADActivity()>
+[0m2026-07-23 16:18:41:558:entryMethod addMethod <CustomClass: void Main_Entry_com_beizi_ad_internal_activity_DownloadAppInfoActivity()>
+[0m2026-07-23 16:18:41:558:entryMethod addMethod <CustomClass: void Main_Entry_com_byted_live_lite_Activity_bytelive_singleInstance1()>
+[0m2026-07-23 16:18:41:558:entryMethod addMethod <CustomClass: void Main_Entry_com_byted_live_lite_Activity_main_singleTask4()>
+[0m2026-07-23 16:18:41:558:entryMethod addMethod <CustomClass: void Main_Entry_de_mintware_barcode_scan_BarcodeScannerActivity()>
+[0m2026-07-23 16:18:41:558:entryMethod addMethod <CustomClass: void Main_Entry_com_icinfo_hxcertcore_activity_AgreementActivity()>
+[0m2026-07-23 16:18:41:558:entryMethod addMethod <CustomClass: void Main_Entry_com_luck_picture_lib_PicturePlayAudioActivity()>
+[0m2026-07-23 16:18:41:558:entryMethod addMethod <CustomClass: void Main_Entry_com_yalantis_ucrop_UCropActivity()>
+[0m2026-07-23 16:18:41:558:entryMethod addMethod <CustomClass: void Main_Entry_com_ss_android_downloadlib_addownload_compliance_AppDetailInfoActivity()>
+[0m2026-07-23 16:18:41:559:entryMethod addMethod <CustomClass: void Main_Entry_com_luck_picture_lib_PictureCustomCameraActivity()>
+[0m2026-07-23 16:18:41:559:entryMethod addMethod <CustomClass: void Main_Entry_com_byted_live_lite_Activity_bytelive_singleTop5()>
+[0m2026-07-23 16:18:41:559:entryMethod addMethod <CustomClass: void Main_Entry_com_aliyun_ams_emas_push_NotificationActivity()>
+[0m2026-07-23 16:18:41:559:entryMethod addMethod <CustomClass: void Main_Entry_com_ss_android_socialbase_appdownloader_view_DownloadTaskDeleteActivity()>
+[0m2026-07-23 16:18:41:559:entryMethod addMethod <CustomClass: void Main_Entry_cn_sharesdk_framework_loopshare_RestoreTempActivity()>
+[0m2026-07-23 16:18:41:559:entryMethod addMethod <CustomClass: void Main_Entry_com_byted_live_lite_Activity_main_singleTask1()>
+[0m2026-07-23 16:18:41:559:entryMethod addMethod <CustomClass: void Main_Entry_com_byted_live_lite_Activity_bytelive_singleTop3()>
+[0m2026-07-23 16:18:41:559:entryMethod addMethod <CustomClass: void Main_Entry_com_luck_picture_lib_PictureVideoPlayActivity()>
+[0m2026-07-23 16:18:41:559:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_sdk_openadsdk_stub_activity_Stub_SingleTask_Activity()>
+[0m2026-07-23 16:18:41:559:entryMethod addMethod <CustomClass: void Main_Entry_com_ss_android_socialbase_appdownloader_view_JumpUnknownSourceActivity()>
+[0m2026-07-23 16:18:41:559:entryMethod addMethod <CustomClass: void Main_Entry_cn_gov_zcy_gpcclient_ui_activity_DebugActivity()>
+[0m2026-07-23 16:18:41:559:entryMethod addMethod <CustomClass: void Main_Entry_com_byted_live_lite_Activity_bytelive_singleTop4()>
+[0m2026-07-23 16:18:41:559:entryMethod addMethod <CustomClass: void Main_Entry_com_qq_e_ads_RewardvideoPortraitADActivity()>
+[0m2026-07-23 16:18:41:559:entryMethod addMethod <CustomClass: void Main_Entry_com_huawei_updatesdk_support_pm_PackageInstallerActivity()>
+[0m2026-07-23 16:18:41:559:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_android_openliveplugin_stub_activity_StubActivity_Activity_Portrait3()>
+[0m2026-07-23 16:18:41:559:entryMethod addMethod <CustomClass: void Main_Entry_com_huawei_hms_activity_BridgeActivity()>
+[0m2026-07-23 16:18:41:559:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_sdk_openadsdk_core_component_reward_activity_TTRewardVideoActivity()>
+[0m2026-07-23 16:18:41:560:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_android_openliveplugin_stub_activity_StubActivity_Activity_Portrait4()>
+[0m2026-07-23 16:18:41:560:entryMethod addMethod <CustomClass: void Main_Entry_com_luck_picture_lib_PicturePreviewActivity()>
+[0m2026-07-23 16:18:41:560:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_sdk_openadsdk_stub_activity_Stub_Standard_Activity()>
+[0m2026-07-23 16:18:41:560:entryMethod addMethod <CustomClass: void Main_Entry_com_beizi_ad_v2_activity_BeiZiNewRewardVideoActivity()>
+[0m2026-07-23 16:18:41:560:entryMethod addMethod <CustomClass: void Main_Entry_com_byted_live_lite_Activity_bytelive_singleTop2()>
+[0m2026-07-23 16:18:41:560:entryMethod addMethod <CustomClass: void Main_Entry_cn_gov_zcy_flutter_plugins_face_collection_FaceLivenessImplActivity()>
+[0m2026-07-23 16:18:41:560:entryMethod addMethod <CustomClass: void Main_Entry_com_luck_picture_lib_PictureSelectorActivity()>
+[0m2026-07-23 16:18:41:560:entryMethod addMethod <CustomClass: void Main_Entry_com_beizi_ad_AdActivity()>
+[0m2026-07-23 16:18:41:560:entryMethod addMethod <CustomClass: void Main_Entry_cn_gov_zcy_flutter_plugins_face_collection_FaceDetectImplActivity()>
+[0m2026-07-23 16:18:41:560:entryMethod addMethod <CustomClass: void Main_Entry_com_byted_live_lite_Activity_main_singleTop6()>
+[0m2026-07-23 16:18:41:560:entryMethod addMethod <CustomClass: void Main_Entry_io_flutter_plugins_urllauncher_WebViewActivity()>
+[0m2026-07-23 16:18:41:560:entryMethod addMethod <CustomClass: void Main_Entry_com_hisign_ivs_easy_app_LiveDetectActivity()>
+[0m2026-07-23 16:18:41:560:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_sdk_openadsdk_core_activity_base_TTNativePageActivity()>
+[0m2026-07-23 16:18:41:560:entryMethod addMethod <CustomClass: void Main_Entry_com_zcy_mobile_flutter_scan_code_ScanActivity()>
+[0m2026-07-23 16:18:41:560:entryMethod addMethod <CustomClass: void Main_Entry_com_example_flutter_official_webview_activity_DocumentActivity()>
+[0m2026-07-23 16:18:41:561:entryMethod addMethod <CustomClass: void Main_Entry_com_luck_picture_lib_PictureSelectorWeChatStyleActivity()>
+[0m2026-07-23 16:18:41:561:entryMethod addMethod <CustomClass: void Main_Entry_com_example_flutter_official_webview_activity_PreviewActivity()>
+[0m2026-07-23 16:18:41:561:entryMethod addMethod <CustomClass: void Main_Entry_com_ss_android_socialbase_appdownloader_view_DownloadHandleNotificationActivity()>
+[0m2026-07-23 16:18:41:561:entryMethod addMethod <CustomClass: void Main_Entry_com_huawei_updatesdk_service_otaupdate_AppUpdateActivity()>
+[0m2026-07-23 16:18:41:561:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_sdk_openadsdk_stub_activity_Stub_Standard_Portrait_Activity()>
+[0m2026-07-23 16:18:41:561:entryMethod addMethod <CustomClass: void Main_Entry_com_byted_live_lite_Activity_main_standard()>
+[0m2026-07-23 16:18:41:561:entryMethod addMethod <CustomClass: void Main_Entry_cn_sharesdk_wechat_utils_WechatHandlerActivity()>
+[0m2026-07-23 16:18:41:561:entryMethod addMethod <CustomClass: void Main_Entry_com_byted_live_lite_Activity_bytelive_singleTask4()>
+[0m2026-07-23 16:18:41:561:entryMethod addMethod <CustomClass: void Main_Entry_com_byted_live_lite_Activity_main_singleTop4()>
+[0m2026-07-23 16:18:41:561:entryMethod addMethod <CustomClass: void Main_Entry_cn_gov_zcy_gpcclient_ui_activity_TodoActivity()>
+[0m2026-07-23 16:18:41:561:entryMethod addMethod <CustomClass: void Main_Entry_com_ss_android_socialbase_appdownloader_DownloadReceiver()>
+[0m2026-07-23 16:18:41:561:entryMethod addMethod <CustomClass: void Main_Entry_com_baidu_location_c_c_b()>
+[0m2026-07-23 16:18:41:561:entryMethod addMethod <CustomClass: void Main_Entry_com_baidu_mapsdkplatform_comapi_NetworkListener()>
+[0m2026-07-23 16:18:41:561:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_msdk_core_ws_xt_cw()>
+[0m2026-07-23 16:18:41:561:entryMethod addMethod <CustomClass: void Main_Entry_com_baidu_location_f_a_b_b()>
+[0m2026-07-23 16:18:41:561:entryMethod addMethod <CustomClass: void Main_Entry_com_baidu_xclient_gdid_d_b()>
+[0m2026-07-23 16:18:41:561:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_sdk_component_adexpress_theme_ThemeStatusBroadcastReceiver()>
+[0m2026-07-23 16:18:41:561:entryMethod addMethod <CustomClass: void Main_Entry_com_netease_nimlib_network_NetworkBroadcastReceiver()>
+[0m2026-07-23 16:18:41:561:entryMethod addMethod <CustomClass: void Main_Entry_com_alibaba_sdk_android_push_e_a_b()>
+[0m2026-07-23 16:18:41:561:entryMethod addMethod <CustomClass: void Main_Entry_sp4()>
+[0m2026-07-23 16:18:41:561:entryMethod addMethod <CustomClass: void Main_Entry_com_baidu_location_c_b_a()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_mob_commons_b_i_1()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_zcy_gov_log_receiver_NetWorkStateReceiver()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_sdk_openadsdk_core_rn_oq_r()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_msdk_m_cw_j()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_w7_a_c()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_embedapplog_collector_Collector()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_baseflow_geolocator_location_LocationServiceStatusReceiver()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_alibaba_sdk_android_push_MiPushBroadcastReceiver()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_xiaomi_push_service_XMPushService_p()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_baidu_mshield_x6_recv_MyReceiver()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_sdk_openadsdk_core_rn_oq_xt()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_efs_sdk_base_core_controller_a_a()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_pangle_receiver_BroadcastReceiverProxy()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_beizi_ad_DownloadService_b()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_baidu_location_d_a_a()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_sdk_openadsdk_core_p_tl_j()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_baidu_liantian_LiantianReceiver()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_baidu_idl_face_platform_ui_utils_VolumeUtils_VolumeReceiver()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_baidu_mshield_x0_receiver_ReceiverWork()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_w7_a_b()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_baidu_mshield_rp_Receiver()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_xiaomi_push_service_XMPushService_e()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_uc_crashsdk_e_c()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_alibaba_mtl_log_d_l_b()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_xiaomi_push_service_receivers_NetworkStatusReceiver()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_sdk_component_utils_ch_xt()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_xiaomi_mipush_sdk_ac()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_ss_android_socialbase_downloader_downloader_DownloadReceiver()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_netease_nimlib_mixpush_mi_MiPushReceiver()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_baidu_liantian_rp_receiver_Receiver()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_netease_nimlib_l_d_3()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_j_xt_up_j_r_j()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_ke2_d()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_google_android_datatransport_runtime_scheduling_jobscheduling_AlarmManagerSchedulerBroadcastReceiver()>
+[0m2026-07-23 16:18:41:562:entryMethod addMethod <CustomClass: void Main_Entry_com_netease_nimlib_mixpush_vivo_VivoPushReceiver()>
+[0m2026-07-23 16:18:41:563:entryMethod addMethod <CustomClass: void Main_Entry_com_huawei_hms_support_api_push_PushMsgReceiver()>
+[0m2026-07-23 16:18:41:563:entryMethod addMethod <CustomClass: void Main_Entry_com_alibaba_sdk_android_push_impl_PushMessageReceiverImpl()>
+[0m2026-07-23 16:18:41:563:entryMethod addMethod <CustomClass: void Main_Entry_com_xiaomi_push_service_receivers_PingReceiver()>
+[0m2026-07-23 16:18:41:563:entryMethod addMethod <CustomClass: void Main_Entry_com_huawei_hms_support_api_push_PushReceiver()>
+[0m2026-07-23 16:18:41:563:entryMethod addMethod <CustomClass: void Main_Entry_androidx_profileinstaller_ProfileInstallReceiver()>
+[0m2026-07-23 16:18:41:563:entryMethod addMethod <CustomClass: void Main_Entry_com_cai_android_push_receiver_PushMessageReceiver()>
+[0m2026-07-23 16:18:41:563:entryMethod addMethod <CustomClass: void Main_Entry_com_taobao_accs_ServiceReceiver()>
+[0m2026-07-23 16:18:41:563:entryMethod addMethod <CustomClass: void Main_Entry_com_taobao_accs_EventReceiver()>
+[0m2026-07-23 16:18:41:563:entryMethod addMethod <CustomClass: void Main_Entry_com_ss_android_downloadlib_core_download_DownloadReceiver()>
+[0m2026-07-23 16:18:41:563:entryMethod addMethod <CustomClass: void Main_Entry_com_netease_nimlib_service_ResponseReceiver()>
+[0m2026-07-23 16:18:41:563:entryMethod addMethod <CustomClass: void Main_Entry_com_xiaomi_mipush_sdk_PushMessageHandler()>
+[0m2026-07-23 16:18:41:563:entryMethod addMethod <CustomClass: void Main_Entry_com_mob_guard_MobGuardPullUpService()>
+[0m2026-07-23 16:18:41:563:entryMethod addMethod <CustomClass: void Main_Entry_com_mob_MobACService()>
+[0m2026-07-23 16:18:41:563:entryMethod addMethod <CustomClass: void Main_Entry_com_mob_id_MobIDService()>
+[0m2026-07-23 16:18:41:563:entryMethod addMethod <CustomClass: void Main_Entry_com_vivo_push_sdk_service_CommandClientService()>
+[0m2026-07-23 16:18:41:563:entryMethod addMethod <CustomClass: void Main_Entry_com_huawei_hms_support_api_push_service_HmsMsgService()>
+[0m2026-07-23 16:18:41:563:entryMethod addMethod <CustomClass: void Main_Entry_com_google_android_datatransport_runtime_backends_TransportBackendDiscovery()>
+[0m2026-07-23 16:18:41:563:entryMethod addMethod <CustomClass: void Main_Entry_com_xiaomi_mipush_sdk_MessageHandleService()>
+[0m2026-07-23 16:18:41:564:entryMethod addMethod <CustomClass: void Main_Entry_com_netease_nimlib_service_NimService()>
+[0m2026-07-23 16:18:41:564:entryMethod addMethod <CustomClass: void Main_Entry_com_zcy_gov_log_service_LogCheckService()>
+[0m2026-07-23 16:18:41:564:entryMethod addMethod <CustomClass: void Main_Entry_cn_gov_zcy_gpcclient_push_MyMessageIntentService()>
+[0m2026-07-23 16:18:41:564:entryMethod addMethod <CustomClass: void Main_Entry_com_alibaba_sdk_android_push_oppo_MyOppoMessagePush()>
+[0m2026-07-23 16:18:41:564:entryMethod addMethod <CustomClass: void Main_Entry_com_ss_android_socialbase_appdownloader_RetryJobSchedulerService()>
+[0m2026-07-23 16:18:41:564:entryMethod addMethod <CustomClass: void Main_Entry_com_ss_android_socialbase_downloader_downloader_SqlDownloadCacheService()>
+[0m2026-07-23 16:18:41:564:entryMethod addMethod <CustomClass: void Main_Entry_com_aliyun_ams_emas_push_AgooInnerService()>
+[0m2026-07-23 16:18:41:564:entryMethod addMethod <CustomClass: void Main_Entry_com_ss_android_socialbase_downloader_impls_DownloadHandleService()>
+[0m2026-07-23 16:18:41:564:entryMethod addMethod <CustomClass: void Main_Entry_com_taobao_accs_ChannelService()>
+[0m2026-07-23 16:18:41:564:entryMethod addMethod <CustomClass: void Main_Entry_com_huawei_agconnect_core_ServiceDiscovery()>
+[0m2026-07-23 16:18:41:564:entryMethod addMethod <CustomClass: void Main_Entry_com_ss_android_socialbase_downloader_downloader_CSJDownloadService()>
+[0m2026-07-23 16:18:41:564:entryMethod addMethod <CustomClass: void Main_Entry_com_heytap_msp_push_service_CompatibleDataMessageCallbackService()>
+[0m2026-07-23 16:18:41:564:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_sdk_openadsdk_core_multipro_aidl_BinderPoolService()>
+[0m2026-07-23 16:18:41:564:entryMethod addMethod <CustomClass: void Main_Entry_com_netease_nimlib_service_ResponseService()>
+[0m2026-07-23 16:18:41:564:entryMethod addMethod <CustomClass: void Main_Entry_com_alibaba_sdk_android_push_huawei_HuaweiPushService()>
+[0m2026-07-23 16:18:41:564:entryMethod addMethod <CustomClass: void Main_Entry_com_google_mlkit_common_internal_MlKitComponentDiscoveryService()>
+[0m2026-07-23 16:18:41:564:entryMethod addMethod <CustomClass: void Main_Entry_com_aliyun_ams_emas_push_MsgService()>
+[0m2026-07-23 16:18:41:564:entryMethod addMethod <CustomClass: void Main_Entry_com_xiaomi_push_service_XMPushService()>
+[0m2026-07-23 16:18:41:564:entryMethod addMethod <CustomClass: void Main_Entry_com_alibaba_sdk_android_push_channel_KeepChannelService()>
+[0m2026-07-23 16:18:41:564:entryMethod addMethod <CustomClass: void Main_Entry_com_google_android_datatransport_runtime_scheduling_jobscheduling_JobInfoSchedulerService()>
+[0m2026-07-23 16:18:41:564:entryMethod addMethod <CustomClass: void Main_Entry_com_xiaomi_push_service_XMJobService()>
+[0m2026-07-23 16:18:41:565:entryMethod addMethod <CustomClass: void Main_Entry_com_netease_nimlib_job_NIMJobService()>
+[0m2026-07-23 16:18:41:565:entryMethod addMethod <CustomClass: void Main_Entry_com_taobao_accs_ChannelService_KernelService()>
+[0m2026-07-23 16:18:41:565:entryMethod addMethod <CustomClass: void Main_Entry_com_taobao_accs_internal_AccsJobService()>
+[0m2026-07-23 16:18:41:565:entryMethod addMethod <CustomClass: void Main_Entry_com_efs_sdk_memleaksdk_monitor_UMonitorService()>
+[0m2026-07-23 16:18:41:565:entryMethod addMethod <CustomClass: void Main_Entry_com_baidu_location_f()>
+[0m2026-07-23 16:18:41:565:entryMethod addMethod <CustomClass: void Main_Entry_com_netease_nimlib_mixpush_oppo_OppoAppPushService()>
+[0m2026-07-23 16:18:41:565:entryMethod addMethod <CustomClass: void Main_Entry_com_ss_android_socialbase_downloader_downloader_CSJIndependentProcessDownloadService()>
+[0m2026-07-23 16:18:41:565:entryMethod addMethod <CustomClass: void Main_Entry_com_zcy_gov_log_service_LogReportService()>
+[0m2026-07-23 16:18:41:565:entryMethod addMethod <CustomClass: void Main_Entry_com_ss_android_socialbase_downloader_notification_DownloadNotificationService()>
+[0m2026-07-23 16:18:41:565:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_sdk_openadsdk_downloadnew_ApiDownloadHandlerService()>
+[0m2026-07-23 16:18:41:565:entryMethod addMethod <CustomClass: void Main_Entry_org_android_agoo_accs_AgooService()>
+[0m2026-07-23 16:18:41:565:entryMethod addMethod <CustomClass: void Main_Entry_com_netease_nimlib_service_NimServiceV2()>
+[0m2026-07-23 16:18:41:565:entryMethod addMethod <CustomClass: void Main_Entry_com_heytap_msp_push_service_DataMessageCallbackService()>
+[0m2026-07-23 16:18:41:565:entryMethod addMethod <CustomClass: void Main_Entry_com_taobao_accs_data_MsgDistributeService()>
+[0m2026-07-23 16:18:41:565:entryMethod addMethod <CustomClass: void Main_Entry_com_netease_nimlib_mixpush_oppo_OppoPushService()>
+[0m2026-07-23 16:18:41:565:entryMethod addMethod <CustomClass: void Main_Entry_com_netease_nimlib_mixpush_hw_HWPushService()>
+[0m2026-07-23 16:18:41:565:entryMethod addMethod <CustomClass: void Main_Entry_com_ss_android_socialbase_appdownloader_DownloadHandlerService()>
+[0m2026-07-23 16:18:41:565:entryMethod addMethod <CustomClass: void Main_Entry_com_qq_e_comm_DownloadService()>
+[0m2026-07-23 16:18:41:565:entryMethod addMethod <CustomClass: void Main_Entry_com_alibaba_sdk_android_push_oppo_MyOppoAppMessagePush()>
+[0m2026-07-23 16:18:41:565:entryMethod addMethod <CustomClass: void Main_Entry_com_beizi_ad_DownloadService()>
+[0m2026-07-23 16:18:41:566:entryMethod addMethod <CustomClass: void Main_Entry_com_alibaba_sdk_android_push_honor_AliyunHonorPushMessageService()>
+[0m2026-07-23 16:18:41:566:entryMethod addMethod <CustomClass: void Main_Entry_com_huawei_hms_update_provider_UpdateProvider()>
+[0m2026-07-23 16:18:41:566:entryMethod addMethod <CustomClass: void Main_Entry_com_mob_MobProvider()>
+[0m2026-07-23 16:18:41:566:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_sdk_openadsdk_multipro_TTMultiProvider()>
+[0m2026-07-23 16:18:41:566:entryMethod addMethod <CustomClass: void Main_Entry_androidx_startup_InitializationProvider()>
+[0m2026-07-23 16:18:41:566:entryMethod addMethod <CustomClass: void Main_Entry_io_flutter_plugins_imagepicker_ImagePickerFileProvider()>
+[0m2026-07-23 16:18:41:566:entryMethod addMethod <CustomClass: void Main_Entry_io_flutter_plugins_share_ShareFileProvider()>
+[0m2026-07-23 16:18:41:566:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_android_openliveplugin_process_server_LiveServerManager()>
+[0m2026-07-23 16:18:41:566:entryMethod addMethod <CustomClass: void Main_Entry_io_sentry_android_core_SentryPerformanceProvider()>
+[0m2026-07-23 16:18:41:566:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_sdk_openadsdk_TTFileProvider()>
+[0m2026-07-23 16:18:41:566:entryMethod addMethod <CustomClass: void Main_Entry_com_google_mlkit_common_internal_MlKitInitProvider()>
+[0m2026-07-23 16:18:41:566:entryMethod addMethod <CustomClass: void Main_Entry_com_example_flutter_official_webview_ZcyAppFileProvider()>
+[0m2026-07-23 16:18:41:566:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_pangle_FileProvider()>
+[0m2026-07-23 16:18:41:566:entryMethod addMethod <CustomClass: void Main_Entry_com_huawei_hms_device_provider_CheckHmsProvider()>
+[0m2026-07-23 16:18:41:566:entryMethod addMethod <CustomClass: void Main_Entry_cn_sharesdk_framework_utils_ShareSDKFileProvider()>
+[0m2026-07-23 16:18:41:566:entryMethod addMethod <CustomClass: void Main_Entry_com_byted_live_lite_ServerManager_bytelive()>
+[0m2026-07-23 16:18:41:566:entryMethod addMethod <CustomClass: void Main_Entry_com_huawei_hms_support_api_push_PushProvider()>
+[0m2026-07-23 16:18:41:566:entryMethod addMethod <CustomClass: void Main_Entry_com_byted_live_lite_ServerManager_push()>
+[0m2026-07-23 16:18:41:566:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_pangle_provider_MainProcessProviderProxy()>
+[0m2026-07-23 16:18:41:566:entryMethod addMethod <CustomClass: void Main_Entry_com_netease_nimlib_ipc_NIMContentProviderV2()>
+[0m2026-07-23 16:18:41:566:entryMethod addMethod <CustomClass: void Main_Entry_com_huawei_hms_aaid_InitProvider()>
+[0m2026-07-23 16:18:41:566:entryMethod addMethod <CustomClass: void Main_Entry_com_sina_weibo_sdk_content_FileProvider()>
+[0m2026-07-23 16:18:41:566:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_sdk_openadsdk_stub_server_DownloaderServerManager()>
+[0m2026-07-23 16:18:41:566:entryMethod addMethod <CustomClass: void Main_Entry_com_huawei_updatesdk_fileprovider_UpdateSdkFileProvider()>
+[0m2026-07-23 16:18:41:566:entryMethod addMethod <CustomClass: void Main_Entry_com_netease_nimlib_ipc_cp_provider_PreferenceContentProvider()>
+[0m2026-07-23 16:18:41:566:entryMethod addMethod <CustomClass: void Main_Entry_com_luck_picture_lib_PictureFileProvider()>
+[0m2026-07-23 16:18:41:566:entryMethod addMethod <CustomClass: void Main_Entry_com_bytedance_sdk_openadsdk_stub_server_MainServerManager()>
+[0m2026-07-23 16:18:41:566:entryMethod addMethod <CustomClass: void Main_Entry_com_huawei_agconnect_core_provider_AGConnectInitializeProvider()>
+[0m2026-07-23 16:18:41:566:entryMethod addMethod <CustomClass: void Main_Entry_com_byted_live_lite_ServerManager_downloader()>
+[0m2026-07-23 16:18:41:566:entryMethod addMethod <CustomClass: void Main_Entry_com_netease_nimlib_ipc_NIMContentProvider()>
+[0m2026-07-23 16:18:41:659:processed 202000 methods
+[0m2026-07-23 16:18:41:663:net.bytedance.security.app.ruleprocessor.SliceModeProcessor process rule DeepLinkWebView
+[0m2026-07-23 16:18:41:706:DeepLinkWebView collected 9 analyzers
+[0m2026-07-23 16:18:41:706:analyzers: 9
+[0m2026-07-23 16:18:41:716:entryMethod addMethod <CustomClass: void Main_Entry_CustomClass()>
+[0m2026-07-23 16:18:41:755:<com.bytedance.sdk.openadsdk.core.jy.r: void j(android.webkit.WebView)>- DeepLinkWebView fistStageAnalyze finished
+[0m2026-07-23 16:18:41:767:<com.bytedance.sdk.openadsdk.core.jy.r: void j(android.webkit.WebView)>- DeepLinkWebView secondStageAnalyze finished, 
+baseInfo=rm=480,
+pointerToObjectSet={2276},
+pointerFlowGraph={2726},
+taintPtrFlowGraph={2927},
+objects=691,
+pointers=4178
+[0m2026-07-23 16:18:41:769:SliceAnalyzeWrapper finished 1/3
+[0m2026-07-23 16:18:41:786:<com.bytedance.sdk.openadsdk.core.component.reward.endcard.cw$7: void onPageFinished(android.webkit.WebView,java.lang.String)>- DeepLinkWebView fistStageAnalyze finished
+[0m2026-07-23 16:18:41:791:<com.bytedance.sdk.openadsdk.core.component.reward.endcard.cw$7: void onPageFinished(android.webkit.WebView,java.lang.String)>- DeepLinkWebView secondStageAnalyze finished, 
+baseInfo=rm=440,
+pointerToObjectSet={1898},
+pointerFlowGraph={2241},
+taintPtrFlowGraph={2407},
+objects=615,
+pointers=3640
+[0m2026-07-23 16:18:41:792:SliceAnalyzeWrapper finished 2/3
+[0m2026-07-23 16:18:41:811:<com.bytedance.sdk.openadsdk.core.rn: void xt(android.net.Uri)>- DeepLinkWebView fistStageAnalyze finished
+[0m2026-07-23 16:18:41:816:<com.bytedance.sdk.openadsdk.core.rn: void xt(android.net.Uri)>- DeepLinkWebView secondStageAnalyze finished, 
+baseInfo=rm=636,
+pointerToObjectSet={2783},
+pointerFlowGraph={3208},
+taintPtrFlowGraph={3432},
+objects=877,
+pointers=4884
+[0m2026-07-23 16:18:41:817:SliceAnalyzeWrapper finished 3/3

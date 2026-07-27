@@ -1,0 +1,36 @@
+package com.baidu.idl.face.platform;
+
+/* JADX INFO: loaded from: classes.dex */
+public enum FaceStatusNewEnum {
+    OK,
+    DetectRemindCodeBeyondPreviewFrame,
+    DetectRemindCodeNoFaceDetected,
+    DetectRemindCodeMuchIllumination,
+    DetectRemindCodePoorIllumination,
+    DetectRemindCodeImageBlured,
+    DetectRemindCodeTooFar,
+    DetectRemindCodeTooClose,
+    DetectRemindCodePitchOutofDownRange,
+    DetectRemindCodePitchOutofUpRange,
+    DetectRemindCodeYawOutofLeftRange,
+    DetectRemindCodeYawOutofRightRange,
+    DetectRemindCodeOcclusionLeftEye,
+    DetectRemindCodeOcclusionRightEye,
+    DetectRemindCodeOcclusionNose,
+    DetectRemindCodeOcclusionMouth,
+    DetectRemindCodeOcclusionLeftContour,
+    DetectRemindCodeOcclusionRightContour,
+    DetectRemindCodeOcclusionChinContour,
+    DetectRemindCodeTimeout,
+    FaceLivenessActionTypeLiveEye,
+    FaceLivenessActionTypeLiveMouth,
+    FaceLivenessActionTypeLiveYawRight,
+    FaceLivenessActionTypeLiveYawLeft,
+    FaceLivenessActionTypeLivePitchUp,
+    FaceLivenessActionTypeLivePitchDown,
+    FaceLivenessActionTypeLiveYaw,
+    FaceLivenessActionComplete,
+    FaceLivenessActionCodeTimeout,
+    DetectRemindCodeLeftEyeClosed,
+    DetectRemindCodeRightEyeClosed
+}

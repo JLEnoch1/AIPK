@@ -1,0 +1,3 @@
+this message should only appear in test case
+[0m2026-07-23 16:39:22:809:welcome to appshark 0.1.2
+[0m2026-07-23 16:39:22:822:started...

@@ -1,0 +1,19 @@
+{
+  "gaps": [
+    {
+      "errors": [
+        "results.json missing"
+      ],
+      "stage": "appshark"
+    }
+  ],
+  "scenario_id": "android.deeplink-webview",
+  "schema_version": "coverage/v1",
+  "scope": "DeepLink query parameter to WebView.loadUrl only",
+  "stages": {
+    "appshark": "incomplete",
+    "jadx": "complete",
+    "manifest": "complete",
+    "semgrep": "complete"
+  }
+}

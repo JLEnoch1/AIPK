@@ -1,0 +1,433 @@
+{
+  "command": [
+    "./scripts/run_fault_matrix.sh --profile static-m0"
+  ],
+  "exit_code": 0,
+  "files": [
+    {
+      "bytes": 397,
+      "path": "appshark-corrupt/candidates.jsonl",
+      "sha256": "098e805844d157630314ee3e8df226522f8426b0d86e1c6b475ec764de7efd0c"
+    },
+    {
+      "bytes": 399,
+      "path": "appshark-corrupt/coverage.json",
+      "sha256": "04a021035a24a429916c1218c805ffbb3e7ee8af66220a324743506784d45bb4"
+    },
+    {
+      "bytes": 4487,
+      "path": "appshark-corrupt/evidence-index.json",
+      "sha256": "14539f6a548466a61713eaaa329eacc3439d43e08ec7d7942232f8f8edb8aa92"
+    },
+    {
+      "bytes": 1251,
+      "path": "appshark-corrupt/facts.jsonl",
+      "sha256": "0351cde2038f42e935af9a63ec2fae3ad474398ff52b886d094f035a0d34832d"
+    },
+    {
+      "bytes": 1217,
+      "path": "appshark-corrupt/findings.json",
+      "sha256": "988a6897ab6ab2cfa87ecbab8a700597820ea059ac4471421a578ac56c7af922"
+    },
+    {
+      "bytes": 1070,
+      "path": "appshark-corrupt/report.md",
+      "sha256": "e6c05aaf521f96f79d58bc4d9a335ede621bbdcf9dc0471e22ca186f1c02ec5a"
+    },
+    {
+      "bytes": 3982,
+      "path": "appshark-corrupt/run.json",
+      "sha256": "830593446d3c5a09974fcb8d18201dd220102820c9242fb8dedfd788ea53ae37"
+    },
+    {
+      "bytes": 344,
+      "path": "appshark-corrupt/stage/appshark/completion.json",
+      "sha256": "b7b7899bb2553cc719d6b7fc2d244be109af81cd5fb5faf98fd644ef1ffd04c3"
+    },
+    {
+      "bytes": 0,
+      "path": "appshark-corrupt/stage/appshark/main.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 3,
+      "path": "appshark-corrupt/stage/appshark/results.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "bytes": 2247,
+      "path": "appshark-corrupt/stage/appshark/stderr.txt",
+      "sha256": "aa47e689823a3da2447a011a5a4bf6e169bc6b00eeba65651dcd1e65f279db9b"
+    },
+    {
+      "bytes": 1802,
+      "path": "appshark-corrupt/stage/appshark/stdout.txt",
+      "sha256": "b633674d7b6636b4b519abcea96a678282874528466e38feee191c10cc99e063"
+    },
+    {
+      "bytes": 0,
+      "path": "appshark-corrupt/stage/jadx/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 148,
+      "path": "appshark-corrupt/stage/jadx/stdout.txt",
+      "sha256": "b55e50ad6030a1e6157e333a590a51f486d361d1bbf6bd442bce33fcf1924172"
+    },
+    {
+      "bytes": 3,
+      "path": "appshark-corrupt/stage/judge/guard-traces.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 2249,
+      "path": "appshark-corrupt/stage/manifest/manifest_xmltree.txt",
+      "sha256": "4da23b243f4e1bdd99a0e0d0122987191b97118c73ccb8dfe95e26c6ac09ab68"
+    },
+    {
+      "bytes": 0,
+      "path": "appshark-corrupt/stage/manifest/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4180,
+      "path": "appshark-corrupt/stage/semgrep/results.json",
+      "sha256": "6f296aaa63e0d16d59849ff4e3b80d69a9de9f4e17c355f379e16819c3ad7a32"
+    },
+    {
+      "bytes": 593,
+      "path": "appshark-corrupt/stage/semgrep/stderr.txt",
+      "sha256": "ef42198718f213ea0400817bf68b0e2f974c41134bfcb0590b3227ebdfc54485"
+    },
+    {
+      "bytes": 2984,
+      "path": "appshark-corrupt/stage/semgrep/stdout.txt",
+      "sha256": "3dbcf96d57c6325f45b068b71d51fa86a5521746e90e1ad3af38e5637f78fdcc"
+    },
+    {
+      "bytes": 397,
+      "path": "appshark-timeout/candidates.jsonl",
+      "sha256": "098e805844d157630314ee3e8df226522f8426b0d86e1c6b475ec764de7efd0c"
+    },
+    {
+      "bytes": 434,
+      "path": "appshark-timeout/coverage.json",
+      "sha256": "baff456a7c268d7dd85d25c486a871f44a946f53b60d34eb3a316210531951be"
+    },
+    {
+      "bytes": 4485,
+      "path": "appshark-timeout/evidence-index.json",
+      "sha256": "5babc182fc1e04163ee604f5bafc8afdfda1f09a867b66ca22c9e032c3dc1d7f"
+    },
+    {
+      "bytes": 1251,
+      "path": "appshark-timeout/facts.jsonl",
+      "sha256": "0351cde2038f42e935af9a63ec2fae3ad474398ff52b886d094f035a0d34832d"
+    },
+    {
+      "bytes": 1250,
+      "path": "appshark-timeout/findings.json",
+      "sha256": "5c8757c282c9e3e35a787f6b14daccc7f9d29454d7c5179c500e10b3306f6b54"
+    },
+    {
+      "bytes": 1105,
+      "path": "appshark-timeout/report.md",
+      "sha256": "5a373c2c3df395813db0f599c9344981fc57010369394eeae34833ead19700c4"
+    },
+    {
+      "bytes": 4016,
+      "path": "appshark-timeout/run.json",
+      "sha256": "18c0833b0637efda459f1dde35e5afbec0c4a3baddf16e5ae9129587eb53ecf8"
+    },
+    {
+      "bytes": 380,
+      "path": "appshark-timeout/stage/appshark/completion.json",
+      "sha256": "28d8ce8d923177d5ad045edbc184e5abbe81a71984fa71e12f47827711ac5ec8"
+    },
+    {
+      "bytes": 0,
+      "path": "appshark-timeout/stage/appshark/main.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 3,
+      "path": "appshark-timeout/stage/appshark/results.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "bytes": 149,
+      "path": "appshark-timeout/stage/appshark/stderr.txt",
+      "sha256": "23d1ee8a59636d4239025b2840bc76fcc2052a02c66748695af05aa532547b41"
+    },
+    {
+      "bytes": 187,
+      "path": "appshark-timeout/stage/appshark/stdout.txt",
+      "sha256": "f1bea29e527f5bfc27f4ff8b8b0a61133bfe73d42ae988f361e11d3e7b717c02"
+    },
+    {
+      "bytes": 0,
+      "path": "appshark-timeout/stage/jadx/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 148,
+      "path": "appshark-timeout/stage/jadx/stdout.txt",
+      "sha256": "b55e50ad6030a1e6157e333a590a51f486d361d1bbf6bd442bce33fcf1924172"
+    },
+    {
+      "bytes": 3,
+      "path": "appshark-timeout/stage/judge/guard-traces.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 2249,
+      "path": "appshark-timeout/stage/manifest/manifest_xmltree.txt",
+      "sha256": "4da23b243f4e1bdd99a0e0d0122987191b97118c73ccb8dfe95e26c6ac09ab68"
+    },
+    {
+      "bytes": 0,
+      "path": "appshark-timeout/stage/manifest/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4177,
+      "path": "appshark-timeout/stage/semgrep/results.json",
+      "sha256": "9067a519594f7e1271c1d79e57b5ceaa4fbdfe9fe6dc3d28462074b9195114d9"
+    },
+    {
+      "bytes": 593,
+      "path": "appshark-timeout/stage/semgrep/stderr.txt",
+      "sha256": "ef42198718f213ea0400817bf68b0e2f974c41134bfcb0590b3227ebdfc54485"
+    },
+    {
+      "bytes": 2981,
+      "path": "appshark-timeout/stage/semgrep/stdout.txt",
+      "sha256": "ac6aad6f9d8c66fa3da48eaec89140a002a7298456e1aa3ef7e866a6f23eb748"
+    },
+    {
+      "bytes": 397,
+      "path": "jadx/candidates.jsonl",
+      "sha256": "74b44a8b07666a2f0e9f63ba66b8fc8fef128d7a3a4b460f44d2f457ed2dee9b"
+    },
+    {
+      "bytes": 434,
+      "path": "jadx/coverage.json",
+      "sha256": "dd2fe166f8aaad28e0f0c21bb508e1de1dffe66bcf51825680afc0e29a1028ee"
+    },
+    {
+      "bytes": 4758,
+      "path": "jadx/evidence-index.json",
+      "sha256": "f4740a5947d587d5eb85a20767831e76ea987e2d197f2eda56b43863e8557224"
+    },
+    {
+      "bytes": 1251,
+      "path": "jadx/facts.jsonl",
+      "sha256": "0351cde2038f42e935af9a63ec2fae3ad474398ff52b886d094f035a0d34832d"
+    },
+    {
+      "bytes": 2029,
+      "path": "jadx/findings.json",
+      "sha256": "1e9d98d3cbb2c5fe0c464ec1707452e75142d879d68d4bb78fd9915596be97b3"
+    },
+    {
+      "bytes": 1146,
+      "path": "jadx/report.md",
+      "sha256": "ad73fb3b31370b739fb9dfb2588c214ea94e94126d6065a32bf1992bfeb26fe4"
+    },
+    {
+      "bytes": 4004,
+      "path": "jadx/run.json",
+      "sha256": "7cc69264fd3e984f71d65a86fc4a24bf9dbace49f72baf35e37c6e379b45b05c"
+    },
+    {
+      "bytes": 330,
+      "path": "jadx/stage/appshark/completion.json",
+      "sha256": "65f1ca36f2c0a786e5c9b8b2bab825acd4c20c22cff83a6752dcbe595a74edb4"
+    },
+    {
+      "bytes": 0,
+      "path": "jadx/stage/appshark/main.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4074,
+      "path": "jadx/stage/appshark/results.json",
+      "sha256": "310fae8e93c3ecd69d7daa3ba1738ee1b6dc607bc823cd83d0627666c981a698"
+    },
+    {
+      "bytes": 2247,
+      "path": "jadx/stage/appshark/stderr.txt",
+      "sha256": "6524d9b3b2a6f7016e50722c561d40fc8ac2757307452aa0e8b9700b5ab11af2"
+    },
+    {
+      "bytes": 1805,
+      "path": "jadx/stage/appshark/stdout.txt",
+      "sha256": "57a411d76a40825f84139dd0e4590bbe628879dc6bb9ae2c3526080d8c0942c1"
+    },
+    {
+      "bytes": 0,
+      "path": "jadx/stage/jadx/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 73,
+      "path": "jadx/stage/jadx/stdout.txt",
+      "sha256": "8c00c69ed61d94b6bbae4fa8db65e6009bb0913879845a8c61f34cc4f7e17da9"
+    },
+    {
+      "bytes": 704,
+      "path": "jadx/stage/judge/guard-traces.json",
+      "sha256": "0bf1cdd6203a4813ee3c935a0585a6f8096b2052b9a24c029488003fa5752a37"
+    },
+    {
+      "bytes": 1168,
+      "path": "jadx/stage/judge/source/180f7a7128fd187a0f22-MainActivity.java",
+      "sha256": "bc40202ec6736745fdf37f2c1d5cfb09869a40e804d2e6357e9e20603bcd54bc"
+    },
+    {
+      "bytes": 2249,
+      "path": "jadx/stage/manifest/manifest_xmltree.txt",
+      "sha256": "4da23b243f4e1bdd99a0e0d0122987191b97118c73ccb8dfe95e26c6ac09ab68"
+    },
+    {
+      "bytes": 0,
+      "path": "jadx/stage/manifest/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4181,
+      "path": "jadx/stage/semgrep/results.json",
+      "sha256": "6bafffb96825327dff549c9a8e077944f2388a14616e073d7ea8cbdff54fb690"
+    },
+    {
+      "bytes": 593,
+      "path": "jadx/stage/semgrep/stderr.txt",
+      "sha256": "ef42198718f213ea0400817bf68b0e2f974c41134bfcb0590b3227ebdfc54485"
+    },
+    {
+      "bytes": 2985,
+      "path": "jadx/stage/semgrep/stdout.txt",
+      "sha256": "a7f7d11bac330cdcd98c9b4797486f1674be35258271f333607fdce7dc659670"
+    },
+    {
+      "bytes": 325,
+      "path": "semgrep/candidates.jsonl",
+      "sha256": "078762a5e0958ea719f3cfa6eb80cf8d05ceae4ecdd342e036c1a8ee6c9d5533"
+    },
+    {
+      "bytes": 855,
+      "path": "semgrep/coverage.json",
+      "sha256": "e6b08654bb4a4e89c67904627c7118c23a16fc81f149192ee0d53bb22caea2dd"
+    },
+    {
+      "bytes": 4752,
+      "path": "semgrep/evidence-index.json",
+      "sha256": "1588499abbcb418d1c96530e3800c2ef0266c6b946807d43ae64f5423a7701b2"
+    },
+    {
+      "bytes": 0,
+      "path": "semgrep/facts.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1597,
+      "path": "semgrep/findings.json",
+      "sha256": "d12e05725420ddb915970a4e42d7ba3319d067198b542678fd947b2b7a52afa3"
+    },
+    {
+      "bytes": 1530,
+      "path": "semgrep/report.md",
+      "sha256": "51f9a72ba37ac2b9a65e437c7ee9ebbac164449472b713dcc0140b72d0d37ea3"
+    },
+    {
+      "bytes": 4392,
+      "path": "semgrep/run.json",
+      "sha256": "bb690c7680610c5d88abcf26cb519f51f52f86e0c632de578a63f35ce706a6c2"
+    },
+    {
+      "bytes": 330,
+      "path": "semgrep/stage/appshark/completion.json",
+      "sha256": "65f1ca36f2c0a786e5c9b8b2bab825acd4c20c22cff83a6752dcbe595a74edb4"
+    },
+    {
+      "bytes": 0,
+      "path": "semgrep/stage/appshark/main.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4074,
+      "path": "semgrep/stage/appshark/results.json",
+      "sha256": "9ea08916e24b323a3cd08a16430900d058b40afe26935a5d72c6ba2a9a2be53b"
+    },
+    {
+      "bytes": 2246,
+      "path": "semgrep/stage/appshark/stderr.txt",
+      "sha256": "5b58039cb9fd4e467f51922bb431539c198968b4ac073e3ed358a80d28db2fde"
+    },
+    {
+      "bytes": 1805,
+      "path": "semgrep/stage/appshark/stdout.txt",
+      "sha256": "22fa0fe0dc39c5d8abfbfd25531c0caab56cbca561f6e955e91a502cc89fdd8f"
+    },
+    {
+      "bytes": 0,
+      "path": "semgrep/stage/jadx/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 148,
+      "path": "semgrep/stage/jadx/stdout.txt",
+      "sha256": "b55e50ad6030a1e6157e333a590a51f486d361d1bbf6bd442bce33fcf1924172"
+    },
+    {
+      "bytes": 704,
+      "path": "semgrep/stage/judge/guard-traces.json",
+      "sha256": "0bf1cdd6203a4813ee3c935a0585a6f8096b2052b9a24c029488003fa5752a37"
+    },
+    {
+      "bytes": 1168,
+      "path": "semgrep/stage/judge/source/180f7a7128fd187a0f22-MainActivity.java",
+      "sha256": "bc40202ec6736745fdf37f2c1d5cfb09869a40e804d2e6357e9e20603bcd54bc"
+    },
+    {
+      "bytes": 2249,
+      "path": "semgrep/stage/manifest/manifest_xmltree.txt",
+      "sha256": "4da23b243f4e1bdd99a0e0d0122987191b97118c73ccb8dfe95e26c6ac09ab68"
+    },
+    {
+      "bytes": 0,
+      "path": "semgrep/stage/manifest/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 633,
+      "path": "semgrep/stage/semgrep/results.json",
+      "sha256": "ebb834f7ea6624821348ff4acade3613c40adb89c0a7088ab0c82ccd37e7e99c"
+    },
+    {
+      "bytes": 0,
+      "path": "semgrep/stage/semgrep/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 508,
+      "path": "semgrep/stage/semgrep/stdout.txt",
+      "sha256": "b4655cb202ced8936c425696e8fda7a85552a697e2be67e580e09cf013b43c0e"
+    },
+    {
+      "bytes": 1938,
+      "path": "summary.json",
+      "sha256": "f1c2c041b4f882dd5bdc93bee6ed7359b11d311cf8b22762fb87dc9adfa1f084"
+    }
+  ],
+  "host": {
+    "machine": "arm64",
+    "platform": "macOS-14.7.6-arm64-arm-64bit",
+    "python": "3.12.13"
+  },
+  "observed_at": "2026-07-23T16:31:46+08:00",
+  "purpose": "SCN-STATIC-001 fault-injection matrix",
+  "run_id": "faults-20260723T160828+0800",
+  "schema_version": "evidence-manifest/v1",
+  "status": "PASS"
+}

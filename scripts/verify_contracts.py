@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+
+def load(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def check_bundle(bundle: Path) -> list[str]:
+    errors = []
+    required = [
+        "run.json",
+        "facts.jsonl",
+        "candidates.jsonl",
+        "findings.json",
+        "coverage.json",
+        "evidence-index.json",
+        "report.md",
+    ]
+    for name in required:
+        if not (bundle / name).is_file():
+            errors.append(f"{bundle}: missing {name}")
+    if errors:
+        return errors
+    run = load(bundle / "run.json")
+    coverage = load(bundle / "coverage.json")
+    findings = load(bundle / "findings.json")
+    index = load(bundle / "evidence-index.json")
+    if run.get("schema_version") != "run/v1":
+        errors.append(f"{bundle}: invalid run schema")
+    if not run.get("scan_id") or len(run.get("artifact", {}).get("sha256", "")) != 64:
+        errors.append(f"{bundle}: scan identity missing")
+    if coverage.get("schema_version") != "coverage/v1":
+        errors.append(f"{bundle}: invalid coverage schema")
+    allowed = {"actionable_static", "needs_review", "suppressed", "inconclusive"}
+    for finding in findings:
+        if finding.get("schema_version") != "finding/v1":
+            errors.append(f"{bundle}: invalid finding schema")
+        if finding.get("verdict") not in allowed:
+            errors.append(f"{bundle}: forbidden verdict {finding.get('verdict')}")
+        if "confirmed" in json.dumps(finding):
+            errors.append(f"{bundle}: runtime confirmed leaked into static M0")
+    for artifact in index.get("artifacts", []):
+        path = bundle / artifact["path"]
+        if not path.is_file():
+            errors.append(f"{bundle}: indexed artifact missing: {artifact['path']}")
+            continue
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        if digest != artifact["sha256"]:
+            errors.append(f"{bundle}: hash mismatch: {artifact['path']}")
+    return errors
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("bundles", nargs="+", type=Path)
+    args = parser.parse_args()
+    errors = []
+    for bundle in args.bundles:
+        errors.extend(check_bundle(bundle))
+    if errors:
+        print("\n".join(errors))
+        return 1
+    print(f"PASS: {len(args.bundles)} evidence bundles satisfy static-m0 contracts")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,226 @@
+{
+  "fixture": "FIX-STD-001",
+  "fixture_profile": {
+    "bytes": 93274034,
+    "dex": [
+      {
+        "bytes": 9039444,
+        "method_ids": 65443,
+        "name": "classes.dex"
+      },
+      {
+        "bytes": 8165976,
+        "method_ids": 65368,
+        "name": "classes2.dex"
+      },
+      {
+        "bytes": 8775800,
+        "method_ids": 65468,
+        "name": "classes3.dex"
+      },
+      {
+        "bytes": 8967064,
+        "method_ids": 65261,
+        "name": "classes4.dex"
+      },
+      {
+        "bytes": 9454276,
+        "method_ids": 65487,
+        "name": "classes5.dex"
+      },
+      {
+        "bytes": 1025412,
+        "method_ids": 9274,
+        "name": "classes6.dex"
+      }
+    ],
+    "dex_count": 6,
+    "method_ids_total": 336301,
+    "native_library_count": 45,
+    "path": "/Users/zcy/Downloads/1__prod__ONLINE__testing_main_20260421__20260422174319.apk",
+    "sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "uncompressed_bytes": 190964334,
+    "zip_entries": 3130
+  },
+  "host": {
+    "cpu_count": 8,
+    "machine": "arm64",
+    "platform": "macOS-14.7.6-arm64-arm-64bit",
+    "python": "3.12.13"
+  },
+  "method": {
+    "cold_cache": "fresh empty stage cache per iteration",
+    "deep_mode": "always-on AppShark to prevent a fast-gate skip from proving full latency",
+    "percentile": "nearest-rank",
+    "warm_cache": "one shared stage cache across warm iterations"
+  },
+  "run_id": "perf-20260723T160916+0800",
+  "runs": [
+    {
+      "appshark_process_count": 1,
+      "appshark_status": "complete",
+      "exit_code": 0,
+      "iteration": 1,
+      "mode": "cold",
+      "output": "evidence/perf/perf-20260723T160916+0800/scans/cold-1",
+      "partial_elapsed_ms": 50246,
+      "peak_rss_kb_by_stage": {
+        "appshark": 2985280,
+        "jadx": 5839312,
+        "semgrep": 247344
+      },
+      "state": "COMPLETED_PARTIAL",
+      "total_elapsed_ms": 187835
+    },
+    {
+      "appshark_process_count": 1,
+      "appshark_status": "complete",
+      "exit_code": 0,
+      "iteration": 2,
+      "mode": "cold",
+      "output": "evidence/perf/perf-20260723T160916+0800/scans/cold-2",
+      "partial_elapsed_ms": 54757,
+      "peak_rss_kb_by_stage": {
+        "appshark": 3028128,
+        "jadx": 5812624,
+        "semgrep": 238048
+      },
+      "state": "COMPLETED_PARTIAL",
+      "total_elapsed_ms": 181783
+    },
+    {
+      "appshark_process_count": 1,
+      "appshark_status": "complete",
+      "exit_code": 0,
+      "iteration": 3,
+      "mode": "cold",
+      "output": "evidence/perf/perf-20260723T160916+0800/scans/cold-3",
+      "partial_elapsed_ms": 53806,
+      "peak_rss_kb_by_stage": {
+        "appshark": 2995072,
+        "jadx": 5946256,
+        "semgrep": 256432
+      },
+      "state": "COMPLETED_PARTIAL",
+      "total_elapsed_ms": 193688
+    },
+    {
+      "appshark_process_count": 1,
+      "appshark_status": "complete",
+      "exit_code": 0,
+      "iteration": 4,
+      "mode": "cold",
+      "output": "evidence/perf/perf-20260723T160916+0800/scans/cold-4",
+      "partial_elapsed_ms": 54351,
+      "peak_rss_kb_by_stage": {
+        "appshark": 2936288,
+        "jadx": 5968736,
+        "semgrep": 244688
+      },
+      "state": "COMPLETED_PARTIAL",
+      "total_elapsed_ms": 189858
+    },
+    {
+      "appshark_process_count": 1,
+      "appshark_status": "complete",
+      "exit_code": 0,
+      "iteration": 5,
+      "mode": "cold",
+      "output": "evidence/perf/perf-20260723T160916+0800/scans/cold-5",
+      "partial_elapsed_ms": 52183,
+      "peak_rss_kb_by_stage": {
+        "appshark": 3047008,
+        "jadx": 5702064,
+        "semgrep": 246672
+      },
+      "state": "COMPLETED_PARTIAL",
+      "total_elapsed_ms": 191094
+    },
+    {
+      "appshark_process_count": 1,
+      "appshark_status": "complete",
+      "exit_code": 0,
+      "iteration": 1,
+      "mode": "warm",
+      "output": "evidence/perf/perf-20260723T160916+0800/scans/warm-1",
+      "partial_elapsed_ms": 54579,
+      "peak_rss_kb_by_stage": {
+        "appshark": 3015472,
+        "jadx": 5550592,
+        "semgrep": 241968
+      },
+      "state": "COMPLETED_PARTIAL",
+      "total_elapsed_ms": 184606
+    },
+    {
+      "appshark_process_count": 0,
+      "appshark_status": "complete",
+      "exit_code": 0,
+      "iteration": 2,
+      "mode": "warm",
+      "output": "evidence/perf/perf-20260723T160916+0800/scans/warm-2",
+      "partial_elapsed_ms": 13384,
+      "peak_rss_kb_by_stage": {
+        "semgrep": 239904
+      },
+      "state": "COMPLETED_PARTIAL",
+      "total_elapsed_ms": 13419
+    },
+    {
+      "appshark_process_count": 0,
+      "appshark_status": "complete",
+      "exit_code": 0,
+      "iteration": 3,
+      "mode": "warm",
+      "output": "evidence/perf/perf-20260723T160916+0800/scans/warm-3",
+      "partial_elapsed_ms": 13502,
+      "peak_rss_kb_by_stage": {
+        "semgrep": 243440
+      },
+      "state": "COMPLETED_PARTIAL",
+      "total_elapsed_ms": 13534
+    },
+    {
+      "appshark_process_count": 0,
+      "appshark_status": "complete",
+      "exit_code": 0,
+      "iteration": 4,
+      "mode": "warm",
+      "output": "evidence/perf/perf-20260723T160916+0800/scans/warm-4",
+      "partial_elapsed_ms": 13315,
+      "peak_rss_kb_by_stage": {
+        "semgrep": 251504
+      },
+      "state": "COMPLETED_PARTIAL",
+      "total_elapsed_ms": 13349
+    },
+    {
+      "appshark_process_count": 0,
+      "appshark_status": "complete",
+      "exit_code": 0,
+      "iteration": 5,
+      "mode": "warm",
+      "output": "evidence/perf/perf-20260723T160916+0800/scans/warm-5",
+      "partial_elapsed_ms": 13462,
+      "peak_rss_kb_by_stage": {
+        "semgrep": 238208
+      },
+      "state": "COMPLETED_PARTIAL",
+      "total_elapsed_ms": 13493
+    }
+  ],
+  "schema_version": "static-m0-benchmark/v1",
+  "status": "PASS",
+  "summary": {
+    "cold_full_p95_ms": 193688,
+    "cold_partial_p95_ms": 54757,
+    "warm_full_p95_ms": 184606,
+    "warm_partial_p95_ms": 54579
+  },
+  "targets": {
+    "all_appshark_runs_complete": true,
+    "cold_full_p95_le_300000": true,
+    "cold_partial_p95_le_90000": true,
+    "five_cold_and_five_warm": true
+  }
+}

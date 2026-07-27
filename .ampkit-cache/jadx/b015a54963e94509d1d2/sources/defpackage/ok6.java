@@ -1,0 +1,34 @@
+package defpackage;
+
+import defpackage.ev0;
+import java.io.IOException;
+
+/* JADX INFO: loaded from: classes3.dex */
+final class ok6 implements fl2 {
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    static final ok6 f24862a = new ok6();
+
+    static {
+        ev0.b bVarA = ev0.a("name");
+        r16 r16Var = new r16();
+        r16Var.a(1);
+        bVarA.b(r16Var.b()).a();
+        ev0.b bVarA2 = ev0.a("stages");
+        r16 r16Var2 = new r16();
+        r16Var2.a(2);
+        bVarA2.b(r16Var2.b()).a();
+        ev0.b bVarA3 = ev0.a("runMiniBenchmark");
+        r16 r16Var3 = new r16();
+        r16Var3.a(3);
+        bVarA3.b(r16Var3.b()).a();
+    }
+
+    private ok6() {
+    }
+
+    @Override // defpackage.fl2
+    public final /* bridge */ /* synthetic */ void a(Object obj, Object obj2) throws IOException {
+        throw null;
+    }
+}

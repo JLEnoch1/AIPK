@@ -1,0 +1,5 @@
+    codePath=/data/app/cn.gov.zcy.gpcclient-UXHaziDMwZAP72OPNIJ4MA==
+    versionCode=48001000 minSdk=21 targetSdk=30
+    versionName=4.80.1
+    firstInstallTime=2026-05-18 09:29:56
+    lastUpdateTime=2026-05-18 09:29:56

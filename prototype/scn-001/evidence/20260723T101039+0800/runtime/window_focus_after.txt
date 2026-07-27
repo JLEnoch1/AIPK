@@ -1,0 +1,3 @@
+  Window #3 Window{7fcbb76 u0 cn.gov.zcy.gpcclient/cn.gov.zcy.gpcclient.ui.activity.ZcyMainActivity}:
+    mOwnerUid=10193 mShowToOwnerOnly=true package=cn.gov.zcy.gpcclient appop=NONE
+    mToken=AppWindowToken{5b51aa1 token=Token{1fc734a ActivityRecord{f6010b5 u0 cn.gov.zcy.gpcclient/.ui.activity.ZcyMainActivity t237}}}

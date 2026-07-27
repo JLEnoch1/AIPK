@@ -1,0 +1,10 @@
+package com.netease.nimlib.n.d.a.a;
+
+import java.util.Map;
+
+/* JADX INFO: loaded from: classes4.dex */
+public interface f {
+    boolean a(com.netease.nimlib.n.e.g gVar);
+
+    boolean a(Map<String, Object> map);
+}

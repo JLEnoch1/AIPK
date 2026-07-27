@@ -1,0 +1,27 @@
+this message should only appear in test case
+[0m2026-07-23 16:00:49:492:welcome to appshark 0.1.2
+[0m2026-07-23 16:00:49:505:started...
+[0m2026-07-23 16:00:49:530:loadNecessaryClasses
+[0m2026-07-23 16:00:50:512:loadNecessaryClasses Done classes=6281
+[0m2026-07-23 16:00:50:513:soot init done
+[0m2026-07-23 16:00:50:514:[/private/tmp/aipk-appshark/config/tools/ApkName.sh, /Users/zcy/Documents/AIPK/prototype/falsification-001/apks/guard-ignored.apk]
+[0m2026-07-23 16:00:50:569:apk parse done
+[0m2026-07-23 16:00:50:574:Load config file /Users/zcy/Documents/AIPK/rules/appshark/DeepLinkWebView.json
+[0m2026-07-23 16:00:50:596:rules loaded
+[0m2026-07-23 16:00:50:604:Load config file /private/tmp/aipk-appshark/config/EngineConfig.json5
+[0m2026-07-23 16:00:50:631:processMethods........
+[0m2026-07-23 16:00:50:709:exportActivities=[dev.ampkit.fixture.guardignored.MainActivity]
+[0m2026-07-23 16:00:50:709:entryMethod addMethod <CustomClass: void Main_Entry_dev_ampkit_fixture_guardignored_MainActivity()>
+[0m2026-07-23 16:00:50:713:net.bytedance.security.app.ruleprocessor.SliceModeProcessor process rule DeepLinkWebView
+[0m2026-07-23 16:00:50:716:DeepLinkWebView collected 1 analyzers
+[0m2026-07-23 16:00:50:717:analyzers: 1
+[0m2026-07-23 16:00:50:724:entryMethod addMethod <CustomClass: void Main_Entry_CustomClass()>
+[0m2026-07-23 16:00:50:727:<dev.ampkit.fixture.guardignored.MainActivity: void onCreate(android.os.Bundle)>- DeepLinkWebView fistStageAnalyze finished
+[0m2026-07-23 16:00:50:729:<dev.ampkit.fixture.guardignored.MainActivity: void onCreate(android.os.Bundle)>- DeepLinkWebView secondStageAnalyze finished, 
+baseInfo=rm=12,
+pointerToObjectSet={29},
+pointerFlowGraph={19},
+taintPtrFlowGraph={22},
+objects=12,
+pointers=46
+[0m2026-07-23 16:00:50:751:SliceAnalyzeWrapper finished 1/1
