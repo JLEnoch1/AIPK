@@ -1,0 +1,20 @@
+  ACTIVITY com.android.systemui/.recents.RecentsActivity aa2f11c pid=1984
+    Local Activity acddd3f State:
+        mHost=android.app.Activity$HostCallbacks@b3e8342
+        mContainer=android.app.Activity$HostCallbacks@b3e8342
+      DecorView@46f54ca[RecentsActivity]
+      ForcedResizableInfoActivityController
+      PipMenuActivityController
+      RecentsActivity
+      ActivitySetDummyTranslucentEvent -> 
+        RecentsActivity [0xacddd3f, #2]
+        RecentsActivity [0xacddd3f, #2]
+        ForcedResizableInfoActivityController [0x1d3ce59, #1]
+        RecentsActivity [0xacddd3f, #2]
+        RecentsActivity [0xacddd3f, #2]
+        RecentsActivity [0xacddd3f, #2]
+        RecentsActivity [0xacddd3f, #2]
+        RecentsActivity [0xacddd3f, #2]
+        RecentsActivity [0xacddd3f, #2]
+        RecentsActivity [0xacddd3f, #2]
+        RecentsActivity [0xacddd3f, #2]

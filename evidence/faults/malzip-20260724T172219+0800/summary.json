@@ -1,0 +1,58 @@
+{
+  "errors": [],
+  "rows": [
+    {
+      "apk": "/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-malzip-fixtures-r2i_4b3z/traversal-slash.apk",
+      "exit_code": 2,
+      "expected_error": "unsafe ZIP entry",
+      "rejected": true,
+      "stderr_snippet": "AMPKIT input/tooling error: unsafe ZIP entry: '/etc/passwd'\n",
+      "test": "zip_traversal_slash"
+    },
+    {
+      "apk": "/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-malzip-fixtures-r2i_4b3z/traversal-dotdot.apk",
+      "exit_code": 2,
+      "expected_error": "unsafe ZIP entry",
+      "rejected": true,
+      "stderr_snippet": "AMPKIT input/tooling error: unsafe ZIP entry: '../secret.txt'\n",
+      "test": "zip_traversal_dotdot"
+    },
+    {
+      "apk": "/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-malzip-fixtures-r2i_4b3z/not-an-apk.zip",
+      "exit_code": 2,
+      "expected_error": "must use the .apk extension",
+      "rejected": true,
+      "stderr_snippet": "AMPKIT input/tooling error: input must use the .apk extension\n",
+      "test": "non_apk_extension"
+    },
+    {
+      "apk": "/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-malzip-fixtures-r2i_4b3z/zip-bomb.apk",
+      "exit_code": 2,
+      "expected_error": "suspicious ZIP ratio",
+      "rejected": true,
+      "stderr_snippet": "AMPKIT input/tooling error: suspicious ZIP ratio: 'classes.dex'\n",
+      "test": "zip_bomb_high_ratio"
+    },
+    {
+      "has_limit": true,
+      "pass": true,
+      "test": "zip_entry_limit_in_code",
+      "threshold": 200000
+    },
+    {
+      "has_check": true,
+      "pass": true,
+      "test": "zip_null_byte_in_code"
+    },
+    {
+      "has_limit": true,
+      "pass": true,
+      "test": "apk_size_limit_in_code",
+      "threshold_gb": 2
+    }
+  ],
+  "run_id": "malzip-20260724T172219+0800",
+  "schema_version": "pac003-malzip/v1",
+  "status": "PASS",
+  "test": "PAC-003: malicious ZIP fault injection"
+}

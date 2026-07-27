@@ -1,0 +1,28 @@
+{
+  "rule_id": "JUDGE-DL-WEBVIEW-001",
+  "version": "1.0.0",
+  "scenario": "exported deep link Activity to WebView.loadUrl",
+  "inputs": {
+    "required": ["apk_sha256", "poc_command", "source_event", "runtime_event"],
+    "environment_health": ["device_state=device", "activity_start_status=Complete"]
+  },
+  "ordered_outcomes": [
+    {
+      "outcome": "environment_failure",
+      "when": "device health is false, installation fails, or Activity does not complete",
+      "product_conclusion": "inconclusive"
+    },
+    {
+      "outcome": "confirmed",
+      "when": "the unique external marker appears in both source and sink events for the same run"
+    },
+    {
+      "outcome": "false_positive",
+      "when": "the unique external marker appears in source and guard_reject events, and no sink event appears for the same run"
+    },
+    {
+      "outcome": "inconclusive",
+      "when": "none of the preceding evidence conditions is met"
+    }
+  ]
+}

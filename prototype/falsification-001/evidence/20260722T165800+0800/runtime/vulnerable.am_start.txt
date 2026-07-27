@@ -1,0 +1,7 @@
+Starting: Intent { act=android.intent.action.VIEW dat=ampkit-vuln://probe?url=about:blank#AMPKIT_20260722T165800&marker=AMPKIT_20260722T165800 }
+Status: ok
+Activity: dev.ampkit.fixture.vulnerable/.MainActivity
+ThisTime: 606
+TotalTime: 2801
+WaitTime: 723
+Complete

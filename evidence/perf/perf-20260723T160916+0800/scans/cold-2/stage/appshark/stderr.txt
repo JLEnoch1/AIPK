@@ -1,0 +1,33 @@
+[31m2026-07-23 16:13:21:621:memory usage=init = 268435456(262144K) used = 11143120(10881K) committed = 268435456(262144K) max = 4294967296(4194304K)
+[31m2026-07-23 16:13:40:302:this exception only related to preprocess of method <com.baidu.liantian.LiantianReceiver$2: void run()>
+java.lang.RuntimeException: tried to get nonexistent method <com.baidu.liantian.core.g: void <init>()>
+	at soot.Scene.getMethod(Scene.java:965)
+	at net.bytedance.security.app.preprocess.Reflection.getRightValue(Reflection.kt:576)
+	at net.bytedance.security.app.preprocess.Reflection.calcGetMethod(Reflection.kt:216)
+	at net.bytedance.security.app.preprocess.Reflection.injectXXClass(Reflection.kt:108)
+	at net.bytedance.security.app.preprocess.Reflection.tryInject(Reflection.kt:61)
+	at net.bytedance.security.app.preprocess.MethodPatch.patchForStmt(MethodPatch.kt:78)
+	at net.bytedance.security.app.preprocess.MethodPatch.injectAll(MethodPatch.kt:172)
+	at net.bytedance.security.app.preprocess.MethodPatch.processCallback(MethodPatch.kt:200)
+	at net.bytedance.security.app.preprocess.MethodCallbackVisitor.doVisit(MethodCallbackVisitor.kt:48)
+	at net.bytedance.security.app.preprocess.MethodCallbackVisitor.visitMethod(MethodCallbackVisitor.kt:32)
+	at net.bytedance.security.app.preprocess.MethodVisitorStatistics.visitMethod(MethodVisitorStatistics.kt:11)
+	at net.bytedance.security.app.preprocess.AnalyzePreProcessor$processMethods$methodTasks$1.invokeSuspend(AnalyzePreProcessor.kt:103)
+	at net.bytedance.security.app.preprocess.AnalyzePreProcessor$processMethods$methodTasks$1.invoke(AnalyzePreProcessor.kt)
+	at net.bytedance.security.app.preprocess.AnalyzePreProcessor$processMethods$methodTasks$1.invoke(AnalyzePreProcessor.kt)
+	at net.bytedance.security.app.util.TaskQueue$runTask$job$1.invokeSuspend(TaskQueue.kt:80)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:106)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:570)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:749)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:677)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:664)
+[31m2026-07-23 16:13:51:627:memory usage=init = 268435456(262144K) used = 1371204096(1339066K) committed = 1680867328(1641472K) max = 4294967296(4194304K)
+[DefaultDispatcher-worker-3] ERROR soot.jimple.toolkits.typing.fast.TypePromotionUseVisitor - Failed Typing in <com.uc.crashsdk.e: boolean a(java.lang.StringBuffer,java.lang.String,long,java.util.ArrayList,java.util.ArrayList,java.util.ArrayList,java.lang.String)> at statement $u-1#55 = staticinvoke <com.uc.crashsdk.e: boolean a(java.lang.String,java.lang.String,boolean)>($u-1#53, $u22, $u11#41): Is not cast compatible: boolean <-- [0..127]
+[31m2026-07-23 16:14:21:632:memory usage=init = 268435456(262144K) used = 1415456024(1382281K) committed = 1680867328(1641472K) max = 4294967296(4194304K)
+[31m2026-07-23 16:14:51:634:memory usage=init = 268435456(262144K) used = 1723145088(1682758K) committed = 1950351360(1904640K) max = 4294967296(4194304K)
+[31m2026-07-23 16:15:21:640:memory usage=init = 268435456(262144K) used = 2164704416(2113969K) committed = 2311061504(2256896K) max = 4294967296(4194304K)
+[31m2026-07-23 16:15:22:153:stage=ProfilerTask count=0 Write profiler json to /var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-appshark-k805qdr_/out/vulnerability/0-profiler.json
+[31m2026-07-23 16:15:28:28:stage= Write profiler json to /var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-appshark-k805qdr_/out/vulnerability/1-profiler.json
+[31m2026-07-23 16:15:28:101:write json to /var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-appshark-k805qdr_/out/results.json
+[31m2026-07-23 16:15:28:106:Write All Vulnerabilities to /var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-appshark-k805qdr_/out/vulnerability/2-results_cn.gov.zcy.gpcclient_3decc076970ee.json

@@ -1,0 +1,4 @@
+[31m2026-07-23 16:50:19:988:memory usage=init = 268435456(262144K) used = 11121936(10861K) committed = 268435456(262144K) max = 4294967296(4194304K)
+[31m2026-07-23 16:50:35:47:stage= Write profiler json to /var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-appshark-6sg64tai/out/vulnerability/0-profiler.json
+[31m2026-07-23 16:50:35:101:write json to /var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-appshark-6sg64tai/out/results.json
+[31m2026-07-23 16:50:35:102:Write All Vulnerabilities to /var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-appshark-6sg64tai/out/vulnerability/1-results_com.secret.prettyhezi_3e0b69b3c9531.json

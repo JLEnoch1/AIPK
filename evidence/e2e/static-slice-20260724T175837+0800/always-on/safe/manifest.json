@@ -1,0 +1,131 @@
+{
+  "command": [
+    "./ampkit",
+    "scan",
+    "/Users/zcy/Documents/AIPK/prototype/falsification-001/apks/safe.apk",
+    "--profile",
+    "static-m0",
+    "--output",
+    "/Users/zcy/Documents/AIPK/evidence/e2e/static-slice-20260724T175837+0800/always-on/safe",
+    "--always-deep"
+  ],
+  "exit_code": 0,
+  "files": [
+    {
+      "bytes": 458,
+      "path": "candidates.jsonl",
+      "sha256": "c297d3b934eca5a06aea98e618048c268f93d945943afbe12bdbb7bafe38630f"
+    },
+    {
+      "bytes": 343,
+      "path": "coverage.json",
+      "sha256": "8d5ef0402232097ed7345261bb2af039ece8d979e4d5a9d2b0173e4a1cc379db"
+    },
+    {
+      "bytes": 2077,
+      "path": "facts.jsonl",
+      "sha256": "295d872aa7ccc34726d28ca84c2517d7e60e9016c750f479ca5096f3848593dd"
+    },
+    {
+      "bytes": 1987,
+      "path": "findings.json",
+      "sha256": "29a7865fe449355cfb1c576cf2c4bc658ecde23dfd04c2d542a6594f78cd7ab2"
+    },
+    {
+      "bytes": 951,
+      "path": "report.md",
+      "sha256": "daa3b8a7b0fafec4adf85e4745bd4777e8f390593bfbc0c0e123194f236b9ff1"
+    },
+    {
+      "bytes": 4018,
+      "path": "run.json",
+      "sha256": "ab1c77578f66e8d62f1e7a35c8e8cd509f33fabd5cd51916fc9d8badb413d30d"
+    },
+    {
+      "bytes": 318,
+      "path": "stage/android.deeplink-webview/appshark/completion.json",
+      "sha256": "54535729f572e6660ba3b332f864d3b34f5b98d0825e1be5dd3266f7ab42fe92"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/android.deeplink-webview/appshark/main.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4026,
+      "path": "stage/android.deeplink-webview/appshark/results.json",
+      "sha256": "483af49898cf833d83ed09b5b40f06e7a07d9242560f8c779fff3b479a726292"
+    },
+    {
+      "bytes": 2240,
+      "path": "stage/android.deeplink-webview/appshark/stderr.txt",
+      "sha256": "8720fa655b7fa07ae802eae38c1a24a08fbdaaf9e27a2ca47601b3152dcfea8e"
+    },
+    {
+      "bytes": 1805,
+      "path": "stage/android.deeplink-webview/appshark/stdout.txt",
+      "sha256": "6fe625d1f18180f5b4acb02618c556a7caa9e4dc3b81c24952c59fc5c9aeb4ce"
+    },
+    {
+      "bytes": 1124,
+      "path": "stage/android.deeplink-webview/judge/guard-traces.json",
+      "sha256": "8d575190a4940f0fa35f01ccc0d7114968acd9360df7796d120dd28ef45bf9e4"
+    },
+    {
+      "bytes": 1615,
+      "path": "stage/android.deeplink-webview/judge/source/57910e48544438ddb94f-MainActivity.java",
+      "sha256": "af38a2e2bf7fcdb859473e0d0aef873b8e144fac88d107709cb245dd49314c7d"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/jadx/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 148,
+      "path": "stage/jadx/stdout.txt",
+      "sha256": "b55e50ad6030a1e6157e333a590a51f486d361d1bbf6bd442bce33fcf1924172"
+    },
+    {
+      "bytes": 2225,
+      "path": "stage/manifest/manifest_xmltree.txt",
+      "sha256": "e1a422b820b13010bd350c28022ab9534271fac21cf45d1137fed373930542e6"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/manifest/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 5510,
+      "path": "stage/semgrep/results.json",
+      "sha256": "ce784daf8aa28bb8b2622914a304cf0d42dbf4aacafbba7a677ed424a2d8f3d2"
+    },
+    {
+      "bytes": 593,
+      "path": "stage/semgrep/stderr.txt",
+      "sha256": "759a0e17f2a772b2da50947562b62acf4ad540273a8dc7526844cccbcfc347ce"
+    },
+    {
+      "bytes": 3912,
+      "path": "stage/semgrep/stdout.txt",
+      "sha256": "b66db0396ce9cf7f48dea8c58249feeee46753b2086bdfa7ffcfdb888213a2e8"
+    }
+  ],
+  "host": {
+    "cpu_count": 8,
+    "machine": "arm64",
+    "platform": "macOS-14.7.6-arm64-arm-64bit",
+    "python": "3.12.13"
+  },
+  "input_sha256": "159ded662c5e9ac42e28dfca0f04889d17a44a0603fb2b33854317c087f4b77c",
+  "observed_at": "2026-07-24T17:58:59+08:00",
+  "purpose": "SCN-STATIC-001 scan evidence bundle",
+  "run_id": "scan-20260724T175854+0800",
+  "schema_version": "evidence-manifest/v1",
+  "tool_lock": {
+    "ampkit": "0.1.0",
+    "appshark_commit": "60ab8911eabd6b93c0967dbcf634468d274402b0",
+    "scenario_pack": "static-m0@1.0.0"
+  }
+}

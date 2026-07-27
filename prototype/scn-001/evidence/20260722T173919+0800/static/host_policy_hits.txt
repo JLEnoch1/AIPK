@@ -1,0 +1,2 @@
+prototype/scn-001/evidence/20260722T173919+0800/static/jadx/sources/cn/gov/zcy/gpcclient/GPCClientApp.java:349:        configUtils.setHost("https://m.zcygov.cn");
+prototype/scn-001/evidence/20260722T173919+0800/static/jadx/sources/com/example/config/APPConfig.java:12:public final class APPConfig {

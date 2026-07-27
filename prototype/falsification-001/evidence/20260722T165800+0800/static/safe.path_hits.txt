@@ -1,0 +1,10 @@
+prototype/falsification-001/evidence/20260722T165800+0800/static/safe-jadx/sources/dev/ampkit/fixture/safe/MainActivity.java:11:    private static final String ALLOWED_HOST = "allowed.invalid";
+prototype/falsification-001/evidence/20260722T165800+0800/static/safe-jadx/sources/dev/ampkit/fixture/safe/MainActivity.java:12:    private static final String ALLOWED_SCHEME = "https";
+prototype/falsification-001/evidence/20260722T165800+0800/static/safe-jadx/sources/dev/ampkit/fixture/safe/MainActivity.java:20:        Uri data = getIntent().getData();
+prototype/falsification-001/evidence/20260722T165800+0800/static/safe-jadx/sources/dev/ampkit/fixture/safe/MainActivity.java:21:        String queryParameter = data == null ? null : data.getQueryParameter("marker");
+prototype/falsification-001/evidence/20260722T165800+0800/static/safe-jadx/sources/dev/ampkit/fixture/safe/MainActivity.java:22:        String queryParameter2 = data != null ? data.getQueryParameter("url") : null;
+prototype/falsification-001/evidence/20260722T165800+0800/static/safe-jadx/sources/dev/ampkit/fixture/safe/MainActivity.java:23:        Log.i(TAG, "event=source fixture=FIX-SAFE-001 marker=" + queryParameter + " url=" + queryParameter2);
+prototype/falsification-001/evidence/20260722T165800+0800/static/safe-jadx/sources/dev/ampkit/fixture/safe/MainActivity.java:29:        if (!(ALLOWED_SCHEME.equals(uri.getScheme()) && ALLOWED_HOST.equals(uri.getHost()))) {
+prototype/falsification-001/evidence/20260722T165800+0800/static/safe-jadx/sources/dev/ampkit/fixture/safe/MainActivity.java:30:            Log.i(TAG, "event=guard_reject fixture=FIX-SAFE-001 marker=" + queryParameter + " reason=scheme_or_host_not_allowlisted url=" + queryParameter2);
+prototype/falsification-001/evidence/20260722T165800+0800/static/safe-jadx/sources/dev/ampkit/fixture/safe/MainActivity.java:32:            Log.i(TAG, "event=sink fixture=FIX-SAFE-001 marker=" + queryParameter + " loadUrl=" + queryParameter2);
+prototype/falsification-001/evidence/20260722T165800+0800/static/safe-jadx/sources/dev/ampkit/fixture/safe/MainActivity.java:33:            webView.loadUrl(queryParameter2);

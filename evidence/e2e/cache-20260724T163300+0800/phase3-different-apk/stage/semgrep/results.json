@@ -1,0 +1,200 @@
+{
+  "engine_requested": "OSS",
+  "errors": [],
+  "paths": {
+    "scanned": [
+      "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-pac005-cache-b2bizdcu/jadx/47c587796a02df75a12a/sources/defpackage/R.java",
+      "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-pac005-cache-b2bizdcu/jadx/47c587796a02df75a12a/sources/dev/ampkit/fixture/safe/MainActivity.java"
+    ]
+  },
+  "profiling_results": [],
+  "results": [
+    {
+      "check_id": "rules.semgrep.ampkit.android.deeplink-webview.source",
+      "end": {
+        "col": 87,
+        "line": 21,
+        "offset": 766
+      },
+      "extra": {
+        "engine_kind": "OSS",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "message": "Android URI query parameter source",
+        "metadata": {},
+        "severity": "INFO",
+        "validation_state": "NO_VALIDATOR"
+      },
+      "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-pac005-cache-b2bizdcu/jadx/47c587796a02df75a12a/sources/dev/ampkit/fixture/safe/MainActivity.java",
+      "start": {
+        "col": 55,
+        "line": 21,
+        "offset": 734
+      }
+    },
+    {
+      "check_id": "rules.semgrep.ampkit.android.deeplink-webview.source",
+      "end": {
+        "col": 78,
+        "line": 22,
+        "offset": 845
+      },
+      "extra": {
+        "engine_kind": "OSS",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "message": "Android URI query parameter source",
+        "metadata": {},
+        "severity": "INFO",
+        "validation_state": "NO_VALIDATOR"
+      },
+      "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-pac005-cache-b2bizdcu/jadx/47c587796a02df75a12a/sources/dev/ampkit/fixture/safe/MainActivity.java",
+      "start": {
+        "col": 49,
+        "line": 22,
+        "offset": 816
+      }
+    },
+    {
+      "check_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme",
+      "end": {
+        "col": 53,
+        "line": 29,
+        "offset": 1217
+      },
+      "extra": {
+        "engine_kind": "OSS",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "message": "Scheme guard fact; not a verdict",
+        "metadata": {},
+        "severity": "INFO",
+        "validation_state": "NO_VALIDATOR"
+      },
+      "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-pac005-cache-b2bizdcu/jadx/47c587796a02df75a12a/sources/dev/ampkit/fixture/safe/MainActivity.java",
+      "start": {
+        "col": 15,
+        "line": 29,
+        "offset": 1179
+      }
+    },
+    {
+      "check_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-host",
+      "end": {
+        "col": 91,
+        "line": 29,
+        "offset": 1255
+      },
+      "extra": {
+        "engine_kind": "OSS",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "message": "Host guard fact; not a verdict",
+        "metadata": {},
+        "severity": "INFO",
+        "validation_state": "NO_VALIDATOR"
+      },
+      "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-pac005-cache-b2bizdcu/jadx/47c587796a02df75a12a/sources/dev/ampkit/fixture/safe/MainActivity.java",
+      "start": {
+        "col": 57,
+        "line": 29,
+        "offset": 1221
+      }
+    },
+    {
+      "check_id": "rules.semgrep.ampkit.android.deeplink-webview.sink",
+      "end": {
+        "col": 45,
+        "line": 33,
+        "offset": 1595
+      },
+      "extra": {
+        "engine_kind": "OSS",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "message": "WebView URL loading sink",
+        "metadata": {},
+        "severity": "WARNING",
+        "validation_state": "NO_VALIDATOR"
+      },
+      "path": "/private/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-pac005-cache-b2bizdcu/jadx/47c587796a02df75a12a/sources/dev/ampkit/fixture/safe/MainActivity.java",
+      "start": {
+        "col": 13,
+        "line": 33,
+        "offset": 1563
+      }
+    }
+  ],
+  "skipped_rules": [],
+  "time": {
+    "fixpoint_timeouts": [],
+    "matching_time": {
+      "per_file_and_rule_time": {
+        "mean": 0.0,
+        "std_dev": 0.0
+      },
+      "total_time": 0.0,
+      "very_slow_rules_on_files": [],
+      "very_slow_stats": {
+        "count_ratio": 0.0,
+        "time_ratio": 0.0
+      }
+    },
+    "max_memory_bytes": 98206208,
+    "parsing_time": {
+      "per_file_time": {
+        "mean": 0.0,
+        "std_dev": 0.0
+      },
+      "total_time": 0.0,
+      "very_slow_files": [],
+      "very_slow_stats": {
+        "count_ratio": 0.0,
+        "time_ratio": 0.0
+      }
+    },
+    "prefiltering": {
+      "file_level_time": 0.0,
+      "project_level_time": 0.0,
+      "rules_matched_ratio": 0.5,
+      "rules_selected_ratio": 0.5,
+      "rules_with_file_prefilters_ratio": 1.0,
+      "rules_with_project_prefilters_ratio": 0.0
+    },
+    "profiling_times": {
+      "config_time": 0.16228914260864258,
+      "core_time": 0.33099794387817383,
+      "ignores_time": 5.2928924560546875e-05,
+      "total_time": 0.5004558563232422
+    },
+    "rules": [],
+    "rules_parse_time": 0.0005719661712646484,
+    "scanning_time": {
+      "per_file_time": {
+        "mean": 0.003727555274963379,
+        "std_dev": 1.3114965341287643e-05
+      },
+      "total_time": 0.007455110549926758,
+      "very_slow_files": [],
+      "very_slow_stats": {
+        "count_ratio": 0.0,
+        "time_ratio": 0.0
+      }
+    },
+    "tainting_time": {
+      "per_def_and_rule_time": {
+        "mean": 0.0,
+        "std_dev": 0.0
+      },
+      "total_time": 0.0,
+      "very_slow_rules_on_defs": [],
+      "very_slow_stats": {
+        "count_ratio": 0.0,
+        "time_ratio": 0.0
+      }
+    },
+    "targets": [],
+    "total_bytes": 0
+  },
+  "version": "1.171.0"
+}

@@ -1,0 +1,1886 @@
+{
+  "AppInfo": {
+    "AppName": "政采云",
+    "PackageName": "cn.gov.zcy.gpcclient",
+    "appsharkTakeTime": 126551,
+    "classCount": 38276,
+    "methodCount": 201863,
+    "min_sdk": 21,
+    "target_sdk": 30,
+    "versionCode": 48001000,
+    "versionName": "4.80.1"
+  },
+  "BasicInfo": {
+    "ComponentsInfo": {
+      "exportedActivities": {
+        "androidx.biometric.DeviceCredentialHandlerActivity": {
+          "<activity exported=true name=androidx.biometric.DeviceCredentialHandlerActivity theme=2131951861>": [],
+          "exported": true
+        },
+        "cn.gov.zcy.gpcclient.im.MixPushActivity": {
+          "<activity exported=true name=cn.gov.zcy.gpcclient.im.MixPushActivity launchMode=2>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=android.intent.action.VIEW>",
+                  "isString": true
+                },
+                {
+                  "content": "<category name=android.intent.category.DEFAULT>",
+                  "isString": true
+                },
+                {
+                  "content": "<category name=android.intent.category.BROWSABLE>",
+                  "isString": true
+                },
+                {
+                  "content": "<data path=/deeplink scheme=pushscheme host=com.huawei.codelabpush>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": true
+        },
+        "cn.gov.zcy.gpcclient.splash.SplashActivity": {
+          "<activity windowSoftInputMode=16 screenOrientation=1 hardwareAccelerated=true name=cn.gov.zcy.gpcclient.splash.SplashActivity launchMode=2 configChanges=1073756084 theme=2131951910>": [
+            {
+              "<meta-data resource=2131231165 name=io.flutter.embedding.android.SplashScreenDrawable>": []
+            },
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=android.intent.action.MAIN>",
+                  "isString": true
+                },
+                {
+                  "content": "<category name=android.intent.category.DEFAULT>",
+                  "isString": true
+                },
+                {
+                  "content": "<category name=android.intent.category.LAUNCHER>",
+                  "isString": true
+                },
+                {
+                  "content": "<category name=android.intent.category.BROWSABLE>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": true
+        },
+        "cn.gov.zcy.gpcclient.ui.activity.AppLinksActivity": {
+          "<activity screenOrientation=1 name=cn.gov.zcy.gpcclient.ui.activity.AppLinksActivity launchMode=2 theme=16973841>": [
+            {
+              "<intent-filter autoVerify=true>": [
+                {
+                  "content": "<action name=android.intent.action.VIEW>",
+                  "isString": true
+                },
+                {
+                  "content": "<category name=android.intent.category.DEFAULT>",
+                  "isString": true
+                },
+                {
+                  "content": "<category name=android.intent.category.BROWSABLE>",
+                  "isString": true
+                },
+                {
+                  "content": "<data scheme=https host=m-links.zcygov.cn>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": true
+        },
+        "cn.gov.zcy.gpcclient.ui.activity.SchemaActivity": {
+          "<activity name=cn.gov.zcy.gpcclient.ui.activity.SchemaActivity launchMode=2 theme=16973841>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=android.intent.action.VIEW>",
+                  "isString": true
+                },
+                {
+                  "content": "<category name=android.intent.category.DEFAULT>",
+                  "isString": true
+                },
+                {
+                  "content": "<category name=android.intent.category.BROWSABLE>",
+                  "isString": true
+                },
+                {
+                  "content": "<data path=/client scheme=zcy host=app>",
+                  "isString": true
+                },
+                {
+                  "content": "<data path=/home scheme=zcy host=app>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": true
+        },
+        "cn.gov.zcy.gpcclient.ui.activity.ZCYPopupPushActivity": {
+          "<activity exported=true name=cn.gov.zcy.gpcclient.ui.activity.ZCYPopupPushActivity launchMode=2>": [],
+          "exported": true
+        },
+        "cn.gov.zcy.gpcclient.ui.activity.ZcyMainActivity": {
+          "<activity windowSoftInputMode=16 screenOrientation=1 hardwareAccelerated=true name=cn.gov.zcy.gpcclient.ui.activity.ZcyMainActivity launchMode=2 configChanges=1073756084 theme=2131951910>": [
+            {
+              "<meta-data resource=2131231165 name=io.flutter.embedding.android.SplashScreenDrawable>": []
+            },
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=android.intent.action.VIEW>",
+                  "isString": true
+                },
+                {
+                  "content": "<category name=android.intent.category.DEFAULT>",
+                  "isString": true
+                },
+                {
+                  "content": "<category name=android.intent.category.BROWSABLE>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": true
+        },
+        "cn.sharesdk.loopshare.LoopShareActivity": {
+          "<activity exported=true name=cn.sharesdk.loopshare.LoopShareActivity launchMode=2 theme=16973841>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=android.intent.action.VIEW>",
+                  "isString": true
+                },
+                {
+                  "content": "<category name=android.intent.category.DEFAULT>",
+                  "isString": true
+                },
+                {
+                  "content": "<category name=android.intent.category.BROWSABLE>",
+                  "isString": true
+                },
+                {
+                  "content": "<data scheme=ssdknull host=cn.sharesdk.loop>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": true
+        },
+        "com.bytedance.android.openliveplugin.stub.activity.DouyinAuthorizeActivityLiveProcessProxy": {
+          "<activity exported=true process=:bytelive name=com.bytedance.android.openliveplugin.stub.activity.DouyinAuthorizeActivityLiveProcessProxy>": [],
+          "exported": true
+        },
+        "com.bytedance.android.openliveplugin.stub.activity.DouyinAuthorizeActivityProxy": {
+          "<activity exported=true name=com.bytedance.android.openliveplugin.stub.activity.DouyinAuthorizeActivityProxy>": [],
+          "exported": true
+        },
+        "com.mob.guard.MobTranPullLockActivity": {
+          "<activity exported=true name=com.mob.guard.MobTranPullLockActivity theme=16973841>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.mob.open.app_lk>",
+                  "isString": true
+                },
+                {
+                  "content": "<category name=android.intent.category.DEFAULT>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": true
+        },
+        "com.mob.guard.MobTranPullUpActivity": {
+          "<activity exported=true name=com.mob.guard.MobTranPullUpActivity theme=16973841>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.mob.open.app_20000>",
+                  "isString": true
+                },
+                {
+                  "content": "<category name=android.intent.category.DEFAULT>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": true
+        },
+        "com.mob.id.MobIDActivity": {
+          "<activity exported=true name=com.mob.id.MobIDActivity theme=16973841>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.mob.id.app_30000>",
+                  "isString": true
+                },
+                {
+                  "content": "<category name=android.intent.category.DEFAULT>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": true
+        },
+        "com.mob.id.MobIDSYActivity": {
+          "<activity exported=true name=com.mob.id.MobIDSYActivity theme=16973841>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.mob.id.app_lk>",
+                  "isString": true
+                },
+                {
+                  "content": "<category name=android.intent.category.DEFAULT>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": true
+        },
+        "com.mob.tools.MobUIShell": {
+          "<activity exported=true windowSoftInputMode=18 name=com.mob.tools.MobUIShell configChanges=1184 theme=16973840>": [],
+          "exported": true
+        },
+        "com.sina.weibo.sdk.share.ShareTransActivity": {
+          "<activity exported=true name=com.sina.weibo.sdk.share.ShareTransActivity launchMode=2 configChanges=1184 theme=16973840>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.sina.weibo.sdk.action.ACTION_SDK_REQ_ACTIVITY>",
+                  "isString": true
+                },
+                {
+                  "content": "<category name=android.intent.category.DEFAULT>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": true
+        }
+      },
+      "exportedReceivers": {
+        "com.alibaba.mtl.log.d.l$b": {
+          "DynamicBroadcastReceiver": "com.alibaba.mtl.log.d.l$b",
+          "RegisteredMethod": "<com.alibaba.mtl.log.d.l: void b(android.content.Context)>",
+          "RegisteredStmt": "virtualinvoke $r0.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r2, $r1)",
+          "exported": true
+        },
+        "com.alibaba.sdk.android.push.MiPushBroadcastReceiver": {
+          "<receiver exported=true name=com.alibaba.sdk.android.push.MiPushBroadcastReceiver>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.xiaomi.mipush.RECEIVE_MESSAGE>",
+                  "isString": true
+                }
+              ]
+            },
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.xiaomi.mipush.MESSAGE_ARRIVED>",
+                  "isString": true
+                }
+              ]
+            },
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.xiaomi.mipush.ERROR>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": true
+        },
+        "com.alibaba.sdk.android.push.e.a$b": {
+          "DynamicBroadcastReceiver": "com.alibaba.sdk.android.push.e.a$b",
+          "RegisteredMethod": "<com.alibaba.sdk.android.push.e.a: void h()>",
+          "RegisteredStmt": "virtualinvoke $r1.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r2_1, $r3_1)",
+          "exported": true
+        },
+        "com.baidu.idl.face.platform.ui.utils.VolumeUtils$VolumeReceiver": {
+          "DynamicBroadcastReceiver": "com.baidu.idl.face.platform.ui.utils.VolumeUtils$VolumeReceiver",
+          "RegisteredMethod": "<com.baidu.idl.face.platform.ui.utils.VolumeUtils: android.content.BroadcastReceiver registerVolumeReceiver(android.content.Context,com.baidu.idl.face.platform.ui.utils.VolumeUtils$VolumeCallback)>",
+          "RegisteredStmt": "virtualinvoke $r0.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r3, $r4)",
+          "exported": true
+        },
+        "com.baidu.liantian.LiantianReceiver": {
+          "DynamicBroadcastReceiver": "com.baidu.liantian.LiantianReceiver",
+          "RegisteredMethod": "<com.baidu.liantian.g.e: void n(android.content.Context)>",
+          "RegisteredStmt": "virtualinvoke $r0.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter,java.lang.String,android.os.Handler)>($r1, $r2, $r5_1, null)",
+          "exported": true
+        },
+        "com.baidu.liantian.rp.receiver.Receiver": {
+          "DynamicBroadcastReceiver": "com.baidu.liantian.rp.receiver.Receiver",
+          "RegisteredMethod": "<com.baidu.liantian.g.g: void a()>",
+          "RegisteredStmt": "virtualinvoke $r5_2.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter,java.lang.String,android.os.Handler)>($r2_3, $r3, $r6_1, null)",
+          "exported": true
+        },
+        "com.baidu.location.c.b$a": {
+          "DynamicBroadcastReceiver": "com.baidu.location.c.b$a",
+          "RegisteredMethod": "<com.baidu.location.c.b: void b()>",
+          "RegisteredStmt": "virtualinvoke $r3_1.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter,java.lang.String,android.os.Handler)>($r6_1, $r7, \"android.permission.ACCESS_FINE_LOCATION\", null)",
+          "exported": true
+        },
+        "com.baidu.location.c.c$b": {
+          "DynamicBroadcastReceiver": "com.baidu.location.c.c$b",
+          "RegisteredMethod": "<com.baidu.location.c.c: void b()>",
+          "RegisteredStmt": "virtualinvoke $r3.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r1_1, $r2)",
+          "exported": true
+        },
+        "com.baidu.location.d.a$a": {
+          "DynamicBroadcastReceiver": "com.baidu.location.d.a$a",
+          "RegisteredMethod": "<com.baidu.location.d.a: int a(com.baidu.location.BDNotifyListener)>",
+          "RegisteredStmt": "virtualinvoke $r3.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter,java.lang.String,android.os.Handler)>($r4, $r12, \"android.permission.ACCESS_FINE_LOCATION\", null)",
+          "exported": true
+        },
+        "com.baidu.location.f.a.b$b": {
+          "DynamicBroadcastReceiver": "com.baidu.location.f.a.b$b",
+          "RegisteredMethod": "<com.baidu.location.f.a.b: void a(android.content.Context,java.util.List)>",
+          "RegisteredStmt": "virtualinvoke $r3_3.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r1, $r2)",
+          "exported": true
+        },
+        "com.baidu.mapsdkplatform.comapi.NetworkListener": {
+          "DynamicBroadcastReceiver": "com.baidu.mapsdkplatform.comapi.NetworkListener",
+          "RegisteredMethod": "<com.baidu.mapsdkplatform.comapi.BMapManagerInternal: void a()>",
+          "RegisteredStmt": "virtualinvoke $r3.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r2, $r1)",
+          "exported": true
+        },
+        "com.baidu.mshield.rp.Receiver": {
+          "DynamicBroadcastReceiver": "com.baidu.mshield.rp.Receiver",
+          "RegisteredMethod": "<com.baidu.mshield.MH: void registerSDKReceiver(android.content.Context)>",
+          "RegisteredStmt": "virtualinvoke $r0.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r1_3, $r2)",
+          "exported": true
+        },
+        "com.baidu.mshield.x0.receiver.ReceiverWork": {
+          "DynamicBroadcastReceiver": "com.baidu.mshield.x0.receiver.ReceiverWork",
+          "RegisteredMethod": "<com.baidu.mshield.x0.EngineImpl: void registerReceiver()>",
+          "RegisteredStmt": "virtualinvoke $r3_2.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r1_3, $r2_4)",
+          "exported": true
+        },
+        "com.baidu.mshield.x6.recv.MyReceiver": {
+          "DynamicBroadcastReceiver": "com.baidu.mshield.x6.recv.MyReceiver",
+          "RegisteredMethod": "<com.baidu.mshield.x6.EngineImpl: void registerReceiver()>",
+          "RegisteredStmt": "virtualinvoke $r3_2.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r2, $r1_9)",
+          "exported": true
+        },
+        "com.baidu.xclient.gdid.d.b": {
+          "DynamicBroadcastReceiver": "com.baidu.xclient.gdid.d.b",
+          "RegisteredMethod": "<com.baidu.xclient.gdid.d: void g()>",
+          "RegisteredStmt": "virtualinvoke $r4_2.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r1_3, $r2)",
+          "exported": true
+        },
+        "com.baseflow.geolocator.location.LocationServiceStatusReceiver": {
+          "DynamicBroadcastReceiver": "com.baseflow.geolocator.location.LocationServiceStatusReceiver",
+          "RegisteredMethod": "<py1: void onListen(java.lang.Object,io.flutter.plugin.common.EventChannel$EventSink)>",
+          "RegisteredStmt": "virtualinvoke $r3_1.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r5, $r4)",
+          "exported": true
+        },
+        "com.beizi.ad.DownloadService$b": {
+          "DynamicBroadcastReceiver": "com.beizi.ad.DownloadService$b",
+          "RegisteredMethod": "<com.beizi.ad.DownloadService: void a()>",
+          "RegisteredStmt": "virtualinvoke r0.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r4, $r5)",
+          "exported": true
+        },
+        "com.bytedance.embedapplog.collector.Collector": {
+          "DynamicBroadcastReceiver": "com.bytedance.embedapplog.collector.Collector",
+          "RegisteredMethod": "<com.bytedance.embedapplog.j: void j(android.content.Context,com.bytedance.embedapplog.tl)>",
+          "RegisteredStmt": "virtualinvoke $r7.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r10, $r11)",
+          "exported": true
+        },
+        "com.bytedance.j.xt.up.j.r$j": {
+          "DynamicBroadcastReceiver": "com.bytedance.j.xt.up.j.r$j",
+          "RegisteredMethod": "<com.bytedance.j.xt.up.j.r: void j(android.content.Context)>",
+          "RegisteredStmt": "virtualinvoke $r1.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r2, $r3)",
+          "exported": true
+        },
+        "com.bytedance.msdk.core.ws.xt$cw": {
+          "DynamicBroadcastReceiver": "com.bytedance.msdk.core.ws.xt$cw",
+          "RegisteredMethod": "<com.bytedance.msdk.core.ws.xt: void <init>(com.bytedance.msdk.core.ws.j)>",
+          "RegisteredStmt": "virtualinvoke $r3.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter,java.lang.String,android.os.Handler)>($r7, $r6, $r1, null)",
+          "exported": true
+        },
+        "com.bytedance.msdk.m.cw$j": {
+          "DynamicBroadcastReceiver": "com.bytedance.msdk.m.cw$j",
+          "RegisteredMethod": "<com.bytedance.msdk.m.cw: void az()>",
+          "RegisteredStmt": "virtualinvoke $r6.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter,java.lang.String,android.os.Handler)>($r7, $r5, $r0, null)",
+          "exported": true
+        },
+        "com.bytedance.pangle.receiver.BroadcastReceiverProxy": {
+          "DynamicBroadcastReceiver": "com.bytedance.pangle.receiver.BroadcastReceiverProxy",
+          "RegisteredMethod": "<com.bytedance.pangle.receiver.xt: android.content.Intent registerReceiver(android.content.Context,com.bytedance.pangle.receiver.PluginBroadcastReceiver,android.content.IntentFilter,java.lang.String,android.os.Handler)>",
+          "RegisteredStmt": "$r9_4_2 = virtualinvoke $r3.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter,java.lang.String,android.os.Handler)>($r2, $r1, $r5, $r6)",
+          "exported": true
+        },
+        "com.bytedance.sdk.component.adexpress.theme.ThemeStatusBroadcastReceiver": {
+          "DynamicBroadcastReceiver": "com.bytedance.sdk.component.adexpress.theme.ThemeStatusBroadcastReceiver",
+          "RegisteredMethod": "<com.bytedance.sdk.openadsdk.core.nativeexpress.NativeExpressView: void x()>",
+          "RegisteredStmt": "virtualinvoke $r4.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter,java.lang.String,android.os.Handler)>($r1_1, $r3, $r2, null)",
+          "exported": true
+        },
+        "com.bytedance.sdk.component.utils.ch$xt": {
+          "DynamicBroadcastReceiver": "com.bytedance.sdk.component.utils.ch$xt",
+          "RegisteredMethod": "<com.bytedance.sdk.component.utils.ch: void j(com.bytedance.sdk.component.utils.ch$j,android.content.Context)>",
+          "RegisteredStmt": "virtualinvoke $r2.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r5, $r4)",
+          "exported": true
+        },
+        "com.bytedance.sdk.openadsdk.core.p.tl$j": {
+          "DynamicBroadcastReceiver": "com.bytedance.sdk.openadsdk.core.p.tl$j",
+          "RegisteredMethod": "<com.bytedance.sdk.openadsdk.core.p.tl: void <init>(com.bytedance.sdk.openadsdk.core.p.up)>",
+          "RegisteredStmt": "virtualinvoke $r3.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter,java.lang.String,android.os.Handler)>($r5, $r4, $r6, $r7)",
+          "exported": true
+        },
+        "com.bytedance.sdk.openadsdk.core.rn.oq$r": {
+          "DynamicBroadcastReceiver": "com.bytedance.sdk.openadsdk.core.rn.oq$r",
+          "RegisteredMethod": "<com.bytedance.sdk.openadsdk.core.rn.oq: void j(android.content.Context)>",
+          "RegisteredStmt": "virtualinvoke $r0_1.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r4_1, $r5)",
+          "exported": true
+        },
+        "com.bytedance.sdk.openadsdk.core.rn.oq$xt": {
+          "DynamicBroadcastReceiver": "com.bytedance.sdk.openadsdk.core.rn.oq$xt",
+          "RegisteredMethod": "<com.bytedance.sdk.openadsdk.core.rn.oq: void r(android.content.Context)>",
+          "RegisteredStmt": "virtualinvoke $r0_1.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r2_1, $r3)",
+          "exported": true
+        },
+        "com.efs.sdk.base.core.controller.a.a": {
+          "DynamicBroadcastReceiver": "com.efs.sdk.base.core.controller.a.a",
+          "RegisteredMethod": "<com.efs.sdk.base.core.controller.ControllerCenter: void a()>",
+          "RegisteredStmt": "virtualinvoke $r4.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r1_3, $r2)",
+          "exported": true
+        },
+        "com.mob.commons.b.i$1": {
+          "DynamicBroadcastReceiver": "com.mob.commons.b.i$1",
+          "RegisteredMethod": "<com.mob.commons.b.i: void e()>",
+          "RegisteredStmt": "virtualinvoke $r6.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter,java.lang.String,android.os.Handler)>($r1, $r2, $r5_1, null)",
+          "exported": true
+        },
+        "com.netease.nimlib.l.d$3": {
+          "DynamicBroadcastReceiver": "com.netease.nimlib.l.d$3",
+          "RegisteredMethod": "<com.netease.nimlib.l.d: void l()>",
+          "RegisteredStmt": "virtualinvoke $r1.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r2, $r3)",
+          "exported": true
+        },
+        "com.netease.nimlib.mixpush.mi.MiPushReceiver": {
+          "<receiver exported=true name=com.netease.nimlib.mixpush.mi.MiPushReceiver>": [
+            {
+              "<intent-filter priority=2147483647>": [
+                {
+                  "content": "<action name=com.xiaomi.mipush.RECEIVE_MESSAGE>",
+                  "isString": true
+                },
+                {
+                  "content": "<action name=com.xiaomi.mipush.MESSAGE_ARRIVED>",
+                  "isString": true
+                },
+                {
+                  "content": "<action name=com.xiaomi.mipush.ERROR>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": true
+        },
+        "com.netease.nimlib.network.NetworkBroadcastReceiver": {
+          "DynamicBroadcastReceiver": "com.netease.nimlib.network.NetworkBroadcastReceiver",
+          "RegisteredMethod": "<com.netease.nimlib.network.e: void a()>",
+          "RegisteredStmt": "virtualinvoke $r1_1.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r8_3, $r9)",
+          "exported": true
+        },
+        "com.ss.android.socialbase.appdownloader.DownloadReceiver": {
+          "DynamicBroadcastReceiver": "com.ss.android.socialbase.appdownloader.DownloadReceiver",
+          "RegisteredMethod": "<com.ss.android.socialbase.appdownloader.a: void H()>",
+          "RegisteredStmt": "virtualinvoke $r5_1.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r1_1, $r4)",
+          "exported": true
+        },
+        "com.ss.android.socialbase.downloader.downloader.DownloadReceiver": {
+          "DynamicBroadcastReceiver": "com.ss.android.socialbase.downloader.downloader.DownloadReceiver",
+          "RegisteredMethod": "<com.ss.android.socialbase.downloader.downloader.cw: void e()>",
+          "RegisteredStmt": "virtualinvoke $r2.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r0_3, $r1)",
+          "exported": true
+        },
+        "com.uc.crashsdk.e$c": {
+          "DynamicBroadcastReceiver": "com.uc.crashsdk.e$c",
+          "RegisteredMethod": "<com.uc.crashsdk.e: void b(android.content.Context)>",
+          "RegisteredStmt": "virtualinvoke $r0.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter,java.lang.String,android.os.Handler)>($r2, $r1, null, $r3)",
+          "exported": true
+        },
+        "com.xiaomi.mipush.sdk.ac": {
+          "DynamicBroadcastReceiver": "com.xiaomi.mipush.sdk.ac",
+          "RegisteredMethod": "<com.xiaomi.mipush.sdk.NotificationClickedActivity: void onCreate(android.os.Bundle)>",
+          "RegisteredStmt": "virtualinvoke r0.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter,java.lang.String,android.os.Handler)>($r8, $r7, $r9, null)",
+          "exported": true
+        },
+        "com.xiaomi.push.service.XMPushService$e": {
+          "DynamicBroadcastReceiver": "com.xiaomi.push.service.XMPushService$e",
+          "RegisteredMethod": "<com.xiaomi.push.service.XMPushService: void onCreate()>",
+          "RegisteredStmt": "virtualinvoke r0.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r23_1, $r24)",
+          "exported": true
+        },
+        "com.xiaomi.push.service.XMPushService$p": {
+          "DynamicBroadcastReceiver": "com.xiaomi.push.service.XMPushService$p",
+          "RegisteredMethod": "<com.xiaomi.push.service.XMPushService: void onCreate()>",
+          "RegisteredStmt": "virtualinvoke r0.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r38_1, $r24_2)",
+          "exported": true
+        },
+        "com.xiaomi.push.service.receivers.NetworkStatusReceiver": {
+          "DynamicBroadcastReceiver": "com.xiaomi.push.service.receivers.NetworkStatusReceiver",
+          "RegisteredMethod": "<com.xiaomi.mipush.sdk.MiPushClient: void registerNetworkReceiver(android.content.Context)>",
+          "RegisteredStmt": "virtualinvoke $r1_1.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r2, $r0)",
+          "exported": true
+        },
+        "com.zcy.gov.log.receiver.NetWorkStateReceiver": {
+          "DynamicBroadcastReceiver": "com.zcy.gov.log.receiver.NetWorkStateReceiver",
+          "RegisteredMethod": "<hz1: void G(android.content.Context)>",
+          "RegisteredStmt": "virtualinvoke $r2.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r3_3, $r4)",
+          "exported": true
+        },
+        "ke2$d": {
+          "DynamicBroadcastReceiver": "ke2$d",
+          "RegisteredMethod": "<ke2: void <init>(android.content.Context)>",
+          "RegisteredStmt": "virtualinvoke $r1.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r7, $r6)",
+          "exported": true
+        },
+        "sp4": {
+          "DynamicBroadcastReceiver": "sp4",
+          "RegisteredMethod": "<bu4: void j(android.content.Context)>",
+          "RegisteredStmt": "virtualinvoke $r1.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter,java.lang.String,android.os.Handler)>($r4, $r3, \"com.meizu.flyme.openid.permission.OPEN_ID_CHANGE\", null)",
+          "exported": true
+        },
+        "w7$a$b": {
+          "DynamicBroadcastReceiver": "w7$a$b",
+          "RegisteredMethod": "<w7$a: void I0()>",
+          "RegisteredStmt": "virtualinvoke $r1.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r4, $r2)",
+          "exported": true
+        },
+        "w7$a$c": {
+          "DynamicBroadcastReceiver": "w7$a$c",
+          "RegisteredMethod": "<w7$a: void J0()>",
+          "RegisteredStmt": "virtualinvoke $r1.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r4, $r2)",
+          "exported": true
+        }
+      },
+      "exportedServices": {
+        "com.huawei.hms.support.api.push.service.HmsMsgService": {
+          "<service exported=true process=:pushservice name=com.huawei.hms.support.api.push.service.HmsMsgService enabled=true directBootAware=true>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.huawei.push.msg.NOTIFY_MSG>",
+                  "isString": true
+                },
+                {
+                  "content": "<action name=com.huawei.push.msg.PASSBY_MSG>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": true
+        },
+        "com.mob.MobACService": {
+          "<service exported=true name=com.mob.MobACService enabled=true>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.mob.service.action.MOB_AC_SERVICE>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": true
+        },
+        "com.mob.guard.MobGuardPullUpService": {
+          "<service exported=true name=com.mob.guard.MobGuardPullUpService enabled=true>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.mob.intent.MOB_GUARD_SERVICE>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": true
+        },
+        "com.mob.id.MobIDService": {
+          "<service exported=true name=com.mob.id.MobIDService enabled=true>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.mob.intent.MOB_ID_SERVICE>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": true
+        },
+        "com.vivo.push.sdk.service.CommandClientService": {
+          "<service exported=true name=com.vivo.push.sdk.service.CommandClientService>": [],
+          "exported": true
+        },
+        "com.xiaomi.mipush.sdk.PushMessageHandler": {
+          "<service exported=true name=com.xiaomi.mipush.sdk.PushMessageHandler enabled=true>": [],
+          "exported": true
+        }
+      },
+      "unExportedActivities": {
+        "cn.gov.zcy.flutter.plugins.face_collection.FaceDetectImplActivity": {
+          "<activity screenOrientation=1 hardwareAccelerated=true name=cn.gov.zcy.flutter.plugins.face_collection.FaceDetectImplActivity launchMode=1 theme=2131952260>": [],
+          "exported": false
+        },
+        "cn.gov.zcy.flutter.plugins.face_collection.FaceLivenessImplActivity": {
+          "<activity screenOrientation=1 hardwareAccelerated=true name=cn.gov.zcy.flutter.plugins.face_collection.FaceLivenessImplActivity launchMode=1 theme=2131952260>": [],
+          "exported": false
+        },
+        "cn.gov.zcy.gpcclient.ui.activity.DebugActivity": {
+          "<activity screenOrientation=1 name=cn.gov.zcy.gpcclient.ui.activity.DebugActivity launchMode=1>": [],
+          "exported": false
+        },
+        "cn.gov.zcy.gpcclient.ui.activity.H5Activity": {
+          "<activity screenOrientation=1 name=cn.gov.zcy.gpcclient.ui.activity.H5Activity>": [],
+          "exported": false
+        },
+        "cn.gov.zcy.gpcclient.ui.activity.PreviewActivity": {
+          "<activity screenOrientation=1 name=cn.gov.zcy.gpcclient.ui.activity.PreviewActivity launchMode=1>": [],
+          "exported": false
+        },
+        "cn.gov.zcy.gpcclient.ui.activity.ScanActivity": {
+          "<activity screenOrientation=10 name=cn.gov.zcy.gpcclient.ui.activity.ScanActivity>": [],
+          "exported": false
+        },
+        "cn.gov.zcy.gpcclient.ui.activity.TodoActivity": {
+          "<activity name=cn.gov.zcy.gpcclient.ui.activity.TodoActivity launchMode=1>": [],
+          "exported": false
+        },
+        "cn.sharesdk.alipay.utils.AlipayHandlerActivity": {
+          "<activity exported=false name=cn.sharesdk.alipay.utils.AlipayHandlerActivity configChanges=1184>": [],
+          "exported": false
+        },
+        "cn.sharesdk.dingding.utils.DingdingHandlerActivity": {
+          "<activity exported=false name=cn.sharesdk.dingding.utils.DingdingHandlerActivity configChanges=1184>": [],
+          "exported": false
+        },
+        "cn.sharesdk.framework.loopshare.RestoreTempActivity": {
+          "<activity exported=false windowSoftInputMode=18 name=cn.sharesdk.framework.loopshare.RestoreTempActivity launchMode=1 configChanges=1184 theme=16973840>": [],
+          "exported": false
+        },
+        "cn.sharesdk.wechat.utils.WechatHandlerActivity": {
+          "<activity exported=false name=cn.sharesdk.wechat.utils.WechatHandlerActivity configChanges=1184 theme=16973840>": [],
+          "exported": false
+        },
+        "com.aliyun.ams.emas.push.NotificationActivity": {
+          "<activity exported=false noHistory=true process=2131886117 name=com.aliyun.ams.emas.push.NotificationActivity launchMode=3 theme=16973840>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.alibaba.sdk.android.push.NOTIFY_ACTION>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": false
+        },
+        "com.beizi.ad.AdActivity": {
+          "<activity exported=false hardwareAccelerated=true name=com.beizi.ad.AdActivity configChanges=4016>": [],
+          "exported": false
+        },
+        "com.beizi.ad.internal.activity.BeiZiDownloadDialogActivity": {
+          "<activity exported=false name=com.beizi.ad.internal.activity.BeiZiDownloadDialogActivity theme=2131951849>": [],
+          "exported": false
+        },
+        "com.beizi.ad.internal.activity.DownloadAppInfoActivity": {
+          "<activity exported=false name=com.beizi.ad.internal.activity.DownloadAppInfoActivity>": [],
+          "exported": false
+        },
+        "com.beizi.ad.v2.activity.BeiZiNewInterstitialActivity": {
+          "<activity exported=false name=com.beizi.ad.v2.activity.BeiZiNewInterstitialActivity theme=2131951849>": [],
+          "exported": false
+        },
+        "com.beizi.ad.v2.activity.BeiZiNewRewardVideoActivity": {
+          "<activity exported=false name=com.beizi.ad.v2.activity.BeiZiNewRewardVideoActivity>": [],
+          "exported": false
+        },
+        "com.byted.live.lite.Activity_bytelive_singleInstance1": {
+          "<activity exported=false windowSoftInputMode=18 process=:bytelive name=com.byted.live.lite.Activity_bytelive_singleInstance1 launchMode=3 configChanges=1248>": [],
+          "exported": false
+        },
+        "com.byted.live.lite.Activity_bytelive_singleTask1": {
+          "<activity exported=false windowSoftInputMode=18 process=:bytelive name=com.byted.live.lite.Activity_bytelive_singleTask1 launchMode=2 configChanges=1248>": [],
+          "exported": false
+        },
+        "com.byted.live.lite.Activity_bytelive_singleTask2": {
+          "<activity exported=false windowSoftInputMode=18 process=:bytelive name=com.byted.live.lite.Activity_bytelive_singleTask2 launchMode=2 configChanges=1248>": [],
+          "exported": false
+        },
+        "com.byted.live.lite.Activity_bytelive_singleTask3": {
+          "<activity exported=false windowSoftInputMode=18 process=:bytelive name=com.byted.live.lite.Activity_bytelive_singleTask3 launchMode=2 configChanges=1248>": [],
+          "exported": false
+        },
+        "com.byted.live.lite.Activity_bytelive_singleTask4": {
+          "<activity exported=false windowSoftInputMode=18 process=:bytelive name=com.byted.live.lite.Activity_bytelive_singleTask4 launchMode=2 configChanges=1248>": [],
+          "exported": false
+        },
+        "com.byted.live.lite.Activity_bytelive_singleTop1": {
+          "<activity exported=false windowSoftInputMode=18 process=:bytelive name=com.byted.live.lite.Activity_bytelive_singleTop1 launchMode=1 configChanges=1248>": [],
+          "exported": false
+        },
+        "com.byted.live.lite.Activity_bytelive_singleTop2": {
+          "<activity exported=false windowSoftInputMode=18 process=:bytelive name=com.byted.live.lite.Activity_bytelive_singleTop2 launchMode=1 configChanges=1248>": [],
+          "exported": false
+        },
+        "com.byted.live.lite.Activity_bytelive_singleTop3": {
+          "<activity exported=false windowSoftInputMode=18 process=:bytelive name=com.byted.live.lite.Activity_bytelive_singleTop3 launchMode=1 configChanges=1248>": [],
+          "exported": false
+        },
+        "com.byted.live.lite.Activity_bytelive_singleTop4": {
+          "<activity exported=false windowSoftInputMode=18 process=:bytelive name=com.byted.live.lite.Activity_bytelive_singleTop4 launchMode=1 configChanges=1248>": [],
+          "exported": false
+        },
+        "com.byted.live.lite.Activity_bytelive_singleTop5": {
+          "<activity exported=false windowSoftInputMode=18 process=:bytelive name=com.byted.live.lite.Activity_bytelive_singleTop5 launchMode=1 configChanges=1248>": [],
+          "exported": false
+        },
+        "com.byted.live.lite.Activity_bytelive_singleTop6": {
+          "<activity exported=false windowSoftInputMode=18 process=:bytelive name=com.byted.live.lite.Activity_bytelive_singleTop6 launchMode=1 configChanges=1248>": [],
+          "exported": false
+        },
+        "com.byted.live.lite.Activity_bytelive_standard": {
+          "<activity exported=false windowSoftInputMode=18 process=:bytelive name=com.byted.live.lite.Activity_bytelive_standard launchMode=0 configChanges=1248>": [],
+          "exported": false
+        },
+        "com.byted.live.lite.Activity_main_singleInstance1": {
+          "<activity exported=false windowSoftInputMode=18 name=com.byted.live.lite.Activity_main_singleInstance1 launchMode=3 configChanges=1248>": [],
+          "exported": false
+        },
+        "com.byted.live.lite.Activity_main_singleTask1": {
+          "<activity exported=false windowSoftInputMode=18 name=com.byted.live.lite.Activity_main_singleTask1 launchMode=2 configChanges=1248>": [],
+          "exported": false
+        },
+        "com.byted.live.lite.Activity_main_singleTask2": {
+          "<activity exported=false windowSoftInputMode=18 name=com.byted.live.lite.Activity_main_singleTask2 launchMode=2 configChanges=1248>": [],
+          "exported": false
+        },
+        "com.byted.live.lite.Activity_main_singleTask3": {
+          "<activity exported=false windowSoftInputMode=18 name=com.byted.live.lite.Activity_main_singleTask3 launchMode=2 configChanges=1248>": [],
+          "exported": false
+        },
+        "com.byted.live.lite.Activity_main_singleTask4": {
+          "<activity exported=false windowSoftInputMode=18 name=com.byted.live.lite.Activity_main_singleTask4 launchMode=2 configChanges=1248>": [],
+          "exported": false
+        },
+        "com.byted.live.lite.Activity_main_singleTop1": {
+          "<activity exported=false windowSoftInputMode=18 name=com.byted.live.lite.Activity_main_singleTop1 launchMode=1 configChanges=1248>": [],
+          "exported": false
+        },
+        "com.byted.live.lite.Activity_main_singleTop2": {
+          "<activity exported=false windowSoftInputMode=18 name=com.byted.live.lite.Activity_main_singleTop2 launchMode=1 configChanges=1248>": [],
+          "exported": false
+        },
+        "com.byted.live.lite.Activity_main_singleTop3": {
+          "<activity exported=false windowSoftInputMode=18 name=com.byted.live.lite.Activity_main_singleTop3 launchMode=1 configChanges=1248>": [],
+          "exported": false
+        },
+        "com.byted.live.lite.Activity_main_singleTop4": {
+          "<activity exported=false windowSoftInputMode=18 name=com.byted.live.lite.Activity_main_singleTop4 launchMode=1 configChanges=1248>": [],
+          "exported": false
+        },
+        "com.byted.live.lite.Activity_main_singleTop5": {
+          "<activity exported=false windowSoftInputMode=18 name=com.byted.live.lite.Activity_main_singleTop5 launchMode=1 configChanges=1248>": [],
+          "exported": false
+        },
+        "com.byted.live.lite.Activity_main_singleTop6": {
+          "<activity exported=false windowSoftInputMode=18 name=com.byted.live.lite.Activity_main_singleTop6 launchMode=1 configChanges=1248>": [],
+          "exported": false
+        },
+        "com.byted.live.lite.Activity_main_standard": {
+          "<activity exported=false windowSoftInputMode=18 name=com.byted.live.lite.Activity_main_standard launchMode=0 configChanges=1248>": [],
+          "exported": false
+        },
+        "com.bytedance.android.openliveplugin.stub.activity.StubActivity$Activity_Portrait": {
+          "<activity exported=false screenOrientation=1 name=com.bytedance.android.openliveplugin.stub.activity.StubActivity$Activity_Portrait configChanges=17056 theme=16973837>": [],
+          "exported": false
+        },
+        "com.bytedance.android.openliveplugin.stub.activity.StubActivity$Activity_Portrait2": {
+          "<activity exported=false screenOrientation=1 name=com.bytedance.android.openliveplugin.stub.activity.StubActivity$Activity_Portrait2 configChanges=17056 theme=16973837>": [],
+          "exported": false
+        },
+        "com.bytedance.android.openliveplugin.stub.activity.StubActivity$Activity_Portrait3": {
+          "<activity exported=false screenOrientation=1 name=com.bytedance.android.openliveplugin.stub.activity.StubActivity$Activity_Portrait3 configChanges=17056 theme=16973837>": [],
+          "exported": false
+        },
+        "com.bytedance.android.openliveplugin.stub.activity.StubActivity$Activity_Portrait4": {
+          "<activity exported=false screenOrientation=1 name=com.bytedance.android.openliveplugin.stub.activity.StubActivity$Activity_Portrait4 configChanges=17056 theme=16973837>": [],
+          "exported": false
+        },
+        "com.bytedance.android.openliveplugin.stub.activity.StubActivity$Activity_Portrait5": {
+          "<activity exported=false screenOrientation=1 name=com.bytedance.android.openliveplugin.stub.activity.StubActivity$Activity_Portrait5 configChanges=17056 theme=16973837>": [],
+          "exported": false
+        },
+        "com.bytedance.msdk.api.activity.TTDelegateActivity": {
+          "<activity exported=false name=com.bytedance.msdk.api.activity.TTDelegateActivity theme=16973840>": [],
+          "exported": false
+        },
+        "com.bytedance.msdk.api.activity.TTTransparentActivity": {
+          "<activity exported=false name=com.bytedance.msdk.api.activity.TTTransparentActivity theme=16973840>": [],
+          "exported": false
+        },
+        "com.bytedance.msdk.core.admanager.reward.rewardagain.GMRewardAgainDialogActivity": {
+          "<activity exported=false name=com.bytedance.msdk.core.admanager.reward.rewardagain.GMRewardAgainDialogActivity theme=16973840>": [],
+          "exported": false
+        },
+        "com.bytedance.sdk.openadsdk.core.activity.base.TTDelegateActivity": {
+          "<activity exported=false name=com.bytedance.sdk.openadsdk.core.activity.base.TTDelegateActivity launchMode=0 theme=16973840>": [],
+          "exported": false
+        },
+        "com.bytedance.sdk.openadsdk.core.activity.base.TTNativePageActivity": {
+          "<activity exported=false windowSoftInputMode=2 name=com.bytedance.sdk.openadsdk.core.activity.base.TTNativePageActivity launchMode=0 configChanges=1184 theme=2131952473>": [],
+          "exported": false
+        },
+        "com.bytedance.sdk.openadsdk.core.activity.base.TTVideoScrollWebPageActivity": {
+          "<activity exported=false windowSoftInputMode=2 name=com.bytedance.sdk.openadsdk.core.activity.base.TTVideoScrollWebPageActivity launchMode=0 configChanges=1184 theme=2131952473>": [],
+          "exported": false
+        },
+        "com.bytedance.sdk.openadsdk.core.activity.base.TTVideoWebPageActivity": {
+          "<activity exported=false windowSoftInputMode=2 name=com.bytedance.sdk.openadsdk.core.activity.base.TTVideoWebPageActivity launchMode=0 configChanges=1184 theme=2131952473>": [],
+          "exported": false
+        },
+        "com.bytedance.sdk.openadsdk.core.activity.base.TTWebPageActivity": {
+          "<activity exported=false windowSoftInputMode=2 name=com.bytedance.sdk.openadsdk.core.activity.base.TTWebPageActivity launchMode=0 configChanges=1184 theme=2131952473>": [],
+          "exported": false
+        },
+        "com.bytedance.sdk.openadsdk.core.component.reward.activity.TTFullScreenVideoActivity": {
+          "<activity exported=false screenOrientation=1 name=com.bytedance.sdk.openadsdk.core.component.reward.activity.TTFullScreenVideoActivity launchMode=0 configChanges=1184 theme=2131952472>": [],
+          "exported": false
+        },
+        "com.bytedance.sdk.openadsdk.core.component.reward.activity.TTFullScreenVideoLandscapeActivity": {
+          "<activity exported=false screenOrientation=0 name=com.bytedance.sdk.openadsdk.core.component.reward.activity.TTFullScreenVideoLandscapeActivity launchMode=0 configChanges=1184 theme=2131952472>": [],
+          "exported": false
+        },
+        "com.bytedance.sdk.openadsdk.core.component.reward.activity.TTRewardVideoActivity": {
+          "<activity exported=false screenOrientation=1 name=com.bytedance.sdk.openadsdk.core.component.reward.activity.TTRewardVideoActivity launchMode=0 configChanges=1184 theme=2131952472>": [],
+          "exported": false
+        },
+        "com.bytedance.sdk.openadsdk.core.component.reward.activity.TTRewardVideoLandscapeActivity": {
+          "<activity exported=false screenOrientation=0 name=com.bytedance.sdk.openadsdk.core.component.reward.activity.TTRewardVideoLandscapeActivity launchMode=0 configChanges=1184 theme=2131952472>": [],
+          "exported": false
+        },
+        "com.bytedance.sdk.openadsdk.downloadnew.ApiDownloadHandleNotificationActivity": {
+          "<activity exported=false name=com.bytedance.sdk.openadsdk.downloadnew.ApiDownloadHandleNotificationActivity launchMode=2>": [],
+          "exported": false
+        },
+        "com.bytedance.sdk.openadsdk.stub.activity.Stub_Activity": {
+          "<activity exported=false windowSoftInputMode=18 name=com.bytedance.sdk.openadsdk.stub.activity.Stub_Activity configChanges=1248 theme=16973830>": [],
+          "exported": false
+        },
+        "com.bytedance.sdk.openadsdk.stub.activity.Stub_SingleTask_Activity": {
+          "<activity exported=false windowSoftInputMode=18 name=com.bytedance.sdk.openadsdk.stub.activity.Stub_SingleTask_Activity launchMode=2 configChanges=1248>": [],
+          "exported": false
+        },
+        "com.bytedance.sdk.openadsdk.stub.activity.Stub_SingleTask_Activity_T": {
+          "<activity exported=false windowSoftInputMode=18 name=com.bytedance.sdk.openadsdk.stub.activity.Stub_SingleTask_Activity_T launchMode=2 configChanges=1248 theme=16973839>": [],
+          "exported": false
+        },
+        "com.bytedance.sdk.openadsdk.stub.activity.Stub_Standard_Activity": {
+          "<activity exported=false windowSoftInputMode=18 name=com.bytedance.sdk.openadsdk.stub.activity.Stub_Standard_Activity launchMode=0 configChanges=1248 theme=16973830>": [],
+          "exported": false
+        },
+        "com.bytedance.sdk.openadsdk.stub.activity.Stub_Standard_Activity_T": {
+          "<activity exported=false windowSoftInputMode=18 name=com.bytedance.sdk.openadsdk.stub.activity.Stub_Standard_Activity_T launchMode=0 configChanges=1248 theme=16973839>": [],
+          "exported": false
+        },
+        "com.bytedance.sdk.openadsdk.stub.activity.Stub_Standard_Landscape_Activity": {
+          "<activity exported=false windowSoftInputMode=18 screenOrientation=0 name=com.bytedance.sdk.openadsdk.stub.activity.Stub_Standard_Landscape_Activity launchMode=0 configChanges=1760 theme=16973830>": [],
+          "exported": false
+        },
+        "com.bytedance.sdk.openadsdk.stub.activity.Stub_Standard_Portrait_Activity": {
+          "<activity exported=false windowSoftInputMode=18 screenOrientation=1 name=com.bytedance.sdk.openadsdk.stub.activity.Stub_Standard_Portrait_Activity launchMode=0 configChanges=1760 theme=16973830>": [],
+          "exported": false
+        },
+        "com.example.app_barcode_scanner_plugin.CustomScannerActivity": {
+          "<activity windowSoftInputMode=16 hardwareAccelerated=true name=com.example.app_barcode_scanner_plugin.CustomScannerActivity launchMode=1 configChanges=1073758132 theme=2131951910>": [],
+          "exported": false
+        },
+        "com.example.flutter_official_webview.activity.DocumentActivity": {
+          "<activity screenOrientation=1 name=com.example.flutter_official_webview.activity.DocumentActivity launchMode=1>": [],
+          "exported": false
+        },
+        "com.example.flutter_official_webview.activity.PreviewActivity": {
+          "<activity screenOrientation=1 name=com.example.flutter_official_webview.activity.PreviewActivity launchMode=1>": [],
+          "exported": false
+        },
+        "com.example.flutter_official_webview.activity.ScanActivity": {
+          "<activity screenOrientation=1 name=com.example.flutter_official_webview.activity.ScanActivity launchMode=1>": [],
+          "exported": false
+        },
+        "com.google.android.gms.common.api.GoogleApiActivity": {
+          "<activity exported=false name=com.google.android.gms.common.api.GoogleApiActivity theme=16973840>": [],
+          "exported": false
+        },
+        "com.hisign.ivs.easy.app.LiveDetectActivity": {
+          "<activity exported=false screenOrientation=1 name=com.hisign.ivs.easy.app.LiveDetectActivity configChanges=3328 theme=2131952163>": [],
+          "exported": false
+        },
+        "com.huawei.hms.activity.BridgeActivity": {
+          "<activity exported=false screenOrientation=3 hardwareAccelerated=true name=com.huawei.hms.activity.BridgeActivity configChanges=1073753988 theme=2131951842 excludeFromRecents=true>": [
+            {
+              "<meta-data name=hwc-theme value=androidhwext:style/Theme.Emui.Translucent>": []
+            }
+          ],
+          "exported": false
+        },
+        "com.huawei.hms.activity.EnableServiceActivity": {
+          "<activity exported=false name=com.huawei.hms.activity.EnableServiceActivity configChanges=3488>": [],
+          "exported": false
+        },
+        "com.huawei.updatesdk.service.otaupdate.AppUpdateActivity": {
+          "<activity exported=false name=com.huawei.updatesdk.service.otaupdate.AppUpdateActivity configChanges=1152 theme=16973840>": [
+            {
+              "<meta-data name=hwc-theme value=androidhwext:style/Theme.Emui.Translucent.NoTitleBar>": []
+            }
+          ],
+          "exported": false
+        },
+        "com.huawei.updatesdk.support.pm.PackageInstallerActivity": {
+          "<activity exported=false name=com.huawei.updatesdk.support.pm.PackageInstallerActivity configChanges=1184 theme=16973840>": [
+            {
+              "<meta-data name=hwc-theme value=androidhwext:style/Theme.Emui.Translucent>": []
+            }
+          ],
+          "exported": false
+        },
+        "com.icinfo.hxcertcore.activity.AgreementActivity": {
+          "<activity screenOrientation=1 name=com.icinfo.hxcertcore.activity.AgreementActivity launchMode=2 theme=2131952163>": [],
+          "exported": false
+        },
+        "com.icinfo.hxcertcore.activity.HXCertCoreActivity": {
+          "<activity screenOrientation=1 name=com.icinfo.hxcertcore.activity.HXCertCoreActivity launchMode=2 theme=2131952163>": [],
+          "exported": false
+        },
+        "com.journeyapps.barcodescanner.CaptureActivity": {
+          "<activity windowSoftInputMode=3 clearTaskOnLaunch=true screenOrientation=10 stateNotNeeded=true name=com.journeyapps.barcodescanner.CaptureActivity theme=2131952485>": [],
+          "exported": false
+        },
+        "com.luck.picture.lib.PictureCustomCameraActivity": {
+          "<activity name=com.luck.picture.lib.PictureCustomCameraActivity configChanges=1184>": [],
+          "exported": false
+        },
+        "com.luck.picture.lib.PictureExternalPreviewActivity": {
+          "<activity name=com.luck.picture.lib.PictureExternalPreviewActivity configChanges=1184>": [],
+          "exported": false
+        },
+        "com.luck.picture.lib.PicturePlayAudioActivity": {
+          "<activity name=com.luck.picture.lib.PicturePlayAudioActivity configChanges=1184>": [],
+          "exported": false
+        },
+        "com.luck.picture.lib.PicturePreviewActivity": {
+          "<activity name=com.luck.picture.lib.PicturePreviewActivity configChanges=1184>": [],
+          "exported": false
+        },
+        "com.luck.picture.lib.PictureSelectorActivity": {
+          "<activity name=com.luck.picture.lib.PictureSelectorActivity configChanges=1184>": [],
+          "exported": false
+        },
+        "com.luck.picture.lib.PictureSelectorCameraEmptyActivity": {
+          "<activity name=com.luck.picture.lib.PictureSelectorCameraEmptyActivity configChanges=1184 theme=2131951928>": [],
+          "exported": false
+        },
+        "com.luck.picture.lib.PictureSelectorPreviewWeChatStyleActivity": {
+          "<activity name=com.luck.picture.lib.PictureSelectorPreviewWeChatStyleActivity configChanges=1184>": [],
+          "exported": false
+        },
+        "com.luck.picture.lib.PictureSelectorWeChatStyleActivity": {
+          "<activity name=com.luck.picture.lib.PictureSelectorWeChatStyleActivity configChanges=1184>": [],
+          "exported": false
+        },
+        "com.luck.picture.lib.PictureVideoPlayActivity": {
+          "<activity screenOrientation=4 name=com.luck.picture.lib.PictureVideoPlayActivity configChanges=1184>": [],
+          "exported": false
+        },
+        "com.qq.e.ads.ADActivity": {
+          "<activity exported=false name=com.qq.e.ads.ADActivity multiprocess=true configChanges=1200>": [],
+          "exported": false
+        },
+        "com.qq.e.ads.DialogActivity": {
+          "<activity exported=false name=com.qq.e.ads.DialogActivity multiprocess=true theme=16973841>": [],
+          "exported": false
+        },
+        "com.qq.e.ads.LandscapeADActivity": {
+          "<activity exported=false screenOrientation=6 name=com.qq.e.ads.LandscapeADActivity multiprocess=true configChanges=1200 theme=16973837>": [],
+          "exported": false
+        },
+        "com.qq.e.ads.PortraitADActivity": {
+          "<activity exported=false screenOrientation=1 name=com.qq.e.ads.PortraitADActivity multiprocess=true configChanges=1200 theme=16973837>": [],
+          "exported": false
+        },
+        "com.qq.e.ads.RewardvideoLandscapeADActivity": {
+          "<activity exported=false screenOrientation=0 name=com.qq.e.ads.RewardvideoLandscapeADActivity multiprocess=true configChanges=1200 theme=16973837>": [
+            {
+              "<meta-data name=android.notch_support value=true>": []
+            }
+          ],
+          "exported": false
+        },
+        "com.qq.e.ads.RewardvideoPortraitADActivity": {
+          "<activity exported=false name=com.qq.e.ads.RewardvideoPortraitADActivity multiprocess=true configChanges=1200 theme=16973837>": [
+            {
+              "<meta-data name=android.notch_support value=true>": []
+            }
+          ],
+          "exported": false
+        },
+        "com.sina.weibo.sdk.web.WebActivity": {
+          "<activity exported=false windowSoftInputMode=16 name=com.sina.weibo.sdk.web.WebActivity configChanges=1152>": [],
+          "exported": false
+        },
+        "com.ss.android.downloadlib.activity.JumpKllkActivity": {
+          "<activity exported=false name=com.ss.android.downloadlib.activity.JumpKllkActivity launchMode=2 theme=16973840>": [],
+          "exported": false
+        },
+        "com.ss.android.downloadlib.activity.TTDelegateActivity": {
+          "<activity exported=false name=com.ss.android.downloadlib.activity.TTDelegateActivity launchMode=2 theme=16973840>": [],
+          "exported": false
+        },
+        "com.ss.android.downloadlib.addownload.compliance.AppDetailInfoActivity": {
+          "<activity exported=false name=com.ss.android.downloadlib.addownload.compliance.AppDetailInfoActivity>": [],
+          "exported": false
+        },
+        "com.ss.android.downloadlib.addownload.compliance.AppPrivacyPolicyActivity": {
+          "<activity exported=false name=com.ss.android.downloadlib.addownload.compliance.AppPrivacyPolicyActivity>": [],
+          "exported": false
+        },
+        "com.ss.android.socialbase.appdownloader.view.DownloadHandleNotificationActivity": {
+          "<activity exported=false name=com.ss.android.socialbase.appdownloader.view.DownloadHandleNotificationActivity launchMode=2>": [],
+          "exported": false
+        },
+        "com.ss.android.socialbase.appdownloader.view.DownloadTaskDeleteActivity": {
+          "<activity exported=false name=com.ss.android.socialbase.appdownloader.view.DownloadTaskDeleteActivity launchMode=2 theme=16973835>": [],
+          "exported": false
+        },
+        "com.ss.android.socialbase.appdownloader.view.JumpUnknownSourceActivity": {
+          "<activity exported=false name=com.ss.android.socialbase.appdownloader.view.JumpUnknownSourceActivity launchMode=2 theme=16973835>": [],
+          "exported": false
+        },
+        "com.yalantis.ucrop.PictureMultiCuttingActivity": {
+          "<activity name=com.yalantis.ucrop.PictureMultiCuttingActivity theme=2131951728>": [],
+          "exported": false
+        },
+        "com.yalantis.ucrop.UCropActivity": {
+          "<activity name=com.yalantis.ucrop.UCropActivity theme=2131951728>": [],
+          "exported": false
+        },
+        "com.zcy.mobile.flutter_scan_code.ScanActivity": {
+          "<activity screenOrientation=1 name=com.zcy.mobile.flutter_scan_code.ScanActivity>": [],
+          "exported": false
+        },
+        "de.mintware.barcode_scan.BarcodeScannerActivity": {
+          "<activity name=de.mintware.barcode_scan.BarcodeScannerActivity>": [],
+          "exported": false
+        },
+        "io.flutter.plugins.urllauncher.WebViewActivity": {
+          "<activity exported=false name=io.flutter.plugins.urllauncher.WebViewActivity theme=16973831>": [],
+          "exported": false
+        },
+        "pub.devrel.easypermissions.AppSettingsDialogHolderActivity": {
+          "<activity exported=false name=pub.devrel.easypermissions.AppSettingsDialogHolderActivity theme=2131951874 label=>": [],
+          "exported": false
+        }
+      },
+      "unExportedProviders": {
+        "androidx.startup.InitializationProvider": {
+          "<provider exported=false name=androidx.startup.InitializationProvider authorities=cn.gov.zcy.gpcclient.androidx-startup>": [
+            {
+              "<meta-data name=androidx.emoji2.text.EmojiCompatInitializer value=androidx.startup>": []
+            },
+            {
+              "<meta-data name=androidx.lifecycle.ProcessLifecycleInitializer value=androidx.startup>": []
+            },
+            {
+              "<meta-data name=androidx.profileinstaller.ProfileInstallerInitializer value=androidx.startup>": []
+            }
+          ],
+          "exported": false
+        },
+        "cn.sharesdk.framework.utils.ShareSDKFileProvider": {
+          "<provider exported=false grantUriPermissions=true name=cn.sharesdk.framework.utils.ShareSDKFileProvider authorities=cn.gov.zcy.gpcclient.cn.sharesdk.ShareSDKFileProvider>": [],
+          "exported": false
+        },
+        "com.byted.live.lite.ServerManager_bytelive": {
+          "<provider exported=false process=:bytelive name=com.byted.live.lite.ServerManager_bytelive authorities=cn.gov.zcy.gpcclient.pangle.servermanager.bytelive.com.byted.live.lite>": [],
+          "exported": false
+        },
+        "com.byted.live.lite.ServerManager_downloader": {
+          "<provider exported=false process=:downloader name=com.byted.live.lite.ServerManager_downloader authorities=cn.gov.zcy.gpcclient.pangle.servermanager.downloader.com.byted.live.lite>": [],
+          "exported": false
+        },
+        "com.byted.live.lite.ServerManager_push": {
+          "<provider exported=false process=:push name=com.byted.live.lite.ServerManager_push authorities=cn.gov.zcy.gpcclient.pangle.servermanager.push.com.byted.live.lite>": [],
+          "exported": false
+        },
+        "com.bytedance.android.openliveplugin.process.server.LiveServerManager": {
+          "<provider exported=false process=:bytelive name=com.bytedance.android.openliveplugin.process.server.LiveServerManager authorities=cn.gov.zcy.gpcclient.bytedance.android.openliveplugin.process.server.LiveServerManager>": [],
+          "exported": false
+        },
+        "com.bytedance.pangle.FileProvider": {
+          "<provider exported=false grantUriPermissions=true name=com.bytedance.pangle.FileProvider authorities=cn.gov.zcy.gpcclient.pangle.fileprovider>": [],
+          "exported": false
+        },
+        "com.bytedance.pangle.provider.MainProcessProviderProxy": {
+          "<provider exported=false name=com.bytedance.pangle.provider.MainProcessProviderProxy authorities=cn.gov.zcy.gpcclient.pangle.provider.proxy.main>": [],
+          "exported": false
+        },
+        "com.bytedance.sdk.openadsdk.TTFileProvider": {
+          "<provider exported=false grantUriPermissions=true name=com.bytedance.sdk.openadsdk.TTFileProvider authorities=cn.gov.zcy.gpcclient.TTFileProvider>": [
+            {
+              "<meta-data resource=2132082697 name=android.support.FILE_PROVIDER_PATHS>": []
+            }
+          ],
+          "exported": false
+        },
+        "com.bytedance.sdk.openadsdk.multipro.TTMultiProvider": {
+          "<provider exported=false name=com.bytedance.sdk.openadsdk.multipro.TTMultiProvider authorities=cn.gov.zcy.gpcclient.TTMultiProvider>": [],
+          "exported": false
+        },
+        "com.bytedance.sdk.openadsdk.stub.server.DownloaderServerManager": {
+          "<provider exported=false process=:downloader name=com.bytedance.sdk.openadsdk.stub.server.DownloaderServerManager authorities=cn.gov.zcy.gpcclient.pangle.servermanager.downloader.com.bytedance.sdk.openadsdk.adhost>": [],
+          "exported": false
+        },
+        "com.bytedance.sdk.openadsdk.stub.server.MainServerManager": {
+          "<provider exported=false name=com.bytedance.sdk.openadsdk.stub.server.MainServerManager authorities=cn.gov.zcy.gpcclient.pangle.servermanager.main>": [],
+          "exported": false
+        },
+        "com.example.flutter_official_webview.ZcyAppFileProvider": {
+          "<provider exported=false grantUriPermissions=true name=com.example.flutter_official_webview.ZcyAppFileProvider authorities=cn.gov.zcy.gpcclient.zcy.app.fileprovider>": [
+            {
+              "<meta-data resource=2132082700 name=android.support.FILE_PROVIDER_PATHS>": []
+            }
+          ],
+          "exported": false
+        },
+        "com.google.mlkit.common.internal.MlKitInitProvider": {
+          "<provider exported=false name=com.google.mlkit.common.internal.MlKitInitProvider authorities=cn.gov.zcy.gpcclient.mlkitinitprovider initOrder=99>": [],
+          "exported": false
+        },
+        "com.huawei.agconnect.core.provider.AGConnectInitializeProvider": {
+          "<provider exported=false name=com.huawei.agconnect.core.provider.AGConnectInitializeProvider authorities=cn.gov.zcy.gpcclient.AGCInitializeProvider>": [],
+          "exported": false
+        },
+        "com.huawei.hms.aaid.InitProvider": {
+          "<provider exported=false name=com.huawei.hms.aaid.InitProvider authorities=cn.gov.zcy.gpcclient.aaidinitprovider initOrder=500>": [],
+          "exported": false
+        },
+        "com.huawei.hms.device.provider.CheckHmsProvider": {
+          "<provider exported=false grantUriPermissions=false name=com.huawei.hms.device.provider.CheckHmsProvider authorities=cn.gov.zcy.gpcclient.hms.device.validate.spoofprovider>": [],
+          "exported": false
+        },
+        "com.huawei.hms.support.api.push.PushProvider": {
+          "<provider exported=true readPermission=cn.gov.zcy.gpcclient.permission.PUSH_PROVIDER name=com.huawei.hms.support.api.push.PushProvider permission=cn.gov.zcy.gpcclient.permission.PUSH_PROVIDER writePermission=cn.gov.zcy.gpcclient.permission.PUSH_WRITE_PROVIDER authorities=cn.gov.zcy.gpcclient.huawei.push.provider>": [],
+          "exported": false
+        },
+        "com.huawei.hms.update.provider.UpdateProvider": {
+          "<provider exported=false grantUriPermissions=true name=com.huawei.hms.update.provider.UpdateProvider authorities=cn.gov.zcy.gpcclient.hms.update.provider>": [],
+          "exported": false
+        },
+        "com.huawei.updatesdk.fileprovider.UpdateSdkFileProvider": {
+          "<provider exported=false grantUriPermissions=true name=com.huawei.updatesdk.fileprovider.UpdateSdkFileProvider authorities=cn.gov.zcy.gpcclient.updateSdk.fileProvider>": [],
+          "exported": false
+        },
+        "com.luck.picture.lib.PictureFileProvider": {
+          "<provider exported=false grantUriPermissions=true name=com.luck.picture.lib.PictureFileProvider authorities=cn.gov.zcy.gpcclient.provider>": [
+            {
+              "<meta-data resource=2132082691 name=android.support.FILE_PROVIDER_PATHS>": []
+            }
+          ],
+          "exported": false
+        },
+        "com.mob.MobProvider": {
+          "<provider exported=false name=com.mob.MobProvider multiprocess=true authorities=cn.gov.zcy.gpcclient.com.mob.MobProvider>": [],
+          "exported": false
+        },
+        "com.netease.nimlib.ipc.NIMContentProvider": {
+          "<provider exported=false process=:core name=com.netease.nimlib.ipc.NIMContentProvider authorities=cn.gov.zcy.gpcclient.ipc.provider>": [],
+          "exported": false
+        },
+        "com.netease.nimlib.ipc.NIMContentProviderV2": {
+          "<provider exported=false name=com.netease.nimlib.ipc.NIMContentProviderV2 authorities=cn.gov.zcy.gpcclient.ipc.provider.v2>": [],
+          "exported": false
+        },
+        "com.netease.nimlib.ipc.cp.provider.PreferenceContentProvider": {
+          "<provider exported=false name=com.netease.nimlib.ipc.cp.provider.PreferenceContentProvider authorities=cn.gov.zcy.gpcclient.ipc.provider.preference>": [],
+          "exported": false
+        },
+        "com.sina.weibo.sdk.content.FileProvider": {
+          "<provider exported=false grantUriPermissions=true name=com.sina.weibo.sdk.content.FileProvider authorities=cn.gov.zcy.gpcclient.fileprovider>": [
+            {
+              "<meta-data resource=2132082692 name=android.support.FILE_PROVIDER_PATHS>": []
+            }
+          ],
+          "exported": false
+        },
+        "io.flutter.plugins.imagepicker.ImagePickerFileProvider": {
+          "<provider exported=false grantUriPermissions=true name=io.flutter.plugins.imagepicker.ImagePickerFileProvider authorities=cn.gov.zcy.gpcclient.flutter.image_provider>": [
+            {
+              "<meta-data resource=2132082693 name=android.support.FILE_PROVIDER_PATHS>": []
+            }
+          ],
+          "exported": false
+        },
+        "io.flutter.plugins.share.ShareFileProvider": {
+          "<provider exported=false grantUriPermissions=true name=io.flutter.plugins.share.ShareFileProvider authorities=cn.gov.zcy.gpcclient.flutter.share_provider>": [
+            {
+              "<meta-data resource=2132082694 name=android.support.FILE_PROVIDER_PATHS>": []
+            }
+          ],
+          "exported": false
+        },
+        "io.sentry.android.core.SentryPerformanceProvider": {
+          "<provider exported=false name=io.sentry.android.core.SentryPerformanceProvider authorities=cn.gov.zcy.gpcclient.SentryPerformanceProvider initOrder=200>": [],
+          "exported": false
+        }
+      },
+      "unExportedReceivers": {
+        "androidx.profileinstaller.ProfileInstallReceiver": {
+          "<receiver exported=true name=androidx.profileinstaller.ProfileInstallReceiver permission=android.permission.DUMP enabled=true directBootAware=false>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=androidx.profileinstaller.action.INSTALL_PROFILE>",
+                  "isString": true
+                }
+              ]
+            },
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=androidx.profileinstaller.action.SKIP_FILE>",
+                  "isString": true
+                }
+              ]
+            },
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=androidx.profileinstaller.action.SAVE_PROFILE>",
+                  "isString": true
+                }
+              ]
+            },
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=androidx.profileinstaller.action.BENCHMARK_OPERATION>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": false
+        },
+        "com.alibaba.sdk.android.push.impl.PushMessageReceiverImpl": {
+          "<receiver name=com.alibaba.sdk.android.push.impl.PushMessageReceiverImpl>": [],
+          "exported": false
+        },
+        "com.bytedance.embedapplog.collector.Collector": {
+          "<receiver exported=false name=com.bytedance.embedapplog.collector.Collector enabled=true>": [],
+          "exported": false
+        },
+        "com.cai.android.push.receiver.PushMessageReceiver": {
+          "<receiver exported=false name=com.cai.android.push.receiver.PushMessageReceiver>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.alibaba.push2.action.NOTIFICATION_OPENED>",
+                  "isString": true
+                }
+              ]
+            },
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.alibaba.push2.action.NOTIFICATION_REMOVED>",
+                  "isString": true
+                }
+              ]
+            },
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.alibaba.sdk.android.push.RECEIVE>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": false
+        },
+        "com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver": {
+          "<receiver exported=false name=com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver>": [],
+          "exported": false
+        },
+        "com.huawei.hms.support.api.push.PushMsgReceiver": {
+          "<receiver name=com.huawei.hms.support.api.push.PushMsgReceiver permission=cn.gov.zcy.gpcclient.permission.PROCESS_PUSH_MSG directBootAware=true>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.huawei.intent.action.PUSH_DELAY_NOTIFY>",
+                  "isString": true
+                },
+                {
+                  "content": "<action name=com.huawei.intent.action.PUSH>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": false
+        },
+        "com.huawei.hms.support.api.push.PushReceiver": {
+          "<receiver name=com.huawei.hms.support.api.push.PushReceiver permission=cn.gov.zcy.gpcclient.permission.PROCESS_PUSH_MSG directBootAware=true>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.huawei.android.push.intent.REGISTRATION>",
+                  "isString": true
+                },
+                {
+                  "content": "<action name=com.huawei.android.push.intent.RECEIVE>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": false
+        },
+        "com.netease.nimlib.mixpush.vivo.VivoPushReceiver": {
+          "<receiver exported=false name=com.netease.nimlib.mixpush.vivo.VivoPushReceiver>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.vivo.pushclient.action.RECEIVE>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": false
+        },
+        "com.netease.nimlib.service.ResponseReceiver": {
+          "<receiver name=com.netease.nimlib.service.ResponseReceiver>": [],
+          "exported": false
+        },
+        "com.ss.android.downloadlib.core.download.DownloadReceiver": {
+          "<receiver exported=false name=com.ss.android.downloadlib.core.download.DownloadReceiver>": [],
+          "exported": false
+        },
+        "com.taobao.accs.EventReceiver": {
+          "<receiver exported=false process=2131886116 name=com.taobao.accs.EventReceiver enabled=false>": [
+            {
+              "<intent-filter>": []
+            },
+            {
+              "<intent-filter>": []
+            },
+            {
+              "<intent-filter>": []
+            },
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<data scheme=package>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": false
+        },
+        "com.taobao.accs.ServiceReceiver": {
+          "<receiver exported=false process=2131886116 name=com.taobao.accs.ServiceReceiver enabled=false>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.taobao.accs.intent.action.COMMAND>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": false
+        },
+        "com.xiaomi.push.service.receivers.PingReceiver": {
+          "<receiver exported=false process=:mixpush name=com.xiaomi.push.service.receivers.PingReceiver>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.xiaomi.push.PING_TIMER>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": false
+        }
+      },
+      "unExportedServices": {
+        "cn.gov.zcy.gpcclient.push.MyMessageIntentService": {
+          "<service exported=false name=cn.gov.zcy.gpcclient.push.MyMessageIntentService>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.alibaba.push2.action.NOTIFICATION_OPENED>",
+                  "isString": true
+                }
+              ]
+            },
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.alibaba.push2.action.NOTIFICATION_REMOVED>",
+                  "isString": true
+                }
+              ]
+            },
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.alibaba.sdk.android.push.RECEIVE>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": false
+        },
+        "com.alibaba.sdk.android.push.channel.KeepChannelService": {
+          "<service exported=false process=2131886116 name=com.alibaba.sdk.android.push.channel.KeepChannelService permission=android.permission.BIND_JOB_SERVICE>": [],
+          "exported": false
+        },
+        "com.alibaba.sdk.android.push.honor.AliyunHonorPushMessageService": {
+          "<service exported=false name=com.alibaba.sdk.android.push.honor.AliyunHonorPushMessageService>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.hihonor.push.action.MESSAGING_EVENT>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": false
+        },
+        "com.alibaba.sdk.android.push.huawei.HuaweiPushService": {
+          "<service exported=false name=com.alibaba.sdk.android.push.huawei.HuaweiPushService>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.huawei.push.action.MESSAGING_EVENT>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": false
+        },
+        "com.alibaba.sdk.android.push.oppo.MyOppoAppMessagePush": {
+          "<service name=com.alibaba.sdk.android.push.oppo.MyOppoAppMessagePush>": [],
+          "exported": false
+        },
+        "com.alibaba.sdk.android.push.oppo.MyOppoMessagePush": {
+          "<service name=com.alibaba.sdk.android.push.oppo.MyOppoMessagePush>": [],
+          "exported": false
+        },
+        "com.aliyun.ams.emas.push.AgooInnerService": {
+          "<service exported=false process=2131886117 name=com.aliyun.ams.emas.push.AgooInnerService>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=org.agoo.android.intent.action.RECEIVE>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": false
+        },
+        "com.aliyun.ams.emas.push.MsgService": {
+          "<service exported=false process=2131886117 name=com.aliyun.ams.emas.push.MsgService>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.alibaba.sdk.android.push.NOTIFY_ACTION>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": false
+        },
+        "com.baidu.location.f": {
+          "<service process=:remote name=com.baidu.location.f enabled=true>": [],
+          "exported": false
+        },
+        "com.beizi.ad.DownloadService": {
+          "<service exported=false name=com.beizi.ad.DownloadService>": [],
+          "exported": false
+        },
+        "com.bytedance.sdk.openadsdk.core.multipro.aidl.BinderPoolService": {
+          "<service exported=false name=com.bytedance.sdk.openadsdk.core.multipro.aidl.BinderPoolService>": [],
+          "exported": false
+        },
+        "com.bytedance.sdk.openadsdk.downloadnew.ApiDownloadHandlerService": {
+          "<service exported=false stopWithTask=true name=com.bytedance.sdk.openadsdk.downloadnew.ApiDownloadHandlerService>": [],
+          "exported": false
+        },
+        "com.efs.sdk.memleaksdk.monitor.UMonitorService": {
+          "<service exported=false process=:u_heap name=com.efs.sdk.memleaksdk.monitor.UMonitorService enabled=true>": [],
+          "exported": false
+        },
+        "com.google.android.datatransport.runtime.backends.TransportBackendDiscovery": {
+          "<service exported=false name=com.google.android.datatransport.runtime.backends.TransportBackendDiscovery>": [
+            {
+              "<meta-data name=backend:com.google.android.datatransport.cct.CctBackendFactory value=cct>": []
+            }
+          ],
+          "exported": false
+        },
+        "com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService": {
+          "<service exported=false name=com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService permission=android.permission.BIND_JOB_SERVICE>": [],
+          "exported": false
+        },
+        "com.google.mlkit.common.internal.MlKitComponentDiscoveryService": {
+          "<service exported=false name=com.google.mlkit.common.internal.MlKitComponentDiscoveryService directBootAware=true>": [
+            {
+              "<meta-data name=com.google.firebase.components:com.google.mlkit.vision.barcode.internal.BarcodeRegistrar value=com.google.firebase.components.ComponentRegistrar>": []
+            },
+            {
+              "<meta-data name=com.google.firebase.components:com.google.mlkit.vision.common.internal.VisionCommonRegistrar value=com.google.firebase.components.ComponentRegistrar>": []
+            },
+            {
+              "<meta-data name=com.google.firebase.components:com.google.mlkit.common.internal.CommonComponentRegistrar value=com.google.firebase.components.ComponentRegistrar>": []
+            }
+          ],
+          "exported": false
+        },
+        "com.heytap.msp.push.service.CompatibleDataMessageCallbackService": {
+          "<service name=com.heytap.msp.push.service.CompatibleDataMessageCallbackService permission=com.coloros.mcs.permission.SEND_MCS_MESSAGE>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.coloros.mcs.action.RECEIVE_MCS_MESSAGE>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": false
+        },
+        "com.heytap.msp.push.service.DataMessageCallbackService": {
+          "<service name=com.heytap.msp.push.service.DataMessageCallbackService permission=com.heytap.mcs.permission.SEND_PUSH_MESSAGE>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.heytap.mcs.action.RECEIVE_MCS_MESSAGE>",
+                  "isString": true
+                },
+                {
+                  "content": "<action name=com.heytap.msp.push.RECEIVE_MCS_MESSAGE>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": false
+        },
+        "com.huawei.agconnect.core.ServiceDiscovery": {
+          "<service exported=false name=com.huawei.agconnect.core.ServiceDiscovery>": [],
+          "exported": false
+        },
+        "com.netease.nimlib.job.NIMJobService": {
+          "<service exported=false process=:core name=com.netease.nimlib.job.NIMJobService permission=android.permission.BIND_JOB_SERVICE>": [],
+          "exported": false
+        },
+        "com.netease.nimlib.mixpush.hw.HWPushService": {
+          "<service exported=false name=com.netease.nimlib.mixpush.hw.HWPushService>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.huawei.push.action.MESSAGING_EVENT>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": false
+        },
+        "com.netease.nimlib.mixpush.oppo.OppoAppPushService": {
+          "<service name=com.netease.nimlib.mixpush.oppo.OppoAppPushService permission=com.heytap.mcs.permission.SEND_PUSH_MESSAGE>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.heytap.mcs.action.RECEIVE_MCS_MESSAGE>",
+                  "isString": true
+                },
+                {
+                  "content": "<action name=com.heytap.msp.push.RECEIVE_MCS_MESSAGE>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": false
+        },
+        "com.netease.nimlib.mixpush.oppo.OppoPushService": {
+          "<service name=com.netease.nimlib.mixpush.oppo.OppoPushService permission=com.coloros.mcs.permission.SEND_MCS_MESSAGE>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.coloros.mcs.action.RECEIVE_MCS_MESSAGE>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": false
+        },
+        "com.netease.nimlib.service.NimService": {
+          "<service process=:core name=com.netease.nimlib.service.NimService>": [],
+          "exported": false
+        },
+        "com.netease.nimlib.service.NimServiceV2": {
+          "<service name=com.netease.nimlib.service.NimServiceV2>": [],
+          "exported": false
+        },
+        "com.netease.nimlib.service.ResponseService": {
+          "<service name=com.netease.nimlib.service.ResponseService>": [],
+          "exported": false
+        },
+        "com.qq.e.comm.DownloadService": {
+          "<service exported=false name=com.qq.e.comm.DownloadService multiprocess=true>": [],
+          "exported": false
+        },
+        "com.ss.android.socialbase.appdownloader.DownloadHandlerService": {
+          "<service exported=false stopWithTask=true name=com.ss.android.socialbase.appdownloader.DownloadHandlerService>": [],
+          "exported": false
+        },
+        "com.ss.android.socialbase.appdownloader.RetryJobSchedulerService": {
+          "<service exported=false stopWithTask=true name=com.ss.android.socialbase.appdownloader.RetryJobSchedulerService permission=android.permission.BIND_JOB_SERVICE enabled=true>": [],
+          "exported": false
+        },
+        "com.ss.android.socialbase.downloader.downloader.CSJDownloadService": {
+          "<service exported=false stopWithTask=true name=com.ss.android.socialbase.downloader.downloader.CSJDownloadService>": [],
+          "exported": false
+        },
+        "com.ss.android.socialbase.downloader.downloader.CSJIndependentProcessDownloadService": {
+          "<service exported=false process=:downloader stopWithTask=true name=com.ss.android.socialbase.downloader.downloader.CSJIndependentProcessDownloadService>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.ss.android.socialbase.downloader.remote>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": false
+        },
+        "com.ss.android.socialbase.downloader.downloader.SqlDownloadCacheService": {
+          "<service exported=false stopWithTask=true name=com.ss.android.socialbase.downloader.downloader.SqlDownloadCacheService>": [],
+          "exported": false
+        },
+        "com.ss.android.socialbase.downloader.impls.DownloadHandleService": {
+          "<service exported=false stopWithTask=true name=com.ss.android.socialbase.downloader.impls.DownloadHandleService>": [],
+          "exported": false
+        },
+        "com.ss.android.socialbase.downloader.notification.DownloadNotificationService": {
+          "<service exported=false stopWithTask=true name=com.ss.android.socialbase.downloader.notification.DownloadNotificationService>": [],
+          "exported": false
+        },
+        "com.taobao.accs.ChannelService": {
+          "<service exported=false process=2131886116 name=com.taobao.accs.ChannelService enabled=false>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.taobao.accs.intent.action.SERVICE>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": false
+        },
+        "com.taobao.accs.ChannelService$KernelService": {
+          "<service exported=false process=2131886116 name=com.taobao.accs.ChannelService$KernelService enabled=false>": [],
+          "exported": false
+        },
+        "com.taobao.accs.data.MsgDistributeService": {
+          "<service exported=false process=2131886117 name=com.taobao.accs.data.MsgDistributeService>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.taobao.accs.intent.action.RECEIVE>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": false
+        },
+        "com.taobao.accs.internal.AccsJobService": {
+          "<service exported=false process=2131886116 name=com.taobao.accs.internal.AccsJobService permission=android.permission.BIND_JOB_SERVICE enabled=false>": [],
+          "exported": false
+        },
+        "com.xiaomi.mipush.sdk.MessageHandleService": {
+          "<service name=com.xiaomi.mipush.sdk.MessageHandleService enabled=true>": [],
+          "exported": false
+        },
+        "com.xiaomi.push.service.XMJobService": {
+          "<service exported=false process=:pushservice name=com.xiaomi.push.service.XMJobService permission=android.permission.BIND_JOB_SERVICE enabled=true>": [],
+          "exported": false
+        },
+        "com.xiaomi.push.service.XMPushService": {
+          "<service process=:pushservice name=com.xiaomi.push.service.XMPushService enabled=true>": [],
+          "exported": false
+        },
+        "com.zcy.gov.log.service.LogCheckService": {
+          "<service exported=true name=com.zcy.gov.log.service.LogCheckService permission=android.permission.BIND_JOB_SERVICE>": [],
+          "exported": false
+        },
+        "com.zcy.gov.log.service.LogReportService": {
+          "<service exported=true name=com.zcy.gov.log.service.LogReportService permission=android.permission.BIND_JOB_SERVICE>": [],
+          "exported": false
+        },
+        "org.android.agoo.accs.AgooService": {
+          "<service exported=false process=2131886117 name=org.android.agoo.accs.AgooService>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=com.taobao.accs.intent.action.RECEIVE>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": false
+        }
+      }
+    },
+    "JSNativeInterface": []
+  },
+  "DeepLinkInfo": {},
+  "DefinePermissions": {
+    "cn.gov.zcy.gpcclient.ACCS": "signature",
+    "cn.gov.zcy.gpcclient.AGOO": "signature",
+    "cn.gov.zcy.gpcclient.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION": "signature",
+    "cn.gov.zcy.gpcclient.openadsdk.permission.TT_PANGOLIN": "signature",
+    "cn.gov.zcy.gpcclient.permission.C2D_MESSAGE": "signature",
+    "cn.gov.zcy.gpcclient.permission.MIPUSH_RECEIVE": "signature",
+    "cn.gov.zcy.gpcclient.permission.PROCESS_PUSH_MSG": "signature",
+    "cn.gov.zcy.gpcclient.permission.PUSH_PROVIDER": "signature",
+    "cn.gov.zcy.gpcclient.permission.PUSH_WRITE_PROVIDER": "signature",
+    "cn.gov.zcy.gpcclient.push.permission.MESSAGE": "signature"
+  },
+  "HTTP_API": [],
+  "JsBridgeInfo": [],
+  "ManifestRisk": {
+    "allowBackup": false,
+    "debuggable": false,
+    "usesCleartextTraffic": true
+  },
+  "Profile": "/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-appshark-bhi9czw8/out/vulnerability/1-profiler.json",
+  "UsePermissions": [
+    "cn.gov.zcy.gpcclient.permission.PUSH_PROVIDER",
+    "freemme.permission.msa",
+    "android.permission.ACCESS_COARSE_LOCATION",
+    "com.sec.android.provider.badge.permission.WRITE",
+    "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+    "com.vivo.notification.permission.BADGE_ICON",
+    "android.permission.WAKE_LOCK",
+    "com.anddoes.launcher.permission.UPDATE_COUNT",
+    "android.permission.ACCESS_WIFI_STATE",
+    "cn.gov.zcy.gpcclient.permission.PROCESS_PUSH_MSG",
+    "android.permission.POST_NOTIFICATIONS",
+    "com.google.android.c2dm.permission.RECEIVE",
+    "com.oppo.launcher.permission.WRITE_SETTINGS",
+    "com.hihonor.push.permission.READ_PUSH_NOTIFICATION_INFO",
+    "android.permission.READ_APP_BADGE",
+    "com.asus.permission.READ_SDID_PROVIDER",
+    "android.permission.BROADCAST_PACKAGE_REPLACED",
+    "android.permission.RECORD_AUDIO",
+    "android.permission.REQUEST_INSTALL_PACKAGES",
+    "cn.gov.zcy.gpcclient.ACCS",
+    "com.majeur.launcher.permission.UPDATE_BADGE",
+    "com.sonymobile.home.permission.PROVIDER_INSERT_BADGE",
+    "cn.gov.zcy.gpcclient.openadsdk.permission.TT_PANGOLIN",
+    "android.permission.CHANGE_WIFI_STATE",
+    "android.permission.INTERNET",
+    "android.permission.GET_TASKS",
+    "com.huawei.appmarket.service.commondata.permission.GET_COMMON_DATA",
+    "com.meizu.flyme.push.permission.RECEIVE",
+    "com.coloros.mcs.permission.RECIEVE_MCS_MESSAGE",
+    "cn.gov.zcy.gpcclient.AGOO",
+    "me.everything.badger.permission.BADGE_COUNT_WRITE",
+    "com.oppo.launcher.permission.READ_SETTINGS",
+    "com.google.android.gms.permission.AD_ID",
+    "android.permission.GET_ACCOUNTS",
+    "android.permission.BROADCAST_PACKAGE_CHANGED",
+    "com.sonyericsson.home.permission.BROADCAST_BADGE",
+    "com.htc.launcher.permission.READ_SETTINGS",
+    "android.permission.FOREGROUND_SERVICE",
+    "android.permission.SYSTEM_ALERT_WINDOW",
+    "cn.gov.zcy.gpcclient.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+    "com.asus.msa.SupplementaryDID.ACCESS",
+    "com.heytap.mcs.permission.RECIEVE_MCS_MESSAGE",
+    "android.permission.RECEIVE_BOOT_COMPLETED",
+    "android.permission.WRITE_EXTERNAL_STORAGE",
+    "com.huawei.android.launcher.permission.WRITE_SETTINGS",
+    "android.permission.ACCESS_FINE_LOCATION",
+    "me.everything.badger.permission.BADGE_COUNT_READ",
+    "com.sec.android.provider.badge.permission.READ",
+    "android.permission.ACCESS_NETWORK_STATE",
+    "cn.gov.zcy.gpcclient.push.permission.MESSAGE",
+    "android.permission.USE_FINGERPRINT",
+    "android.permission.READ_MEDIA_VIDEO",
+    "com.android.launcher.permission.READ_SETTINGS",
+    "com.huawei.android.launcher.permission.CHANGE_BADGE ",
+    "cn.gov.zcy.gpcclient.permission.MIPUSH_RECEIVE",
+    "android.permission.READ_MEDIA_IMAGES",
+    "android.permission.QUERY_ALL_PACKAGES",
+    "android.permission.VIBRATE",
+    "com.meizu.c2dm.permission.RECEIVE",
+    "android.permission.REORDER_TASKS",
+    "com.huawei.android.launcher.permission.CHANGE_BADGE",
+    "cn.gov.zcy.gpcclient.permission.C2D_MESSAGE",
+    "android.permission.RESTART_PACKAGES",
+    "com.htc.launcher.permission.UPDATE_SHORTCUT",
+    "android.permission.USE_BIOMETRIC",
+    "android.permission.CHANGE_NETWORK_STATE",
+    "com.huawei.android.launcher.permission.READ_SETTINGS",
+    "android.permission.CAMERA",
+    "android.permission.MODIFY_AUDIO_SETTINGS",
+    "android.permission.READ_EXTERNAL_STORAGE",
+    "android.permission.READ_PHONE_STATE",
+    "android.permission.WRITE_SETTINGS"
+  ]
+}

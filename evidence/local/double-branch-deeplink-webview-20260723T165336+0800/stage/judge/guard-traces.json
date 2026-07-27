@@ -1,0 +1,40 @@
+[
+  {
+    "path_identity": "5f1e11a400e1c93a6087",
+    "policy": "deeplink-webview-allowlist/v1",
+    "proof_obligations": {
+      "dominates_sink": false,
+      "fail_closed": false,
+      "host_allowlist": false,
+      "https_allowlist": false,
+      "not_reassigned": false,
+      "same_tainted_value": false
+    },
+    "proven": false,
+    "source_evidence_ref": "stage/judge/source/5f1e11a400e1c93a6087-VulnerableDeepLinkActivity.java",
+    "source_file": "/Users/zcy/Documents/AIPK/.ampkit-cache/jadx/4c85ee401e7c1bb15f3c/sources/com/ampkit/sample/VulnerableDeepLinkActivity.java",
+    "status": "not_seen",
+    "trace": [
+      "Guard-like API/call did not satisfy all control-flow proof obligations"
+    ]
+  },
+  {
+    "path_identity": "66f21e808376f693e1b2",
+    "policy": "deeplink-webview-allowlist/v1",
+    "proof_obligations": {
+      "dominates_sink": false,
+      "fail_closed": false,
+      "host_allowlist": false,
+      "https_allowlist": false,
+      "not_reassigned": false,
+      "same_tainted_value": false
+    },
+    "proven": false,
+    "source_evidence_ref": "stage/judge/source/66f21e808376f693e1b2-GuardedDeepLinkActivity.java",
+    "source_file": "/Users/zcy/Documents/AIPK/.ampkit-cache/jadx/4c85ee401e7c1bb15f3c/sources/com/ampkit/sample/GuardedDeepLinkActivity.java",
+    "status": "seen_not_proven",
+    "trace": [
+      "Guard-like API/call did not satisfy all control-flow proof obligations"
+    ]
+  }
+]

@@ -1,0 +1,1 @@
+/Users/zcy/Library/Android/sdk/platform-tools/adb -s 492b05e2 shell am start -W -a android.intent.action.VIEW -d 'ampkit-safe://probe?url=about%3Ablank%23AMPKIT_20260722T171450&marker=AMPKIT_20260722T171450'

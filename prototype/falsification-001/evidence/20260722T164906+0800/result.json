@@ -1,0 +1,50 @@
+{
+  "experiment_id": "FALSIFY-DL-WEBVIEW-001",
+  "run_id": "20260722T164906+0800",
+  "judge_rule": {
+    "id": "JUDGE-DL-WEBVIEW-001",
+    "version": "1.0.0",
+    "sha256": "a12d6b4f761c6819237a7e71666063011e65e4fef21756a8e5cd4f63d20083c6"
+  },
+  "environment": {
+    "device_serial": "492b05e2",
+    "device_model": "MI 5",
+    "android_release": "8.0.0",
+    "api_level": 26,
+    "device_state": "device",
+    "webview_package_present": true,
+    "emulator_avds": [],
+    "sdk_system_images_present": false,
+    "gradle_present": false,
+    "direct_sdk_build_tools_present": true
+  },
+  "fixtures": [
+    {
+      "id": "FIX-VULN-001",
+      "apk": "../../apks/vulnerable.apk",
+      "apk_sha256": "7c4d60600dfd1308cf15e3e4bdad5a4817ecce0eb81cb95bf1baf5c89086e99f",
+      "static_observation": "exported BROWSABLE Activity reads marker and url from the DeepLink and passes url to WebView.loadUrl without a guard",
+      "install_observation": "INSTALL_FAILED_USER_RESTRICTED: Install canceled by user",
+      "runtime_observation": "not executed because installation was blocked",
+      "judge_outcome": "environment_failure",
+      "product_conclusion": "inconclusive"
+    },
+    {
+      "id": "FIX-SAFE-001",
+      "apk": "../../apks/safe.apk",
+      "apk_sha256": "49eb7f3b964d3b6e85d3368ffb4eadac3046c120ac1a2c1723e771945c6940c2",
+      "static_observation": "exported BROWSABLE Activity reads the same inputs and calls WebView.loadUrl only after an https plus allowed.invalid allowlist guard",
+      "install_observation": "INSTALL_FAILED_USER_RESTRICTED: Install canceled by user",
+      "runtime_observation": "not executed because installation was blocked",
+      "judge_outcome": "environment_failure",
+      "product_conclusion": "inconclusive"
+    }
+  ],
+  "gate": {
+    "static_path": "passed",
+    "runtime_observation": "blocked_by_environment",
+    "independent_replay": "not_run",
+    "core_feasibility": "not_falsified_and_not_confirmed",
+    "ready_for_product_candidate": false
+  }
+}

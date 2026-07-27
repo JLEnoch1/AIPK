@@ -1,0 +1,120 @@
+{
+  "AppInfo": {
+    "AppName": "unknown",
+    "PackageName": "dev.ampkit.fixture.vulnerable",
+    "appsharkTakeTime": 1346,
+    "classCount": 1,
+    "methodCount": 2,
+    "min_sdk": 23,
+    "target_sdk": 28,
+    "versionCode": -1,
+    "versionName": ""
+  },
+  "BasicInfo": {
+    "ComponentsInfo": {
+      "exportedActivities": {
+        "dev.ampkit.fixture.vulnerable.MainActivity": {
+          "<activity exported=true name=.MainActivity>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=android.intent.action.VIEW>",
+                  "isString": true
+                },
+                {
+                  "content": "<category name=android.intent.category.DEFAULT>",
+                  "isString": true
+                },
+                {
+                  "content": "<category name=android.intent.category.BROWSABLE>",
+                  "isString": true
+                },
+                {
+                  "content": "<data scheme=ampkit-vuln host=probe>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": true
+        }
+      }
+    },
+    "JSNativeInterface": []
+  },
+  "DeepLinkInfo": {},
+  "DefinePermissions": {},
+  "HTTP_API": [],
+  "JsBridgeInfo": [],
+  "ManifestRisk": {
+    "allowBackup": false,
+    "debuggable": false,
+    "usesCleartextTraffic": false
+  },
+  "Profile": "/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-appshark-db7mtl0v/out/vulnerability/1-profiler.json",
+  "SecurityInfo": {
+    "WebViewRisk": {
+      "DeepLinkWebView": {
+        "category": "WebViewRisk",
+        "deobfApk": "",
+        "detail": "External URI query data reaches WebView.loadUrl",
+        "model": "middle",
+        "name": "DeepLinkWebView",
+        "possibility": "3",
+        "vulners": [
+          {
+            "details": {
+              "Manifest": {
+                "<activity exported=true name=.MainActivity>": [
+                  {
+                    "<intent-filter>": [
+                      {
+                        "content": "<action name=android.intent.action.VIEW>",
+                        "isString": true
+                      },
+                      {
+                        "content": "<category name=android.intent.category.DEFAULT>",
+                        "isString": true
+                      },
+                      {
+                        "content": "<category name=android.intent.category.BROWSABLE>",
+                        "isString": true
+                      },
+                      {
+                        "content": "<data scheme=ampkit-vuln host=probe>",
+                        "isString": true
+                      }
+                    ]
+                  }
+                ],
+                "exported": true,
+                "trace": [
+                  "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>"
+                ]
+              },
+              "Sink": [
+                "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>->$r5_2"
+              ],
+              "Source": [
+                "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>->$r5_2"
+              ],
+              "entryMethod": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+              "position": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+              "target": [
+                "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>->$r5_2"
+              ],
+              "url": "/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-appshark-db7mtl0v/out/vulnerability/0-DeepLinkWebView.html"
+            },
+            "hash": "47a4a0cd70ecf4e9cd387c31a922c992728d92a2",
+            "old_hash": "269198fadf02ebfdc2b28331e82df70dd49904d6",
+            "possibility": "3"
+          }
+        ],
+        "wiki": ""
+      }
+    }
+  },
+  "UsePermissions": [
+    "android.permission.INTERNET"
+  ]
+}

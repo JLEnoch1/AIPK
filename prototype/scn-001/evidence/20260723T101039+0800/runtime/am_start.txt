@@ -1,0 +1,7 @@
+Starting: Intent { act=android.intent.action.VIEW cat=[android.intent.category.BROWSABLE] dat=zcy://app/client?eUrl=https://scn001-20260722-001.invalid/ }
+Status: ok
+Activity: cn.gov.zcy.gpcclient/.ui.activity.ZcyMainActivity
+ThisTime: 695
+TotalTime: 2303
+WaitTime: 2339
+Complete

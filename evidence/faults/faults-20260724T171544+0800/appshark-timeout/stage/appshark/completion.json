@@ -1,0 +1,17 @@
+{
+  "actual_package": null,
+  "complete": false,
+  "errors": [
+    "AppShark exceeded 1s process timeout",
+    "results.json missing"
+  ],
+  "exit_code": 143,
+  "expected_package": "dev.ampkit.fixture.vulnerable",
+  "path_count": 0,
+  "rule_completion_markers": false,
+  "rule_ids": [
+    "DeepLinkWebView"
+  ],
+  "schema_version": "appshark-completion/v1",
+  "timed_out": true
+}

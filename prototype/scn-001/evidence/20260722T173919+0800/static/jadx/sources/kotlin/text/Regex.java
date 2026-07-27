@@ -1,0 +1,472 @@
+package kotlin.text;
+
+import com.bykv.vk.component.ttvideo.player.MediaPlayer;
+import defpackage.c31;
+import defpackage.ce0;
+import defpackage.e31;
+import defpackage.j90;
+import defpackage.k34;
+import defpackage.m12;
+import defpackage.nh3;
+import defpackage.o40;
+import defpackage.oh3;
+import defpackage.pn1;
+import defpackage.s31;
+import defpackage.z33;
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import kotlin.collections.t;
+import kotlin.coroutines.jvm.internal.RestrictedSuspendLambda;
+import kotlin.jvm.internal.FunctionReferenceImpl;
+import kotlin.sequences.SequencesKt__SequencesKt;
+
+/* JADX INFO: loaded from: classes5.dex */
+public final class Regex implements Serializable {
+    public static final a Companion = new a(null);
+    private Set<? extends RegexOption> _options;
+    private final Pattern nativePattern;
+
+    private static final class Serialized implements Serializable {
+        public static final a Companion = new a(null);
+        private static final long serialVersionUID = 0;
+        private final int flags;
+        private final String pattern;
+
+        public static final class a {
+            private a() {
+            }
+
+            public /* synthetic */ a(ce0 ce0Var) {
+                this();
+            }
+        }
+
+        public Serialized(String str, int i) {
+            pn1.f(str, "pattern");
+            this.pattern = str;
+            this.flags = i;
+        }
+
+        private final Object readResolve() {
+            Pattern patternCompile = Pattern.compile(this.pattern, this.flags);
+            pn1.e(patternCompile, "compile(pattern, flags)");
+            return new Regex(patternCompile);
+        }
+
+        public final int getFlags() {
+            return this.flags;
+        }
+
+        public final String getPattern() {
+            return this.pattern;
+        }
+    }
+
+    public static final class a {
+        private a() {
+        }
+
+        public /* synthetic */ a(ce0 ce0Var) {
+            this();
+        }
+
+        /* JADX INFO: Access modifiers changed from: private */
+        public final int b(int i) {
+            return (i & 2) != 0 ? i | 64 : i;
+        }
+    }
+
+    /* JADX INFO: renamed from: kotlin.text.Regex$findAll$2, reason: invalid class name */
+    /* synthetic */ class AnonymousClass2 extends FunctionReferenceImpl implements e31<m12, m12> {
+        public static final AnonymousClass2 INSTANCE = new AnonymousClass2();
+
+        AnonymousClass2() {
+            super(1, m12.class, "next", "next()Lkotlin/text/MatchResult;", 0);
+        }
+
+        @Override // defpackage.e31
+        public final m12 invoke(m12 m12Var) {
+            pn1.f(m12Var, "p0");
+            return m12Var.next();
+        }
+    }
+
+    /* JADX INFO: renamed from: kotlin.text.Regex$splitToSequence$1, reason: invalid class name and case insensitive filesystem */
+    @j90(c = "kotlin.text.Regex$splitToSequence$1", f = "Regex.kt", l = {MediaPlayer.MEDIA_PLAYER_OPTION_POST_PREPARE, MediaPlayer.MEDIA_PLAYER_OPTION_ENABLE_VSYNC_HELPER, MediaPlayer.MEDIA_PLAYER_OPTION_UPDATE_TIMESTAMP_MODE}, m = "invokeSuspend")
+    static final class C08301 extends RestrictedSuspendLambda implements s31<oh3<? super String>, o40<? super k34>, Object> {
+        final /* synthetic */ CharSequence $input;
+        final /* synthetic */ int $limit;
+        int I$0;
+        private /* synthetic */ Object L$0;
+        Object L$1;
+        int label;
+
+        /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+        C08301(CharSequence charSequence, int i, o40<? super C08301> o40Var) {
+            super(2, o40Var);
+            this.$input = charSequence;
+            this.$limit = i;
+        }
+
+        @Override // kotlin.coroutines.jvm.internal.BaseContinuationImpl
+        public final o40<k34> create(Object obj, o40<?> o40Var) {
+            C08301 c08301 = Regex.this.new C08301(this.$input, this.$limit, o40Var);
+            c08301.L$0 = obj;
+            return c08301;
+        }
+
+        @Override // defpackage.s31
+        public final Object invoke(oh3<? super String> oh3Var, o40<? super k34> o40Var) {
+            return ((C08301) create(oh3Var, o40Var)).invokeSuspend(k34.f23233a);
+        }
+
+        /* JADX WARN: Removed duplicated region for block: B:20:0x0072 A[RETURN] */
+        /* JADX WARN: Removed duplicated region for block: B:23:0x007d  */
+        /* JADX WARN: Removed duplicated region for block: B:27:0x009e A[RETURN] */
+        /* JADX WARN: Unsupported multi-entry loop pattern (BACK_EDGE: B:19:0x0070 -> B:21:0x0073). Please report as a decompilation issue!!! */
+        @Override // kotlin.coroutines.jvm.internal.BaseContinuationImpl
+        /*
+            Code decompiled incorrectly, please refer to instructions dump.
+            To view partially-correct add '--show-bad-code' argument
+        */
+        public final java.lang.Object invokeSuspend(java.lang.Object r11) {
+            /*
+                r10 = this;
+                java.lang.Object r0 = kotlin.coroutines.intrinsics.a.d()
+                int r1 = r10.label
+                r2 = 3
+                r3 = 2
+                r4 = 1
+                if (r1 == 0) goto L33
+                if (r1 == r4) goto L2e
+                if (r1 == r3) goto L1e
+                if (r1 != r2) goto L16
+                defpackage.p83.b(r11)
+                goto L9f
+            L16:
+                java.lang.IllegalStateException r11 = new java.lang.IllegalStateException
+                java.lang.String r0 = "call to 'resume' before 'invoke' with coroutine"
+                r11.<init>(r0)
+                throw r11
+            L1e:
+                int r1 = r10.I$0
+                java.lang.Object r5 = r10.L$1
+                java.util.regex.Matcher r5 = (java.util.regex.Matcher) r5
+                java.lang.Object r6 = r10.L$0
+                oh3 r6 = (defpackage.oh3) r6
+                defpackage.p83.b(r11)
+                r7 = r10
+                r11 = r5
+                goto L73
+            L2e:
+                defpackage.p83.b(r11)
+                goto Lb1
+            L33:
+                defpackage.p83.b(r11)
+                java.lang.Object r11 = r10.L$0
+                oh3 r11 = (defpackage.oh3) r11
+                kotlin.text.Regex r1 = kotlin.text.Regex.this
+                java.util.regex.Pattern r1 = kotlin.text.Regex.access$getNativePattern$p(r1)
+                java.lang.CharSequence r5 = r10.$input
+                java.util.regex.Matcher r1 = r1.matcher(r5)
+                int r5 = r10.$limit
+                if (r5 == r4) goto La2
+                boolean r5 = r1.find()
+                if (r5 != 0) goto L51
+                goto La2
+            L51:
+                r5 = 0
+                r7 = r10
+                r6 = r11
+                r11 = r1
+                r1 = 0
+            L56:
+                java.lang.CharSequence r8 = r7.$input
+                int r9 = r11.start()
+                java.lang.CharSequence r5 = r8.subSequence(r5, r9)
+                java.lang.String r5 = r5.toString()
+                r7.L$0 = r6
+                r7.L$1 = r11
+                r7.I$0 = r1
+                r7.label = r3
+                java.lang.Object r5 = r6.a(r5, r7)
+                if (r5 != r0) goto L73
+                return r0
+            L73:
+                int r5 = r11.end()
+                int r1 = r1 + r4
+                int r8 = r7.$limit
+                int r8 = r8 - r4
+                if (r1 == r8) goto L83
+                boolean r8 = r11.find()
+                if (r8 != 0) goto L56
+            L83:
+                java.lang.CharSequence r11 = r7.$input
+                int r1 = r11.length()
+                java.lang.CharSequence r11 = r11.subSequence(r5, r1)
+                java.lang.String r11 = r11.toString()
+                r1 = 0
+                r7.L$0 = r1
+                r7.L$1 = r1
+                r7.label = r2
+                java.lang.Object r11 = r6.a(r11, r7)
+                if (r11 != r0) goto L9f
+                return r0
+            L9f:
+                k34 r11 = defpackage.k34.f23233a
+                return r11
+            La2:
+                java.lang.CharSequence r1 = r10.$input
+                java.lang.String r1 = r1.toString()
+                r10.label = r4
+                java.lang.Object r11 = r11.a(r1, r10)
+                if (r11 != r0) goto Lb1
+                return r0
+            Lb1:
+                k34 r11 = defpackage.k34.f23233a
+                return r11
+            */
+            throw new UnsupportedOperationException("Method not decompiled: kotlin.text.Regex.C08301.invokeSuspend(java.lang.Object):java.lang.Object");
+        }
+    }
+
+    public Regex(Pattern pattern) {
+        pn1.f(pattern, "nativePattern");
+        this.nativePattern = pattern;
+    }
+
+    public static /* synthetic */ m12 find$default(Regex regex, CharSequence charSequence, int i, int i2, Object obj) {
+        if ((i2 & 2) != 0) {
+            i = 0;
+        }
+        return regex.find(charSequence, i);
+    }
+
+    public static /* synthetic */ nh3 findAll$default(Regex regex, CharSequence charSequence, int i, int i2, Object obj) {
+        if ((i2 & 2) != 0) {
+            i = 0;
+        }
+        return regex.findAll(charSequence, i);
+    }
+
+    public static /* synthetic */ List split$default(Regex regex, CharSequence charSequence, int i, int i2, Object obj) {
+        if ((i2 & 2) != 0) {
+            i = 0;
+        }
+        return regex.split(charSequence, i);
+    }
+
+    public static /* synthetic */ nh3 splitToSequence$default(Regex regex, CharSequence charSequence, int i, int i2, Object obj) {
+        if ((i2 & 2) != 0) {
+            i = 0;
+        }
+        return regex.splitToSequence(charSequence, i);
+    }
+
+    private final Object writeReplace() {
+        String strPattern = this.nativePattern.pattern();
+        pn1.e(strPattern, "nativePattern.pattern()");
+        return new Serialized(strPattern, this.nativePattern.flags());
+    }
+
+    public final boolean containsMatchIn(CharSequence charSequence) {
+        pn1.f(charSequence, "input");
+        return this.nativePattern.matcher(charSequence).find();
+    }
+
+    public final m12 find(CharSequence charSequence, int i) {
+        pn1.f(charSequence, "input");
+        Matcher matcher = this.nativePattern.matcher(charSequence);
+        pn1.e(matcher, "nativePattern.matcher(input)");
+        return f.f(matcher, i, charSequence);
+    }
+
+    public final nh3<m12> findAll(final CharSequence charSequence, final int i) {
+        pn1.f(charSequence, "input");
+        if (i >= 0 && i <= charSequence.length()) {
+            return SequencesKt__SequencesKt.h(new c31<m12>() { // from class: kotlin.text.Regex.findAll.1
+                /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+                {
+                    super(0);
+                }
+
+                @Override // defpackage.c31
+                public final m12 invoke() {
+                    return Regex.this.find(charSequence, i);
+                }
+            }, AnonymousClass2.INSTANCE);
+        }
+        throw new IndexOutOfBoundsException("Start index out of bounds: " + i + ", input length: " + charSequence.length());
+    }
+
+    public final Set<RegexOption> getOptions() {
+        Set set = this._options;
+        if (set != null) {
+            return set;
+        }
+        final int iFlags = this.nativePattern.flags();
+        EnumSet enumSetAllOf = EnumSet.allOf(RegexOption.class);
+        pn1.e(enumSetAllOf, "fromInt$lambda$1");
+        t.E(enumSetAllOf, new e31<RegexOption, Boolean>() { // from class: kotlin.text.Regex$special$$inlined$fromInt$1
+            /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+            {
+                super(1);
+            }
+
+            @Override // defpackage.e31
+            public final Boolean invoke(RegexOption regexOption) {
+                RegexOption regexOption2 = regexOption;
+                return Boolean.valueOf((iFlags & regexOption2.getMask()) == regexOption2.getValue());
+            }
+        });
+        Set<RegexOption> setUnmodifiableSet = Collections.unmodifiableSet(enumSetAllOf);
+        pn1.e(setUnmodifiableSet, "unmodifiableSet(EnumSet.…mask == it.value }\n    })");
+        this._options = setUnmodifiableSet;
+        return setUnmodifiableSet;
+    }
+
+    public final String getPattern() {
+        String strPattern = this.nativePattern.pattern();
+        pn1.e(strPattern, "nativePattern.pattern()");
+        return strPattern;
+    }
+
+    public final m12 matchAt(CharSequence charSequence, int i) {
+        pn1.f(charSequence, "input");
+        Matcher matcherRegion = this.nativePattern.matcher(charSequence).useAnchoringBounds(false).useTransparentBounds(true).region(i, charSequence.length());
+        if (!matcherRegion.lookingAt()) {
+            return null;
+        }
+        pn1.e(matcherRegion, "this");
+        return new MatcherMatchResult(matcherRegion, charSequence);
+    }
+
+    public final m12 matchEntire(CharSequence charSequence) {
+        pn1.f(charSequence, "input");
+        Matcher matcher = this.nativePattern.matcher(charSequence);
+        pn1.e(matcher, "nativePattern.matcher(input)");
+        return f.g(matcher, charSequence);
+    }
+
+    public final boolean matches(CharSequence charSequence) {
+        pn1.f(charSequence, "input");
+        return this.nativePattern.matcher(charSequence).matches();
+    }
+
+    public final boolean matchesAt(CharSequence charSequence, int i) {
+        pn1.f(charSequence, "input");
+        return this.nativePattern.matcher(charSequence).useAnchoringBounds(false).useTransparentBounds(true).region(i, charSequence.length()).lookingAt();
+    }
+
+    public final String replace(CharSequence charSequence, String str) {
+        pn1.f(charSequence, "input");
+        pn1.f(str, "replacement");
+        String strReplaceAll = this.nativePattern.matcher(charSequence).replaceAll(str);
+        pn1.e(strReplaceAll, "nativePattern.matcher(in…).replaceAll(replacement)");
+        return strReplaceAll;
+    }
+
+    public final String replaceFirst(CharSequence charSequence, String str) {
+        pn1.f(charSequence, "input");
+        pn1.f(str, "replacement");
+        String strReplaceFirst = this.nativePattern.matcher(charSequence).replaceFirst(str);
+        pn1.e(strReplaceFirst, "nativePattern.matcher(in…replaceFirst(replacement)");
+        return strReplaceFirst;
+    }
+
+    public final List<String> split(CharSequence charSequence, int i) {
+        pn1.f(charSequence, "input");
+        StringsKt__StringsKt.d0(i);
+        Matcher matcher = this.nativePattern.matcher(charSequence);
+        if (i == 1 || !matcher.find()) {
+            return kotlin.collections.n.e(charSequence.toString());
+        }
+        ArrayList arrayList = new ArrayList(i > 0 ? z33.d(i, 10) : 10);
+        int i2 = i - 1;
+        int iEnd = 0;
+        do {
+            arrayList.add(charSequence.subSequence(iEnd, matcher.start()).toString());
+            iEnd = matcher.end();
+            if (i2 >= 0 && arrayList.size() == i2) {
+                break;
+            }
+        } while (matcher.find());
+        arrayList.add(charSequence.subSequence(iEnd, charSequence.length()).toString());
+        return arrayList;
+    }
+
+    public final nh3<String> splitToSequence(CharSequence charSequence, int i) {
+        pn1.f(charSequence, "input");
+        StringsKt__StringsKt.d0(i);
+        return kotlin.sequences.e.b(new C08301(charSequence, i, null));
+    }
+
+    public final Pattern toPattern() {
+        return this.nativePattern;
+    }
+
+    public String toString() {
+        String string = this.nativePattern.toString();
+        pn1.e(string, "nativePattern.toString()");
+        return string;
+    }
+
+    public final String replace(CharSequence charSequence, e31<? super m12, ? extends CharSequence> e31Var) {
+        pn1.f(charSequence, "input");
+        pn1.f(e31Var, "transform");
+        int iIntValue = 0;
+        m12 m12VarFind$default = find$default(this, charSequence, 0, 2, null);
+        if (m12VarFind$default == null) {
+            return charSequence.toString();
+        }
+        int length = charSequence.length();
+        StringBuilder sb = new StringBuilder(length);
+        do {
+            sb.append(charSequence, iIntValue, m12VarFind$default.a().getStart().intValue());
+            sb.append(e31Var.invoke(m12VarFind$default));
+            iIntValue = m12VarFind$default.a().getEndInclusive().intValue() + 1;
+            m12VarFind$default = m12VarFind$default.next();
+            if (iIntValue >= length) {
+                break;
+            }
+        } while (m12VarFind$default != null);
+        if (iIntValue < length) {
+            sb.append(charSequence, iIntValue, length);
+        }
+        String string = sb.toString();
+        pn1.e(string, "sb.toString()");
+        return string;
+    }
+
+    /* JADX WARN: Illegal instructions before constructor call */
+    public Regex(String str) {
+        pn1.f(str, "pattern");
+        Pattern patternCompile = Pattern.compile(str);
+        pn1.e(patternCompile, "compile(pattern)");
+        this(patternCompile);
+    }
+
+    /* JADX WARN: Illegal instructions before constructor call */
+    public Regex(String str, RegexOption regexOption) {
+        pn1.f(str, "pattern");
+        pn1.f(regexOption, "option");
+        Pattern patternCompile = Pattern.compile(str, Companion.b(regexOption.getValue()));
+        pn1.e(patternCompile, "compile(pattern, ensureUnicodeCase(option.value))");
+        this(patternCompile);
+    }
+
+    /* JADX WARN: Illegal instructions before constructor call */
+    public Regex(String str, Set<? extends RegexOption> set) {
+        pn1.f(str, "pattern");
+        pn1.f(set, "options");
+        Pattern patternCompile = Pattern.compile(str, Companion.b(f.j(set)));
+        pn1.e(patternCompile, "compile(pattern, ensureU…odeCase(options.toInt()))");
+        this(patternCompile);
+    }
+}

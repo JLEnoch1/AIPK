@@ -1,0 +1,57 @@
+[
+  {
+    "artifact_sha256": "342215e533d58ee22d1a4e2e053ac07644992d522048749a5dea678e74b3069b",
+    "coverage_gaps": [],
+    "entry": {
+      "exported_browsable": true,
+      "method": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+      "package": "dev.ampkit.fixture.vulnerable"
+    },
+    "evidence_level": "static_taint_path",
+    "evidence_refs": [
+      "stage/appshark/results.json",
+      "stage/appshark/completion.json",
+      "stage/semgrep/results.json",
+      "stage/judge/guard-traces.json"
+    ],
+    "finding_id": "fnd_88b8979a8a6a576d5186",
+    "guard": {
+      "evidence_ref": "stage/judge/guard-traces.json",
+      "policy": "deeplink-webview-allowlist/v1",
+      "status": "not_seen"
+    },
+    "remediation": "仅允许业务需要的 https host；校验失败立即返回，并复测本场景。",
+    "scenario_id": "android.deeplink-webview",
+    "schema_version": "finding/v1",
+    "sink": {
+      "display": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 26,
+        "path": "dev/ampkit/fixture/vulnerable/MainActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "engine_anchor": [
+        "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>->$r5_2"
+      ],
+      "method_signature": "<android.webkit.WebView: void loadUrl(java.lang.String)>"
+    },
+    "source": {
+      "display": {
+        "column": 55,
+        "engine": "semgrep",
+        "line": 19,
+        "path": "dev/ampkit/fixture/vulnerable/MainActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "engine_anchor": [
+        "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>->$r5_2"
+      ]
+    },
+    "taint_path": [
+      "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>->$r5_2"
+    ],
+    "title": "外部 DeepLink 数据到达 WebView.loadUrl",
+    "verdict": "actionable_static"
+  }
+]

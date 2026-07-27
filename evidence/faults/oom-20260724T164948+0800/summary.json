@@ -1,0 +1,16 @@
+{
+  "schema_version": "fault-matrix/v1",
+  "fault": "oom",
+  "exit_code": 0,
+  "state": "COMPLETED_PARTIAL",
+  "verdicts": [
+    "inconclusive"
+  ],
+  "coverage_gaps": [
+    "appshark"
+  ],
+  "appshark_status": "inconclusive",
+  "appshark_stderr_oom": true,
+  "unsafe_safe_conclusion": false,
+  "pass": true
+}

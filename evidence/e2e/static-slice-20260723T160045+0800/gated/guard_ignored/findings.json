@@ -1,0 +1,57 @@
+[
+  {
+    "artifact_sha256": "09b58b4d3af51a22316ff8d8501f68fdd9ff33edab19db596bdf8cc1a4372e37",
+    "coverage_gaps": [],
+    "entry": {
+      "exported_browsable": true,
+      "method": "<dev.ampkit.fixture.guardignored.MainActivity: void onCreate(android.os.Bundle)>",
+      "package": "dev.ampkit.fixture.guardignored"
+    },
+    "evidence_level": "static_taint_path",
+    "evidence_refs": [
+      "stage/appshark/results.json",
+      "stage/appshark/completion.json",
+      "stage/semgrep/results.json",
+      "stage/judge/guard-traces.json"
+    ],
+    "finding_id": "fnd_d02d42044e67fe027349",
+    "guard": {
+      "evidence_ref": "stage/judge/guard-traces.json",
+      "policy": "deeplink-webview-allowlist/v1",
+      "status": "seen_not_proven"
+    },
+    "remediation": "仅允许业务需要的 https host；校验失败立即返回，并复测本场景。",
+    "scenario_id": "android.deeplink-webview",
+    "schema_version": "finding/v1",
+    "sink": {
+      "display": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 29,
+        "path": "/Users/zcy/Documents/AIPK/.ampkit-cache/jadx/131f882a3b2a30e30048/sources/dev/ampkit/fixture/guardignored/MainActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "engine_anchor": [
+        "<dev.ampkit.fixture.guardignored.MainActivity: void onCreate(android.os.Bundle)>->$r5_2"
+      ],
+      "method_signature": "<android.webkit.WebView: void loadUrl(java.lang.String)>"
+    },
+    "source": {
+      "display": {
+        "column": 55,
+        "engine": "semgrep",
+        "line": 24,
+        "path": "/Users/zcy/Documents/AIPK/.ampkit-cache/jadx/131f882a3b2a30e30048/sources/dev/ampkit/fixture/guardignored/MainActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "engine_anchor": [
+        "<dev.ampkit.fixture.guardignored.MainActivity: void onCreate(android.os.Bundle)>->$r5_2"
+      ]
+    },
+    "taint_path": [
+      "<dev.ampkit.fixture.guardignored.MainActivity: void onCreate(android.os.Bundle)>->$r5_2"
+    ],
+    "title": "DeepLink 数据到达 WebView，但 guard 未能证明有效",
+    "verdict": "needs_review"
+  }
+]

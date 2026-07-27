@@ -1,0 +1,210 @@
+{
+  "AppInfo": {
+    "AppName": "unknown",
+    "PackageName": "com.ampkit.sample",
+    "appsharkTakeTime": 1403,
+    "classCount": 5,
+    "methodCount": 16,
+    "min_sdk": 23,
+    "target_sdk": 36,
+    "versionCode": 1,
+    "versionName": "1.0"
+  },
+  "BasicInfo": {
+    "ComponentsInfo": {
+      "exportedActivities": {
+        "com.ampkit.sample.GuardedDeepLinkActivity": {
+          "<activity exported=true name=.GuardedDeepLinkActivity launchMode=1>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=android.intent.action.VIEW>",
+                  "isString": true
+                },
+                {
+                  "content": "<category name=android.intent.category.DEFAULT>",
+                  "isString": true
+                },
+                {
+                  "content": "<category name=android.intent.category.BROWSABLE>",
+                  "isString": true
+                },
+                {
+                  "content": "<data scheme=ampkit host=guarded pathPrefix=/open>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": true
+        },
+        "com.ampkit.sample.MainActivity": {
+          "<activity exported=true name=.MainActivity>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=android.intent.action.MAIN>",
+                  "isString": true
+                },
+                {
+                  "content": "<category name=android.intent.category.LAUNCHER>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": true
+        },
+        "com.ampkit.sample.VulnerableDeepLinkActivity": {
+          "<activity exported=true name=.VulnerableDeepLinkActivity launchMode=1>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=android.intent.action.VIEW>",
+                  "isString": true
+                },
+                {
+                  "content": "<category name=android.intent.category.DEFAULT>",
+                  "isString": true
+                },
+                {
+                  "content": "<category name=android.intent.category.BROWSABLE>",
+                  "isString": true
+                },
+                {
+                  "content": "<data scheme=ampkit host=vulnerable pathPrefix=/open>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": true
+        }
+      }
+    },
+    "JSNativeInterface": []
+  },
+  "DeepLinkInfo": {},
+  "DefinePermissions": {},
+  "HTTP_API": [],
+  "JsBridgeInfo": [],
+  "ManifestRisk": {
+    "allowBackup": false,
+    "debuggable": false,
+    "usesCleartextTraffic": false
+  },
+  "Profile": "/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-appshark-13ztimj2/out/vulnerability/2-profiler.json",
+  "SecurityInfo": {
+    "WebViewRisk": {
+      "DeepLinkWebView": {
+        "category": "WebViewRisk",
+        "deobfApk": "",
+        "detail": "External URI query data reaches WebView.loadUrl",
+        "model": "middle",
+        "name": "DeepLinkWebView",
+        "possibility": "3",
+        "vulners": [
+          {
+            "details": {
+              "Manifest": {
+                "<activity exported=true name=.VulnerableDeepLinkActivity launchMode=1>": [
+                  {
+                    "<intent-filter>": [
+                      {
+                        "content": "<action name=android.intent.action.VIEW>",
+                        "isString": true
+                      },
+                      {
+                        "content": "<category name=android.intent.category.DEFAULT>",
+                        "isString": true
+                      },
+                      {
+                        "content": "<category name=android.intent.category.BROWSABLE>",
+                        "isString": true
+                      },
+                      {
+                        "content": "<data scheme=ampkit host=vulnerable pathPrefix=/open>",
+                        "isString": true
+                      }
+                    ]
+                  }
+                ],
+                "exported": true,
+                "trace": [
+                  "<com.ampkit.sample.VulnerableDeepLinkActivity: void onNewIntent(android.content.Intent)>",
+                  "<com.ampkit.sample.VulnerableDeepLinkActivity: void handleIntent(android.content.Intent)>"
+                ]
+              },
+              "Sink": [
+                "<com.ampkit.sample.VulnerableDeepLinkActivity: void handleIntent(android.content.Intent)>->$r2_2"
+              ],
+              "Source": [
+                "<com.ampkit.sample.VulnerableDeepLinkActivity: void handleIntent(android.content.Intent)>->$r2_2"
+              ],
+              "entryMethod": "<com.ampkit.sample.VulnerableDeepLinkActivity: void handleIntent(android.content.Intent)>",
+              "position": "<com.ampkit.sample.VulnerableDeepLinkActivity: void handleIntent(android.content.Intent)>",
+              "target": [
+                "<com.ampkit.sample.VulnerableDeepLinkActivity: void handleIntent(android.content.Intent)>->$r2_2"
+              ],
+              "url": "/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-appshark-13ztimj2/out/vulnerability/0-DeepLinkWebView.html"
+            },
+            "hash": "0a5a9943a59d1de082db67421c59b33a7fb04be0",
+            "old_hash": "b919e505cb98824ad74a081f254bee8a4486f815",
+            "possibility": "3"
+          },
+          {
+            "details": {
+              "Manifest": {
+                "<activity exported=true name=.GuardedDeepLinkActivity launchMode=1>": [
+                  {
+                    "<intent-filter>": [
+                      {
+                        "content": "<action name=android.intent.action.VIEW>",
+                        "isString": true
+                      },
+                      {
+                        "content": "<category name=android.intent.category.DEFAULT>",
+                        "isString": true
+                      },
+                      {
+                        "content": "<category name=android.intent.category.BROWSABLE>",
+                        "isString": true
+                      },
+                      {
+                        "content": "<data scheme=ampkit host=guarded pathPrefix=/open>",
+                        "isString": true
+                      }
+                    ]
+                  }
+                ],
+                "exported": true,
+                "trace": [
+                  "<com.ampkit.sample.GuardedDeepLinkActivity: void handleIntent(android.content.Intent)>"
+                ]
+              },
+              "Sink": [
+                "<com.ampkit.sample.GuardedDeepLinkActivity: void handleIntent(android.content.Intent)>->$r4_2"
+              ],
+              "Source": [
+                "<com.ampkit.sample.GuardedDeepLinkActivity: void handleIntent(android.content.Intent)>->$r4_2"
+              ],
+              "entryMethod": "<com.ampkit.sample.GuardedDeepLinkActivity: void handleIntent(android.content.Intent)>",
+              "position": "<com.ampkit.sample.GuardedDeepLinkActivity: void handleIntent(android.content.Intent)>",
+              "target": [
+                "<com.ampkit.sample.GuardedDeepLinkActivity: void handleIntent(android.content.Intent)>->$r4_2"
+              ],
+              "url": "/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-appshark-13ztimj2/out/vulnerability/1-DeepLinkWebView.html"
+            },
+            "hash": "2a23d029d47f83039b330f55c97de4be111fafbd",
+            "old_hash": "1a09d8f64cf06910f41bf16731e550f994af6068",
+            "possibility": "3"
+          }
+        ],
+        "wiki": ""
+      }
+    }
+  },
+  "UsePermissions": [
+    "android.permission.INTERNET"
+  ]
+}

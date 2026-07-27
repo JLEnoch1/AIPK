@@ -1,0 +1,30 @@
+{
+  "gaps": [
+    {
+      "errors": [
+        {
+          "code": 5,
+          "level": "error",
+          "message": "Invalid YAML file /Users/zcy/Documents/AIPK/rules/semgrep/invalid.yml:\n\twhile parsing a flow node\n\texpected the node content, but found '<stream end>'\n\t  in \"<file>\", line 6, column 1",
+          "type": "SemgrepError"
+        },
+        {
+          "code": 7,
+          "level": "error",
+          "message": "invalid configuration file found (1 configs were invalid)",
+          "type": "SemgrepError"
+        }
+      ],
+      "stage": "semgrep"
+    }
+  ],
+  "scenario_id": "android.deeplink-webview",
+  "schema_version": "coverage/v1",
+  "scope": "DeepLink query parameter to WebView.loadUrl only",
+  "stages": {
+    "appshark": "complete",
+    "jadx": "complete",
+    "manifest": "complete",
+    "semgrep": "degraded"
+  }
+}

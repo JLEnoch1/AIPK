@@ -1,0 +1,153 @@
+{
+  "artifacts": [
+    {
+      "bytes": 458,
+      "path": "candidates.jsonl",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "c297d3b934eca5a06aea98e618048c268f93d945943afbe12bdbb7bafe38630f"
+    },
+    {
+      "bytes": 343,
+      "path": "coverage.json",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "8d5ef0402232097ed7345261bb2af039ece8d979e4d5a9d2b0173e4a1cc379db"
+    },
+    {
+      "bytes": 2077,
+      "path": "facts.jsonl",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "295d872aa7ccc34726d28ca84c2517d7e60e9016c750f479ca5096f3848593dd"
+    },
+    {
+      "bytes": 1987,
+      "path": "findings.json",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "29a7865fe449355cfb1c576cf2c4bc658ecde23dfd04c2d542a6594f78cd7ab2"
+    },
+    {
+      "bytes": 4200,
+      "path": "manifest.json",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "9c19f19f1f090dd2d1a57d6fa27abae4fd566c7b4cfe291526b598ccd18c60ad"
+    },
+    {
+      "bytes": 951,
+      "path": "report.md",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "3f52bed3ae6498b73f0c89d23ee75aebd2ae27f6d819b835e642594d8510bfc0"
+    },
+    {
+      "bytes": 4018,
+      "path": "run.json",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "d4cf7f21db81f457e76b4dc18ec015e2b7f3bfca21ea7c9df1086c575d031d47"
+    },
+    {
+      "bytes": 318,
+      "path": "stage/android.deeplink-webview/appshark/completion.json",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "54535729f572e6660ba3b332f864d3b34f5b98d0825e1be5dd3266f7ab42fe92"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/android.deeplink-webview/appshark/main.log",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4026,
+      "path": "stage/android.deeplink-webview/appshark/results.json",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "2e3cc5ff3cdff554231ce93ae25861b500b3f34b3a256b487a0306a28ce3cedf"
+    },
+    {
+      "bytes": 2239,
+      "path": "stage/android.deeplink-webview/appshark/stderr.txt",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "6f4e8596fc9d02a31a8116a8316ec59e0af90d785986a75b82b8778e745b72e0"
+    },
+    {
+      "bytes": 1796,
+      "path": "stage/android.deeplink-webview/appshark/stdout.txt",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "80c22fade9a4b43c7d805cdcb5d0f085029e4f83bc3cb956250655b07671dfb0"
+    },
+    {
+      "bytes": 1170,
+      "path": "stage/android.deeplink-webview/judge/guard-traces.json",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "c22ca0c9cf41b7322c91764ce4df9625d412c4d236ffa4009abc792526829f77"
+    },
+    {
+      "bytes": 1615,
+      "path": "stage/android.deeplink-webview/judge/source/57910e48544438ddb94f-MainActivity.java",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "af38a2e2bf7fcdb859473e0d0aef873b8e144fac88d107709cb245dd49314c7d"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/jadx/stderr.txt",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 148,
+      "path": "stage/jadx/stdout.txt",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "b55e50ad6030a1e6157e333a590a51f486d361d1bbf6bd442bce33fcf1924172"
+    },
+    {
+      "bytes": 2225,
+      "path": "stage/manifest/manifest_xmltree.txt",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "e1a422b820b13010bd350c28022ab9534271fac21cf45d1137fed373930542e6"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/manifest/stderr.txt",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 5834,
+      "path": "stage/semgrep/results.json",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "ac7f782cedf5612f15453ed0af392242ae4a5b5188698bf09dc54f0a136ef0c3"
+    },
+    {
+      "bytes": 593,
+      "path": "stage/semgrep/stderr.txt",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "759a0e17f2a772b2da50947562b62acf4ad540273a8dc7526844cccbcfc347ce"
+    },
+    {
+      "bytes": 4236,
+      "path": "stage/semgrep/stdout.txt",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "20684b6fc52869ec8e52966337e56124178175e716fd3fb739ed29159db81f23"
+    }
+  ],
+  "generated_at": "2026-07-24T17:57:46+08:00",
+  "schema_version": "evidence-index/v1"
+}

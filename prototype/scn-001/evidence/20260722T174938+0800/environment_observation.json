@@ -1,0 +1,49 @@
+{
+  "observation_version": "1.0",
+  "run_id": "20260722T174938+0800",
+  "scenario_id": "SCN-001",
+  "fixture_id": "FIX-DEV-001",
+  "observation_type": "runtime_preflight",
+  "trigger": "user_reported_apk_started",
+  "device": {
+    "serial": "492b05e2",
+    "model": "MI_5",
+    "adb_state": "device"
+  },
+  "application": {
+    "package": "cn.gov.zcy.gpcclient",
+    "version_name": "4.80.1",
+    "version_code": 48001000,
+    "pid_observed": 7366,
+    "foreground_activity": "cn.gov.zcy.gpcclient/.ui.activity.ZcyMainActivity",
+    "device_apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "fixture_hash_match": true
+  },
+  "network_isolation": {
+    "airplane_mode_on": true,
+    "wifi": "disabled",
+    "mobile_data_connection_state": -1,
+    "preflight_result": "pass"
+  },
+  "scope_result": {
+    "status": "blocked_partial",
+    "passed": [
+      "controlled_adb_device_available",
+      "exact_fixture_installed_and_running",
+      "foreground_activity_observed",
+      "network_isolation_observed"
+    ],
+    "remaining": [
+      "fix_test_account_or_no_login_state",
+      "approve_exact_uri_and_unique_marker"
+    ],
+    "actions_not_performed": [
+      "apk_install",
+      "app_launch",
+      "deeplink_probe",
+      "hook_or_instrumentation",
+      "production_network_interaction"
+    ]
+  },
+  "conclusion": "Environment preflight evidence only; no product security conclusion."
+}

@@ -1,0 +1,58 @@
+{
+  "fixture_id": "FIX-DEV-001",
+  "purpose": "representative self-developed product fixture for the SCN-001 developer self-service security-product prototype",
+  "scope": "static qualification only; no installation, launch, account use, or backend interaction was performed",
+  "apk": {
+    "source_path": "/Users/zcy/Downloads/1__prod__ONLINE__testing_main_20260421__20260422174319.apk",
+    "size_bytes": 93274034,
+    "sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "package": "cn.gov.zcy.gpcclient",
+    "label": "政采云",
+    "version_name": "4.80.1",
+    "version_code": 48001000,
+    "min_sdk": 21,
+    "target_sdk": 30,
+    "native_abi": ["arm64-v8a"],
+    "signature_verification": {
+      "v1": true,
+      "v2": true,
+      "v3": false,
+      "signer_certificate_sha256": "2da7d6aeda3b4ba3c124100f8880843f5060538799e9d6a5e8bef09cfb7b365f"
+    }
+  },
+  "static_candidates": [
+    {
+      "candidate_path_id": "PATH-DEV-001",
+      "entry": "SchemaActivity with zcy://app/client and zcy://app/home BROWSABLE filters",
+      "source": "SchemaActivity.getIntent().getData() and query parameters including url/eUrl",
+      "observed_guard": "ZcyMainActivity requires decoded eUrl host suffix .zcygov.cn or .cai-inc.com before its H5WEB route",
+      "sink_candidate": "H5 routing is associated with ZcyWebViewFragment.loadUrl, but this exact runtime edge is not yet observed",
+      "status": "candidate_only"
+    },
+    {
+      "candidate_path_id": "PATH-DEV-002",
+      "entry": "AppLinksActivity with https://m-links.zcygov.cn BROWSABLE filter",
+      "source": "AppLinksActivity.getIntent().getData()",
+      "observed_guard": "AppLinksActivity compares the URI host with the configured host; the static production host observed elsewhere is https://m.zcygov.cn",
+      "sink_candidate": "accepted URI is passed through H5Activity to ZcyWebViewFragment.loadUrl",
+      "status": "candidate_with_guard_and_configuration_uncertainty"
+    }
+  ],
+  "tool_observation": {
+    "jadx_version": "1.5.5",
+    "decompiled_source_files": 27703,
+    "jadx_reported_errors": 84,
+    "effect": "key first-party classes were recovered, but absence of additional paths cannot be inferred from this partial decompilation"
+  },
+  "fixture_disposition": {
+    "static_fixture_qualification": "accepted",
+    "vulnerability_conclusion": "none",
+    "dynamic_execution": "blocked_pending_scope",
+    "required_before_dynamic_execution": [
+      "approved non-production or network-isolated runtime",
+      "approved test-account state or explicit no-login mode",
+      "approved URI and marker",
+      "confirmation that automatic production-service interaction is prevented or accepted"
+    ]
+  }
+}

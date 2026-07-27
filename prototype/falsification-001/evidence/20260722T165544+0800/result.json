@@ -1,0 +1,13 @@
+{
+  "experiment_id": "FALSIFY-DL-WEBVIEW-001",
+  "run_id": "20260722T165544+0800",
+  "judge_rule": "JUDGE-DL-WEBVIEW-001@1.0.0",
+  "execution_attribution": "parameter_error",
+  "observation": "the remote shell treated the unprotected ampersand as a command separator, so marker was null; the plus sign in the planned marker was decoded as a space",
+  "fixtures": {
+    "FIX-VULN-001": "inconclusive",
+    "FIX-SAFE-001": "inconclusive"
+  },
+  "product_conclusion": "none",
+  "superseded_by_corrected_run": "../20260722T165800+0800/result.json"
+}

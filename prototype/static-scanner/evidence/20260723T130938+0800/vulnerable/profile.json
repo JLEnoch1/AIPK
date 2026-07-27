@@ -1,0 +1,101 @@
+{
+    "AppInfo": {
+        "AppName": "unknown",
+        "PackageName": "dev.ampkit.fixture.vulnerable",
+        "min_sdk": 23,
+        "target_sdk": 28,
+        "versionCode": -1,
+        "versionName": "",
+        "classCount": 1,
+        "methodCount": 2,
+        "appsharkTakeTime": 2007
+    },
+    "ProcessMethodStatistics": {
+        "availableMethods": 2,
+        "availableClasses": 1,
+        "DirectCallGraph": 2,
+        "HeirCallGraph": 2,
+        "DirectReverseCallGraph": 12,
+        "HeirReverseCallGraph": 12
+    },
+    "totalRange": {
+        "startTime": "2026-07-23 13:09:38 783",
+        "takes": 2007
+    },
+    "fragments": {
+    },
+    "parseApk": {
+        "startTime": "2026-07-23 13:09:40 333",
+        "takes": 108
+    },
+    "preProcessor": {
+        "startTime": "2026-07-23 13:09:40 441",
+        "takes": 253
+    },
+    "ruleAnalyzerCount": {
+        "DeepLinkWebView": 2
+    },
+    "checkAndParseMethodSigInternalUse": 3,
+    "taintAnalyzerCount": 2,
+    "twoStagePointerAnalyzeCount": 1,
+    "ptrLocalCount": 51,
+    "ptrObjectFieldCount": 13,
+    "objectCount": 18,
+    "pointAnalyze": {
+        "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>- DeepLinkWebView": {
+            "startTime": "2026-07-23 13:09:40 728",
+            "takes": 14
+        }
+    },
+    "taintPathCalc": {
+        "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>": {
+            "startTime": "2026-07-23 13:09:40 744",
+            "takes": 46
+        }
+    },
+    "AnalyzeContextMap": {
+        "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>- DeepLinkWebView": {
+            "reachableMethods": 11,
+            "pointerToObjectSet": 33,
+            "pointerFlowGraph": 31,
+            "variableFlowGraph": 43,
+            "objects": 18,
+            "pointers": 62
+        }
+    },
+    "vulnerabilitiesCount": {
+        "total": 1,
+        "categoryMap": {
+            "DeepLinkWebView": 1
+        }
+    },
+    "maxMemoryUsage": 10094064,
+    "analyzers": [
+        {
+            "entry": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+            "rule": "DeepLinkWebView",
+            "sourceSize": 1,
+            "sinkSize": 1,
+            "depth": 8,
+            "sources": [
+                "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>->$r6_2"
+            ],
+            "sinks": [
+                "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>->$r5_2"
+            ]
+        },
+        {
+            "entry": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+            "rule": "DeepLinkWebView",
+            "sourceSize": 1,
+            "sinkSize": 1,
+            "depth": 8,
+            "sources": [
+                "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>->$r5_2"
+            ],
+            "sinks": [
+                "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>->$r5_2"
+            ]
+        }
+    ]
+}

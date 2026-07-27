@@ -1,0 +1,16 @@
+package com.xiaomi.push;
+
+import android.content.Context;
+import java.util.List;
+
+/* JADX INFO: loaded from: classes5.dex */
+public class ei extends com.xiaomi.clientreport.processor.a {
+    public ei(Context context) {
+        super(context);
+    }
+
+    @Override // com.xiaomi.clientreport.processor.a
+    public void a(List<String> list) {
+        ek.a(((com.xiaomi.clientreport.processor.a) this).f19193a, list);
+    }
+}

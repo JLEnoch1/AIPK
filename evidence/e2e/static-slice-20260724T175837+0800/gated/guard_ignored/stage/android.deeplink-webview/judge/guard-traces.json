@@ -1,0 +1,21 @@
+[
+  {
+    "path_identity": "e16c3c2dcd47eb8413b9",
+    "policy": "deeplink-webview-allowlist/v1",
+    "proof_obligations": {
+      "dominates_sink": false,
+      "fail_closed": false,
+      "host_allowlist": false,
+      "https_allowlist": false,
+      "not_reassigned": false,
+      "same_tainted_value": false
+    },
+    "proven": false,
+    "source_evidence_ref": "stage/android.deeplink-webview/judge/source/e16c3c2dcd47eb8413b9-MainActivity.java",
+    "source_file": "/Users/zcy/Documents/AIPK/.ampkit-cache/jadx/131f882a3b2a30e30048/sources/dev/ampkit/fixture/guardignored/MainActivity.java",
+    "status": "seen_not_proven",
+    "trace": [
+      "Guard-like API/call did not satisfy all control-flow proof obligations"
+    ]
+  }
+]

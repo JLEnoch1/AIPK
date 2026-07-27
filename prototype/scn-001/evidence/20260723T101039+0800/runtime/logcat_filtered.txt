@@ -1,0 +1,4 @@
+07-23 10:11:22.080  1310 19215 W ActivityManager: Unable to start service Intent { act=com.taobao.accs.intent.action.START_SERVICE cmp=cn.gov.zcy.gpcclient/com.taobao.accs.ChannelService (has extras) } U=0: not found
+07-23 10:11:23.231 25964 26152 I flutter : flutter receive method call: onNotificationOpened, arguments:{"eurl":"https:\/\/scn001-20260722-001.invalid\/","showHeader":false}
+07-23 10:11:27.091  1310 16354 W ActivityManager: Unable to start service Intent { act=com.taobao.accs.intent.action.START_SERVICE cmp=cn.gov.zcy.gpcclient/com.taobao.accs.ChannelService (has extras) } U=0: not found
+07-23 10:11:32.100  1310 19215 W ActivityManager: Unable to start service Intent { act=com.taobao.accs.intent.action.START_SERVICE cmp=cn.gov.zcy.gpcclient/com.taobao.accs.ChannelService (has extras) } U=0: not found

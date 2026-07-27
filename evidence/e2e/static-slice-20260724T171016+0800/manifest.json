@@ -1,0 +1,655 @@
+{
+  "command": [
+    "./scripts/verify_static_slice.sh",
+    "/tmp/ampkit-e2e-vuln",
+    "/tmp/ampkit-e2e-safe"
+  ],
+  "exit_code": 0,
+  "files": [
+    {
+      "bytes": 429,
+      "path": "always-on/guard_ignored/candidates.jsonl",
+      "sha256": "1f5ef3b548c3cb8b7daa860ed9f62a95c311c1840731d8e020e3364472810af8"
+    },
+    {
+      "bytes": 285,
+      "path": "always-on/guard_ignored/coverage.json",
+      "sha256": "4cae36f2af1a0b30251cdf0f128b2416071d264f2ab1ec65df946e401902c577"
+    },
+    {
+      "bytes": 4981,
+      "path": "always-on/guard_ignored/evidence-index.json",
+      "sha256": "3e74fc54fffccfc88f720be4e585a619f3d7ab01b5ae27c54282f443b246d90e"
+    },
+    {
+      "bytes": 1695,
+      "path": "always-on/guard_ignored/facts.jsonl",
+      "sha256": "18083d477b6a13e1a0bc34ccc46ec6dd55fbb0bb50067431de6b5cb1fb984a9c"
+    },
+    {
+      "bytes": 2060,
+      "path": "always-on/guard_ignored/findings.json",
+      "sha256": "1ab85e303e877d1f572e65b4fa8faa17896441cc2888079465ea90a4ef1d8f0f"
+    },
+    {
+      "bytes": 952,
+      "path": "always-on/guard_ignored/report.md",
+      "sha256": "73eeb4567dad96115d37e8eb58529120756c9f778495274253a813c2657c475c"
+    },
+    {
+      "bytes": 3960,
+      "path": "always-on/guard_ignored/run.json",
+      "sha256": "babd63b6bd412b7f8e6548f6813d2fd9c4c7666f6d265e4500e344663c451357"
+    },
+    {
+      "bytes": 334,
+      "path": "always-on/guard_ignored/stage/appshark/completion.json",
+      "sha256": "43ef9fed97f55ef0947bde4b6eeb3858b98b612557a0e2dbf29a07f3bf6da1af"
+    },
+    {
+      "bytes": 0,
+      "path": "always-on/guard_ignored/stage/appshark/main.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4108,
+      "path": "always-on/guard_ignored/stage/appshark/results.json",
+      "sha256": "53fac12e74d42e53f5dc4821e5eb69f0c1b30daf47f45d52bc0da72aa07a004c"
+    },
+    {
+      "bytes": 2247,
+      "path": "always-on/guard_ignored/stage/appshark/stderr.txt",
+      "sha256": "31f3634961fb2da5f5b16c3c4b4768a60e3dfc72fd0efc81dc232e4f1fda7fca"
+    },
+    {
+      "bytes": 1840,
+      "path": "always-on/guard_ignored/stage/appshark/stdout.txt",
+      "sha256": "a743839492fbf942cdd142dcb93871d1f3750c2db60112207eebc5ae5c4beb6b"
+    },
+    {
+      "bytes": 0,
+      "path": "always-on/guard_ignored/stage/jadx/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 148,
+      "path": "always-on/guard_ignored/stage/jadx/stdout.txt",
+      "sha256": "b55e50ad6030a1e6157e333a590a51f486d361d1bbf6bd442bce33fcf1924172"
+    },
+    {
+      "bytes": 713,
+      "path": "always-on/guard_ignored/stage/judge/guard-traces.json",
+      "sha256": "caba181852bfc13dae0bedf08157f0b95d2e6dbdf75c58514e8218587d324b72"
+    },
+    {
+      "bytes": 1028,
+      "path": "always-on/guard_ignored/stage/judge/source/e16c3c2dcd47eb8413b9-MainActivity.java",
+      "sha256": "6c59d0c0cd73cbf775c3cc98d595972add7ec13e0de521225f1a54202c3a67bb"
+    },
+    {
+      "bytes": 2277,
+      "path": "always-on/guard_ignored/stage/manifest/manifest_xmltree.txt",
+      "sha256": "c7b857116d42b59454f9b3c437676abe40f7dcb4fd9eacde910084def2cc4f35"
+    },
+    {
+      "bytes": 0,
+      "path": "always-on/guard_ignored/stage/manifest/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4872,
+      "path": "always-on/guard_ignored/stage/semgrep/results.json",
+      "sha256": "e932addea952ead8e389e06e353c4330c97c51152bff51567c5a67ca26b26114"
+    },
+    {
+      "bytes": 593,
+      "path": "always-on/guard_ignored/stage/semgrep/stderr.txt",
+      "sha256": "993ae1506584e1b15d08d1d77cd4978a2764ed4cdc8981da55862b8939e67440"
+    },
+    {
+      "bytes": 3475,
+      "path": "always-on/guard_ignored/stage/semgrep/stdout.txt",
+      "sha256": "e01b110dcd8a1dd36be01f48ac91c4e8f3e743f7210b303ba948aef2a9743d2c"
+    },
+    {
+      "bytes": 429,
+      "path": "always-on/guard_wrong_branch/candidates.jsonl",
+      "sha256": "1c7dbaf9139ecb0289be0006acd6f68a29e186ef51a16f776e39815b0e2af59b"
+    },
+    {
+      "bytes": 285,
+      "path": "always-on/guard_wrong_branch/coverage.json",
+      "sha256": "4cae36f2af1a0b30251cdf0f128b2416071d264f2ab1ec65df946e401902c577"
+    },
+    {
+      "bytes": 4981,
+      "path": "always-on/guard_wrong_branch/evidence-index.json",
+      "sha256": "f287b220df19ff0eadb5c0f809abf8a40d8177bc7adbf6ac58e5c64f6a7411db"
+    },
+    {
+      "bytes": 1711,
+      "path": "always-on/guard_wrong_branch/facts.jsonl",
+      "sha256": "4025e16ff2745bde67be301207bd96fe946af95f0a851a1a95e5fef22cdf744c"
+    },
+    {
+      "bytes": 2088,
+      "path": "always-on/guard_wrong_branch/findings.json",
+      "sha256": "58c33fb4cc5133d257c8cd659f28bbd34f4ed3c61b95ab9aa59442f8f89e3efd"
+    },
+    {
+      "bytes": 956,
+      "path": "always-on/guard_wrong_branch/report.md",
+      "sha256": "5e2c8648bba8e96b6e13990597e6accd3c7cfa56fd81b5e04e519351889f545b"
+    },
+    {
+      "bytes": 3969,
+      "path": "always-on/guard_wrong_branch/run.json",
+      "sha256": "704aea2060e47cfcfffdf2d5e8ad8ff373f8c38c0ad52611a1bc4ab8a760ec6f"
+    },
+    {
+      "bytes": 342,
+      "path": "always-on/guard_wrong_branch/stage/appshark/completion.json",
+      "sha256": "5684755fb3cba3ca0786dceabb7f0c17abbb949a87a34ac6a90d88da3a956aa7"
+    },
+    {
+      "bytes": 0,
+      "path": "always-on/guard_wrong_branch/stage/appshark/main.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4136,
+      "path": "always-on/guard_wrong_branch/stage/appshark/results.json",
+      "sha256": "fd4f4d201916a6d8852fd66ead82162dfe2522ef0e700b5f38928ecd8d442b1b"
+    },
+    {
+      "bytes": 2252,
+      "path": "always-on/guard_wrong_branch/stage/appshark/stderr.txt",
+      "sha256": "cafdaecbaa7e06db16fc575d59e25d6f6d3a6a6d7d0b56b45afafae9ff8a8b66"
+    },
+    {
+      "bytes": 1867,
+      "path": "always-on/guard_wrong_branch/stage/appshark/stdout.txt",
+      "sha256": "b503b7729d78e3cea9cb591779cf10d3f55b9b06c09057ed1dd6a496f4527a38"
+    },
+    {
+      "bytes": 0,
+      "path": "always-on/guard_wrong_branch/stage/jadx/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 148,
+      "path": "always-on/guard_wrong_branch/stage/jadx/stdout.txt",
+      "sha256": "b55e50ad6030a1e6157e333a590a51f486d361d1bbf6bd442bce33fcf1924172"
+    },
+    {
+      "bytes": 1121,
+      "path": "always-on/guard_wrong_branch/stage/judge/guard-traces.json",
+      "sha256": "49949cf9f9846df8c1c1c4db4ef3e5edfc7c311468dbb518b3a1aecf1960f891"
+    },
+    {
+      "bytes": 979,
+      "path": "always-on/guard_wrong_branch/stage/judge/source/cd686e6c66e9aa5e8dbe-MainActivity.java",
+      "sha256": "3771af7b0a3b391ba1e348e3c0ddb74975e4c2509222f20e812373f363ff0b4c"
+    },
+    {
+      "bytes": 2291,
+      "path": "always-on/guard_wrong_branch/stage/manifest/manifest_xmltree.txt",
+      "sha256": "be7f0017df5c7254bd6e7d82b70c0dc2fd3e613d04bf2d01412593dcea18663d"
+    },
+    {
+      "bytes": 0,
+      "path": "always-on/guard_wrong_branch/stage/manifest/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4892,
+      "path": "always-on/guard_wrong_branch/stage/semgrep/results.json",
+      "sha256": "8b3754666169e1b6daf51c5cf4124464df58992b12778d8d0cb0413175339f3e"
+    },
+    {
+      "bytes": 593,
+      "path": "always-on/guard_wrong_branch/stage/semgrep/stderr.txt",
+      "sha256": "993ae1506584e1b15d08d1d77cd4978a2764ed4cdc8981da55862b8939e67440"
+    },
+    {
+      "bytes": 3495,
+      "path": "always-on/guard_wrong_branch/stage/semgrep/stdout.txt",
+      "sha256": "b93ab7b411d02f492c8dcbf93bae79d76b6d2d7e6da0eccfe904bfd6b5e17c86"
+    },
+    {
+      "bytes": 458,
+      "path": "always-on/safe/candidates.jsonl",
+      "sha256": "c297d3b934eca5a06aea98e618048c268f93d945943afbe12bdbb7bafe38630f"
+    },
+    {
+      "bytes": 285,
+      "path": "always-on/safe/coverage.json",
+      "sha256": "4cae36f2af1a0b30251cdf0f128b2416071d264f2ab1ec65df946e401902c577"
+    },
+    {
+      "bytes": 4982,
+      "path": "always-on/safe/evidence-index.json",
+      "sha256": "1830924883ea02f5fd6ec86742d1061d839dbc9dda79352ed24ede3a577a5ffb"
+    },
+    {
+      "bytes": 2077,
+      "path": "always-on/safe/facts.jsonl",
+      "sha256": "295d872aa7ccc34726d28ca84c2517d7e60e9016c750f479ca5096f3848593dd"
+    },
+    {
+      "bytes": 1987,
+      "path": "always-on/safe/findings.json",
+      "sha256": "29a7865fe449355cfb1c576cf2c4bc658ecde23dfd04c2d542a6594f78cd7ab2"
+    },
+    {
+      "bytes": 926,
+      "path": "always-on/safe/report.md",
+      "sha256": "f178041607949b1e6eafea5b5e794aa585c63d9c01ff119a03506b9e971a9a59"
+    },
+    {
+      "bytes": 3944,
+      "path": "always-on/safe/run.json",
+      "sha256": "26c86186425b9092521b9813aab3cfc0bc32b1513fade30a573cc88a45a2306f"
+    },
+    {
+      "bytes": 318,
+      "path": "always-on/safe/stage/appshark/completion.json",
+      "sha256": "54535729f572e6660ba3b332f864d3b34f5b98d0825e1be5dd3266f7ab42fe92"
+    },
+    {
+      "bytes": 0,
+      "path": "always-on/safe/stage/appshark/main.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4026,
+      "path": "always-on/safe/stage/appshark/results.json",
+      "sha256": "44a4c8b462cf75dd956fd388d84f7f72cccc66efe5fcc00d19b41e64cc01f098"
+    },
+    {
+      "bytes": 2237,
+      "path": "always-on/safe/stage/appshark/stderr.txt",
+      "sha256": "eb75cbf1e7408aae50bd793180a8453903582bc29cb4d0789111f7480bd3f946"
+    },
+    {
+      "bytes": 1805,
+      "path": "always-on/safe/stage/appshark/stdout.txt",
+      "sha256": "c070e927bb2f6ddc56e60159170665be2053f07255601f2c418c0bebde0428d5"
+    },
+    {
+      "bytes": 0,
+      "path": "always-on/safe/stage/jadx/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 148,
+      "path": "always-on/safe/stage/jadx/stdout.txt",
+      "sha256": "b55e50ad6030a1e6157e333a590a51f486d361d1bbf6bd442bce33fcf1924172"
+    },
+    {
+      "bytes": 1099,
+      "path": "always-on/safe/stage/judge/guard-traces.json",
+      "sha256": "a41c6cb5466a07731eef8d46e9f34384e464b38ec12a1afd9e57ad1124c6b297"
+    },
+    {
+      "bytes": 1615,
+      "path": "always-on/safe/stage/judge/source/57910e48544438ddb94f-MainActivity.java",
+      "sha256": "af38a2e2bf7fcdb859473e0d0aef873b8e144fac88d107709cb245dd49314c7d"
+    },
+    {
+      "bytes": 2225,
+      "path": "always-on/safe/stage/manifest/manifest_xmltree.txt",
+      "sha256": "e1a422b820b13010bd350c28022ab9534271fac21cf45d1137fed373930542e6"
+    },
+    {
+      "bytes": 0,
+      "path": "always-on/safe/stage/manifest/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 5503,
+      "path": "always-on/safe/stage/semgrep/results.json",
+      "sha256": "0614fd94359cff52dc054514399e5ffe4fe478d5dcd0c58d3b1569e6dfeefa97"
+    },
+    {
+      "bytes": 593,
+      "path": "always-on/safe/stage/semgrep/stderr.txt",
+      "sha256": "759a0e17f2a772b2da50947562b62acf4ad540273a8dc7526844cccbcfc347ce"
+    },
+    {
+      "bytes": 3905,
+      "path": "always-on/safe/stage/semgrep/stdout.txt",
+      "sha256": "f92dccdc59fc51a372f1d9f6819830b47a4ede853eae5cc3ca1de237d01efb98"
+    },
+    {
+      "bytes": 400,
+      "path": "always-on/vulnerable/candidates.jsonl",
+      "sha256": "88c3259f62dbd4e5c357fa50d520c62349bcd75c23484307e533f681317b4870"
+    },
+    {
+      "bytes": 285,
+      "path": "always-on/vulnerable/coverage.json",
+      "sha256": "4cae36f2af1a0b30251cdf0f128b2416071d264f2ab1ec65df946e401902c577"
+    },
+    {
+      "bytes": 4981,
+      "path": "always-on/vulnerable/evidence-index.json",
+      "sha256": "bf8d863acd141dfde7e77da708a7f36aa12c428f12b9ab3cb8438009cc73f835"
+    },
+    {
+      "bytes": 1251,
+      "path": "always-on/vulnerable/facts.jsonl",
+      "sha256": "0351cde2038f42e935af9a63ec2fae3ad474398ff52b886d094f035a0d34832d"
+    },
+    {
+      "bytes": 2029,
+      "path": "always-on/vulnerable/findings.json",
+      "sha256": "1e9d98d3cbb2c5fe0c464ec1707452e75142d879d68d4bb78fd9915596be97b3"
+    },
+    {
+      "bytes": 932,
+      "path": "always-on/vulnerable/report.md",
+      "sha256": "303e2c421de3a580b3afcb2ada3c5e21eca038514e20e42b4d84b6ebd2e6d08f"
+    },
+    {
+      "bytes": 3935,
+      "path": "always-on/vulnerable/run.json",
+      "sha256": "ca6ef52d555586a102ef0b11fece73bee6ec71ed9bc90a65ed7acf30388f2dc0"
+    },
+    {
+      "bytes": 330,
+      "path": "always-on/vulnerable/stage/appshark/completion.json",
+      "sha256": "65f1ca36f2c0a786e5c9b8b2bab825acd4c20c22cff83a6752dcbe595a74edb4"
+    },
+    {
+      "bytes": 0,
+      "path": "always-on/vulnerable/stage/appshark/main.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4074,
+      "path": "always-on/vulnerable/stage/appshark/results.json",
+      "sha256": "3246a1d9370c36433b6f5d86995030b4d2f44229c85272f47ccc28284c2d51e2"
+    },
+    {
+      "bytes": 2246,
+      "path": "always-on/vulnerable/stage/appshark/stderr.txt",
+      "sha256": "0ca48424c41758044319b1ce86c9cb1bdc0b32b5b82684d0e72b79a4c380dd45"
+    },
+    {
+      "bytes": 1835,
+      "path": "always-on/vulnerable/stage/appshark/stdout.txt",
+      "sha256": "cbf5af217124659ede77396d38975b0bdd3ca200a2614ca330121b2852a7ed47"
+    },
+    {
+      "bytes": 0,
+      "path": "always-on/vulnerable/stage/jadx/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 148,
+      "path": "always-on/vulnerable/stage/jadx/stdout.txt",
+      "sha256": "b55e50ad6030a1e6157e333a590a51f486d361d1bbf6bd442bce33fcf1924172"
+    },
+    {
+      "bytes": 704,
+      "path": "always-on/vulnerable/stage/judge/guard-traces.json",
+      "sha256": "0bf1cdd6203a4813ee3c935a0585a6f8096b2052b9a24c029488003fa5752a37"
+    },
+    {
+      "bytes": 1168,
+      "path": "always-on/vulnerable/stage/judge/source/180f7a7128fd187a0f22-MainActivity.java",
+      "sha256": "bc40202ec6736745fdf37f2c1d5cfb09869a40e804d2e6357e9e20603bcd54bc"
+    },
+    {
+      "bytes": 2249,
+      "path": "always-on/vulnerable/stage/manifest/manifest_xmltree.txt",
+      "sha256": "4da23b243f4e1bdd99a0e0d0122987191b97118c73ccb8dfe95e26c6ac09ab68"
+    },
+    {
+      "bytes": 0,
+      "path": "always-on/vulnerable/stage/manifest/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4183,
+      "path": "always-on/vulnerable/stage/semgrep/results.json",
+      "sha256": "600eea978d9829d39681b1dd8aba6529a0e91289d69a2ba50376d71453fc3db0"
+    },
+    {
+      "bytes": 593,
+      "path": "always-on/vulnerable/stage/semgrep/stderr.txt",
+      "sha256": "ef42198718f213ea0400817bf68b0e2f974c41134bfcb0590b3227ebdfc54485"
+    },
+    {
+      "bytes": 2987,
+      "path": "always-on/vulnerable/stage/semgrep/stdout.txt",
+      "sha256": "cac5ce2e175a1a4ace602f907fea556c0809685439d8f42b6c6f7b0912868996"
+    },
+    {
+      "bytes": 426,
+      "path": "gated/guard_ignored/candidates.jsonl",
+      "sha256": "33328a5530577149039b92bb53b82b9fafaf69836dd68b651e2f4420c9378dfd"
+    },
+    {
+      "bytes": 285,
+      "path": "gated/guard_ignored/coverage.json",
+      "sha256": "4cae36f2af1a0b30251cdf0f128b2416071d264f2ab1ec65df946e401902c577"
+    },
+    {
+      "bytes": 4981,
+      "path": "gated/guard_ignored/evidence-index.json",
+      "sha256": "574ec6f9d3353674adb180c5cbe9405a6fbe28dc6b1e39e16d5a4bc16ceac354"
+    },
+    {
+      "bytes": 1695,
+      "path": "gated/guard_ignored/facts.jsonl",
+      "sha256": "18083d477b6a13e1a0bc34ccc46ec6dd55fbb0bb50067431de6b5cb1fb984a9c"
+    },
+    {
+      "bytes": 2060,
+      "path": "gated/guard_ignored/findings.json",
+      "sha256": "1ab85e303e877d1f572e65b4fa8faa17896441cc2888079465ea90a4ef1d8f0f"
+    },
+    {
+      "bytes": 952,
+      "path": "gated/guard_ignored/report.md",
+      "sha256": "a9c3cea513ad83f07b8324a67ad27faf0940232c551c001153279628b4a30ab8"
+    },
+    {
+      "bytes": 3957,
+      "path": "gated/guard_ignored/run.json",
+      "sha256": "2557a4e431ed761cd93492bd3219c3c1d0f2db67f72b07234508868bdd1e9e07"
+    },
+    {
+      "bytes": 334,
+      "path": "gated/guard_ignored/stage/appshark/completion.json",
+      "sha256": "43ef9fed97f55ef0947bde4b6eeb3858b98b612557a0e2dbf29a07f3bf6da1af"
+    },
+    {
+      "bytes": 0,
+      "path": "gated/guard_ignored/stage/appshark/main.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4108,
+      "path": "gated/guard_ignored/stage/appshark/results.json",
+      "sha256": "0bd5f9f3ba3db29295e0731da65140bcdb4a69e97d4ef5f87adb8e13f88e9c05"
+    },
+    {
+      "bytes": 2248,
+      "path": "gated/guard_ignored/stage/appshark/stderr.txt",
+      "sha256": "bd06ff008fe9471279a0401b1a4b3e402d250ba670e64dfc10da120c11c23ab7"
+    },
+    {
+      "bytes": 1837,
+      "path": "gated/guard_ignored/stage/appshark/stdout.txt",
+      "sha256": "04cae3d5d6613e37e5d7f5a7e7b34fd08d32be1dfce2c09ed29524196e384d52"
+    },
+    {
+      "bytes": 0,
+      "path": "gated/guard_ignored/stage/jadx/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 148,
+      "path": "gated/guard_ignored/stage/jadx/stdout.txt",
+      "sha256": "b55e50ad6030a1e6157e333a590a51f486d361d1bbf6bd442bce33fcf1924172"
+    },
+    {
+      "bytes": 713,
+      "path": "gated/guard_ignored/stage/judge/guard-traces.json",
+      "sha256": "caba181852bfc13dae0bedf08157f0b95d2e6dbdf75c58514e8218587d324b72"
+    },
+    {
+      "bytes": 1028,
+      "path": "gated/guard_ignored/stage/judge/source/e16c3c2dcd47eb8413b9-MainActivity.java",
+      "sha256": "6c59d0c0cd73cbf775c3cc98d595972add7ec13e0de521225f1a54202c3a67bb"
+    },
+    {
+      "bytes": 2277,
+      "path": "gated/guard_ignored/stage/manifest/manifest_xmltree.txt",
+      "sha256": "c7b857116d42b59454f9b3c437676abe40f7dcb4fd9eacde910084def2cc4f35"
+    },
+    {
+      "bytes": 0,
+      "path": "gated/guard_ignored/stage/manifest/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4865,
+      "path": "gated/guard_ignored/stage/semgrep/results.json",
+      "sha256": "f2591067eea05400e20325a4787b4395239ac867b41f096fe03fb8c60eadce84"
+    },
+    {
+      "bytes": 593,
+      "path": "gated/guard_ignored/stage/semgrep/stderr.txt",
+      "sha256": "993ae1506584e1b15d08d1d77cd4978a2764ed4cdc8981da55862b8939e67440"
+    },
+    {
+      "bytes": 3468,
+      "path": "gated/guard_ignored/stage/semgrep/stdout.txt",
+      "sha256": "ffd1898584fa0d36c2782c4303d3d8236dba991ad5f61ae09e06307d8890acc0"
+    },
+    {
+      "bytes": 426,
+      "path": "gated/guard_wrong_branch/candidates.jsonl",
+      "sha256": "62ddbdaa64baed0a69764f847a6ed95360b7e08c411841d352d7c4c63343303c"
+    },
+    {
+      "bytes": 285,
+      "path": "gated/guard_wrong_branch/coverage.json",
+      "sha256": "4cae36f2af1a0b30251cdf0f128b2416071d264f2ab1ec65df946e401902c577"
+    },
+    {
+      "bytes": 4981,
+      "path": "gated/guard_wrong_branch/evidence-index.json",
+      "sha256": "2207b4d2bea3cf108a99bff2a16107c0647869adc40c364855ea7a06cf520a69"
+    },
+    {
+      "bytes": 1711,
+      "path": "gated/guard_wrong_branch/facts.jsonl",
+      "sha256": "4025e16ff2745bde67be301207bd96fe946af95f0a851a1a95e5fef22cdf744c"
+    },
+    {
+      "bytes": 2088,
+      "path": "gated/guard_wrong_branch/findings.json",
+      "sha256": "58c33fb4cc5133d257c8cd659f28bbd34f4ed3c61b95ab9aa59442f8f89e3efd"
+    },
+    {
+      "bytes": 956,
+      "path": "gated/guard_wrong_branch/report.md",
+      "sha256": "9ce5c88752da9b82e96c1e0d7217f2bb6d2a0a8449edda532feee302d20af145"
+    },
+    {
+      "bytes": 3967,
+      "path": "gated/guard_wrong_branch/run.json",
+      "sha256": "ea8bb3721b328fd500c127b74e0ec6b96a2e40b53d46711f1c055069ad03a27e"
+    },
+    {
+      "bytes": 342,
+      "path": "gated/guard_wrong_branch/stage/appshark/completion.json",
+      "sha256": "5684755fb3cba3ca0786dceabb7f0c17abbb949a87a34ac6a90d88da3a956aa7"
+    },
+    {
+      "bytes": 0,
+      "path": "gated/guard_wrong_branch/stage/appshark/main.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4136,
+      "path": "gated/guard_wrong_branch/stage/appshark/results.json",
+      "sha256": "0700e0c0fc62f1343a2674d48b8a67ba696feafcd1f40fe371bf9c2e2eee02ec"
+    },
+    {
+      "bytes": 2252,
+      "path": "gated/guard_wrong_branch/stage/appshark/stderr.txt",
+      "sha256": "09bc612108596de3236edc18c2eab4c199d8b4747fce555a86e34f6dec7eefe3"
+    },
+    {
+      "bytes": 1867,
+      "path": "gated/guard_wrong_branch/stage/appshark/stdout.txt",
+      "sha256": "783e6e59b40500cf95b7b9d5ac39e10cf55ec0728aa2c78ee8802e1f1ba8b2b2"
+    },
+    {
+      "bytes": 0,
+      "path": "gated/guard_wrong_branch/stage/jadx/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 148,
+      "path": "gated/guard_wrong_branch/stage/jadx/stdout.txt",
+      "sha256": "b55e50ad6030a1e6157e333a590a51f486d361d1bbf6bd442bce33fcf1924172"
+    },
+    {
+      "bytes": 1121,
+      "path": "gated/guard_wrong_branch/stage/judge/guard-traces.json",
+      "sha256": "49949cf9f9846df8c1c1c4db4ef3e5edfc7c311468dbb518b3a1aecf1960f891"
+    },
+    {
+      "bytes": 979,
+      "path": "gated/guard_wrong_branch/stage/judge/source/cd686e6c66e9aa5e8dbe-MainActivity.java",
+      "sha256": "3771af7b0a3b391ba1e348e3c0ddb74975e4c2509222f20e812373f363ff0b4c"
+    },
+    {
+      "bytes": 2291,
+      "path": "gated/guard_wrong_branch/stage/manifest/manifest_xmltree.txt",
+      "sha256": "be7f0017df5c7254bd6e7d82b70c0dc2fd3e613d04bf2d01412593dcea18663d"
+    },
+    {
+      "bytes": 0,
+      "path": "gated/guard_wrong_branch/stage/manifest/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4889,
+      "path": "gated/guard_wrong_branch/stage/semgrep/results.json",
+      "sha256": "47d18817ecc0072145396ab3f17c8e0a8cc7878d871b5c9e42ddb151d668da77"
+    },
+    {
+      "bytes": 593,
+      "path": "gated/guard_wrong_branch/stage/semgrep/stderr.txt",
+      "sha256": "993ae1506584e1b15d08d1d77cd4978a2764ed4cdc8981da55862b8939e67440"
+    },
+    {
+      "bytes": 3492,
+      "path": "gated/guard_wrong_branch/stage/semgrep/stdout.txt",
+      "sha256": "52299b1def4c3c61c37dda2c8579d74031426395e00565290e7860e6c75721fd"
+    },
+    {
+      "bytes": 1391,
+      "path": "summary.json",
+      "sha256": "1d1b3fe01629cb6b8bfa32c096b877339dd5691b4d26d8453d40d867924c975f"
+    }
+  ],
+  "host": {
+    "machine": "arm64",
+    "platform": "macOS-14.7.6-arm64-arm-64bit",
+    "python": "3.12.13"
+  },
+  "observed_at": "2026-07-24T17:10:48+08:00",
+  "purpose": "SCN-STATIC-001 fast-gate recall and guard-pruning verification",
+  "run_id": "static-slice-20260724T171016+0800",
+  "schema_version": "evidence-manifest/v1",
+  "status": "PASS"
+}

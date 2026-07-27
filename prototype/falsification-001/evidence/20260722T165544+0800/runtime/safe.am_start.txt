@@ -1,0 +1,7 @@
+Starting: Intent { act=android.intent.action.VIEW dat=ampkit-safe://probe?url=about:blank#AMPKIT_20260722T165544+0800 }
+Status: ok
+Activity: dev.ampkit.fixture.safe/.MainActivity
+ThisTime: 560
+TotalTime: 560
+WaitTime: 599
+Complete

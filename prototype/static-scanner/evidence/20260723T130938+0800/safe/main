@@ -1,0 +1,31 @@
+2026-07-23 13:09:38:768:welcome to appshark 0.1.2
+2026-07-23 13:09:38:783:started...
+2026-07-23 13:09:38:823:loadNecessaryClasses
+2026-07-23 13:09:38:835:memory usage=init = 268435456(262144K) used = 10098392(9861K) committed = 268435456(262144K) max = 4294967296(4194304K)
+2026-07-23 13:09:40:240:loadNecessaryClasses Done classes=6281
+2026-07-23 13:09:40:243:soot init done
+2026-07-23 13:09:40:246:[/tmp/aipk-appshark/config/tools/ApkName.sh, /Users/zcy/Documents/AIPK/prototype/falsification-001/apks/safe.apk]
+2026-07-23 13:09:40:286:getAppLabelNameIfNeeded error
+2026-07-23 13:09:40:348:apk parse done
+2026-07-23 13:09:40:353:Load config file /tmp/aipk-appshark/config/rules/DeepLinkWebView.json
+2026-07-23 13:09:40:390:rules loaded
+2026-07-23 13:09:40:402:Load config file /tmp/aipk-appshark/config/EngineConfig.json5
+2026-07-23 13:09:40:488:processMethods........
+2026-07-23 13:09:40:632:exportActivities=[dev.ampkit.fixture.safe.MainActivity]
+2026-07-23 13:09:40:632:entryMethod addMethod <CustomClass: void Main_Entry_dev_ampkit_fixture_safe_MainActivity()>
+2026-07-23 13:09:40:640:net.bytedance.security.app.ruleprocessor.SliceModeProcessor process rule DeepLinkWebView
+2026-07-23 13:09:40:650:DeepLinkWebView collected 2 analyzers
+2026-07-23 13:09:40:650:analyzers: 2
+2026-07-23 13:09:40:664:entryMethod addMethod <CustomClass: void Main_Entry_CustomClass()>
+2026-07-23 13:09:40:673:<dev.ampkit.fixture.safe.MainActivity: void onCreate(android.os.Bundle)>- DeepLinkWebView fistStageAnalyze finished
+2026-07-23 13:09:40:680:<dev.ampkit.fixture.safe.MainActivity: void onCreate(android.os.Bundle)>- DeepLinkWebView secondStageAnalyze finished, 
+baseInfo=rm=15,
+pointerToObjectSet={51},
+pointerFlowGraph={48},
+taintPtrFlowGraph={66},
+objects=31,
+pointers=95
+2026-07-23 13:09:40:724:SliceAnalyzeWrapper finished 1/1
+2026-07-23 13:09:40:743:stage= Write profiler json to /tmp/aipk-appshark-smoke-safe-out/vulnerability/1-profiler.json
+2026-07-23 13:09:40:811:write json to /tmp/aipk-appshark-smoke-safe-out/results.json
+2026-07-23 13:09:40:811:Write All Vulnerabilities to /tmp/aipk-appshark-smoke-safe-out/vulnerability/2-results_dev.ampkit.fixture.safe_3d4a8a028caea.json

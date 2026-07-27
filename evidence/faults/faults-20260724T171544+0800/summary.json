@@ -1,0 +1,101 @@
+{
+  "failures": [],
+  "rows": [
+    {
+      "coverage_gaps": [
+        {
+          "errors": [
+            "ERROR - Incorrect arguments: Unknown option: --definitely-invalid-option\n"
+          ],
+          "stage": "jadx"
+        }
+      ],
+      "exit_code": 0,
+      "fault": "jadx",
+      "pass": true,
+      "verdicts": [
+        "actionable_static"
+      ]
+    },
+    {
+      "coverage_gaps": [
+        {
+          "errors": [
+            {
+              "code": 5,
+              "level": "error",
+              "message": "Invalid YAML file /Users/zcy/Documents/AIPK/rules/semgrep/invalid.yml:\n\twhile parsing a flow node\n\texpected the node content, but found '<stream end>'\n\t  in \"<file>\", line 6, column 1",
+              "type": "SemgrepError"
+            },
+            {
+              "code": 7,
+              "level": "error",
+              "message": "invalid configuration file found (1 configs were invalid)",
+              "type": "SemgrepError"
+            }
+          ],
+          "stage": "semgrep"
+        }
+      ],
+      "exit_code": 0,
+      "fault": "semgrep",
+      "pass": true,
+      "verdicts": [
+        "actionable_static"
+      ]
+    },
+    {
+      "coverage_gaps": [
+        {
+          "errors": [
+            "AppShark exceeded 1s process timeout",
+            "results.json missing"
+          ],
+          "stage": "appshark"
+        }
+      ],
+      "exit_code": 0,
+      "fault": "appshark-timeout",
+      "pass": true,
+      "verdicts": [
+        "inconclusive"
+      ]
+    },
+    {
+      "coverage_gaps": [
+        {
+          "errors": [
+            "fault injection: result corrupted"
+          ],
+          "stage": "appshark"
+        }
+      ],
+      "exit_code": 0,
+      "fault": "appshark-corrupt",
+      "pass": true,
+      "verdicts": [
+        "inconclusive"
+      ]
+    },
+    {
+      "coverage_gaps": [
+        {
+          "errors": [
+            "AppShark exceeded 240s process timeout",
+            "results.json missing"
+          ],
+          "stage": "appshark"
+        }
+      ],
+      "exit_code": 0,
+      "fault": "oom",
+      "pass": true,
+      "verdicts": [
+        "inconclusive"
+      ]
+    }
+  ],
+  "run_id": "faults-20260724T171544+0800",
+  "schema_version": "fault-matrix/v1",
+  "status": "PASS"
+}

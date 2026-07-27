@@ -1,0 +1,25 @@
+206:        Bundle extras = intent.getExtras();
+207:        if (extras != null && (setKeySet = extras.keySet()) != null) {
+209:                jSONObject.put(str2, extras.get(str2));
+237:                jSONObject2.put("url", str);
+253:                String stringExtra3 = intent.getStringExtra("url");
+263:            String stringExtra4 = intent.getStringExtra("url");
+272:            Bundle extras = intent.getExtras();
+273:            if (extras != null) {
+274:                for (String str : extras.keySet()) {
+276:                        final String string = extras.getString(str);
+277:                        final String string2 = extras.getString("toSessionId");
+278:                        String string3 = extras.getString("imMsg");
+491:        Bundle extras = intent.getExtras();
+492:        if (extras != null) {
+493:            for (String str : extras.keySet()) {
+494:                Log.e("ZcyMainActivity", "key = " + str + ", value = " + extras.get(str));
+497:            Log.e("ZcyMainActivity", "extras is null");
+586:                    Bundle extras = intent.getExtras();
+588:                    String string = extras != null ? extras.getString("arguments") : null;
+756:        Intent intent = getIntent();
+759:        Intent intent2 = getIntent();
+841:                jSONObject2.put("url", string);
+852:                String strOptString3 = jSONObject.optString("url");
+859:                    pn1.e(strOptString3, "url");
+907:        Intent intent2 = getIntent();

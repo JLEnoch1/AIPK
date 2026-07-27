@@ -1,0 +1,139 @@
+{
+  "artifacts": [
+    {
+      "bytes": 400,
+      "path": "candidates.jsonl",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "e5d3c5603c0492c280f16f5ed569768a45dc7a7fba6bbc1643c5222eaaaec631"
+    },
+    {
+      "bytes": 285,
+      "path": "coverage.json",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "4cae36f2af1a0b30251cdf0f128b2416071d264f2ab1ec65df946e401902c577"
+    },
+    {
+      "bytes": 1473,
+      "path": "facts.jsonl",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "0cf7875363d60f93f821913d23cc1fcc2b22ea167bc2a741db113c6bb5c7fc94"
+    },
+    {
+      "bytes": 2177,
+      "path": "findings.json",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "61884658a7e62e663c8bde730b43559f562948f59c89b6ea8abbf09c2153de76"
+    },
+    {
+      "bytes": 1071,
+      "path": "report.md",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "9e00bcea1d9386a1b278f98c16d420b55ace3c37c3f96dd9e23f4caa4274010c"
+    },
+    {
+      "bytes": 3906,
+      "path": "run.json",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "811439f921c1a610d66f31cf955e85425e10db78229a7a3c2087a9f250fd7176"
+    },
+    {
+      "bytes": 330,
+      "path": "stage/appshark/completion.json",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "65f1ca36f2c0a786e5c9b8b2bab825acd4c20c22cff83a6752dcbe595a74edb4"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/appshark/main.log",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4074,
+      "path": "stage/appshark/results.json",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "efdaec9df628f9d73a1517866105ab5c9706634b787ec466f51a3fbeaae8aaa5"
+    },
+    {
+      "bytes": 2246,
+      "path": "stage/appshark/stderr.txt",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "dda8062f3e08bc292e5ace08d84b56473b4e0aa6333511e79cccfa6ecdbee7f4"
+    },
+    {
+      "bytes": 1798,
+      "path": "stage/appshark/stdout.txt",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "eadc10bae87d0a13a25abbdae298fe0c5d74f79babce6481b1000b588f8de94c"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/jadx/stderr.txt",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 148,
+      "path": "stage/jadx/stdout.txt",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "b55e50ad6030a1e6157e333a590a51f486d361d1bbf6bd442bce33fcf1924172"
+    },
+    {
+      "bytes": 616,
+      "path": "stage/judge/guard-traces.json",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "bf7534ed41cc1f60cae69d997a0fd03f18e71819edbcf71bb16f744cbb46044c"
+    },
+    {
+      "bytes": 2249,
+      "path": "stage/manifest/manifest_xmltree.txt",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "4da23b243f4e1bdd99a0e0d0122987191b97118c73ccb8dfe95e26c6ac09ab68"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/manifest/stderr.txt",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4181,
+      "path": "stage/semgrep/results.json",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "bcf43f1a3764bd677dbcd8774ef4d533b8f96dd1d88bb04ab80d296ee74af8c2"
+    },
+    {
+      "bytes": 593,
+      "path": "stage/semgrep/stderr.txt",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "ef42198718f213ea0400817bf68b0e2f974c41134bfcb0590b3227ebdfc54485"
+    },
+    {
+      "bytes": 2985,
+      "path": "stage/semgrep/stdout.txt",
+      "producer": "ampkit-static-m0",
+      "retention": "project-policy",
+      "sha256": "97a40193eb5f1e16968f2b8cec17815c33f9f0469745d5195907f4b8dbf9b20d"
+    }
+  ],
+  "generated_at": "2026-07-23T16:01:02+08:00",
+  "schema_version": "evidence-index/v1"
+}

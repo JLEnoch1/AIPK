@@ -1,0 +1,4 @@
+--------- beginning of main
+--------- beginning of system
+06-11 20:53:23.691 22139 22139 I AMPKIT_EVIDENCE: event=source fixture=FIX-SAFE-001 marker=AMPKIT_20260722T171450 url=about:blank#AMPKIT_20260722T171450
+06-11 20:53:23.691 22139 22139 I AMPKIT_EVIDENCE: event=guard_reject fixture=FIX-SAFE-001 marker=AMPKIT_20260722T171450 reason=scheme_or_host_not_allowlisted url=about:blank#AMPKIT_20260722T171450

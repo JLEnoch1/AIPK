@@ -1,0 +1,11 @@
+Archive:  /Users/zcy/Downloads/1__prod__ONLINE__testing_main_20260421__20260422174319.apk
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+  9039444  00-00-1980 00:00   classes.dex
+  8165976  00-00-1980 00:00   classes2.dex
+  8775800  00-00-1980 00:00   classes3.dex
+  8967064  00-00-1980 00:00   classes4.dex
+  9454276  00-00-1980 00:00   classes5.dex
+  1025412  00-00-1980 00:00   classes6.dex
+---------                     -------
+ 45427972                     6 files

@@ -1,0 +1,3 @@
+prototype/falsification-001/apks/safe.apk: 1 file pushed, 0 skipped. 49.0 MB/s (12715 bytes in 0.000s)
+Failure [INSTALL_FAILED_USER_RESTRICTED: Install canceled by user]
+Performing Push Install

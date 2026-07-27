@@ -1,0 +1,539 @@
+{
+  "AppInfo": {
+    "AppName": "BeautyBox",
+    "PackageName": "com.secret.prettyhezi",
+    "appsharkTakeTime": 15082,
+    "classCount": 4233,
+    "methodCount": 19909,
+    "min_sdk": 21,
+    "target_sdk": 29,
+    "versionCode": 120,
+    "versionName": "5.1.5"
+  },
+  "BasicInfo": {
+    "ComponentsInfo": {
+      "exportedActivities": {
+        "com.secret.prettyhezi.OuiCrGxF": {
+          "<activity exported=true screenOrientation=7 name=com.secret.prettyhezi.OuiCrGxF>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=android.intent.action.MAIN>",
+                  "isString": true
+                },
+                {
+                  "content": "<category name=android.intent.category.LAUNCHER>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": true
+        }
+      },
+      "exportedReceivers": {
+        "com.secret.prettyhezi.MainApplication$ConnectionChangeReceiver": {
+          "DynamicBroadcastReceiver": "com.secret.prettyhezi.MainApplication$ConnectionChangeReceiver",
+          "RegisteredMethod": "<com.secret.prettyhezi.MainApplication: void I()>",
+          "RegisteredStmt": "virtualinvoke r0.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r2, $r1)",
+          "exported": true
+        },
+        "com.secret.prettyhezi.Video.a$c": {
+          "DynamicBroadcastReceiver": "com.secret.prettyhezi.Video.a$c",
+          "RegisteredMethod": "<com.secret.prettyhezi.Video.a$c: com.secret.prettyhezi.Video.a$c b(android.content.Context)>",
+          "RegisteredStmt": "virtualinvoke $r0.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r1_2, $r2)",
+          "exported": true
+        },
+        "q2.q$c": {
+          "DynamicBroadcastReceiver": "q2.q$c",
+          "RegisteredMethod": "<q2.q$c: q2.q$c b(android.content.Context)>",
+          "RegisteredStmt": "virtualinvoke $r0.<android.content.Context: android.content.Intent registerReceiver(android.content.BroadcastReceiver,android.content.IntentFilter)>($r1_2, $r2)",
+          "exported": true
+        }
+      },
+      "unExportedActivities": {
+        "com.secret.prettyhezi.B0xzEmZ": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.B0xzEmZ>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.BbNzcWfxR": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.BbNzcWfxR>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.DPn7B": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.DPn7B>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Device.BrmpD": {
+          "<activity exported=false windowSoftInputMode=4 screenOrientation=7 name=com.secret.prettyhezi.Device.BrmpD>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Device.CLMOi1Z": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Device.CLMOi1Z>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Device.M1wBQT": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Device.M1wBQT>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Device.Q8ZRX": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Device.Q8ZRX>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.EM3E4sXX": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.EM3E4sXX>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.EhFmSgT": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.EhFmSgT>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.FCd0Bs2CH": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.FCd0Bs2CH launchMode=2>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Game.DHfemlxB": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Game.DHfemlxB>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Game.EtG7tLLR": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Game.EtG7tLLR>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Game.GdIsbP": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Game.GdIsbP>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Game.I848yB": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Game.I848yB>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Game.NBlMeA": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Game.NBlMeA>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Game.Number.GFccD2FL": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Game.Number.GFccD2FL>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Game.Pg9LpZuWU": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Game.Pg9LpZuWU>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Game.QYcbE": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Game.QYcbE>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Game.Qn2zNO7xW": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Game.Qn2zNO7xW>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Game.RAWYIzrC": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Game.RAWYIzrC>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Game.ShvRu5E": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Game.ShvRu5E>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Game.StIlU2J": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Game.StIlU2J>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Game.Try.HO1dL": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Game.Try.HO1dL>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Game.Try.NmszvX": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Game.Try.NmszvX>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Game.UaqlB": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Game.UaqlB>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Game.XUDZFR": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Game.XUDZFR>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Game.ZEVY6ZI": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Game.ZEVY6ZI>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Game.ZMGlL": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Game.ZMGlL>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.HjGjS6Q": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.HjGjS6Q>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.IfiGsMFRT": {
+          "<activity exported=false windowSoftInputMode=2 screenOrientation=7 name=com.secret.prettyhezi.IfiGsMFRT>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.JDlkMCY": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.JDlkMCY>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.JHRkvG": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.JHRkvG>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.JQqz5C": {
+          "<activity exported=false windowSoftInputMode=2 screenOrientation=7 name=com.secret.prettyhezi.JQqz5C>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.LGskX9UQH": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.LGskX9UQH>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.M8ap1rhM": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.M8ap1rhM>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.N7hXgY": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.N7hXgY>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.NT2hO": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.NT2hO>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.NoVpG": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.NoVpG launchMode=2>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.O0icrqwX": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.O0icrqwX>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Payment.AxluG": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Payment.AxluG>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Payment.HRIkwzDBN": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Payment.HRIkwzDBN>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Registration.AmpQEoT": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Registration.AmpQEoT>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Registration.B8mgA": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Registration.B8mgA>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Registration.BdjWNIeF": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Registration.BdjWNIeF>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Registration.Digital.MADeAYL": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Registration.Digital.MADeAYL>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Registration.Digital.Mh056S": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Registration.Digital.Mh056S>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Registration.Digital.Yx66Z": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Registration.Digital.Yx66Z>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Registration.LbOH8SUL": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Registration.LbOH8SUL>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Registration.O1VMGyaW": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Registration.O1VMGyaW>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Registration.QbndCR": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Registration.QbndCR>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Registration.RC31m6p2J": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Registration.RC31m6p2J>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Registration.XLP4p1wpM": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Registration.XLP4p1wpM>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.ScoreExchange.DmPULkH": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.ScoreExchange.DmPULkH>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.ScoreExchange.RJ94ToSQ": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.ScoreExchange.RJ94ToSQ>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.ScoreExchange.XWO8XRKV": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.ScoreExchange.XWO8XRKV>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.T02FXV": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.T02FXV>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.T8qahoxN": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.T8qahoxN>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.TT1Mz2uDC": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.TT1Mz2uDC>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.UQ71C": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.UQ71C>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.UeNRoK": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.UeNRoK>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Upload.AJVbdjmiL": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Upload.AJVbdjmiL>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Upload.BaAmY": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Upload.BaAmY>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Upload.CIb31BSF": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Upload.CIb31BSF>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Upload.FewY8G": {
+          "<activity exported=false windowSoftInputMode=2 screenOrientation=7 name=com.secret.prettyhezi.Upload.FewY8G>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Upload.GNWAUvF": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Upload.GNWAUvF>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Upload.QDilmhN": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Upload.QDilmhN>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Upload.TKZPIOvQ": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Upload.TKZPIOvQ>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Upload.V7WyqI": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Upload.V7WyqI>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Upload.WThecgSfT": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Upload.WThecgSfT>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Upload.XZRSIRnHS": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Upload.XZRSIRnHS>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Upload.YWZxnhU": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Upload.YWZxnhU>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Upload.YcSWX": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Upload.YcSWX>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Upload.Ze2FK": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Upload.Ze2FK>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.User.AboLAWQcR": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.User.AboLAWQcR>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.User.CfTs9fWO": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.User.CfTs9fWO>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.User.DGrteWQ": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.User.DGrteWQ>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.User.DkxXZP": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.User.DkxXZP>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.User.Erz2upqUN": {
+          "<activity exported=false windowSoftInputMode=2 screenOrientation=7 name=com.secret.prettyhezi.User.Erz2upqUN>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.User.H31XrKXH": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.User.H31XrKXH>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.User.I7yJ3zY": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.User.I7yJ3zY>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.User.NWkqT": {
+          "<activity exported=false windowSoftInputMode=2 screenOrientation=7 name=com.secret.prettyhezi.User.NWkqT>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.User.NbNhY": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.User.NbNhY>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.User.Ticket.O3FiaPAJ": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.User.Ticket.O3FiaPAJ>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.User.U1JcP": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.User.U1JcP>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.User.UytRUHE": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.User.UytRUHE>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.VOGkBN": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.VOGkBN>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Video.DDnZkFhT": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.Video.DDnZkFhT>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.Video.RgO4o3I0L": {
+          "<activity exported=false screenOrientation=6 name=com.secret.prettyhezi.Video.RgO4o3I0L>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.WV6yEmE": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.WV6yEmE>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.XqHnBW": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.XqHnBW>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.YejsEebRJ": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.YejsEebRJ>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.ZIgnJ": {
+          "<activity exported=false windowSoftInputMode=2 screenOrientation=7 name=com.secret.prettyhezi.ZIgnJ>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.ZmymsHP": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.ZmymsHP>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.message.Did3OM": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.message.Did3OM>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.message.LN8s2nY": {
+          "<activity exported=false windowSoftInputMode=16 screenOrientation=7 name=com.secret.prettyhezi.message.LN8s2nY>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.share.FDl9tX": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.share.FDl9tX>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.share.Fr0m1CD": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.share.Fr0m1CD>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.share.HYAOV": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.share.HYAOV>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.share.LtslwoLiN": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.share.LtslwoLiN>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.share.QT6hWnXR": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.share.QT6hWnXR>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.share.STt3KWO9I": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.share.STt3KWO9I>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.share.Ywm3TdX": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.share.Ywm3TdX>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.share.digital.CExiNYJkS": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.share.digital.CExiNYJkS>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.share.digital.CMaRR": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.share.digital.CMaRR>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.share.digital.Cf0QwC": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.share.digital.Cf0QwC>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.share.digital.ChpV0sOD": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.share.digital.ChpV0sOD>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.share.digital.JDBFXN": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.share.digital.JDBFXN>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.share.digital.JcdqTJ3uX": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.share.digital.JcdqTJ3uX>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.share.digital.TXtUFIZ": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.share.digital.TXtUFIZ>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.share.digital2.ED3oPN": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.share.digital2.ED3oPN>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.share.digital2.P6r9K87EI": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.share.digital2.P6r9K87EI>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.share.digital2.RA6PB": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.share.digital2.RA6PB>": [],
+          "exported": false
+        },
+        "com.secret.prettyhezi.share.digital2.WuiXR4N": {
+          "<activity exported=false screenOrientation=7 name=com.secret.prettyhezi.share.digital2.WuiXR4N>": [],
+          "exported": false
+        }
+      },
+      "unExportedProviders": {
+        "androidx.core.content.FileProvider": {
+          "<provider exported=false grantUriPermissions=true name=androidx.core.content.FileProvider authorities=com.secret.prettyhezi.fileprovider>": [
+            {
+              "<meta-data resource=2131951616 name=android.support.FILE_PROVIDER_PATHS>": []
+            }
+          ],
+          "exported": false
+        }
+      }
+    },
+    "JSNativeInterface": []
+  },
+  "DeepLinkInfo": {},
+  "DefinePermissions": {},
+  "HTTP_API": [],
+  "JsBridgeInfo": [],
+  "ManifestRisk": {
+    "allowBackup": false,
+    "debuggable": false,
+    "usesCleartextTraffic": true
+  },
+  "Profile": "/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-appshark-6sg64tai/out/vulnerability/0-profiler.json",
+  "UsePermissions": [
+    "android.permission.INTERNET",
+    "android.permission.ACCESS_NETWORK_STATE",
+    "android.permission.WAKE_LOCK",
+    "android.permission.READ_EXTERNAL_STORAGE",
+    "android.permission.WRITE_EXTERNAL_STORAGE",
+    "android.permission.REQUEST_INSTALL_PACKAGES"
+  ]
+}

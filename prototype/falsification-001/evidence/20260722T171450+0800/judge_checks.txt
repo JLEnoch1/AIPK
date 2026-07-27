@@ -1,0 +1,8 @@
+marker=AMPKIT_20260722T171450
+vulnerable_source_count=1
+vulnerable_sink_count=1
+safe_source_count=1
+safe_guard_reject_count=1
+safe_sink_count=0
+vulnerable_activity_complete_count=1
+safe_activity_complete_count=1

@@ -1,0 +1,28 @@
+rules:
+  - id: ampkit.android.deeplink-webview.source
+    languages: [java]
+    message: Android URI query parameter source
+    severity: INFO
+    pattern: $URI.getQueryParameter($KEY)
+
+  - id: ampkit.android.deeplink-webview.sink
+    languages: [java]
+    message: WebView URL loading sink
+    severity: WARNING
+    pattern: $WEBVIEW.loadUrl($URL)
+
+  - id: ampkit.android.deeplink-webview.guard-scheme
+    languages: [java]
+    message: Scheme guard fact; not a verdict
+    severity: INFO
+    pattern-either:
+      - pattern: $EXPECTED.equals($URI.getScheme())
+      - pattern: $URI.getScheme().equals($EXPECTED)
+
+  - id: ampkit.android.deeplink-webview.guard-host
+    languages: [java]
+    message: Host guard fact; not a verdict
+    severity: INFO
+    pattern-either:
+      - pattern: $EXPECTED.equals($URI.getHost())
+      - pattern: $URI.getHost().equals($EXPECTED)

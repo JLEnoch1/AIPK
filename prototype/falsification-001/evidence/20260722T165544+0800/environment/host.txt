@@ -1,0 +1,1 @@
+Darwin localhost 23.6.0 Darwin Kernel Version 23.6.0: Thu Apr 24 20:27:36 PDT 2025; root:xnu-10063.141.1.705.2~1/RELEASE_ARM64_T8103 arm64

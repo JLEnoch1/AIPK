@@ -1,0 +1,127 @@
+{
+  "command": [
+    "./ampkit",
+    "scan",
+    "/Users/zcy/Documents/AIPK/prototype/falsification-001/apks/vulnerable.apk",
+    "--profile",
+    "static-m0",
+    "--output",
+    "/Users/zcy/Documents/AIPK/evidence/faults/faults-20260724T171544+0800/oom",
+    "--inject-fault",
+    "oom"
+  ],
+  "exit_code": 0,
+  "files": [
+    {
+      "bytes": 397,
+      "path": "candidates.jsonl",
+      "sha256": "098e805844d157630314ee3e8df226522f8426b0d86e1c6b475ec764de7efd0c"
+    },
+    {
+      "bytes": 436,
+      "path": "coverage.json",
+      "sha256": "91e8da9d80a49c18488799afdf5dac3bac2896bd93094a3470a875abd900a155"
+    },
+    {
+      "bytes": 1251,
+      "path": "facts.jsonl",
+      "sha256": "0351cde2038f42e935af9a63ec2fae3ad474398ff52b886d094f035a0d34832d"
+    },
+    {
+      "bytes": 1252,
+      "path": "findings.json",
+      "sha256": "a9ba6d885308ad7d81293795c14805f2b02d9ab4432a1f6289214c88b8fafb90"
+    },
+    {
+      "bytes": 1096,
+      "path": "report.md",
+      "sha256": "b3062b806bc1c1022ae74c2ad00e96ca572990769274a4ab56d5fb87fc17a5fe"
+    },
+    {
+      "bytes": 4038,
+      "path": "run.json",
+      "sha256": "cc670854a2ec871b42a62b97b20eaaec979b480a5ed64148ebb22330b5e996fd"
+    },
+    {
+      "bytes": 382,
+      "path": "stage/appshark/completion.json",
+      "sha256": "871007ea9d77d60fc0148a622ff6888bbb5762e8feb7845aec9b29c3f7e4418e"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/appshark/main.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 3,
+      "path": "stage/appshark/results.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "bytes": 6882,
+      "path": "stage/appshark/stderr.txt",
+      "sha256": "3ef5710e9c2208ca176d436233927d94c997566925498bf5dfa4c70aa6d73b38"
+    },
+    {
+      "bytes": 187,
+      "path": "stage/appshark/stdout.txt",
+      "sha256": "f9af6de40858ea93f5c4e88a325a2018479affce1f9c29ddd22b109724125cb0"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/jadx/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 148,
+      "path": "stage/jadx/stdout.txt",
+      "sha256": "b55e50ad6030a1e6157e333a590a51f486d361d1bbf6bd442bce33fcf1924172"
+    },
+    {
+      "bytes": 3,
+      "path": "stage/judge/guard-traces.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 2249,
+      "path": "stage/manifest/manifest_xmltree.txt",
+      "sha256": "4da23b243f4e1bdd99a0e0d0122987191b97118c73ccb8dfe95e26c6ac09ab68"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/manifest/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4179,
+      "path": "stage/semgrep/results.json",
+      "sha256": "3088a7dfb77e4cf5c73f6de7058998fc3018f2b5038a553061f9d67cca89a895"
+    },
+    {
+      "bytes": 593,
+      "path": "stage/semgrep/stderr.txt",
+      "sha256": "ef42198718f213ea0400817bf68b0e2f974c41134bfcb0590b3227ebdfc54485"
+    },
+    {
+      "bytes": 2983,
+      "path": "stage/semgrep/stdout.txt",
+      "sha256": "a22d47facebdb5aafcb21abbc0dc4c57abb772ad495663854c68add79920d9b8"
+    }
+  ],
+  "host": {
+    "cpu_count": 8,
+    "machine": "arm64",
+    "platform": "macOS-14.7.6-arm64-arm-64bit",
+    "python": "3.12.13"
+  },
+  "input_sha256": "342215e533d58ee22d1a4e2e053ac07644992d522048749a5dea678e74b3069b",
+  "observed_at": "2026-07-24T17:20:26+08:00",
+  "purpose": "SCN-STATIC-001 scan evidence bundle",
+  "run_id": "scan-20260724T171620+0800",
+  "schema_version": "evidence-manifest/v1",
+  "tool_lock": {
+    "ampkit": "0.1.0",
+    "appshark_commit": "60ab8911eabd6b93c0967dbcf634468d274402b0",
+    "scenario_pack": "static-m0@1.0.0"
+  }
+}
