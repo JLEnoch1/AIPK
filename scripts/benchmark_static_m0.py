@@ -49,7 +49,9 @@ def main() -> int:
     parser.add_argument("--cold-runs", type=int, default=5)
     parser.add_argument("--warm-runs", type=int, default=5)
     parser.add_argument("--pilot", action="store_true")
+    parser.add_argument("--profile", default="static-m0", choices=["static-m0", "static-m1"])
     args = parser.parse_args()
+    profile = args.profile
     apk = resolve_fixture(args.fixture)
     run_id = "perf-" + datetime.now().astimezone().strftime("%Y%m%dT%H%M%S%z")
     evidence = ROOT / "evidence/perf" / run_id
@@ -71,7 +73,7 @@ def main() -> int:
                     "scan",
                     str(apk),
                     "--profile",
-                    "static-m0",
+                    profile,
                     "--output",
                     str(output),
                     "--cache-dir",
@@ -150,6 +152,7 @@ def main() -> int:
     metrics = {
         "schema_version": "static-m0-benchmark/v1",
         "run_id": run_id,
+        "profile": profile,
         "fixture": args.fixture,
         "fixture_profile": profile,
         "host": {

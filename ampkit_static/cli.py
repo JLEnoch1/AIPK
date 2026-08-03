@@ -16,7 +16,7 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
     scan = subparsers.add_parser("scan", help="scan one authorized Android APK")
     scan.add_argument("apk", type=Path)
-    scan.add_argument("--profile", default="static-m0", choices=["static-m0"])
+    scan.add_argument("--profile", default="static-m0", choices=["static-m0", "static-m1"])
     scan.add_argument("--output", type=Path, required=True)
     scan.add_argument("--cache-dir", type=Path)
     scan.add_argument("--no-cache", action="store_true")

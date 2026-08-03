@@ -45,6 +45,29 @@ def check_bundle(bundle: Path) -> list[str]:
             errors.append(f"{bundle}: forbidden verdict {finding.get('verdict')}")
         if "confirmed" in json.dumps(finding):
             errors.append(f"{bundle}: runtime confirmed leaked into static M0")
+        # Verify scenario_id field presence
+        if not finding.get("scenario_id"):
+            errors.append(f"{bundle}: finding missing scenario_id field")
+        # Verify extensions.intent_redirect presence only for intent-redirect findings
+        if finding.get("scenario_id") == "android.intent-redirect":
+            ext = finding.get("extensions", {}).get("intent_redirect")
+            if not ext:
+                errors.append(f"{bundle}: intent-redirect finding missing extensions.intent_redirect")
+            else:
+                required_ext_fields = ["entry_component_exported", "target_intent_control", "target_allowlist", "signature_permission"]
+                for field in required_ext_fields:
+                    if field not in ext:
+                        errors.append(f"{bundle}: intent-redirect extensions missing {field}")
+        elif finding.get("scenario_id") == "android.deeplink-webview":
+            ext = finding.get("extensions", {})
+            if ext and "intent_redirect" in ext:
+                errors.append(f"{bundle}: deeplink-webview finding must NOT have extensions.intent_redirect")
+    # Check facts.jsonl for scenario_id field
+    with (bundle / "facts.jsonl").open("r", encoding="utf-8") as f:
+        for line in f:
+            fact = json.loads(line)
+            if not fact.get("scenario_id"):
+                errors.append(f"{bundle}: fact missing scenario_id field")
     for artifact in index.get("artifacts", []):
         path = bundle / artifact["path"]
         if not path.is_file():
@@ -66,7 +89,7 @@ def main() -> int:
     if errors:
         print("\n".join(errors))
         return 1
-    print(f"PASS: {len(args.bundles)} evidence bundles satisfy static-m0 contracts")
+    print(f"PASS: {len(args.bundles)} evidence bundles satisfy static contracts")
     return 0
 
 
