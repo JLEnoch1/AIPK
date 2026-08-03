@@ -14,12 +14,20 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--profile", default="static-m0")
+    parser.add_argument("--profile", default="static-m0", choices=["static-m0", "static-m1"])
+    parser.add_argument("--fixture", default="deeplink-webview", choices=["deeplink-webview", "intent-redirect"])
     args = parser.parse_args()
+    profile = args.profile
     run_id = "faults-" + datetime.now().astimezone().strftime("%Y%m%dT%H%M%S%z")
     evidence = ROOT / "evidence/faults" / run_id
     evidence.mkdir(parents=True)
-    apk = ROOT / "prototype/falsification-001/apks/vulnerable.apk"
+    # Select fixture APK based on --fixture argument
+    if args.fixture == "intent-redirect":
+        apk = ROOT / "prototype/intent-redirect/apks/vulnerable.apk"
+        if not apk.is_file():
+            raise SystemExit("intent-redirect vulnerable fixture APK not found")
+    else:
+        apk = ROOT / "prototype/falsification-001/apks/vulnerable.apk"
     rows = []
     failures = []
     for fault in ("jadx", "semgrep", "appshark-timeout", "appshark-corrupt", "oom"):
@@ -29,7 +37,7 @@ def main() -> int:
             "scan",
             str(apk),
             "--profile",
-            args.profile,
+            profile,
             "--output",
             str(output),
             "--no-cache",
@@ -85,6 +93,8 @@ def main() -> int:
     summary = {
         "schema_version": "fault-matrix/v1",
         "run_id": run_id,
+        "profile": profile,
+        "fixture": args.fixture,
         "status": "PASS" if not failures else "FAIL",
         "rows": rows,
         "failures": failures,

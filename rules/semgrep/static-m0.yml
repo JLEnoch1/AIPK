@@ -26,3 +26,37 @@ rules:
     pattern-either:
       - pattern: $EXPECTED.equals($URI.getHost())
       - pattern: $URI.getHost().equals($EXPECTED)
+
+  - id: ampkit.android.intent-redirect.source
+    languages: [java]
+    message: getIntent() returns external Intent on exported Activity
+    severity: INFO
+    pattern: $ACTIVITY.getIntent()
+
+  - id: ampkit.android.intent-redirect.sink
+    languages: [java]
+    message: startActivity forwards Intent to target component
+    severity: WARNING
+    pattern-either:
+      - pattern: startActivity($INTENT)
+      - pattern: $CTX.startActivity($INTENT)
+
+  - id: ampkit.android.intent-redirect.guard-set-package
+    languages: [java]
+    message: setPackage constrains Intent target package
+    severity: INFO
+    pattern: $INTENT.setPackage($PKG)
+
+  - id: ampkit.android.intent-redirect.guard-set-component
+    languages: [java]
+    message: setComponent constrains Intent target component
+    severity: INFO
+    pattern: $INTENT.setComponent($COMP)
+
+  - id: ampkit.android.intent-redirect.guard-permission
+    languages: [java]
+    message: Signature permission protects exported entry
+    severity: INFO
+    pattern-either:
+      - pattern: enforcePermission($PERM, ...)
+      - pattern: checkPermission($PERM, ...)

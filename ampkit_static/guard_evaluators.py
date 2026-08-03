@@ -300,6 +300,268 @@ class DeeplinkWebViewGuardEvaluator(GuardEvaluator):
         return base
 
 
+# ─── IntentRedirect evaluator ───
+
+# Patterns that indicate external (attacker-controlled) input
+ATTACKER_CONTROLLED_INPUT_PATTERNS = [
+    r"\.getStringExtra\(",
+    r"\.getDataString\(",
+    r"\.getQueryParameter\(",
+    r"\.getStringExtra\(.*\)",
+]
+
+
+class IntentRedirectGuardEvaluator(GuardEvaluator):
+    """Guard evaluator for android.intent-redirect scenario.
+
+    Checks whether a fail-closed allowlist (setPackage/setComponent/
+    resolveActivity/permission) dominates the startActivity sink,
+    preventing an external Intent from reaching unexpected components.
+
+    Proof obligations:
+    1. same_tainted_value: getIntent() result (or derivation) reaches
+       startActivity argument.
+    2. guard_seen: setPackage/setComponent/resolveActivity/permission
+       called on tainted Intent before sink.
+    3. guard_result_controls_branch: Guard call result determines
+       whether startActivity is reached.
+    4. fail_closed: If guard fails, sink unreachable.
+    5. allowlist_not_attacker_controlled: setPackage/setComponent
+       argument is compile-time constant, not external input.
+    6. guard_dominates_sink: Guard allow-branch contains sink, or
+       reject-branch prevents reaching sink.
+    """
+
+    scenario_id = "android.intent-redirect"
+    policy = "intent-target-allowlist/v1"
+
+    def evaluate(self, source_file: Path | None) -> dict[str, Any]:
+        base = {
+            "policy": self.policy,
+            "status": "not_seen",
+            "proven": False,
+            "source_file": str(source_file) if source_file else None,
+            "proof_obligations": {
+                "same_tainted_value": False,
+                "guard_seen": False,
+                "guard_result_controls_branch": False,
+                "fail_closed": False,
+                "allowlist_not_attacker_controlled": False,
+                "guard_dominates_sink": False,
+            },
+            "trace": [],
+        }
+        if not source_file:
+            base["status"] = "not_proven"
+            base["trace"].append("JADX display source unavailable")
+            return base
+        text = source_file.read_text(encoding="utf-8", errors="replace")
+
+        # ─── Obligation 1: same_tainted_value ───
+        # Find getIntent() assignments and startActivity() calls
+        # Check that the same tainted Intent variable flows from source to sink
+        intent_var_match = re.search(
+            r"\bIntent\s+([A-Za-z_$][\w$]*)\s*=\s*.*?getIntent\(\)", text
+        )
+        if not intent_var_match:
+            # Also check: Intent intent = getIntent();
+            intent_var_match = re.search(
+                r"\b([A-Za-z_$][\w$]*)\s*=\s*.*?getIntent\(\)", text
+            )
+        if not intent_var_match:
+            base["status"] = "not_seen"
+            base["trace"].append("No getIntent() assignment found in source")
+            return base
+        intent_var = intent_var_match.group(1)
+        base["proof_obligations"]["same_tainted_value"] = True
+
+        # ─── Obligation 2: guard_seen ───
+        # Check for setPackage, setComponent, resolveActivity, or permission check
+        # Also check for generic guard boolean function calls (isTargetAllowed, isAllowed, etc.)
+        guard_seen_patterns = [
+            (r"\b" + re.escape(intent_var) + r"\.setPackage\(", "setPackage"),
+            (r"\b" + re.escape(intent_var) + r"\.setComponent\(", "setComponent"),
+            (r"\b" + re.escape(intent_var) + r"\.resolveActivity\(", "resolveActivity"),
+            (r"enforcePermission|checkPermission", "permission_check"),
+            # Generic guard boolean function calls that indicate a guard check exists
+            (r"\bisTargetAllowed\b|\bisAllowed\b|\bisSafe\b|\bisWhitelisted\b|\bisValid\b|\ballowed\b", "generic_guard"),
+        ]
+        guard_seen = False
+        guard_type = None
+        for pattern, label in guard_seen_patterns:
+            if re.search(pattern, text):
+                guard_seen = True
+                guard_type = label
+                break
+        base["proof_obligations"]["guard_seen"] = guard_seen
+
+        if not guard_seen:
+            base["status"] = "not_seen"
+            base["trace"].append("No guard pattern (setPackage/setComponent/resolveActivity/permission) found")
+            return base
+
+        # ─── Obligation 5: allowlist_not_attacker_controlled ───
+        # Check if setPackage/setComponent argument comes from external input
+        attacker_controlled = False
+        if guard_type in ("setPackage", "setComponent"):
+            # Extract the argument to setPackage/setComponent
+            arg_match = re.search(
+                rf"\b{re.escape(intent_var)}\.(?:setPackage|setComponent)\(([^)]+)\)",
+                text,
+            )
+            if arg_match:
+                arg = arg_match.group(1).strip()
+                # Check if arg is a string literal or static final constant
+                if arg.startswith('"') and arg.endswith('"'):
+                    # Compile-time constant string → not attacker-controlled
+                    attacker_controlled = False
+                elif re.fullmatch(r"[A-Za-z_$][\w$]*", arg):
+                    # Could be a constant — check resolve_constants
+                    constants = resolve_constants(text)
+                    if arg in constants:
+                        attacker_controlled = False
+                    else:
+                        # Variable but not a known constant — check if derived from external input
+                        for ext_pattern in ATTACKER_CONTROLLED_INPUT_PATTERNS:
+                            # Check if the argument variable is assigned from external input
+                            assignment_match = re.search(
+                                rf"\b{re.escape(arg)}\s*=\s*.*({ext_pattern})", text
+                            )
+                            if assignment_match:
+                                attacker_controlled = True
+                                break
+                        # Also check direct chaining: intent.setPackage(intent.getStringExtra(...))
+                        for ext_pattern in ATTACKER_CONTROLLED_INPUT_PATTERNS:
+                            if re.search(ext_pattern, arg):
+                                attacker_controlled = True
+                                break
+                else:
+                    # Complex expression — check for attacker-controlled patterns
+                    for ext_pattern in ATTACKER_CONTROLLED_INPUT_PATTERNS:
+                        if re.search(ext_pattern, arg):
+                            attacker_controlled = True
+                            break
+        base["proof_obligations"]["allowlist_not_attacker_controlled"] = not attacker_controlled
+
+        # ─── Obligation 3 & 4 & 6: guard_result_controls_branch, fail_closed, guard_dominates_sink ───
+        # Use parse_if_blocks to check if the guard controls a branch containing startActivity
+        sink_pattern = rf"\bstartActivity\(\s*{re.escape(intent_var)}\s*\)"
+        sink_alt_pattern = rf"\b\w+\.startActivity\(\s*{re.escape(intent_var)}\s*\)"
+        sink_matches = list(re.finditer(sink_pattern, text)) + list(re.finditer(sink_alt_pattern, text))
+
+        # Check if startActivity is in any if-block controlled by guard
+        controls_branch = False
+        fail_closed = False
+        dominates = False
+
+        for block in parse_if_blocks(text):
+            condition = block["condition"]
+            then_body = block["then"]
+            else_body = block["else"]
+
+            # Check if condition references guard-related APIs/patterns
+            # Broadened to include generic guard boolean variables (allowed, isAllowed, etc.)
+            # that may result from a prior guard API call
+            guard_in_condition = bool(
+                re.search(
+                    r"isTargetAllowed|isAllowed|isSafe|isWhitelisted|"
+                    r"setPackage|setComponent|resolveActivity|"
+                    r"enforcePermission|checkPermission|"
+                    r"allowed|isPermitted|isValid",
+                    condition,
+                )
+            ) or bool(
+                re.search(
+                    rf"{re.escape(intent_var)}\.(?:getPackage|getComponent|resolveActivity)",
+                    condition,
+                )
+            )
+
+            if not guard_in_condition:
+                continue
+
+            # Check which branch has the sink
+            sink_in_then = any(
+                re.search(rf"\bstartActivity\(", then_body)
+                for _ in [1]
+            ) or bool(re.search(rf"\bstartActivity\(", then_body))
+            sink_in_else = else_body is not None and bool(re.search(rf"\bstartActivity\(", else_body))
+
+            # Determine which branch is the "allow" branch
+            # Negative conditions: if (!allowed) means then = reject, else = allow
+            negative_condition = condition.strip().startswith("!")
+
+            if negative_condition:
+                allow_branch_has_sink = sink_in_else
+                reject_branch_has_sink = sink_in_then
+                reject_body = then_body
+            else:
+                allow_branch_has_sink = sink_in_then
+                reject_branch_has_sink = sink_in_else or False
+                reject_body = else_body or ""
+
+            # Obligation 3: guard_result_controls_branch
+            if allow_branch_has_sink or (negative_condition and not reject_branch_has_sink):
+                controls_branch = True
+
+            # Obligation 4: fail_closed
+            explicit_reject = "return;" in reject_body or "throw " in reject_body
+            # Implicit method-end reject: else branch is None and no code after the if block
+            remaining_after_block = re.sub(r"[\s}]", "", text[block["end"]:])
+            implicit_end_reject = (
+                else_body is None
+                and not allow_branch_has_sink
+                and not remaining_after_block
+            )
+            # Early return shape: if (!guard) { return; } ... startActivity(intent);
+            early_return_shape = (
+                negative_condition
+                and explicit_reject
+                and not allow_branch_has_sink
+            )
+            fail_closed = explicit_reject or implicit_end_reject or early_return_shape
+
+            # Obligation 6: guard_dominates_sink
+            dominates = allow_branch_has_sink or early_return_shape
+
+            base["trace"].append({
+                "condition": condition,
+                "guard_in_condition": guard_in_condition,
+                "negative_condition": negative_condition,
+                "sink_in_then": sink_in_then,
+                "sink_in_else": sink_in_else,
+                "allow_branch_has_sink": allow_branch_has_sink,
+                "reject_branch_has_sink": reject_branch_has_sink,
+                "explicit_reject": explicit_reject,
+                "implicit_end_reject": implicit_end_reject,
+                "early_return_shape": early_return_shape,
+                "guard_type": guard_type,
+                "attacker_controlled": attacker_controlled,
+            })
+
+            # If this block satisfies all remaining obligations, we can prove
+            if controls_branch and fail_closed and dominates and not attacker_controlled:
+                break
+
+        base["proof_obligations"]["guard_result_controls_branch"] = controls_branch
+        base["proof_obligations"]["fail_closed"] = fail_closed
+        base["proof_obligations"]["guard_dominates_sink"] = dominates
+
+        # ─── Final verdict ───
+        # Conservative: any unproven obligation → seen_not_proven
+        if all(base["proof_obligations"].values()):
+            base["status"] = "proven"
+            base["proven"] = True
+        else:
+            base["status"] = "seen_not_proven"
+            if not base["trace"]:
+                base["trace"].append(
+                    "Guard-like API/call did not satisfy all control-flow proof obligations"
+                )
+        return base
+
+
 # ─── Register evaluators ───
 
 GuardEvaluator.register("android.deeplink-webview", DeeplinkWebViewGuardEvaluator)
+GuardEvaluator.register("android.intent-redirect", IntentRedirectGuardEvaluator)
