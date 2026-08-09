@@ -26,4 +26,10 @@ Thumbs.db
 .tools/
 evidence/
 work/
+out/
 .pytest_cache/
+
+# Claude Code runtime
+.agents/
+.claude/skills/
+.claude/scheduled_tasks.lock
