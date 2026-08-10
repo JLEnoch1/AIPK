@@ -16,7 +16,7 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
     scan = subparsers.add_parser("scan", help="scan one authorized Android APK")
     scan.add_argument("apk", type=Path)
-    scan.add_argument("--profile", default="static-m0", choices=["static-m0", "static-m1"])
+    scan.add_argument("--profile", default="static-m0", choices=["static-m0", "static-m1", "static-m2"])
     scan.add_argument("--output", type=Path, required=True)
     scan.add_argument("--cache-dir", type=Path)
     scan.add_argument("--no-cache", action="store_true")
@@ -27,8 +27,21 @@ def build_parser() -> argparse.ArgumentParser:
         help=argparse.SUPPRESS,
     )
     scan.add_argument("--appshark-timeout", type=int, default=240)
+    scan.add_argument("--flowdroid-timeout", type=int, default=1800,
+                      help="FlowDroid timeout in seconds (default: 1800)")
     scan.add_argument("--jadx-args", type=str, default=None,
                       help=argparse.SUPPRESS)
+    scan.add_argument("--llm", action="store_true", default=False,
+                      help="enable LLM analysis engine (requires API key)")
+    scan.add_argument("--no-llm", action="store_true", default=False,
+                      help="disable LLM analysis engine")
+    scan.add_argument("--llm-model", type=str, default=None,
+                      help="LLM model to use (default: glm-5.1)")
+    scan.add_argument("--llm-api", type=str, default=None,
+                      choices=["anthropic", "openai", "openai-compatible"],
+                      help="LLM API provider")
+    scan.add_argument("--resume", action="store_true", default=False,
+                      help="resume from existing output directory (skip completed stages)")
     return parser
 
 
@@ -46,14 +59,19 @@ def main() -> int:
             always_deep=args.always_deep,
             inject_fault=args.inject_fault,
             appshark_timeout_seconds=args.appshark_timeout,
+            flowdroid_timeout_seconds=args.flowdroid_timeout,
             jadx_args_override=args.jadx_args,
+            llm_enabled=args.llm and not args.no_llm,
+            llm_model=args.llm_model,
+            llm_api=args.llm_api,
+            resume=args.resume,
         )
     except ScanError as exc:
         print(f"AMPKIT input/tooling error: {exc}", file=sys.stderr)
         return 2
     print(
         f"scan_id={summary['scan_id']} state={summary['state']} "
-        f"actionable={summary['verdict_counts'].get('actionable_static', 0)} "
+        f"actionable={summary['actionable_count']} "
         f"report={summary['report']}"
     )
     return 0

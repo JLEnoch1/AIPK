@@ -583,3 +583,463 @@ accepted
 ### Documents affected
 
 `01_product_brief.md`、`03_system_design.md`、`04_acceptance_plan.md`、`decision_log.md`。
+
+## DEC-018 — 2026-07-28
+
+### Status
+
+accepted
+
+### Decision
+
+接受 AppShark 对混淆 APK 污点分析失效为已知限制，采用三层降级策略：补丁后的 AppShark（secondary）+ heuristic fallback（现有）+ 未来 FlowDroid/LLM 引擎（primary）。补丁代码位于 `appshark-patches/`，三处修改：ExitTrap 抛异常不取消 coroutine、newFunctionSignature 容错返回 placeholder、AnalysisLoop per-method 错误隔离。
+
+### Context
+
+两个实测 APK 的 AppShark 污点分析均产出 0 taint paths。根因是 HelperKt.newFunctionSignature() 遇格式异常 Jimple 签名触发 System.exit(-7)，ExitTrap 拦截后取消整个分析 coroutine，导致 analyzers:0 → SecurityInfo 空。3 个 taint-path 场景（deeplink-webview、intent-redirect、provider-risk）全部退化为 heuristic-only。
+
+### Options considered
+
+放弃 AppShark 换用 FlowDroid；不修 AppShark 只靠 heuristic；补丁 AppShark 降级为 secondary 并引入新引擎。选择第三项，保留已有投资同时开放替代路径。
+
+### Evidence
+
+`security-assessment-report.md` §2.1 根因链分析；`appshark-patches/ExitTrap.patch.kt`、`newFunctionSignature.patch.kt`、`AnalysisLoop.patch.kt`。
+
+### Consequences
+
+AppShark 补丁后可恢复基础能力但定位为 secondary；primary taint 分析能力需引入 FlowDroid 或 LLM 引擎；heuristic fallback 继续作为最后手段。taint-path 场景的 findings 在补丁前全部标注 `evidence_type: static_heuristic_no_taint_path`。
+
+### Invalidation condition
+
+补丁后 AppShark 在混淆 APK 上仍产出 0 taint paths，或补丁引入新的安全分析错误。
+
+### Documents affected
+
+`decision_log.md`、`06_m1_acceptance.md`（待创建）。
+
+## DEC-019 — 2026-07-28
+
+### Status
+
+accepted
+
+### Decision
+
+采用三层文档治理模型：冻结层（00-05，不改）、活文档层（decision_log.md / scenario-pack.json / skills-lock.json，只追加/版本递增）、新里程碑层（06_m1_acceptance.md / 07_m2_spec.md / 08_m3_spec.md / 09_coverage_taxonomy.md，新建引用冻结文档）。新架构设计文档（security-assessment-report.md 等）不直接成为项目文档，而是作为 spec 的输入素材。
+
+### Context
+
+用户提出新设计如何进入原有 idea-spec-implement-check 工作流。原有文档 00-05 已冻结为 M0 历史记录，新设计需要进入但不破坏已有结构。
+
+### Options considered
+
+修改冻结文档加入新设计；新建设计文档替代旧文档；三层分离，冻结不变、追加决策、新建里程碑。选择第三项。
+
+### Evidence
+
+`closed-loop-dev-playbook.md` §0 文档分层模型；现有 00-05 文档的 frozen 标记。
+
+### Consequences
+
+00-05 永远是 M0 基线；新能力从 06 开始编号；decision_log 持续追加；scenario-pack 版本递增。
+
+### Invalidation condition
+
+冻结文档需要因新架构做实质性修改（非追加），或三层模型导致文档碎片化无法追踪。
+
+### Documents affected
+
+`decision_log.md`、后续所有新里程碑文档。
+
+## DEC-020 — 2026-07-29
+
+### Status
+
+accepted
+
+### Decision
+
+去掉真机运行（Frida/ADB/设备），全量静态。两个后果：(1) FlowDroid 从后期可选升级为 Phase 1 必选——没有 Frida 做运行时 taint，FlowDroid 就是唯一的自动化 taint 引擎，LLM 做手动 taint 追踪互补；(2) Verdict 最高级别为 `proven`（static taint path 确认），不再保留 `confirmed`（runtime PoC 验证），Guard 验证由 LLM 读代码判断而非 Frida 运行时绕过测试。
+
+### Context
+
+19 个 spec 中 95% 本来就是纯静态。唯一涉及真机的部分是 Frida 动态验证（Spec-006 中原计划用于高风险 finding 的运行时确认）和 `confirmed` verdict（需要 runtime PoC）。去掉真机后：FlowDroid 成为唯一自动化 taint 引擎（LLM 互补），Guard 验证改用 LLM 读代码（准确率 90%+，覆盖率 100%——所有 guard 代码都能读，Frida 只能 hook 约 70%）。
+
+### Options considered
+
+保留 Frida 作为可选验证层；完全去掉真机，FlowDroid 必选 + LLM Guard 验证；用模拟器替代真机。选择第二项，因为去掉真机后唯一的变化是 FlowDroid 升为必选和 verdict 去掉 confirmed，工作量不变，准确率不降反升（LLM 读代码覆盖率 > Frida hook 覆盖率）。
+
+### Evidence
+
+`full-capture-strategy.md` §场景覆盖矩阵和 §Guard 验证设计；现有 pipeline 全部基于 APK-only 静态分析（DEC-013 冻结）；Frida hook 覆盖率约 70%（受限于混淆和 native code），LLM 代码阅读覆盖率 100%（所有 Java 代码都能读）。
+
+### Consequences
+
+FlowDroid 集成从 Phase 4（Spec-019 可选）提前到 Phase 1（与 AppShark 补丁并行），工作量不变（3-5 天）；Verdict 四级：proven / suppressed / needs_review / heuristic_only / not_seen（无 confirmed）；Guard 验证改为 LLM 读代码判断，不再需要 Frida 运行时绕过测试；所有涉及 Frida/ADB/设备 的代码和文档标记为 excluded。
+
+### Invalidation condition
+
+需要运行时验证才能区分的 finding（如 native code 中的 taint path）无法通过纯静态手段确认，且占比超过 10%。
+
+### Documents affected
+
+`specs/00-master-pipeline.md`、`08_m3_spec.md`、`06_m1_acceptance.md`。
+
+## DEC-021 — 2026-07-31
+
+### Status
+
+accepted; supersedes DEC-020 中关于 LLM taint/guard 准确率与覆盖率的推断
+
+### Decision
+
+LLM 输出只能作为 `static_llm_analysis` / gap 线索，不能计入形式化 taint
+path，也不能仅凭 `guard_found` 产生 `proven` 或 `suppressed`。Guard 使用与
+结构化 evaluator 对齐的逐项证明义务；LLM 即使声称全部满足，状态仍为
+`seen_not_proven`。真实 APK 召回、taint coverage 和 guard coverage 在建立
+人工真值分母前不得发布为实测百分比。
+
+FlowDroid source/sink 定义优先使用不可被业务混淆影响的 Android/Java SDK
+API，并按选中 scenario 收窄 sink 集。`0 path` 必须区分：未命中
+source/sink、完整无流、callgraph/propagation timeout、OOM、type error 和
+IFDS solver exception；任何未完成状态均不得解释为安全。
+
+### Context and evidence
+
+2026-07-31 对 BeautyBox 5.1.5 的定向 WebView 复验中，配置为 16 个 SDK
+source 和 1 个 SDK sink，运行时命中 123 个 source、1 个 sink，callgraph
+为 288,881 edges。FlowDroid 2.15.1 的 CHA IFDS worker 抛出
+`NullPointerException`，但进程仍返回 exit code 0 并打印 0 leaks。由此证明
+仅依赖 exit code 或 path count 会制造错误负结论，且“混淆导致定义完全无法
+匹配”不是这次失败的原因。
+
+### Consequences
+
+- LLM guard 响应改为 scenario-specific structured obligations，并强制需要
+  formal evaluator。
+- FlowDroid stage 输出定义清单、运行时命中数、callgraph 指标、
+  `zero_path_reason` 和逐算法 attempt 摘要。
+- 冻结夹具召回与真实 APK 指标分开发布；前者不能外推后者。
+- DEC-020 的“LLM 准确率 90%+、覆盖率 100%、准确率不降反升”不再作为
+  产品或验收承诺。
+
+### Invalidation condition
+
+建立了覆盖主要混淆/反射/多 DEX 形态的公开真值语料，并通过可复现实验获得
+显著不同的真实 APK 指标；或引入了能够形式化验证 guard 的新分析器。
+
+### Documents affected
+
+`08_m3_spec.md`、`09_coverage_taxonomy.md`、
+`specs/00-master-pipeline.md`、LLM/FlowDroid adapters。
+
+## DEC-022 — 2026-07-31
+
+### Status
+
+accepted; extends DEC-021 with solver fallback strategy
+
+### Decision
+
+FlowDroid 2.15.1 的 IFDS solver 在多个真实 APK 上存在系统性 bug：
+`FastSolverLinkedNode.getPathLength()` 的 `targetVal=null` NPE、
+`FlowInsensitiveSolver.processExit()` 的 `targets=null` NPE、以及
+`constructCallgraph()` 的 `ArrayIndexOutOfBoundsException`。三种 bug
+均属于同一根因：IFDS solver 对特定 APK 结构（混淆、多 DEX、大量回调）
+缺少 null guard。
+
+应对策略：
+1. **solver_exception 触发 break**：当 CHA 检测到 solver exception 时，不再
+   继续尝试 RTA/SPARK（同一 solver 代码会出同一 bug），而是直接 break 到
+   fallback。
+2. **nocallbacks + onecomponentatatime fallback**：跳过回调分析并逐组件
+   分析，可减少 IFDS 问题规模，在部分 APK 上规避 NPE。代价是遗漏跨组件
+   flow（对 deeplink 场景影响较小）。
+3. **fixture APK 验证**：FlowDroid 在小 APK（≤12K）上可产出完整 taint
+   path，已验证 deeplink-webview（2 paths）和 intent-redirect（1 path）
+   两个 scenario。
+4. **大 APK 仍为 inconclusive**：BeautyBox、Magisk 等大 APK 在所有
+   solver 配置下均有 exception，需升级 FlowDroid 至 3.x（含 NPE fix）。
+
+### Context and evidence
+
+- `ampkit-double-branch-sample.apk`：12K，CHA，2 leaks，8s
+- `intent-redirect/vulnerable.apk`：8K，CHA，1 leak，6s
+- `BeautyBox_5.1.5.apk`：46M，CHA solver NPE，nocallbacks 仍 AIOOB
+- `Magisk-v30.7.apk`：11M，CHA solver NPE，nocallbacks 仍 AIOOB
+- `android-orgsandrobdrony-0.apk`：8M，809K edges，>10min 未完成
+
+### Consequences
+
+- FlowDroid adapter 新增 `--nocallbacks --onecomponentatatime` fallback
+- `flowdroid_runtime_diagnostics` 新增 `ArrayIndexOutOfBoundsException`
+  检测
+- solver_exception 不再触发 RTA/SPARK 重试（无效）
+- 31/31 测试通过
+
+### Invalidation condition
+
+FlowDroid 3.x 或补丁版本修复 IFDS solver NPE，使大 APK 可正常完成分析。
+
+### Documents affected
+
+`ampkit_static/flowdroid_adapter.py`、`tests/test_llm_guard_and_flowdroid.py`
+
+## DEC-023 — 2026-07-31
+
+### Status
+
+accepted
+
+### Decision
+
+FlowDroid XML 中每个 `<Source>` 独立生成一条 taint path，而非每个 `<Result>` 只取第一个 Source。`parse_flowdroid_xml()` 解析每个 `<Source>` 内的 `<TaintPath>/<PathElement>` 子元素作为传播步骤，不再将 `path` 设为空列表。`normalize_flowdroid_results()` 的 `target` 字段使用 PathElement 的 `method->access_path` 格式，并新增 `path_nodes` 字段保留完整的结构化 PathElement 数据（statement、method、access_path）。
+
+### Context
+
+FlowDroid 的 XML 输出格式中，一个 `<Result>` 包含一个 `<Sink>` 和多个 `<Source>`。旧代码仅取 `sources[0]`，丢弃同一 Sink 的其他 Source。实测 `verify-fix8` 的 deeplink-webview 结果有 4 个 `<Result>` 和 10 个 `<Source>`，旧代码只产出 5 条路径（丢失 50%），新代码产出 10 条。同时，旧代码将 `path` 设为空列表（注释称"FlowDroid XML doesn't include intermediate steps"），但实际 XML 中每个 `<Source>` 包含 `<TaintPath>` 及其 `<PathElement>` 子元素，描述了完整的污点传播链。
+
+### Options considered
+
+1. 继续每个 Result 只取第一个 Source，并忽略 TaintPath 子元素
+2. 将所有 Source 合并为一条聚合路径
+3. 每个 Source 独立生成一条路径，解析 TaintPath 子元素作为传播步骤
+
+选择第三项。理由：每个 Source 代表独立的污点入口，合并会丢失 Source 维度的区分性；TaintPath 是 FlowDroid 提供的精确传播信息，不应丢弃。
+
+### Evidence
+
+- `tmp/verify-fix8/stage/android.deeplink-webview/flowdroid_results.xml`：4 个 Result，10 个 Source，每个 Source 有 2-8 个 PathElement
+- `tmp/flowdroid-adapter-intent-redirect-20260731/flowdroid_results.xml`：1 个 Result，1 个 Source，2 个 PathElement（getIntent → startActivity）
+- `tmp/verify-fix9/stage/android.deeplink-webview/flowdroid_results.xml`：5 个 Result，13 个 Source（旧代码丢失 8 个 Source）
+
+### Consequences
+
+- `parse_flowdroid_xml()` 为每个 Source 生成独立 result dict，包含完整的 TaintPath PathElement 数据
+- `normalize_flowdroid_results()` 的 `target` 字段包含实际传播步骤（不再是空列表或 [source, sink] 占位符）
+- `path_nodes` 字段保留结构化 PathElement 数据，供下游 JADX 映射和 LLM prompt 使用
+- 31/31 测试通过
+
+### Invalidation condition
+
+FlowDroid XML 格式变更导致 PathElement 不再嵌套在 Source 内，或同一 Source 的 TaintPath 不再代表从该 Source 到 Sink 的完整传播链。
+
+### Documents affected
+
+`ampkit_static/flowdroid_adapter.py`、`decision_log.md`
+
+## DEC-024 — 2026-07-31
+
+### Status
+
+accepted
+
+### Decision
+
+Taint path 节点映射到 JADX 反编译源码上下文：每个节点从 Jimple 方法签名中提取类名、方法名，定位对应的 JADX `.java` 文件，并在源文件中查找方法行号。映射结果通过 `taint_path_mapped` 字段写入 finding dict，同时通过 `path_nodes` 字段写入 evidence chain 的 `taint_propagation` 步骤。`_build_path_node_context()` 为每个节点生成短标签（如 `Uri.getQueryParameter()`、`Activity.startActivity()`、`[branch]`）。
+
+### Context
+
+旧代码中 `taint_path` 字段存储原始 Jimple 字符串（如 `<ClassName: void method(Args)>->$local_var`），evidence chain 的 `taint_propagation` 步骤仅传递原始列表，无任何源码上下文。LLM 和人工审查者无法从 Jimple 字符串直接理解数据流语义，需要将 Jimple 节点映射到人类可读的 JADX 源码位置。
+
+### Options considered
+
+1. 保持 taint_path 为原始 Jimple 字符串，不做映射
+2. 仅在 report 渲染时做映射，不写入 finding dict
+3. 在 finding dict 和 evidence chain 中都写入映射结果
+
+选择第三项。理由：finding dict 中的结构化映射数据可供下游所有消费者（report、LLM、cross-validation）使用；evidence chain 中的 `path_nodes` 带短标签使得审计追溯链更可读。
+
+### Evidence
+
+- `map_taint_path_to_source()` 对 `verify-fix8` 的 10 条路径均正确映射：class_name、method_name、source_file、line_number 全部填充
+- `verify-fix8` Path 0 的 6 个节点映射结果：`MainActivity.onCreate():14`，操作标签为 `← Uri.getQueryParameter()` → `← StringBuilder.append()` → `← StringBuilder.toString()`
+- `flowdroid-adapter-intent-redirect` 的 2 个节点映射结果：`JumpActivity.onCreate():9`，操作标签为 `← JumpActivity.getIntent()` → `→ JumpActivity.startActivity()`
+
+### Consequences
+
+- `pipeline.py` 新增 `map_taint_path_to_source()` 函数，带源文件缓存避免重复 I/O
+- `judge()` 在 finding dict 中写入 `taint_path_mapped` 和 `path_nodes` 字段
+- `evidence_chain.py` 的 `taint_propagation` 步骤包含 `path_nodes` 结构化数据
+- `_build_path_node_context()` 生成短标签，用于 evidence chain 和 LLM prompt
+
+### Invalidation condition
+
+JADX 反编译输出格式变更导致方法行号映射不可靠，或 Jimple 方法签名中不再包含可解析的类名和方法名。
+
+### Documents affected
+
+`ampkit_static/pipeline.py`、`ampkit_static/evidence_chain.py`、`decision_log.md`
+
+## DEC-025 — 2026-07-31
+
+### Status
+
+accepted
+
+### Decision
+
+LLM prompt 包含 taint analysis paths 作为结构化数据流证据。`build_scenario_prompt()` 新增可选 `taint_paths` 参数，`_build_taint_path_section()` 将每条路径渲染为传播链（含类名、方法名、源文件、行号、taint 变量和操作标签）。`run_llm_analysis()` 和 `run_llm_multi_scenario()` 通过 `taint_paths_per_scenario` 参数传递 FlowDroid + AppShark 路径。Pipeline 在 LLM 调用前收集 taint paths 并传入。
+
+### Context
+
+DEC-020 将 LLM 定位为 taint 互补引擎和 guard 验证器，但旧 prompt 仅提供源码文件和漏洞模式描述，不包含任何数据流证据。LLM 需要在没有 taint path 的情况下从源码中搜索 source→sink 链，容易产生误判和遗漏。提供结构化 taint path 证据后，LLM 可以直接在已知数据流上验证 guard 有效性，而非搜索可能不存在的数据流。
+
+### Options considered
+
+1. 不在 LLM prompt 中提供 taint path，LLM 纯粹从源码分析
+2. 仅提供原始 Jimple 字符串作为 taint path
+3. 提供结构化 taint path 映射和操作标签
+
+选择第三项。理由：原始 Jimple 字符串对 LLM 不可读；结构化映射（类名.方法名():行号 + 操作标签）让 LLM 能直接定位代码位置并理解数据流语义。注意：LLM 的 guard 分析结论仍受 DEC-021 约束——LLM 声称 guard 存在时状态仍为 `seen_not_proven`，不能仅凭 LLM 产生 `proven` 或 `suppressed`。
+
+### Evidence
+
+- `_build_taint_path_section()` 对 `verify-fix8` 的路径渲染示例：
+  ```
+  Path 1 (engine: FlowDroid):
+  Propagation chain:
+    → dev.ampkit.fixture.vulnerable.MainActivity.onCreate():14 (...) [taint: $r6] ← Uri.getQueryParameter()
+    → dev.ampkit.fixture.vulnerable.MainActivity.onCreate():14 (...) [taint: $r7] ← StringBuilder.append()
+    → dev.ampkit.fixture.vulnerable.MainActivity.onCreate():14 (...) [taint: $r6] ← StringBuilder.toString()
+    → dev.ampkit.fixture.vulnerable.MainActivity.onCreate():14 (...) [taint: $r6] → Activity.startActivity()
+  ```
+- `flowdroid-adapter-intent-redirect` 的路径渲染示例：
+  ```
+  Path 1 (engine: FlowDroid):
+  Propagation chain:
+    → dev.ampkit.fixture.vulnerable.JumpActivity.onCreate():9 (...) [taint: $r0] ← JumpActivity.getIntent()
+    → dev.ampkit.fixture.vulnerable.JumpActivity.onCreate():9 (...) [taint: $r0] → JumpActivity.startActivity()
+  ```
+- `taint_paths_per_scenario` 从 FlowDroid + AppShark 合并结果中收集，在 LLM 调用前构建
+
+### Consequences
+
+- `build_scenario_prompt()` 新增 `taint_paths` 参数，向后兼容（None 时不添加 taint section）
+- `_build_taint_path_section()` 最多渲染 10 条路径，每条最多显示 30 个节点
+- `_short_operation_label()` 从 Jimple statement 生成可读标签（`←` 表示赋值/读取，`→` 表示调用/写入，`[branch]` 表示分支）
+- `run_llm_analysis()` 和 `run_llm_multi_scenario()` 新增 `taint_paths`/`taint_paths_per_scenario` 参数
+- Pipeline 在 LLM 调用前从 `flowdroid_combined_paths` 和 `appshark_combined_raw` 构建 `taint_paths_per_scenario`
+- LLM 的 guard 分析仍受 DEC-021 约束，taint path 证据仅作为分析辅助，不改变 verdict 准入规则
+
+### Invalidation condition
+
+LLM 在有 taint path 证据时产生比无证据时更多的误判（guard 误判为有效），或 taint path 证据的 token 开销超过 LLM 上下文窗口的 50%。
+
+### Documents affected
+
+`ampkit_static/llm_adapter.py`、`ampkit_static/pipeline.py`、`decision_log.md`
+
+## DEC-026 — 2026-07-31
+
+### Status
+
+accepted; supersedes DEC-020 中关于 proven 需要 ≥2 引擎的规则
+
+### Decision
+
+`proven` 判定不再依赖引擎票数（≥2 engines），改为按四个独立证据维度计分：
+
+1. **暴露面 (exposure)**：入口点是否可达？（exported、browsable、component_exported）
+2. **数据流 witness (dataflow)**：是否存在从 source 到 sink 的污点路径？传播步骤数是否足够？
+3. **Guard 证明 (guard)**：漏洞是否未被缓解？no guard = 2，proven guard = 0
+4. **分析完整性 (completeness)**：分析是否完整完成？无错误/超时
+
+每个维度 0-2 分，总分 0-8。`proven` 要求：dataflow ≥ 2、guard ≥ 2、completeness ≥ 2、exposure ≥ 1、total ≥ 6。
+
+### Context
+
+旧规则 `len(engines) >= 2` 作为 proven 的必要条件，存在根本缺陷：两个引擎（FlowDroid + AppShark）可能共享相同的调用图、SDK stub 或 Android 生命周期建模缺陷。例如，两者都使用 Soot 的 CHA/SPARK 调用图，都依赖相同的 Android SDK 桩代码，都无法正确处理混淆后的反射调用。在这种共享缺陷下，两个引擎的"一致"并不比一个引擎提供更多独立证据。
+
+正确的做法是按独立证据维度计分：暴露面（manifest 分析）、数据流（taint engine）、guard 证明（源码分析）和分析完整性（运行时诊断）是真正独立的维度，不共享底层建模缺陷。
+
+### Options considered
+
+1. 保留 ≥2 引擎规则，增加维度补充
+2. 完全去掉引擎计数，改为纯维度计分
+3. 维度计分 + 引擎计数作为额外加分项
+
+选择第二项。理由：引擎计数在维度计分中不再提供独立信息——如果两个引擎共享调用图缺陷，它们在 dataflow 维度上的得分应该相同（因为底层证据相同），维度计分已经正确反映了证据质量。加入引擎计数作为额外加分反而会引入虚假独立性。
+
+### Evidence
+
+- 单引擎 FlowDroid 在意图重定向场景中产出完整的 taint path（5 步传播），暴露面=2、数据流=2、guard=2、完整性=2，总分=8/8 → 旧规则判 needs_review（1 引擎），新规则判 proven
+- 未导出组件的 taint path：暴露面=0，总分=6/8 → needs_review（正确降级：即使有 taint path，入口不可达则不应判 proven）
+- 31/31 测试通过
+
+### Consequences
+
+- `grade_verdict()` 不再使用 `len(engines)` 作为 proven 判定条件
+- 新增 `compute_evidence_dimensions()`、`score_exposure()`、`score_dataflow()`、`score_guard()`、`score_completeness()` 函数
+- `verdict_grading` 元数据包含 `evidence_dimensions`（四维分数和理由）和 `total_score`
+- `confidence` 根据总分自动调整：≥7=high、≥4=medium、<4=low
+- 单引擎 finding 在所有维度满足时可达 proven（之前永远 needs_review）
+- 旧 DEC-020 的"proven 需要 ≥2 引擎"规则被本决策取代
+
+### Invalidation condition
+
+实验证明单一维度的高分之间存在系统性关联（例如，taint engine 的数据流得分与调用图质量强相关，导致 dataflow=2 与 completeness=2 并不独立），需要引入额外的独立性度量或修正。
+
+### Documents affected
+
+`ampkit_static/evidence_chain.py`、`decision_log.md`
+
+## DEC-027 — 2026-07-31
+
+### Status
+
+accepted; clarifies coverage semantics and extends DEC-021/DEC-025
+
+### Decision
+
+目录解析、detector 配置、分析完成和证据确认分开计量。`70/70 resolved`
+只表示 taxonomy 的 70 行均有目录状态，不表示污点覆盖、证据覆盖或真实漏洞
+召回率 100%。完整覆盖门改用 `coverage_contract_pass`，并单独输出
+`configured_taint_engine_gaps` 与 `taint_evidence`。
+
+Layer B/C/H 的 19 项不再一律视为强制 taint：
+
+- 14 项要求 source-to-sink witness：B01/B02/B03/B05、C01-C04、H01-H06；
+- B04/B06/C06/C07 是结构/能力暴露类，taint 只用于增强；
+- C05 是 Manifest 暴露类。
+
+LLM 定位为机器证据的语义 reviewer，而不是与 FlowDroid 同证据等级的形式化
+污点引擎。即使 0 path，也向 prompt 注入 selector、Semgrep
+source/sink/guard facts、FlowDroid/AppShark 完成诊断和精确源码锚点。LLM
+可以提供 path review、no-path triage 和 gap hypothesis，但 LLM-only 输出
+不能产生 `static_taint_path`、`proven` 或 `suppressed`。
+
+### Context
+
+当前 scenario-pack 仅 B01、B02、C01 三个粗粒度场景具有 AppShark rule 和
+FlowDroid sink signature；其余 11 个 taint-required 项仍为 pattern/heuristic
+候选。旧 detection matrix 仅检查 Manifest/Semgrep 完成性，仍会将所有 70 项
+标为 resolved，因此无法证明相应证据强度已经覆盖。
+
+旧 LLM prompt 已注入非空机器路径，但路径为 0 时只剩 Manifest 和按正则挑选
+的源码，不包含 Semgrep anchors、selector 原因或 FlowDroid solver
+diagnostics，无法可靠区分“完整无流”和“传播失败”。
+
+### Consequences
+
+- `full_validation.py` 输出 item-level `analysis_requirement`、
+  `evidence_status`、`observed_evidence_types` 和四层覆盖汇总；
+- `verify_full_static.py` 对新证据包校验 `coverage_contract_pass`；
+- LLM prompt 在有路径和无路径两种状态下都包含 bounded intermediate
+  evidence，并优先读取事实锚点文件；
+- 报告明确区分目录解析和污点证据；
+- 用户 37 项清单与内部 70 项 taxonomy 仍需建立 crosswalk，未建立前不得称
+  用户清单全覆盖。
+
+### Invalidation condition
+
+引入能够为结构类项目提供等价形式化 witness 的分析器，或 37 项清单/70 项
+taxonomy 被统一为新的版本化检测契约。
+
+### Documents affected
+
+`10_goal_scope_taint_llm.md`、`README.md`、
+`ampkit_static/full_validation.py`、`ampkit_static/llm_adapter.py`、
+`ampkit_static/pipeline.py`、`scripts/verify_full_static.py`、
+`scripts/render_static_html_report.py`。

@@ -1,4 +1,37 @@
 rules:
+  # ═══════════════════════════════════════════════════════════════
+  # Layer A: Manifest Attack Surface (A01-A10)
+  # ═══════════════════════════════════════════════════════════════
+
+  # ─── A01-A04: Exported components without permission ───
+  # (Covered by manifest facts in pipeline.py, not semgrep rules)
+
+  # ─── A05-A07: allowBackup, debuggable, usesCleartextTraffic ───
+  # (Covered by manifest facts in pipeline.py)
+
+  # ─── A08: Missing or insecure networkSecurityConfig ───
+  - id: ampkit.android.manifest-attack.network-security-config
+    languages: [java]
+    message: Network security config analysis — check for cleartext traffic permits or missing config
+    severity: INFO
+    pattern-either:
+      - pattern: cleartextTrafficPermitted="true"
+      - pattern: $CTX.getNetworkSecurityConfig()
+    metadata:
+      layer: A08
+      note: "Manifest-level detection in pipeline.py; this rule catches code-level cleartext traffic config"
+
+  # ─── A09: Task hijacking (launchMode + taskAffinity) ───
+  # (Manifest-level detection in pipeline.py — aapt2 xmltree parsing)
+
+  # ─── A10: Custom permission with protectionLevel=normal ───
+  # (Manifest-level detection in pipeline.py — aapt2 xmltree parsing)
+
+  # ═══════════════════════════════════════════════════════════════
+  # Layer B: Inter-Component Communication (B01-B06)
+  # ═══════════════════════════════════════════════════════════════
+
+  # ─── B01: DeepLink → WebView injection ───
   - id: ampkit.android.deeplink-webview.source
     languages: [java]
     message: Android URI query parameter source
@@ -27,11 +60,14 @@ rules:
       - pattern: $EXPECTED.equals($URI.getHost())
       - pattern: $URI.getHost().equals($EXPECTED)
 
+  # ─── B02: Intent redirect ───
   - id: ampkit.android.intent-redirect.source
     languages: [java]
     message: getIntent() returns external Intent on exported Activity
     severity: INFO
-    pattern: $ACTIVITY.getIntent()
+    pattern-either:
+      - pattern: $ACTIVITY.getIntent()
+      - pattern: getIntent()
 
   - id: ampkit.android.intent-redirect.sink
     languages: [java]
@@ -60,3 +96,997 @@ rules:
     pattern-either:
       - pattern: enforcePermission($PERM, ...)
       - pattern: checkPermission($PERM, ...)
+
+  # ─── B03: Implicit Intent data leakage ───
+  - id: ampkit.android.implicit-intent.source
+    languages: [java]
+    message: Implicit Intent created with sensitive data — may be intercepted by other apps
+    severity: INFO
+    pattern-either:
+      - pattern: $INTENT.putExtra($KEY, $SENSITIVE)
+
+  - id: ampkit.android.implicit-intent.sink
+    languages: [java]
+    message: Implicit Intent sent via sendBroadcast or startActivity — other apps can intercept
+    severity: WARNING
+    pattern-either:
+      - pattern: sendBroadcast($INTENT)
+      - pattern: $CTX.sendBroadcast($INTENT)
+      - pattern: sendOrderedBroadcast($INTENT, ...)
+      - pattern: $CTX.sendOrderedBroadcast($INTENT, ...)
+
+  - id: ampkit.android.implicit-intent.guard-package
+    languages: [java]
+    message: setPackage limits broadcast to specific app
+    severity: INFO
+    pattern: $INTENT.setPackage($PKG)
+
+  # ─── B04: PendingIntent forgery ───
+  - id: ampkit.android.pending-intent.source
+    languages: [java]
+    message: PendingIntent created with empty or implicit Intent — may be intercepted/modified
+    severity: INFO
+    pattern-either:
+      - pattern: PendingIntent.getActivity($CTX, $REQ, new Intent(), $FLAGS)
+      - pattern: PendingIntent.getService($CTX, $REQ, new Intent(), $FLAGS)
+      - pattern: PendingIntent.getBroadcast($CTX, $REQ, new Intent(), $FLAGS)
+      - pattern: PendingIntent.getActivity($CTX, $REQ, $INTENT, $FLAGS)
+
+  - id: ampkit.android.pending-intent.sink
+    languages: [java]
+    message: PendingIntent handed to external component — may be forged if Intent is mutable
+    severity: WARNING
+    pattern-either:
+      - pattern: $NOT.setContentIntent($PI)
+      - pattern: $ALM.set($ID, $DELAY, $PI)
+      - pattern: $MGR.notify($ID, $NOT)
+
+  - id: ampkit.android.pending-intent.guard-immutable
+    languages: [java]
+    message: FLAG_IMMUTABLE prevents PendingIntent modification
+    severity: INFO
+    pattern-either:
+      - pattern: PendingIntent.FLAG_IMMUTABLE
+      - pattern: $FLAGS | PendingIntent.FLAG_IMMUTABLE
+
+  # ─── B05: Intent.parseUri() injection ───
+  - id: ampkit.android.intent-parse-uri.source
+    languages: [java]
+    message: Intent.parseUri() creates Intent from untrusted string — may load arbitrary component
+    severity: INFO
+    pattern-either:
+      - pattern: Intent.parseUri($STR, $FLAGS)
+      - pattern: Intent.parseUri($STR, 0)
+
+  - id: ampkit.android.intent-parse-uri.sink
+    languages: [java]
+    message: Parsed Intent forwarded to startActivity — may redirect to arbitrary component
+    severity: WARNING
+    pattern-either:
+      - pattern: startActivity($INTENT)
+      - pattern: $CTX.startActivity($INTENT)
+
+  - id: ampkit.android.intent-parse-uri.guard
+    languages: [java]
+    message: setPackage or component filter constrains parsed Intent target
+    severity: INFO
+    pattern-either:
+      - pattern: $INTENT.setPackage($PKG)
+      - pattern: $INTENT.setComponent($COMP)
+      - pattern: $INTENT.addCategory("...")
+
+  # ─── B06: Sticky broadcast abuse ───
+  - id: ampkit.android.sticky-broadcast.source
+    languages: [java]
+    message: Sticky broadcast sent — data persists and any app can read it
+    severity: INFO
+    pattern-either:
+      - pattern: sendStickyBroadcast($INTENT)
+      - pattern: $CTX.sendStickyBroadcast($INTENT)
+      - pattern: sendStickyOrderedBroadcast($INTENT, ...)
+      - pattern: $CTX.sendStickyOrderedBroadcast($INTENT, ...)
+
+  - id: ampkit.android.sticky-broadcast.sink
+    languages: [java]
+    message: Sticky broadcast received — data may come from any app
+    severity: WARNING
+    pattern-either:
+      - pattern: onReceive($CTX, $INTENT)
+
+  # ═══════════════════════════════════════════════════════════════
+  # Layer C: Content Provider (C01-C07)
+  # ═══════════════════════════════════════════════════════════════
+
+  # ─── C01: SQL injection (selection) ───
+  - id: ampkit.android.provider-risk.source
+    languages: [java]
+    message: Exported Content Provider query method — external apps can call this provider
+    severity: INFO
+    pattern-either:
+      - pattern: public Cursor query(Uri $URI, ...)
+
+  - id: ampkit.android.provider-risk.sink
+    languages: [java]
+    message: rawQuery in Content Provider — if selection/uri data is concatenated, SQL injection risk exists
+    severity: WARNING
+    pattern-either:
+      - pattern: $DB.rawQuery($SQL, ...)
+      - pattern: $DB.rawQuery($SQL + ..., ...)
+      - pattern: $DB.query($TBL, $COLS, $SQL + ..., ...)
+
+  # ─── C02: SQL injection (projection) ───
+  - id: ampkit.android.provider-sql-projection.source
+    languages: [java]
+    message: Content Provider query projection parameter — attacker-controlled column names
+    severity: INFO
+    pattern-either:
+      - pattern: public Cursor query(Uri $URI, String[] $PROJECTION, ...)
+
+  - id: ampkit.android.provider-sql-projection.sink
+    languages: [java]
+    message: Projection used in rawQuery — may allow SQL injection via column names
+    severity: WARNING
+    pattern-either:
+      - pattern: $DB.query($TBL, $PROJECTION, ...)
+      - pattern: $DB.rawQuery($SQL + $PROJECTION, ...)
+
+  # ─── C03: SQL injection (sortOrder) ───
+  - id: ampkit.android.provider-sql-sortorder.source
+    languages: [java]
+    message: Content Provider sortOrder parameter — attacker-controlled ORDER BY clause
+    severity: INFO
+    pattern-either:
+      - pattern: public Cursor query(Uri $URI, ..., String $SORTORDER)
+
+  - id: ampkit.android.provider-sql-sortorder.sink
+    languages: [java]
+    message: sortOrder used in rawQuery — may allow SQL injection via ORDER BY
+    severity: WARNING
+    pattern-either:
+      - pattern: $DB.query($TBL, ..., $SORTORDER)
+      - pattern: $DB.rawQuery($SQL + $SORTORDER, ...)
+
+  # ─── C04: Path traversal (openFile) ───
+  - id: ampkit.android.provider-path-traversal.source
+    languages: [java]
+    message: Content Provider openFile — external apps can request arbitrary file paths
+    severity: INFO
+    pattern-either:
+      - pattern: public ParcelFileDescriptor openFile(Uri $URI, ...)
+      - pattern: public AssetFileDescriptor openAssetFile(Uri $URI, ...)
+
+  - id: ampkit.android.provider-path-traversal.sink
+    languages: [java]
+    message: File path derived from URI without path traversal check — may read arbitrary files
+    severity: WARNING
+    pattern-either:
+      - pattern: $URI.getPath()
+      - pattern: $URI.getLastPathSegment()
+      - pattern: $URI.getQueryParameter("path")
+
+  - id: ampkit.android.provider-path-traversal.guard
+    languages: [java]
+    message: Path traversal guard — validates file path or restricts to safe directory
+    severity: INFO
+    pattern-either:
+      - pattern: $PATH.startsWith($SAFE_DIR)
+      - pattern: $PATH.contains("..")
+      - pattern: $FILE.getCanonicalPath().startsWith($DIR)
+
+  # ─── C06: call() method abuse ───
+  - id: ampkit.android.provider-call-abuse.source
+    languages: [java]
+    message: Content Provider call() method — can invoke arbitrary methods on exported provider
+    severity: INFO
+    pattern-either:
+      - pattern: call($METHOD, $ARG, $EXTRAS)
+
+  - id: ampkit.android.provider-call-abuse.sink
+    languages: [java]
+    message: call() method processes method name — may invoke dangerous operations
+    severity: WARNING
+    pattern-either:
+      - pattern: $METHOD.equals("delete")
+      - pattern: $METHOD.equals("update")
+      - pattern: $METHOD.equals("exec")
+
+  # ─── C07: grantUriPermission abuse ───
+  - id: ampkit.android.provider-grant-uri.source
+    languages: [java]
+    message: grantUriPermission called — grants URI access to another app
+    severity: INFO
+    pattern-either:
+      - pattern: grantUriPermission($PKG, $URI, $MODE)
+      - pattern: $CTX.grantUriPermission($PKG, $URI, $MODE)
+
+  - id: ampkit.android.provider-grant-uri.sink
+    languages: [java]
+    message: URI permission granted with FLAG_GRANT_READ_URI_PERMISSION — may expose sensitive data
+    severity: WARNING
+    pattern-either:
+      - pattern: Intent.FLAG_GRANT_READ_URI_PERMISSION
+      - pattern: $INTENT.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+      - pattern: $INTENT.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+
+  # ═══════════════════════════════════════════════════════════════
+  # Layer D: WebView Security (D01-D06)
+  # ═══════════════════════════════════════════════════════════════
+
+  # ─── D01: addJavascriptInterface ───
+  - id: ampkit.android.config-risk.js-injection
+    languages: [java]
+    message: JavaScript interface exposed to WebView — risk of XSS if WebView loads external/untrusted content
+    severity: WARNING
+    pattern-either:
+      - pattern: $VIEW.addJavascriptInterface($OBJ, $NAME)
+      - pattern: $VIEW.addJavascriptInterface(..., ...)
+
+  # ─── D02: setAllowFileAccess ───
+  - id: ampkit.android.webview-risk.file-access
+    languages: [java]
+    message: WebView file access enabled — local files may be accessible via file:// URLs
+    severity: WARNING
+    pattern-either:
+      - pattern: $SETTINGS.setAllowFileAccess(true)
+      - pattern: $SETTINGS.setAllowFileAccessFromFileURLs(true)
+
+  # ─── D03: setAllowUniversalAccessFromFileURLs ───
+  - id: ampkit.android.webview-risk.universal-file-access
+    languages: [java]
+    message: Universal file access from file URLs enabled — any local file can be read by JavaScript
+    severity: WARNING
+    pattern: $SETTINGS.setAllowUniversalAccessFromFileURLs(true)
+
+  # ─── D04: URL validation bypass (contains/substring) ───
+  - id: ampkit.android.webview-risk.url-bypass.source
+    languages: [java]
+    message: URL loaded from external data — may load arbitrary content
+    severity: INFO
+    pattern-either:
+      - pattern: $WEBVIEW.loadUrl($URL)
+      - pattern: $WEBVIEW.loadData($DATA, ...)
+      - pattern: $WEBVIEW.loadDataWithBaseURL($BASE, $DATA, ...)
+
+  - id: ampkit.android.webview-risk.url-bypass.sink
+    languages: [java]
+    message: URL validation uses contains/substring — may be bypassed (e.g., evil.com/allowed-host.com)
+    severity: WARNING
+    pattern-either:
+      - pattern: $URL.contains($ALLOWED)
+      - pattern: $URL.indexOf($ALLOWED)
+      - pattern: $URL.substring(...)
+
+  - id: ampkit.android.webview-risk.url-bypass.guard
+    languages: [java]
+    message: Proper URL validation — uses equals/startsWith with https scheme + exact host
+    severity: INFO
+    pattern-either:
+      - pattern: $URI.getHost().equals($EXPECTED)
+      - pattern: $EXPECTED.equals($URI.getHost())
+      - pattern: $URI.getScheme().equals("https")
+      - pattern: '"https".equals($URI.getScheme())'
+
+  # ─── D05: SSL error bypass ───
+  - id: ampkit.android.config-risk.webview-ssl-bypass
+    languages: [java]
+    message: WebView ignores SSL certificate errors — handler.proceed() allows loading untrusted content
+    severity: WARNING
+    pattern-either:
+      - pattern: $HANDLER.proceed()
+    metadata:
+      context: WebViewClient.onReceivedSslError with handler.proceed() bypasses certificate validation
+
+  # ─── D06: Mixed content ───
+  - id: ampkit.android.webview-risk.mixed-content
+    languages: [java]
+    message: Mixed content mode set to MIXED_CONTENT_ALWAYS_ALLOW — allows HTTP resources on HTTPS pages
+    severity: WARNING
+    pattern-either:
+      - pattern: $SETTINGS.setMixedContentMode(MIXED_CONTENT_ALWAYS_ALLOW)
+      - pattern: $SETTINGS.setMixedContentMode(0)
+
+  # ─── D02 subset: JavaScript enabled ───
+  - id: ampkit.android.config-risk.js-enabled
+    languages: [java]
+    message: JavaScript enabled on WebView — evaluate whether JS is necessary and whether loaded content is trusted
+    severity: INFO
+    pattern: $SETTINGS.setJavaScriptEnabled(true)
+
+  # ═══════════════════════════════════════════════════════════════
+  # Layer E: Cryptography (E01-E09)
+  # ═══════════════════════════════════════════════════════════════
+
+  # ─── E01: Hardcoded symmetric key ───
+  - id: ampkit.android.code-security.hardcoded-key
+    languages: [java]
+    message: Hardcoded cryptographic key — key material should not appear in source code
+    severity: WARNING
+    pattern-either:
+      - pattern: new SecretKeySpec("...", ...)
+      - pattern: |
+          String $KEY = "...";
+          ...
+          new SecretKeySpec($KEY, ...);
+
+  - id: ampkit.android.code-security.hardcoded-aes-key
+    languages: [java]
+    message: AES hardcoded key — AES key material must not be in source code; use secure key storage
+    severity: WARNING
+    pattern-either:
+      - pattern: new SecretKeySpec("...", "AES")
+      - pattern: |
+          String $KEY = "...";
+          ...
+          new SecretKeySpec($KEY, "AES");
+
+  # ─── E02: Hardcoded asymmetric key (RSA) ───
+  - id: ampkit.android.crypto-hardcoded-rsa.hardcoded-rsa-key
+    languages: [java]
+    message: Hardcoded RSA key — RSA key material should not appear in source code; use Android Keystore
+    severity: WARNING
+    pattern-either:
+      - pattern: KeyFactory.getInstance("RSA")
+      - pattern: X509EncodedKeySpec($KEY)
+      - pattern: PKCS8EncodedKeySpec($KEY)
+      - pattern: $RSAPUBLICKEY.setModulus($MODULUS)
+
+  # ─── E03: Hardcoded API key/token/secret ───
+  - id: ampkit.android.code-security.plaintext-credential
+    languages: [java]
+    message: Plaintext credential stored in SharedPreferences — use encrypted storage for passwords/tokens/secrets
+    severity: WARNING
+    pattern-either:
+      - pattern: $ED.putString("password", $VAL)
+      - pattern: $ED.putString("pwd", $VAL)
+      - pattern: $ED.putString("token", $VAL)
+      - pattern: $ED.putString("secret", $VAL)
+      - pattern: $ED.putString("apikey", $VAL)
+      - pattern: $ED.putString("access_token", $VAL)
+      - pattern: $ED.putString("auth_token", $VAL)
+      - pattern: $ED.putString("credential", $VAL)
+
+  # ─── E04: Weak algorithm (DES/MD5/SHA1/RC4) ───
+  - id: ampkit.android.crypto-weak-algo.weak-algorithm
+    languages: [java]
+    message: Weak cryptographic algorithm — DES/MD5/SHA1/RC4 are not secure for modern applications
+    severity: WARNING
+    pattern-either:
+      - pattern: Cipher.getInstance("DES/...")
+      - pattern: Cipher.getInstance("DES")
+      - pattern: MessageDigest.getInstance("MD5")
+      - pattern: MessageDigest.getInstance("SHA1")
+      - pattern: MessageDigest.getInstance("SHA-1")
+      - pattern: Cipher.getInstance("RC4")
+      - pattern: KeyGenerator.getInstance("DES")
+      - pattern: KeyGenerator.getInstance("RC4")
+      - pattern: Cipher.getInstance("AES/ECB/...")
+
+  # ─── E05: ECB mode ───
+  - id: ampkit.android.crypto-ecb.ecb-mode
+    languages: [java]
+    message: ECB mode detected — identical plaintext blocks produce identical ciphertext; use CBC or GCM
+    severity: WARNING
+    pattern-either:
+      - pattern: Cipher.getInstance("AES/ECB/...")
+      - pattern: Cipher.getInstance("DES/ECB/...")
+      - pattern: $CIPHER.getInstance("ECB")
+
+  # ─── E06: Hardcoded IV ───
+  - id: ampkit.android.crypto-hardcoded-iv.hardcoded-iv
+    languages: [java]
+    message: Hardcoded IV (initialization vector) — IV should be random and unique per encryption
+    severity: WARNING
+    pattern-either:
+      - pattern: new IvParameterSpec($IV)
+
+  # ─── E07: Insecure random (java.util.Random for security) ───
+  - id: ampkit.android.crypto-insecure-random.insecure-random
+    languages: [java]
+    message: java.util.Random used in security context — use SecureRandom instead
+    severity: WARNING
+    pattern-either:
+      - pattern: new java.util.Random()
+      - pattern: $RAND.nextBytes($KEY)
+
+  # ─── E08: Plaintext key storage (SharedPreferences) ───
+  # (Already covered by E03 plaintext-credential)
+
+  # ─── E09: Weak key derivation ───
+  - id: ampkit.android.crypto-weak-kdf.weak-key-derivation
+    languages: [java]
+    message: Weak key derivation — PBKDF2 with low iteration count or hardcoded salt
+    severity: WARNING
+    pattern-either:
+      - pattern: SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1")
+      - pattern: new PBEKeySpec($PASSWORD, $SALT, ...)
+
+  # ═══════════════════════════════════════════════════════════════
+  # Layer F: Network Security (F01-F06)
+  # ═══════════════════════════════════════════════════════════════
+
+  # ─── F01: HTTP cleartext traffic ───
+  - id: ampkit.android.config-risk.http-communication
+    languages: [java]
+    message: HTTP URL used for network communication — use HTTPS for all network traffic
+    severity: WARNING
+    pattern-either:
+      - pattern: new URL("http://...")
+
+  # ─── F02: Custom TrustManager trusting all certificates ───
+  - id: ampkit.android.network-trust-all.trust-all-certs
+    languages: [java]
+    message: Custom TrustManager that trusts all certificates — MITM attack possible
+    severity: WARNING
+    pattern-either:
+      - pattern: |
+          public void checkClientTrusted(..., ...) { }
+      - pattern: |
+          public void checkServerTrusted(..., ...) { }
+      - pattern: |
+          public X509Certificate[] getAcceptedIssuers() {
+              return new X509Certificate[0];
+          }
+      - pattern: |
+          X509Certificate[] getAcceptedIssuers() {
+              return null;
+          }
+      - pattern: TrustAllManager
+      - pattern: |
+          new X509TrustManager() {
+              ...
+              public void checkServerTrusted(...) { }
+          }
+
+  # ─── F03: Lenient HostnameVerifier (ALLOW_ALL) ───
+  - id: ampkit.android.network-hostname-verifier.allow-all-hostname
+    languages: [java]
+    message: ALLOW_ALL_HOSTNAME_VERIFIER — accepts any hostname, MITM attack possible
+    severity: WARNING
+    pattern-either:
+      - pattern: AllowAllHostnameVerifier
+      - pattern: org.apache.http.conn.ssl.AllowAllHostnameVerifier
+
+  # ─── F04: Missing certificate pinning ───
+  # Positive protection marker used to support an absence conclusion.
+  - id: ampkit.android.network-risk.certificate-pinning
+    languages: [java]
+    message: Certificate pinning configuration present
+    severity: INFO
+    pattern-either:
+      - pattern: new CertificatePinner.Builder()
+      - pattern: $BUILDER.add($HOST, $PIN)
+      - pattern: $CLIENT.certificatePinner($PINNER)
+
+  # ─── F05: Hardcoded HTTP endpoint ───
+  - id: ampkit.android.network-hardcoded-endpoint.hardcoded-http-endpoint
+    languages: [java]
+    message: Hardcoded HTTP endpoint in source code — use HTTPS and externalize endpoint configuration
+    severity: INFO
+    pattern: new URL("http://...")
+
+  # ─── F06: WebView mixed content ───
+  # (Covered by D06 webview-risk.mixed-content)
+
+  # ═══════════════════════════════════════════════════════════════
+  # Layer G: Data Storage (G01-G07)
+  # ═══════════════════════════════════════════════════════════════
+
+  # ─── G01: SharedPreferences MODE_WORLD_READABLE/WRITABLE ───
+  - id: ampkit.android.storage-world-mode.world-readable
+    languages: [java]
+    message: MODE_WORLD_READABLE — deprecated, allows any app to read shared preferences
+    severity: WARNING
+    pattern-either:
+      - pattern: getSharedPreferences($NAME, MODE_WORLD_READABLE)
+      - pattern: getSharedPreferences($NAME, Context.MODE_WORLD_READABLE)
+      - pattern: openFileOutput($NAME, MODE_WORLD_READABLE)
+      - pattern: openFileOutput($NAME, Context.MODE_WORLD_READABLE)
+
+  - id: ampkit.android.storage-world-mode.world-writable
+    languages: [java]
+    message: MODE_WORLD_WRITEABLE — deprecated, allows any app to write shared preferences
+    severity: WARNING
+    pattern-either:
+      - pattern: getSharedPreferences($NAME, MODE_WORLD_WRITEABLE)
+      - pattern: getSharedPreferences($NAME, Context.MODE_WORLD_WRITEABLE)
+      - pattern: openFileOutput($NAME, MODE_WORLD_WRITEABLE)
+      - pattern: openFileOutput($NAME, Context.MODE_WORLD_WRITEABLE)
+
+  # ─── G02: Sensitive data to external storage ───
+  - id: ampkit.android.storage-external-sensitive.external-storage-write
+    languages: [java]
+    message: Data written to external storage — any app with READ_EXTERNAL_STORAGE can read it
+    severity: WARNING
+    pattern-either:
+      - pattern: Environment.getExternalStorageDirectory()
+      - pattern: Environment.getExternalStoragePublicDirectory(...)
+      - pattern: $CTX.getExternalFilesDir(...)
+      - pattern: $CTX.getExternalCacheDir()
+
+  - id: ampkit.android.storage-external-sensitive.external-storage-sensitive
+    languages: [java]
+    message: Sensitive data written to external storage — credentials/tokens/PII should not be stored externally
+    severity: WARNING
+    pattern-either:
+      - pattern: new FileOutputStream(new File(Environment.getExternalStorageDirectory(), ...))
+      - pattern: new FileOutputStream(Environment.getExternalStorageDirectory() + ...)
+      - pattern: new FileWriter(new File(Environment.getExternalStorageDirectory(), ...))
+      - pattern: new FileWriter(Environment.getExternalStorageDirectory() + ...)
+
+  # ─── G03: SQLite database on external storage ───
+  - id: ampkit.android.storage-external-db.external-database
+    languages: [java]
+    message: SQLite database stored on external storage — any app can read/modify the database
+    severity: WARNING
+    pattern-either:
+      - pattern: SQLiteDatabase.openOrCreateDatabase(Environment.getExternalStorageDirectory() + ..., ...)
+      - pattern: SQLiteDatabase.openDatabase(Environment.getExternalStorageDirectory() + ..., ...)
+
+  # ─── G04: Database password hardcoded ───
+  - id: ampkit.android.storage-db-hardcoded-pass.db-hardcoded-password
+    languages: [java]
+    message: Database password hardcoded in source — use secure key storage
+    severity: WARNING
+    pattern-either:
+      - pattern: $DB.openOrCreateDatabase($NAME, "...", ...)
+      - pattern: SQLiteDatabase.openDatabase($PATH, "...", ...)
+
+  # ─── G05: Sensitive data logged ───
+  - id: ampkit.android.code-security.log-sensitive
+    languages: [java]
+    message: Potential sensitive data logged — avoid logging passwords, tokens, personal data, or financial info
+    severity: WARNING
+    pattern-either:
+      - pattern: Log.d($TAG, $MSG + $SENSITIVE)
+      - pattern: Log.e($TAG, $MSG + $SENSITIVE)
+      - pattern: Log.i($TAG, $MSG + $SENSITIVE)
+      - pattern: Log.v($TAG, $MSG + $SENSITIVE)
+      - pattern: Log.w($TAG, $MSG + $SENSITIVE)
+      - pattern: Log.wtf($TAG, $MSG + $SENSITIVE)
+    metadata:
+      note: This pattern catches Log calls with concatenation which often indicate sensitive data logging. Review manually for confirmation.
+
+  # ─── G06: Backup contains sensitive data ───
+  # (Manifest-level: allowBackup=true detection in pipeline.py; G06 is a data classification concern)
+
+  # ─── G07: Crash report contains sensitive data ───
+  - id: ampkit.android.storage-crash-report.crash-report-sensitive
+    languages: [java]
+    message: Crash report may contain sensitive data — use data scrubbing before reporting
+    severity: WARNING
+    pattern-either:
+      - pattern: ACRA.getConfig()
+      - pattern: CrashReport.send(...)
+      - pattern: FirebaseCrashlytics.getInstance()
+      - pattern: $FAB.recordException(...)
+      - pattern: Thread.setDefaultUncaughtExceptionHandler($HANDLER)
+
+  # ═══════════════════════════════════════════════════════════════
+  # Layer H: Code Injection (H01-H06)
+  # ═══════════════════════════════════════════════════════════════
+
+  # ─── H01: Command injection ───
+  - id: ampkit.android.injection-command.source
+    languages: [java]
+    message: External data used in command execution — may allow command injection
+    severity: INFO
+    pattern-either:
+      - pattern: getIntent().getStringExtra(...)
+      - pattern: getIntent().getData()
+      - pattern: $URI.getQueryParameter(...)
+
+  - id: ampkit.android.injection-command.sink
+    languages: [java]
+    message: Runtime.exec / ProcessBuilder — may allow command injection if input is untrusted
+    severity: WARNING
+    pattern-either:
+      - pattern: Runtime.getRuntime().exec($CMD)
+      - pattern: Runtime.getRuntime().exec($CMD, ...)
+      - pattern: new ProcessBuilder($CMD)
+      - pattern: new ProcessBuilder(...)
+
+  - id: ampkit.android.injection-command.guard
+    languages: [java]
+    message: Command input validation — guards against injection
+    severity: INFO
+    pattern-either:
+      - pattern: |
+          $CMD.startsWith(...)
+      - pattern: |
+          $CMD.matches(...)
+      - pattern: |
+          if (!$ALLOWED.contains($CMD)) { ... }
+
+  # ─── H02: Reflection injection ───
+  - id: ampkit.android.injection-reflection.source
+    languages: [java]
+    message: User-controlled data used in reflection — may load arbitrary classes
+    severity: INFO
+    pattern-either:
+      - pattern: getIntent().getStringExtra(...)
+      - pattern: $URI.getQueryParameter("class")
+
+  - id: ampkit.android.injection-reflection.sink
+    languages: [java]
+    message: Reflection with potentially untrusted input — may invoke arbitrary methods
+    severity: WARNING
+    pattern-either:
+      - pattern: Class.forName($CLASSNAME)
+      - pattern: $CLASS.getMethod($METHOD, ...)
+      - pattern: $CLASS.getDeclaredMethod($METHOD, ...)
+      - pattern: $METHOD.invoke($OBJ, ...)
+      - pattern: $CLASS.newInstance()
+
+  - id: ampkit.android.injection-reflection.guard
+    languages: [java]
+    message: Reflection input validated — class name allowlist
+    severity: INFO
+    pattern-either:
+      - pattern: |
+          if ($ALLOWED_CLASSES.contains($CLASSNAME)) { ... }
+      - pattern: |
+          $CLASSNAME.startsWith("com.example.")
+
+  # ─── H03: Deserialization ───
+  - id: ampkit.android.injection-deserialization.source
+    languages: [java]
+    message: External data deserialized — may allow arbitrary object instantiation
+    severity: INFO
+    pattern-either:
+      - pattern: getIntent().getSerializableExtra(...)
+      - pattern: getIntent().getParcelableExtra(...)
+
+  - id: ampkit.android.injection-deserialization.sink
+    languages: [java]
+    message: ObjectInputStream.readObject — may allow deserialization attacks
+    severity: WARNING
+    pattern-either:
+      - pattern: $OIS.readObject()
+      - pattern: new ObjectInputStream($INPUT)
+      - pattern: getIntent().getSerializableExtra($KEY)
+
+  - id: ampkit.android.injection-deserialization.guard
+    languages: [java]
+    message: Deserialization guard — resolves class or validates type
+    severity: INFO
+    pattern-either:
+      - pattern: $OIS.resolveClass(...)
+      - pattern: |
+          if ($OBJ instanceof $EXPECTED) { ... }
+
+  # ─── H04: XXE ───
+  - id: ampkit.android.injection-xxe.source
+    languages: [java]
+    message: XML parsed from external source — may contain XXE payload
+    severity: INFO
+    pattern-either:
+      - pattern: DocumentBuilderFactory.newInstance()
+      - pattern: SAXParserFactory.newInstance()
+      - pattern: XMLInputFactory.newInstance()
+      - pattern: SAXParser.parse($INPUT)
+
+  - id: ampkit.android.injection-xxe.sink
+    languages: [java]
+    message: XML parsing without disabling external entities — XXE vulnerability
+    severity: WARNING
+    pattern-either:
+      - pattern: $FACTORY.newDocumentBuilder()
+      - pattern: $FACTORY.newSAXParser()
+
+  - id: ampkit.android.injection-xxe.guard
+    languages: [java]
+    message: XXE guard — external entities disabled
+    severity: INFO
+    pattern-either:
+      - pattern: $FACTORY.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+      - pattern: $FACTORY.setFeature("http://xml.org/sax/features/external-general-entities", false)
+      - pattern: $FACTORY.setXIncludeAware(false)
+
+  # ─── H05: Zip slip ───
+  - id: ampkit.android.injection-zipslip.source
+    languages: [java]
+    message: ZIP entry name used in file path — may allow path traversal
+    severity: INFO
+    pattern-either:
+      - pattern: $ENTRY.getName()
+      - pattern: $ZIPENTRY.getName()
+
+  - id: ampkit.android.injection-zipslip.sink
+    languages: [java]
+    message: ZIP entry name used to construct file path — may write outside target directory
+    severity: WARNING
+    pattern-either:
+      - pattern: |
+          new File($DIR, $ENTRY.getName())
+      - pattern: |
+          new File($DIR, $ENTRY.getName()).mkdirs()
+      - pattern: |
+          $OUT = new FileOutputStream(new File($DIR, $ENTRY.getName()))
+
+  - id: ampkit.android.injection-zipslip.guard
+    languages: [java]
+    message: Zip slip guard — validates entry path stays within target directory
+    severity: INFO
+    pattern-either:
+      - pattern: $PATH.startsWith($DIR)
+      - pattern: $PATH.contains("..")
+      - pattern: $FILE.getCanonicalPath().startsWith($DIR)
+
+  # ─── H06: SQL injection (non-Provider, app-internal) ───
+  - id: ampkit.android.code-security.sql-concat
+    languages: [java]
+    message: SQL query built with string concatenation — risk of SQL injection; use parameterized queries
+    severity: WARNING
+    pattern-either:
+      - pattern: $DB.rawQuery($SQL + ..., ...)
+      - pattern: $DB.rawQuery($VAR + ..., ...)
+      - pattern: $DB.execSQL($SQL + ...)
+
+  # H06 has a separate taint-required scenario.  The legacy sql-concat rule
+  # remains a precise pattern finding, while these anchors are only candidate
+  # source/sink facts until FlowDroid/AppShark supplies a reachability witness.
+  - id: ampkit.android.injection-sql.source
+    languages: [java]
+    message: External data may influence a SQL statement
+    severity: INFO
+    pattern-either:
+      - pattern: getIntent().getStringExtra(...)
+      - pattern: $INTENT.getStringExtra(...)
+      - pattern: $URI.getQueryParameter(...)
+      - pattern: $BUNDLE.getString(...)
+
+  - id: ampkit.android.injection-sql.sink
+    languages: [java]
+    message: SQL execution API receives a dynamically constructed statement
+    severity: WARNING
+    pattern-either:
+      - pattern: $DB.rawQuery($SQL, ...)
+      - pattern: $DB.execSQL($SQL)
+      - pattern: $DB.query($TABLE, $COLUMNS, $SELECTION, ...)
+      - pattern: $DB.execSQL($VAR + ...)
+
+  # ═══════════════════════════════════════════════════════════════
+  # Layer I: Runtime Protection (I01-I05) — Absence detection
+  # ═══════════════════════════════════════════════════════════════
+
+  # ─── I01: Missing root detection ───
+  - id: ampkit.android.runtime-root.root-detection
+    languages: [java]
+    message: Root detection check present — app checks for root access
+    severity: INFO
+    pattern-either:
+      - pattern: |
+          new File("/system/app/Superuser.apk").exists()
+      - pattern: |
+          new File("/system/xbin/su").exists()
+      - pattern: |
+          new File("/sbin/su").exists()
+      - pattern: |
+          which("su")
+      - pattern: |
+          $CMD = "su"
+      - pattern: SafetyNet
+      - pattern: PlayIntegrity
+      - pattern: RootBeer
+      - pattern: |
+          $BUILDER.checkForRoot()
+
+  # ─── I02: Missing debug detection ───
+  - id: ampkit.android.runtime-debug.debug-detection
+    languages: [java]
+    message: Debug detection check present — app checks for debugging
+    severity: INFO
+    pattern-either:
+      - pattern: |
+          (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0
+      - pattern: |
+          Debug.isDebuggerConnected()
+      - pattern: |
+          android.os.Debug.isDebuggerConnected()
+      - pattern: |
+          $SIGN.toString().contains("debug")
+
+  # ─── I03: Missing screenshot protection (FLAG_SECURE) ───
+  - id: ampkit.android.runtime-screenshot.flag-secure
+    languages: [java]
+    message: FLAG_SECURE set — prevents screenshots and screen recording
+    severity: INFO
+    pattern-either:
+      - pattern: |
+          getWindow().setFlags(FLAG_SECURE, FLAG_SECURE)
+      - pattern: |
+          getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+
+  # ─── I04: Biometric bypass ───
+  - id: ampkit.android.runtime-biometric.biometric-fallback
+    languages: [java]
+    message: Biometric authentication with fallback — may allow bypass via weak credential
+    severity: WARNING
+    pattern-either:
+      - pattern: |
+          $PROMPT.setDeviceCredentialAllowed(true)
+      - pattern: |
+          $BUILDER.setNegativeButtonText("...")
+      - pattern: |
+          BiometricPrompt.AUTHENTICATION_DEVICE_CREDENTIAL
+
+  # ─── I05: Missing emulator detection ───
+  - id: ampkit.android.runtime-emulator.emulator-detection
+    languages: [java]
+    message: Emulator detection check present — app checks for emulator environment
+    severity: INFO
+    pattern-either:
+      - pattern: |
+          Build.FINGERPRINT.startsWith("generic")
+      - pattern: |
+          Build.MODEL.contains("Emulator")
+      - pattern: |
+          Build.MODEL.contains("Android SDK")
+      - pattern: |
+          Build.PRODUCT.contains("sdk")
+      - pattern: |
+          Build.HARDWARE.contains("goldfish")
+      - pattern: |
+          Build.HARDWARE.contains("ranchu")
+
+  # ═══════════════════════════════════════════════════════════════
+  # Layer J: Third-Party SDK (J01-J04)
+  # ═══════════════════════════════════════════════════════════════
+
+  # ─── J01: Known vulnerable SDK version ───
+  - id: ampkit.android.sdk-vulnerable.sdk-fingerprint
+    languages: [java]
+    message: SDK fingerprint detected — check for known vulnerabilities in this version
+    severity: INFO
+    pattern-either:
+      - pattern: |
+          com.umeng.analytics
+      - pattern: |
+          com.tencent.bugly
+      - pattern: |
+          com.bytedance.sdk.openadsdk
+      - pattern: |
+          com.facebook.ads
+      - pattern: |
+          io.fabric.sdk.android
+      - pattern: |
+          com.google.firebase.analytics
+      - pattern: |
+          com.adjust.sdk
+      - pattern: |
+          com.appsflyer
+
+  # ─── J02: SDK requesting excessive permissions ───
+  # (Manifest-level detection — analyze uses-permission in pipeline.py)
+
+  # ─── J03: SDK data collection (privacy) ───
+  - id: ampkit.android.sdk-data-collection.sdk-data-collection
+    languages: [java]
+    message: SDK data collection API — may collect user data without explicit consent
+    severity: WARNING
+    pattern-either:
+      - pattern: |
+          $ANALYTICS.trackEvent(...)
+      - pattern: |
+          $ANALYTICS.logEvent(...)
+      - pattern: |
+          $ANALYTICS.reportEvent(...)
+      - pattern: |
+          $SDK.init($CTX)
+      - pattern: |
+          $SDK.collectDeviceId()
+      - pattern: |
+          $SDK.getOAID()
+      - pattern: |
+          AdvertisingIdClient.getAdvertisingIdInfo(...)
+
+  # ─── J04: SDK hardcoded key ───
+  - id: ampkit.android.sdk-hardcoded-key.sdk-hardcoded-key
+    languages: [java]
+    message: SDK hardcoded key — API keys should not be in source code
+    severity: WARNING
+    pattern-either:
+      - pattern: |
+          $SDK.init($CTX, "...")
+      - pattern: |
+          $BUILDER.setApiKey("...")
+      - pattern: |
+          $CONFIG.setAppKey("...")
+      - pattern: |
+          $SDK.setAppSecret("...")
+
+  # ═══════════════════════════════════════════════════════════════
+  # Layer K: Privacy Compliance (K01-K04)
+  # ═══════════════════════════════════════════════════════════════
+
+  # ─── K01: Sensitive permission without clear use case ───
+  # (Manifest-level + LLM analysis — cross-reference uses-permission with code usage)
+
+  # ─── K02: Device fingerprinting ───
+  - id: ampkit.android.privacy-fingerprint.device-fingerprint
+    languages: [java]
+    message: Device fingerprinting — collecting device identifiers for tracking
+    severity: WARNING
+    pattern-either:
+      - pattern: |
+          Settings.Secure.getString($RESOLVER, "android_id")
+      - pattern: |
+          $TEL.getDeviceId()
+      - pattern: |
+          $TEL.getSubscriberId()
+      - pattern: |
+          $TEL.getSimSerialNumber()
+      - pattern: |
+          Build.SERIAL
+      - pattern: |
+          $WM.getIMEI()
+      - pattern: |
+          $MANAGER.getAdvertisingIdInfo(...)
+      - pattern: |
+          $MANAGER.getOAID()
+      - pattern: |
+          $MANAGER.getVAID()
+
+  # ─── K03: Excessive data collection ───
+  - id: ampkit.android.privacy-excessive-collection.excessive-data-collection
+    languages: [java]
+    message: Excessive data collection — collecting more data than needed for the stated purpose
+    severity: WARNING
+    pattern-either:
+      - pattern: |
+          $LOC.getLastKnownLocation(...)
+      - pattern: |
+          $LOC.requestLocationUpdates(...)
+      - pattern: |
+          $TEL.getCellLocation()
+      - pattern: |
+          $TEL.getNeighboringCellInfo()
+      - pattern: |
+          $WIFI.getConnectionInfo()
+      - pattern: |
+          $WIFI.getScanResults()
+      - pattern: |
+          $BLUETOOTH.getBondedDevices()
+      - pattern: |
+          $CONTENT.query(ContactsContract.Contacts.CONTENT_URI, ...)
+      - pattern: |
+          $CONTENT.query(CallLog.Calls.CONTENT_URI, ...)
+      - pattern: |
+          $SMS.query(Telephony.Sms.CONTENT_URI, ...)
+
+  # ─── K04: Sensitive API access patterns (contacts/SMS/location) ───
+  - id: ampkit.android.privacy-sensitive-api.contacts-access
+    languages: [java]
+    message: Contacts API access — app reads contact information
+    severity: WARNING
+    pattern-either:
+      - pattern: |
+          $CR.query(ContactsContract.Contacts.CONTENT_URI, ...)
+      - pattern: |
+          $CR.query(ContactsContract.CommonDataKinds.Phone.CONTENT_URI, ...)
+
+  - id: ampkit.android.privacy-sensitive-api.sms-access
+    languages: [java]
+    message: SMS API access — app reads SMS messages
+    severity: WARNING
+    pattern-either:
+      - pattern: |
+          $CR.query(Telephony.Sms.CONTENT_URI, ...)
+      - pattern: |
+          $CR.query(Telephony.Sms.Inbox.CONTENT_URI, ...)
+      - pattern: |
+          SmsManager.getDefault().sendTextMessage(...)
+
+  - id: ampkit.android.privacy-sensitive-api.location-access
+    languages: [java]
+    message: Location API access — app accesses device location
+    severity: WARNING
+    pattern-either:
+      - pattern: |
+          $LOC.requestLocationUpdates(...)
+      - pattern: |
+          $LOC.getLastKnownLocation(...)
+      - pattern: |
+          FusedLocationProviderClient
+      - pattern: |
+          $CLIENT.getLastLocation()

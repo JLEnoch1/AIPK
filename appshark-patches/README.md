@@ -3,7 +3,7 @@
 **Created**: 2026-07-29
 **AppShark Commit**: 60ab8911eabd6b93c0967dbcf634468d274402b0
 **DEC Reference**: DEC-018
-**Status**: Patch 1 (ExitTrap) 已集成并验证；Patch 2-3 待源码重建
+**Status**: Patch 1-3 已集成并重建 JAR（2026-07-30）
 
 ## 问题
 
@@ -16,9 +16,9 @@ AppShark 遇到格式异常 Jimple 签名时调用 `System.exit(-2/-7/-8/-9/-10)
 
 | # | 补丁文件 | 目标文件 | 修改内容 | 状态 |
 |---|---------|---------|---------|------|
-| 1 | `01-ExitTrap.patch.kt` | `util/helper.kt` + `Log.kt` + `TaskQueue.kt` | 将 `exitProcess()` 替换为 `throw SignatureParseError` | ✅ 已集成（SecurityManager 方式） |
-| 2 | `02-newFunctionSignature.patch.kt` | `util/helper.kt` | try-catch 容错返回 placeholder，跳过不可解析签名 | 📝 源码补丁已写，待重建 JAR |
-| 3 | `03-AnalysisLoop.patch.kt` | `SliceAnalyzeWrapper.kt` + `AnalyzeStepByStep.kt` + `TaskQueue.kt` | per-method 错误隔离，单个方法失败不取消整个分析 | 📝 源码补丁已写，待重建 JAR |
+| 1 | `01-ExitTrap.patch.kt` | `util/helper.kt` + `Log.kt` + `TaskQueue.kt` | 将 `exitProcess()` 替换为 `throw SignatureParseError` | ✅ 已集成（源码级 + SecurityManager 兜底） |
+| 2 | `02-newFunctionSignature.patch.kt` | `util/helper.kt` | try-catch 容错返回 placeholder，跳过不可解析签名 | ✅ 已集成并重建 JAR（2026-07-30） |
+| 3 | `03-AnalysisLoop.patch.kt` | `SliceAnalyzeWrapper.kt` + `AnalyzeStepByStep.kt` + `TaskQueue.kt` | per-method 错误隔离，单个方法失败不取消整个分析 | ✅ 已集成并重建 JAR（2026-07-30） |
 
 ### 补丁 1 当前实现方式
 
