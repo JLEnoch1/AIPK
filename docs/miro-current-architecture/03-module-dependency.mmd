@@ -1,0 +1,68 @@
+flowchart LR
+  IN_CLI[/"IN-CLI｜命令行参数\nampkit scan"/]
+  MOD_CLI("MOD-CLI｜CLI 边界\nampkit_static.cli")
+  MOD_PIPE("MOD-PIPELINE｜主编排与公共进程/JSON 工具\nampkit_static.pipeline")
+
+  subgraph DOMAIN["场景、准入与证据 Domain"]
+    MOD_SCENARIO("MOD-SCENARIO｜场景数据契约\nscenario_pack")
+    MOD_GUARD("MOD-GUARD｜Guard proof evaluator\nguard_evaluators")
+    MOD_UNION("MOD-UNION｜finding 集合合并\nunion_aggregator")
+    MOD_EVIDENCE("MOD-EVIDENCE｜证据链与 verdict\nevidence_chain")
+    MOD_VALIDATE("MOD-VALIDATE｜70 项检测矩阵\nfull_validation")
+    MOD_REPORT("MOD-REPORT｜共享报告字段\nreport_fields")
+  end
+
+  subgraph CAPABILITY["确定性 Capability / Adapter"]
+    MOD_SIG("MOD-SIG｜source signature 发现\nsignature_discovery")
+    MOD_FLOW("MOD-FLOW｜FlowDroid adapter\nflowdroid_adapter")
+    MOD_MAP("MOD-MAP｜Jimple→JADX 映射\nsource_mapper")
+  end
+
+  subgraph OPTIONAL["可选与兼容模块"]
+    MOD_LLM{{"MOD-LLM｜有界语义 reviewer\nllm_adapter"}}
+    MOD_CV["MOD-CV｜兼容交叉验证\ncross_validation · superseded"]
+  end
+
+  IN_CLI -->|"calls: parse argv"| MOD_CLI
+  MOD_CLI -->|"calls: scan_apk / ScanError"| MOD_PIPE
+
+  MOD_PIPE -->|"calls: ScenarioPack.load + profile lookup"| MOD_SCENARIO
+  MOD_PIPE -->|"calls: discover_scenario_source_signatures"| MOD_SIG
+  MOD_PIPE -->|"calls: run_flowdroid + endpoint matcher"| MOD_FLOW
+  MOD_PIPE -->|"calls: map_path_nodes_to_jadx"| MOD_MAP
+  MOD_PIPE -->|"calls: GuardEvaluator"| MOD_GUARD
+  MOD_PIPE -->|"calls: union_merge"| MOD_UNION
+  MOD_PIPE -->|"calls: apply_evidence_chain_and_verdict"| MOD_EVIDENCE
+  MOD_PIPE -->|"calls: build_detection_matrix"| MOD_VALIDATE
+  MOD_PIPE -->|"calls: enrich_findings_for_report"| MOD_REPORT
+  MOD_PIPE -.->|"optional call: run_llm_multi_scenario"| MOD_LLM
+
+  MOD_VALIDATE -.->|"reads config: ScenarioPack"| MOD_SCENARIO
+  MOD_LLM -->|"calls helpers: FlowDroid Jimple/CG summaries"| MOD_FLOW
+  MOD_CV -.->|"optional call: LLMConfig + call_llm"| MOD_LLM
+
+  MOD_FLOW -->|"reverse runtime dependency: run_process / write_json"| MOD_PIPE
+
+  CFG_PACK[("ART-CONFIG｜scenario-pack.json")]
+  CFG_RULES[("ART-RULES｜rules/semgrep + rules/appshark")]
+  MOD_SCENARIO -.->|"reads: scenario/source/sink/guard config"| CFG_PACK
+  MOD_PIPE -.->|"reads: execution and rule paths"| CFG_PACK
+  MOD_PIPE -.->|"reads: external rule files"| CFG_RULES
+
+  DEBT["架构债务｜MOD-FLOW 反向依赖 MOD-PIPE<br/>adapter 复用 orchestration helper，形成环"]
+  MOD_FLOW -.->|"documents: current cycle"| DEBT
+
+  classDef input fill:#F8FAFC,stroke:#475569,stroke-width:1.5px,color:#172033;
+  classDef module fill:#E8F1FB,stroke:#285C8F,stroke-width:1.5px,color:#172033;
+  classDef domain fill:#EEF7ED,stroke:#39724B,stroke-width:1.5px,color:#172033;
+  classDef optional fill:#FFF8D8,stroke:#9A7B16,stroke-width:1.5px,color:#172033;
+  classDef legacy fill:#F1F3F5,stroke:#6B7280,stroke-width:1.5px,stroke-dasharray:5 4,color:#374151;
+  classDef artifact fill:#F5F3FA,stroke:#6B5B95,stroke-width:1.5px,color:#172033;
+  classDef debt fill:#FFF1F0,stroke:#A33A32,stroke-width:1.5px,color:#4A1D19;
+  class IN_CLI input;
+  class MOD_CLI,MOD_PIPE,MOD_SIG,MOD_FLOW,MOD_MAP module;
+  class MOD_SCENARIO,MOD_GUARD,MOD_UNION,MOD_EVIDENCE,MOD_VALIDATE,MOD_REPORT domain;
+  class MOD_LLM optional;
+  class MOD_CV legacy;
+  class CFG_PACK,CFG_RULES artifact;
+  class DEBT debt;
