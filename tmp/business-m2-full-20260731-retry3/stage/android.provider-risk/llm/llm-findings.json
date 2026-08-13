@@ -1,0 +1,120 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_30fbeb0c62a7a4917d92",
+    "scenario_id": "android.provider-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:Exported Content Provider SQL injection and data leakage",
+      "display": {
+        "path": "com/baidu/liantian/THProvider.java",
+        "line": 35,
+        "method_signature": "query"
+      }
+    },
+    "sink": {
+      "method_signature": "rawQuery",
+      "engine_anchor": "llm:Exported Content Provider SQL injection and data leakage",
+      "display": {
+        "path": "com/baidu/liantian/a/a.java",
+        "line": 236,
+        "method_signature": "rawQuery"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.provider-risk",
+      "proven": false,
+      "proof_obligations": {
+        "same_tainted_value": false,
+        "guard_seen": true,
+        "guard_result_controls_branch": false,
+        "fail_closed": false,
+        "authorization_not_attacker_controlled": false,
+        "guard_dominates_sink": false
+      },
+      "llm_obligation_evidence": {
+        "same_tainted_value": "The sortOrder parameter (str2) at THProvider.query() line 35 is passed as Intent extra bt.aD to a.a(context, intent). The semgrep sink at com/baidu/liantian/a/a.java line 236 is a rawQuery call in the same package, but the complete taint propagation through a.a() cannot be confirmed from the decompiled code provided. FlowDroid timed out (OOM) and AppShark found 0 paths.",
+        "guard_seen": "The selection check 'if (!\"p\".equals(str)) return null' at THProvider.java line 37 acts as a command-key gate, but does not validate or sanitize the sortOrder parameter (str2) which is the tainted value.",
+        "guard_result_controls_branch": "The selection check only gates whether the sortOrder is forwarded; it does not prevent the tainted sortOrder value from being passed through the Intent when selection equals 'p'.",
+        "fail_closed": "When selection equals 'p', the sortOrder is passed unconditionally through the Intent. There is no validation, sanitization, or rejection of malicious sortOrder values. The guard only checks the command key, not the data payload.",
+        "authorization_not_attacker_controlled": "THProvider.query() has no authorization check (no getCallingPackage() check, no permission enforcement). Any external app can call query() with selection='p' and arbitrary sortOrder. LiantianProvider.call() checks getCallingPackage(), but THProvider does not.",
+        "guard_dominates_sink": "The selection check at THProvider.java line 37 does not prevent tainted sortOrder from reaching the Intent dispatch. When selection='p', the tainted value always flows to a.a(context, intent)."
+      },
+      "llm_description": "The selection parameter is checked for equality with 'p' (if (!\"p\".equals(str)) return null), acting as a command-key gate. However, the sortOrder parameter is passed without any validation or sanitization. LiantianProvider's call() method checks getCallingPackage(), but THProvider's query() has no such authorization check.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.provider-risk/llm/response.json",
+      "stage/android.provider-risk/llm/intermediate-context.json"
+    ],
+    "title": "THProvider is an exported ContentProvider whose query() method passes the sortOrder parameter (str2) into an Intent extra without validation. The selection parameter is only checked for equality with 'p' (acting as a command key), and when matched, the sortOrder value is forwarded via Intent to an internal handler (a.a(context, intent)). The rawQuery sinks identified by semgrep in com/baidu/liantian/a/a.java (same package) use string concatenation with database parameters. While the complete taint path from query() to rawQuery could not be confirmed (FlowDroid OOM, AppShark 0 paths), the architectural pattern of an exported provider passing unvalidated caller input to internal database code in the same package constitutes a significant risk.",
+    "remediation": "1) Set THProvider to exported=false in the manifest, or protect it with a signature-level permission. 2) Validate and whitelist the sortOrder parameter before passing it to any internal handler. 3) Use parameterized queries (query() with selectionArgs) instead of rawQuery with string concatenation in all database operations. 4) Add getCallingPackage() authorization check in THProvider.query() similar to LiantianProvider.call().",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "Exported Content Provider SQL injection and data leakage",
+        "confidence": "medium",
+        "severity": "high",
+        "taint_flow_description": "An external app calls THProvider.query() with selection='p' and arbitrary sortOrder string. The query() method at line 35 checks if selection equals 'p', and if so, passes the unvalidated sortOrder (str2) as an Intent extra (key bt.aD) to a.a(context, intent). The handler a.a() is in the com.baidu.liantian package, which also contains the database helper com.baidu.liantian.a.a with rawQuery sinks using string concatenation. The complete propagation through a.a() to rawQuery cannot be confirmed from the available code.",
+        "guard_analysis": {
+          "status": "seen_not_proven",
+          "guard_seen": true,
+          "proof_obligations": {
+            "same_tainted_value": false,
+            "guard_seen": true,
+            "guard_result_controls_branch": false,
+            "fail_closed": false,
+            "authorization_not_attacker_controlled": false,
+            "guard_dominates_sink": false
+          },
+          "obligation_evidence": {
+            "same_tainted_value": "The sortOrder parameter (str2) at THProvider.query() line 35 is passed as Intent extra bt.aD to a.a(context, intent). The semgrep sink at com/baidu/liantian/a/a.java line 236 is a rawQuery call in the same package, but the complete taint propagation through a.a() cannot be confirmed from the decompiled code provided. FlowDroid timed out (OOM) and AppShark found 0 paths.",
+            "guard_seen": "The selection check 'if (!\"p\".equals(str)) return null' at THProvider.java line 37 acts as a command-key gate, but does not validate or sanitize the sortOrder parameter (str2) which is the tainted value.",
+            "guard_result_controls_branch": "The selection check only gates whether the sortOrder is forwarded; it does not prevent the tainted sortOrder value from being passed through the Intent when selection equals 'p'.",
+            "fail_closed": "When selection equals 'p', the sortOrder is passed unconditionally through the Intent. There is no validation, sanitization, or rejection of malicious sortOrder values. The guard only checks the command key, not the data payload.",
+            "authorization_not_attacker_controlled": "THProvider.query() has no authorization check (no getCallingPackage() check, no permission enforcement). Any external app can call query() with selection='p' and arbitrary sortOrder. LiantianProvider.call() checks getCallingPackage(), but THProvider does not.",
+            "guard_dominates_sink": "The selection check at THProvider.java line 37 does not prevent tainted sortOrder from reaching the Intent dispatch. When selection='p', the tainted value always flows to a.a(context, intent)."
+          },
+          "all_obligations_claimed_satisfied": false,
+          "description": "The selection parameter is checked for equality with 'p' (if (!\"p\".equals(str)) return null), acting as a command-key gate. However, the sortOrder parameter is passed without any validation or sanitization. LiantianProvider's call() method checks getCallingPackage(), but THProvider's query() has no such authorization check.",
+          "limitations": [
+            "The intermediate handler a.a(context, intent) in com.baidu.liantian package is not provided in the decompiled source, so the complete taint path to rawQuery cannot be fully traced.",
+            "FlowDroid analysis timed out (OOM) with 8.6M callgraph edges, so no machine-verified taint path exists.",
+            "AppShark ExportedProvider rule processed 0 scenario paths, providing no positive or negative evidence.",
+            "The semgrep sink locations in com/baidu/liantian/a/a.java may correspond to a different decompilation version than the provided source code."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "com/baidu/liantian/THProvider.java",
+            "provided_line": 35,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/baidu/liantian/THProvider.java",
+            "line_text": "@Override // android.content.ContentProvider"
+          },
+          "sink": {
+            "provided_path": "com/baidu/liantian/a/a.java",
+            "provided_line": 236,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/baidu/liantian/a/a.java",
+            "line_text": "cursorQuery = this.f3872c.query(\"tbchliantian\", new String[]{\"s\"}, \"k=\" + i, null, null, null, null);"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  }
+]

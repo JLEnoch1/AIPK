@@ -1,0 +1,4720 @@
+public class j$.util.concurrent.ConcurrentHashMap extends java.util.AbstractMap implements java.util.concurrent.ConcurrentMap, java.io.Serializable, j$.util.concurrent.ConcurrentMap
+{
+    private static final 'int' g;
+    private static final 'int' h;
+    static final 'int' i;
+    private static final sun.misc.Unsafe j;
+    private static final 'long' k;
+    private static final 'long' l;
+    private static final 'long' m;
+    private static final 'long' n;
+    private static final 'long' o;
+    private static final 'long' p;
+    private static final 'int' q;
+    transient volatile j$.util.concurrent.l[] a;
+    private transient volatile j$.util.concurrent.l[] b;
+    private transient volatile 'long' baseCount;
+    private transient volatile j$.util.concurrent.c[] c;
+    private transient volatile 'int' cellsBusy;
+    private transient j$.util.concurrent.i d;
+    private transient j$.util.concurrent.s e;
+    private transient j$.util.concurrent.e f;
+    private transient volatile 'int' sizeCtl;
+    private transient volatile 'int' transferIndex;
+
+    static 'void' <clinit>()
+    {
+        sun.misc.Unsafe $r2;
+        java.lang.Throwable $r4;
+        java.lang.Error $r6, $r6;
+        'long' $l1, $l1, $l1, $l1, $l1, $l1;
+        'int' $i0, $i0, $i0, $i2, $i2, $i0, $i0;
+        java.io.ObjectStreamField $r5, $r5, $r5;
+        java.lang.Runtime $r0;
+        java.lang.reflect.Field $r3, $r3, $r3, $r3, $r3;
+        java.lang.Class $r1, $r1, $r1;
+
+        <j$.util.concurrent.ConcurrentHashMap: 'int' g> = 65535;
+
+        <j$.util.concurrent.ConcurrentHashMap: 'int' h> = 16;
+
+        $r0 = staticinvoke <java.lang.Runtime: java.lang.Runtime getRuntime()>();
+
+        $i0 = virtualinvoke $r0.<java.lang.Runtime: 'int' availableProcessors()>();
+
+        <j$.util.concurrent.ConcurrentHashMap: 'int' i> = $i0;
+
+        $r5 = new java.io.ObjectStreamField;
+
+        specialinvoke $r5.<java.io.ObjectStreamField: 'void' <init>(java.lang.String,java.lang.Class)>("segments", class "[Lj$/util/concurrent/n;");
+
+        $r5 = new java.io.ObjectStreamField;
+
+        $r1 = <java.lang.Integer: java.lang.Class TYPE>;
+
+        specialinvoke $r5.<java.io.ObjectStreamField: 'void' <init>(java.lang.String,java.lang.Class)>("segmentMask", $r1);
+
+        $r5 = new java.io.ObjectStreamField;
+
+        specialinvoke $r5.<java.io.ObjectStreamField: 'void' <init>(java.lang.String,java.lang.Class)>("segmentShift", $r1);
+
+     label01:
+        $r2 = staticinvoke <j$.util.concurrent.u: sun.misc.Unsafe c()>();
+
+     label02:
+        <j$.util.concurrent.ConcurrentHashMap: sun.misc.Unsafe j> = $r2;
+
+        $r1 = class "Lj$/util/concurrent/ConcurrentHashMap;";
+
+     label03:
+        $r3 = virtualinvoke $r1.<java.lang.Class: java.lang.reflect.Field getDeclaredField(java.lang.String)>("sizeCtl");
+
+        $l1 = virtualinvoke $r2.<sun.misc.Unsafe: 'long' objectFieldOffset(java.lang.reflect.Field)>($r3);
+
+     label04:
+        <j$.util.concurrent.ConcurrentHashMap: 'long' k> = $l1;
+
+     label05:
+        $r3 = virtualinvoke $r1.<java.lang.Class: java.lang.reflect.Field getDeclaredField(java.lang.String)>("transferIndex");
+
+        $l1 = virtualinvoke $r2.<sun.misc.Unsafe: 'long' objectFieldOffset(java.lang.reflect.Field)>($r3);
+
+     label06:
+        <j$.util.concurrent.ConcurrentHashMap: 'long' l> = $l1;
+
+     label07:
+        $r3 = virtualinvoke $r1.<java.lang.Class: java.lang.reflect.Field getDeclaredField(java.lang.String)>("baseCount");
+
+        $l1 = virtualinvoke $r2.<sun.misc.Unsafe: 'long' objectFieldOffset(java.lang.reflect.Field)>($r3);
+
+     label08:
+        <j$.util.concurrent.ConcurrentHashMap: 'long' m> = $l1;
+
+     label09:
+        $r3 = virtualinvoke $r1.<java.lang.Class: java.lang.reflect.Field getDeclaredField(java.lang.String)>("cellsBusy");
+
+        $l1 = virtualinvoke $r2.<sun.misc.Unsafe: 'long' objectFieldOffset(java.lang.reflect.Field)>($r3);
+
+     label10:
+        <j$.util.concurrent.ConcurrentHashMap: 'long' n> = $l1;
+
+        $r1 = class "Lj$/util/concurrent/c;";
+
+     label11:
+        $r3 = virtualinvoke $r1.<java.lang.Class: java.lang.reflect.Field getDeclaredField(java.lang.String)>("value");
+
+        $l1 = virtualinvoke $r2.<sun.misc.Unsafe: 'long' objectFieldOffset(java.lang.reflect.Field)>($r3);
+
+     label12:
+        <j$.util.concurrent.ConcurrentHashMap: 'long' o> = $l1;
+
+     label13:
+        $i0 = virtualinvoke $r2.<sun.misc.Unsafe: 'int' arrayBaseOffset(java.lang.Class)>(class "[Lj$/util/concurrent/l;");
+
+     label14:
+        $l1 = ('long') $i0;
+
+        <j$.util.concurrent.ConcurrentHashMap: 'long' p> = $l1;
+
+     label15:
+        $i0 = virtualinvoke $r2.<sun.misc.Unsafe: 'int' arrayIndexScale(java.lang.Class)>(class "[Lj$/util/concurrent/l;");
+
+     label16:
+        $i2 = $i0 + -1;
+
+        $i2 = $i2 & $i0;
+
+        if $i2 != 0 goto label19;
+
+     label17:
+        $i0 = staticinvoke <java.lang.Integer: 'int' numberOfLeadingZeros('int')>($i0);
+
+     label18:
+        $i0 = 31 - $i0;
+
+        <j$.util.concurrent.ConcurrentHashMap: 'int' q> = $i0;
+
+        return;
+
+     label19:
+        $r6 = new java.lang.Error;
+
+     label20:
+        specialinvoke $r6.<java.lang.Error: 'void' <init>(java.lang.String)>("data type scale not a power of two");
+
+        throw $r6;
+
+     label21:
+        $r4 := @caughtexception;
+
+        $r6 = new java.lang.Error;
+
+        specialinvoke $r6.<java.lang.Error: 'void' <init>(java.lang.Throwable)>($r4);
+
+        throw $r6;
+
+        catch java.lang.Exception from label01 to label02 with label21;
+        catch java.lang.Exception from label03 to label04 with label21;
+        catch java.lang.Exception from label05 to label06 with label21;
+        catch java.lang.Exception from label07 to label08 with label21;
+        catch java.lang.Exception from label09 to label10 with label21;
+        catch java.lang.Exception from label11 to label12 with label21;
+        catch java.lang.Exception from label13 to label14 with label21;
+        catch java.lang.Exception from label15 to label16 with label21;
+        catch java.lang.Exception from label17 to label18 with label21;
+        catch java.lang.Exception from label20 to label21 with label21;
+    }
+
+    public 'void' <init>()
+    {
+        j$.util.concurrent.ConcurrentHashMap this;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        specialinvoke this.<java.util.AbstractMap: 'void' <init>()>();
+
+        return;
+    }
+
+    public 'void' <init>('int')
+    {
+        j$.util.concurrent.ConcurrentHashMap this;
+        'int' $i1, $i0, $i0, $i0, $i0;
+        java.lang.IllegalArgumentException $r0;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $i0 := @parameter0: 'int';
+
+        specialinvoke this.<java.util.AbstractMap: 'void' <init>()>();
+
+        if $i0 < 0 goto label3;
+
+        if $i0 < 536870912 goto label1;
+
+        $i0 = 1073741824;
+
+        goto label2;
+
+     label1:
+        $i1 = $i0 >>> 1;
+
+        $i0 = $i0 + $i1;
+
+        $i0 = $i0 + 1;
+
+        $i0 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'int' n('int')>($i0);
+
+     label2:
+        this.<j$.util.concurrent.ConcurrentHashMap: 'int' sizeCtl> = $i0;
+
+        return;
+
+     label3:
+        $r0 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $r0.<java.lang.IllegalArgumentException: 'void' <init>()>();
+
+        throw $r0;
+    }
+
+    public 'void' <init>('int', 'float', 'int')
+    {
+        j$.util.concurrent.ConcurrentHashMap this;
+        'long' $l3, $l3;
+        java.lang.IllegalArgumentException $r0;
+        'int' $i1, $i0, $i0, $i0, $i0;
+        'float' $f1, $f0, $f0;
+        'double' $d0, $d0;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $i0 := @parameter0: 'int';
+
+        $f0 := @parameter1: 'float';
+
+        $i1 := @parameter2: 'int';
+
+        specialinvoke this.<java.util.AbstractMap: 'void' <init>()>();
+
+        if $i1 <= 0 goto label4;
+
+        if 16 >= $i1 goto label1;
+
+        $i0 = $i1;
+
+     label1:
+        $l3 = ('long') $i0;
+
+        $f1 = ('float') $l3;
+
+        $f0 = $f1 / 0.75F;
+
+        $d0 = ('double') $f0;
+
+        $d0 = $d0 + 1.0;
+
+        $l3 = ('long') $d0;
+
+        $i0 = $l3 cmp 1073741824L;
+
+        if $i0 < 0 goto label2;
+
+        $i0 = 1073741824;
+
+        goto label3;
+
+     label2:
+        $i0 = ('int') $l3;
+
+        $i0 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'int' n('int')>($i0);
+
+     label3:
+        this.<j$.util.concurrent.ConcurrentHashMap: 'int' sizeCtl> = $i0;
+
+        return;
+
+     label4:
+        $r0 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $r0.<java.lang.IllegalArgumentException: 'void' <init>()>();
+
+        throw $r0;
+    }
+
+    private final 'void' a('long', 'int')
+    {
+        'boolean' $z0, $z0, $z0, $z0;
+        sun.misc.Unsafe $r1, $r1, $r1, $r1;
+        j$.util.concurrent.c $r2;
+        'long' $l0, $l2, $l3, $l6, $l2, $l3, $l0, $l0, $l0, $l6;
+        'int' $i1, $i4, $i4, $i5, $i4, $i1, $i4, $i4, $i4, $i4, $i5, $i5, $i5, $i5, $i4, $i4, $i4, $i4, $i4;
+        j$.util.concurrent.ConcurrentHashMap this;
+        j$.util.concurrent.c[] $r0;
+        j$.util.concurrent.l[] $r3, $r4;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $l0 := @parameter0: 'long';
+
+        $i1 := @parameter1: 'int';
+
+        $r0 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.c[] c>;
+
+        if $r0 != null goto label01;
+
+        $r1 = <j$.util.concurrent.ConcurrentHashMap: sun.misc.Unsafe j>;
+
+        $l2 = <j$.util.concurrent.ConcurrentHashMap: 'long' m>;
+
+        $l3 = this.<j$.util.concurrent.ConcurrentHashMap: 'long' baseCount>;
+
+        $l6 = $l3 + $l0;
+
+        $z0 = virtualinvoke $r1.<sun.misc.Unsafe: 'boolean' compareAndSwapLong(java.lang.Object,'long','long','long')>(this, $l2, $l3, $l6);
+
+        if $z0 != 0 goto label03;
+
+     label01:
+        $z0 = true;
+
+        if $r0 == null goto label09;
+
+        $i4 = lengthof $r0;
+
+        $i4 = $i4 - 1;
+
+        if $i4 < 0 goto label09;
+
+        $i5 = staticinvoke <j$.util.concurrent.A: 'int' c()>();
+
+        $i4 = $i4 & $i5;
+
+        $r2 = $r0[$i4];
+
+        if $r2 == null goto label09;
+
+        $r1 = <j$.util.concurrent.ConcurrentHashMap: sun.misc.Unsafe j>;
+
+        $l6 = <j$.util.concurrent.ConcurrentHashMap: 'long' o>;
+
+        $l2 = $r2.<j$.util.concurrent.c: 'long' value>;
+
+        $l3 = $l2 + $l0;
+
+        $z0 = virtualinvoke $r1.<sun.misc.Unsafe: 'boolean' compareAndSwapLong(java.lang.Object,'long','long','long')>($r2, $l6, $l2, $l3);
+
+        if $z0 == 0 goto label09;
+
+        if $i1 > 1 goto label02;
+
+        return;
+
+     label02:
+        $l6 = virtualinvoke this.<j$.util.concurrent.ConcurrentHashMap: 'long' l()>();
+
+     label03:
+        if $i1 < 0 goto label08;
+
+     label04:
+        $i1 = this.<j$.util.concurrent.ConcurrentHashMap: 'int' sizeCtl>;
+
+        $l0 = ('long') $i1;
+
+        $i4 = $l6 cmp $l0;
+
+        if $i4 < 0 goto label10;
+
+        $r3 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] a>;
+
+        if $r3 == null goto label10;
+
+        $i4 = lengthof $r3;
+
+        if $i4 >= 1073741824 goto label10;
+
+        $i4 = staticinvoke <java.lang.Integer: 'int' numberOfLeadingZeros('int')>($i4);
+
+        $i4 = $i4 | 32768;
+
+        $i5 = <j$.util.concurrent.ConcurrentHashMap: 'int' h>;
+
+        if $i1 >= 0 goto label06;
+
+        $i5 = $i1 >>> $i5;
+
+        if $i5 != $i4 goto label10;
+
+        $i5 = $i4 + 1;
+
+        if $i1 == $i5 goto label10;
+
+        $i5 = <j$.util.concurrent.ConcurrentHashMap: 'int' g>;
+
+        $i4 = $i4 + $i5;
+
+        if $i1 == $i4 goto label10;
+
+        $r4 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] b>;
+
+        if $r4 == null goto label10;
+
+        $i4 = this.<j$.util.concurrent.ConcurrentHashMap: 'int' transferIndex>;
+
+        if $i4 > 0 goto label05;
+
+        return;
+
+     label05:
+        $r1 = <j$.util.concurrent.ConcurrentHashMap: sun.misc.Unsafe j>;
+
+        $l0 = <j$.util.concurrent.ConcurrentHashMap: 'long' k>;
+
+        $i4 = $i1 + 1;
+
+        $z0 = virtualinvoke $r1.<sun.misc.Unsafe: 'boolean' compareAndSwapInt(java.lang.Object,'long','int','int')>(this, $l0, $i1, $i4);
+
+        if $z0 == 0 goto label07;
+
+        specialinvoke this.<j$.util.concurrent.ConcurrentHashMap: 'void' o(j$.util.concurrent.l[],j$.util.concurrent.l[])>($r3, $r4);
+
+        goto label07;
+
+     label06:
+        $r1 = <j$.util.concurrent.ConcurrentHashMap: sun.misc.Unsafe j>;
+
+        $l0 = <j$.util.concurrent.ConcurrentHashMap: 'long' k>;
+
+        $i4 = $i4 << $i5;
+
+        $i4 = $i4 + 2;
+
+        $z0 = virtualinvoke $r1.<sun.misc.Unsafe: 'boolean' compareAndSwapInt(java.lang.Object,'long','int','int')>(this, $l0, $i1, $i4);
+
+        if $z0 == 0 goto label07;
+
+        specialinvoke this.<j$.util.concurrent.ConcurrentHashMap: 'void' o(j$.util.concurrent.l[],j$.util.concurrent.l[])>($r3, null);
+
+     label07:
+        $l6 = virtualinvoke this.<j$.util.concurrent.ConcurrentHashMap: 'long' l()>();
+
+        goto label04;
+
+     label08:
+        return;
+
+     label09:
+        specialinvoke this.<j$.util.concurrent.ConcurrentHashMap: 'void' e('long','boolean')>($l0, $z0);
+
+     label10:
+        return;
+    }
+
+    static final 'boolean' b(j$.util.concurrent.l[], 'int', j$.util.concurrent.l)
+    {
+        sun.misc.Unsafe $r1;
+        'long' $l2, $l0, $l0, $l0;
+        j$.util.concurrent.l $r0;
+        'int' $i1, $i1;
+        j$.util.concurrent.l[] $r2;
+        'boolean' $z0;
+
+        $r2 := @parameter0: j$.util.concurrent.l[];
+
+        $i1 := @parameter1: 'int';
+
+        $r0 := @parameter2: j$.util.concurrent.l;
+
+        $r1 = <j$.util.concurrent.ConcurrentHashMap: sun.misc.Unsafe j>;
+
+        $l0 = ('long') $i1;
+
+        $i1 = <j$.util.concurrent.ConcurrentHashMap: 'int' q>;
+
+        $l2 = $l0 << $i1;
+
+        $l0 = <j$.util.concurrent.ConcurrentHashMap: 'long' p>;
+
+        $l0 = $l2 + $l0;
+
+        $z0 = staticinvoke <a.j$a: 'boolean' b(sun.misc.Unsafe,java.lang.Object,'long',java.lang.Object)>($r1, $r2, $l0, $r0);
+
+        return $z0;
+    }
+
+    static java.lang.Class c(java.lang.Object)
+    {
+        java.lang.reflect.ParameterizedType $r4;
+        java.lang.reflect.Type $r3, $r3, $r3;
+        java.lang.reflect.Type[] $r2, $r5;
+        'int' $i0, $i0, $i1;
+        java.lang.Object $r0;
+        java.lang.Class $r1;
+        'boolean' $z0, $z0;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        $z0 = $r0 instanceof java.lang.Comparable;
+
+        if $z0 == 0 goto label4;
+
+        $r1 = virtualinvoke $r0.<java.lang.Object: java.lang.Class getClass()>();
+
+        if $r1 != class "Ljava/lang/String;" goto label1;
+
+        return $r1;
+
+     label1:
+        $r2 = virtualinvoke $r1.<java.lang.Class: java.lang.reflect.Type[] getGenericInterfaces()>();
+
+        if $r2 == null goto label4;
+
+        $i1 = 0;
+
+     label2:
+        $i0 = lengthof $r2;
+
+        if $i1 >= $i0 goto label4;
+
+        $r3 = $r2[$i1];
+
+        $z0 = $r3 instanceof java.lang.reflect.ParameterizedType;
+
+        if $z0 == 0 goto label3;
+
+        $r4 = (java.lang.reflect.ParameterizedType) $r3;
+
+        $r3 = interfaceinvoke $r4.<java.lang.reflect.ParameterizedType: java.lang.reflect.Type getRawType()>();
+
+        if $r3 != class "Ljava/lang/Comparable;" goto label3;
+
+        $r5 = interfaceinvoke $r4.<java.lang.reflect.ParameterizedType: java.lang.reflect.Type[] getActualTypeArguments()>();
+
+        if $r5 == null goto label3;
+
+        $i0 = lengthof $r5;
+
+        if $i0 != 1 goto label3;
+
+        $r3 = $r5[0];
+
+        if $r3 != $r1 goto label3;
+
+        return $r1;
+
+     label3:
+        $i1 = $i1 + 1;
+
+        goto label2;
+
+     label4:
+        return null;
+    }
+
+    static 'int' d(java.lang.Class, java.lang.Object, java.lang.Object)
+    {
+        'int' $i0;
+        java.lang.Object $r0, $r2;
+        java.lang.Class $r1, $r3;
+        java.lang.Comparable $r4;
+
+        $r1 := @parameter0: java.lang.Class;
+
+        $r2 := @parameter1: java.lang.Object;
+
+        $r0 := @parameter2: java.lang.Object;
+
+        if $r0 == null goto label1;
+
+        $r3 = virtualinvoke $r0.<java.lang.Object: java.lang.Class getClass()>();
+
+        if $r3 != $r1 goto label1;
+
+        $r4 = (java.lang.Comparable) $r2;
+
+        $i0 = interfaceinvoke $r4.<java.lang.Comparable: 'int' compareTo(java.lang.Object)>($r0);
+
+        return $i0;
+
+     label1:
+        return 0;
+    }
+
+    private final 'void' e('long', 'boolean')
+    {
+        'boolean' $z1, $z1, $z1, $z1, $z1, $z0;
+        java.lang.Throwable $r4, $r6, $r7;
+        sun.misc.Unsafe $r3, $r3, $r3, $r3;
+        j$.util.concurrent.c $r2, $r1, $r1, $r1, $r1;
+        'long' $l0, $l2, $l2, $l6, $l3, $l2, $l2, $l2, $l3, $l6;
+        'int' $i1, $i5, $i5, $i1, $i1, $i1, $i1, $i1, $i5, $i5, $i7, $i1, $i1, $i4, $i7, $i1, $i7, $i1;
+        j$.util.concurrent.ConcurrentHashMap this;
+        j$.util.concurrent.c[] $r0, $r0, $r5, $r5, $r5, $r5, $r5, $r0;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $l0 := @parameter0: 'long';
+
+        $z0 := @parameter1: 'boolean';
+
+        $i4 = staticinvoke <j$.util.concurrent.A: 'int' c()>();
+
+        if $i4 != 0 goto label01;
+
+        staticinvoke <j$.util.concurrent.A: 'void' g()>();
+
+        $i4 = staticinvoke <j$.util.concurrent.A: 'int' c()>();
+
+        $z0 = true;
+
+     label01:
+        $i7 = 0;
+
+     label02:
+        $r0 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.c[] c>;
+
+        if $r0 == null goto label30;
+
+        $i1 = lengthof $r0;
+
+        if $i1 <= 0 goto label30;
+
+        $i5 = $i1 + -1;
+
+        $i5 = $i5 & $i4;
+
+        $r1 = $r0[$i5];
+
+        if $r1 != null goto label15;
+
+        $i1 = this.<j$.util.concurrent.ConcurrentHashMap: 'int' cellsBusy>;
+
+        if $i1 != 0 goto label14;
+
+        $r1 = new j$.util.concurrent.c;
+
+        specialinvoke $r1.<j$.util.concurrent.c: 'void' <init>('long')>($l0);
+
+        $i1 = this.<j$.util.concurrent.ConcurrentHashMap: 'int' cellsBusy>;
+
+        if $i1 != 0 goto label14;
+
+        $r3 = <j$.util.concurrent.ConcurrentHashMap: sun.misc.Unsafe j>;
+
+        $l2 = <j$.util.concurrent.ConcurrentHashMap: 'long' n>;
+
+        $z1 = virtualinvoke $r3.<sun.misc.Unsafe: 'boolean' compareAndSwapInt(java.lang.Object,'long','int','int')>(this, $l2, 0, 1);
+
+        if $z1 == 0 goto label14;
+
+     label03:
+        $r0 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.c[] c>;
+
+     label04:
+        if $r0 == null goto label11;
+
+     label05:
+        $i1 = lengthof $r0;
+
+     label06:
+        if $i1 <= 0 goto label11;
+
+        $i1 = $i1 + -1;
+
+        $i1 = $i1 & $i4;
+
+     label07:
+        $r2 = $r0[$i1];
+
+     label08:
+        if $r2 != null goto label11;
+
+     label09:
+        $r0[$i1] = $r1;
+
+     label10:
+        $i1 = 1;
+
+        goto label12;
+
+     label11:
+        $i1 = 0;
+
+     label12:
+        this.<j$.util.concurrent.ConcurrentHashMap: 'int' cellsBusy> = 0;
+
+        if $i1 == 0 goto label02;
+
+        return;
+
+     label13:
+        $r4 := @caughtexception;
+
+        this.<j$.util.concurrent.ConcurrentHashMap: 'int' cellsBusy> = 0;
+
+        throw $r4;
+
+     label14:
+        $i7 = 0;
+
+        goto label29;
+
+     label15:
+        if $z0 != 0 goto label16;
+
+        $z0 = true;
+
+        goto label29;
+
+     label16:
+        $r3 = <j$.util.concurrent.ConcurrentHashMap: sun.misc.Unsafe j>;
+
+        $l2 = <j$.util.concurrent.ConcurrentHashMap: 'long' o>;
+
+        $l6 = $r1.<j$.util.concurrent.c: 'long' value>;
+
+        $l3 = $l6 + $l0;
+
+        $z1 = virtualinvoke $r3.<sun.misc.Unsafe: 'boolean' compareAndSwapLong(java.lang.Object,'long','long','long')>($r1, $l2, $l6, $l3);
+
+        if $z1 == 0 goto label17;
+
+        return;
+
+     label17:
+        $r5 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.c[] c>;
+
+        if $r5 != $r0 goto label14;
+
+        $i5 = <j$.util.concurrent.ConcurrentHashMap: 'int' i>;
+
+        if $i1 >= $i5 goto label14;
+
+        if $i7 != 0 goto label18;
+
+        $i7 = 1;
+
+        goto label29;
+
+     label18:
+        $i5 = this.<j$.util.concurrent.ConcurrentHashMap: 'int' cellsBusy>;
+
+        if $i5 != 0 goto label29;
+
+        $l2 = <j$.util.concurrent.ConcurrentHashMap: 'long' n>;
+
+        $z1 = virtualinvoke $r3.<sun.misc.Unsafe: 'boolean' compareAndSwapInt(java.lang.Object,'long','int','int')>(this, $l2, 0, 1);
+
+        if $z1 == 0 goto label29;
+
+     label19:
+        $r5 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.c[] c>;
+
+     label20:
+        if $r5 != $r0 goto label27;
+
+        $i7 = $i1 << 1;
+
+     label21:
+        $r5 = newarray (j$.util.concurrent.c)[$i7];
+
+     label22:
+        $i7 = 0;
+
+     label23:
+        if $i7 >= $i1 goto label26;
+
+     label24:
+        $r1 = $r0[$i7];
+
+        $r5[$i7] = $r1;
+
+     label25:
+        $i7 = $i7 + 1;
+
+        goto label23;
+
+     label26:
+        this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.c[] c> = $r5;
+
+     label27:
+        this.<j$.util.concurrent.ConcurrentHashMap: 'int' cellsBusy> = 0;
+
+        goto label01;
+
+     label28:
+        $r6 := @caughtexception;
+
+        this.<j$.util.concurrent.ConcurrentHashMap: 'int' cellsBusy> = 0;
+
+        throw $r6;
+
+     label29:
+        $i4 = staticinvoke <j$.util.concurrent.A: 'int' a('int')>($i4);
+
+        goto label02;
+
+     label30:
+        $i1 = this.<j$.util.concurrent.ConcurrentHashMap: 'int' cellsBusy>;
+
+        if $i1 != 0 goto label41;
+
+        $r5 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.c[] c>;
+
+        if $r5 != $r0 goto label41;
+
+        $r3 = <j$.util.concurrent.ConcurrentHashMap: sun.misc.Unsafe j>;
+
+        $l2 = <j$.util.concurrent.ConcurrentHashMap: 'long' n>;
+
+        $z1 = virtualinvoke $r3.<sun.misc.Unsafe: 'boolean' compareAndSwapInt(java.lang.Object,'long','int','int')>(this, $l2, 0, 1);
+
+        if $z1 == 0 goto label41;
+
+     label31:
+        $r5 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.c[] c>;
+
+     label32:
+        if $r5 != $r0 goto label38;
+
+     label33:
+        $r0 = newarray (j$.util.concurrent.c)[2];
+
+     label34:
+        $i1 = $i4 & 1;
+
+     label35:
+        $r1 = new j$.util.concurrent.c;
+
+     label36:
+        specialinvoke $r1.<j$.util.concurrent.c: 'void' <init>('long')>($l0);
+
+        $r0[$i1] = $r1;
+
+        this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.c[] c> = $r0;
+
+     label37:
+        $i1 = 1;
+
+        goto label39;
+
+     label38:
+        $i1 = 0;
+
+     label39:
+        this.<j$.util.concurrent.ConcurrentHashMap: 'int' cellsBusy> = 0;
+
+        if $i1 == 0 goto label02;
+
+        return;
+
+     label40:
+        $r7 := @caughtexception;
+
+        this.<j$.util.concurrent.ConcurrentHashMap: 'int' cellsBusy> = 0;
+
+        throw $r7;
+
+     label41:
+        $r3 = <j$.util.concurrent.ConcurrentHashMap: sun.misc.Unsafe j>;
+
+        $l2 = <j$.util.concurrent.ConcurrentHashMap: 'long' m>;
+
+        $l3 = this.<j$.util.concurrent.ConcurrentHashMap: 'long' baseCount>;
+
+        $l6 = $l3 + $l0;
+
+        $z1 = virtualinvoke $r3.<sun.misc.Unsafe: 'boolean' compareAndSwapLong(java.lang.Object,'long','long','long')>(this, $l2, $l3, $l6);
+
+        if $z1 == 0 goto label02;
+
+        return;
+
+        catch java.lang.Throwable from label03 to label04 with label13;
+        catch java.lang.Throwable from label05 to label06 with label13;
+        catch java.lang.Throwable from label07 to label08 with label13;
+        catch java.lang.Throwable from label09 to label10 with label13;
+        catch java.lang.Throwable from label19 to label20 with label28;
+        catch java.lang.Throwable from label21 to label22 with label28;
+        catch java.lang.Throwable from label24 to label25 with label28;
+        catch java.lang.Throwable from label26 to label27 with label28;
+        catch java.lang.Throwable from label31 to label32 with label40;
+        catch java.lang.Throwable from label33 to label34 with label40;
+        catch java.lang.Throwable from label35 to label36 with label40;
+        catch java.lang.Throwable from label36 to label37 with label40;
+    }
+
+    private final j$.util.concurrent.l[] g()
+    {
+        sun.misc.Unsafe $r1;
+        java.lang.Throwable $r2;
+        j$.util.concurrent.ConcurrentHashMap this;
+        'long' $l0;
+        'int' $i1, $i2, $i1, $i1, $i2;
+        j$.util.concurrent.l[] $r3, $r0, $r0;
+        'boolean' $z0;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+     label01:
+        $r0 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] a>;
+
+        if $r0 == null goto label02;
+
+        $i1 = lengthof $r0;
+
+        if $i1 != 0 goto label14;
+
+     label02:
+        $i1 = this.<j$.util.concurrent.ConcurrentHashMap: 'int' sizeCtl>;
+
+        if $i1 >= 0 goto label03;
+
+        staticinvoke <java.lang.Thread: 'void' yield()>();
+
+        goto label01;
+
+     label03:
+        $r1 = <j$.util.concurrent.ConcurrentHashMap: sun.misc.Unsafe j>;
+
+        $l0 = <j$.util.concurrent.ConcurrentHashMap: 'long' k>;
+
+        $z0 = virtualinvoke $r1.<sun.misc.Unsafe: 'boolean' compareAndSwapInt(java.lang.Object,'long','int','int')>(this, $l0, $i1, -1);
+
+        if $z0 == 0 goto label01;
+
+     label04:
+        $r3 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] a>;
+
+     label05:
+        $r0 = $r3;
+
+        if $r3 == null goto label08;
+
+     label06:
+        $i2 = lengthof $r3;
+
+     label07:
+        if $i2 != 0 goto label12;
+
+     label08:
+        if $i1 <= 0 goto label09;
+
+        $i2 = $i1;
+
+        goto label10;
+
+     label09:
+        $i2 = 16;
+
+     label10:
+        $r0 = newarray (j$.util.concurrent.l)[$i2];
+
+        this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] a> = $r0;
+
+     label11:
+        $i1 = $i2 >>> 2;
+
+        $i1 = $i2 - $i1;
+
+     label12:
+        this.<j$.util.concurrent.ConcurrentHashMap: 'int' sizeCtl> = $i1;
+
+        return $r0;
+
+     label13:
+        $r2 := @caughtexception;
+
+        this.<j$.util.concurrent.ConcurrentHashMap: 'int' sizeCtl> = $i1;
+
+        throw $r2;
+
+     label14:
+        return $r0;
+
+        catch java.lang.Throwable from label04 to label05 with label13;
+        catch java.lang.Throwable from label06 to label07 with label13;
+        catch java.lang.Throwable from label10 to label11 with label13;
+    }
+
+    static final 'void' j(j$.util.concurrent.l[], 'int', j$.util.concurrent.l)
+    {
+        sun.misc.Unsafe $r2;
+        'long' $l2, $l0, $l0, $l0;
+        j$.util.concurrent.l $r1;
+        'int' $i1, $i1;
+        j$.util.concurrent.l[] $r0;
+
+        $r0 := @parameter0: j$.util.concurrent.l[];
+
+        $i1 := @parameter1: 'int';
+
+        $r1 := @parameter2: j$.util.concurrent.l;
+
+        $r2 = <j$.util.concurrent.ConcurrentHashMap: sun.misc.Unsafe j>;
+
+        $l0 = ('long') $i1;
+
+        $i1 = <j$.util.concurrent.ConcurrentHashMap: 'int' q>;
+
+        $l2 = $l0 << $i1;
+
+        $l0 = <j$.util.concurrent.ConcurrentHashMap: 'long' p>;
+
+        $l0 = $l2 + $l0;
+
+        virtualinvoke $r2.<sun.misc.Unsafe: 'void' putObjectVolatile(java.lang.Object,'long',java.lang.Object)>($r0, $l0, $r1);
+
+        return;
+    }
+
+    static final 'int' k('int')
+    {
+        'int' $i1, $i0, $i0, $i0;
+
+        $i0 := @parameter0: 'int';
+
+        $i1 = $i0 >>> 16;
+
+        $i0 = $i0 ^ $i1;
+
+        $i0 = $i0 & 2147483647;
+
+        return $i0;
+    }
+
+    static final j$.util.concurrent.l m(j$.util.concurrent.l[], 'int')
+    {
+        sun.misc.Unsafe $r0;
+        'long' $l2, $l0, $l0, $l0;
+        j$.util.concurrent.l $r3;
+        'int' $i1, $i1;
+        java.lang.Object $r1;
+        j$.util.concurrent.l[] $r2;
+
+        $r2 := @parameter0: j$.util.concurrent.l[];
+
+        $i1 := @parameter1: 'int';
+
+        $r0 = <j$.util.concurrent.ConcurrentHashMap: sun.misc.Unsafe j>;
+
+        $l0 = ('long') $i1;
+
+        $i1 = <j$.util.concurrent.ConcurrentHashMap: 'int' q>;
+
+        $l2 = $l0 << $i1;
+
+        $l0 = <j$.util.concurrent.ConcurrentHashMap: 'long' p>;
+
+        $l0 = $l2 + $l0;
+
+        $r1 = virtualinvoke $r0.<sun.misc.Unsafe: java.lang.Object getObjectVolatile(java.lang.Object,'long')>($r2, $l0);
+
+        $r3 = (j$.util.concurrent.l) $r1;
+
+        return $r3;
+    }
+
+    private static final 'int' n('int')
+    {
+        'int' $i0, $i0, $i1, $i0, $i1, $i0, $i1, $i0, $i1, $i0, $i1, $i0, $i0;
+
+        $i0 := @parameter0: 'int';
+
+        $i0 = $i0 - 1;
+
+        $i1 = $i0 >>> 1;
+
+        $i0 = $i0 | $i1;
+
+        $i1 = $i0 >>> 2;
+
+        $i0 = $i0 | $i1;
+
+        $i1 = $i0 >>> 4;
+
+        $i0 = $i0 | $i1;
+
+        $i1 = $i0 >>> 8;
+
+        $i0 = $i0 | $i1;
+
+        $i1 = $i0 >>> 16;
+
+        $i0 = $i0 | $i1;
+
+        if $i0 >= 0 goto label1;
+
+        return 1;
+
+     label1:
+        if $i0 < 1073741824 goto label2;
+
+        return 1073741824;
+
+     label2:
+        $i0 = 1 + $i0;
+
+        return $i0;
+    }
+
+    private final 'void' o(j$.util.concurrent.l[], j$.util.concurrent.l[])
+    {
+        java.lang.Throwable $r2, $r11;
+        sun.misc.Unsafe $r3, $r3;
+        'long' $l5, $l5;
+        j$.util.concurrent.ConcurrentHashMap this, $r14, $r15;
+        j$.util.concurrent.l[] $r0, $r1, $r13, $r16, $r16;
+        'boolean' $z0, $z0, $z0, $z1;
+        j$.util.concurrent.g $r18, $r12, $r18;
+        j$.util.concurrent.l $r4, $r5, $r23, $r23, $r10, $r5, $r19, $r5, $r20, $r10, $r10, $r5;
+        j$.util.concurrent.q $r25, $r8, $r8;
+        j$.util.concurrent.r $r24, $r17, $r21, $r22, $r9;
+        'int' $i11, $i0, $i1, $i2, $i1, $i4, $i6, $i4, $i7, $i7, $i4, $i7, $i8, $i8, $i1, $i0, $i0, $i6, $i4, $i2, $i9, $i9, $i3, $i9, $i1, $i10, $i3, $i1, $i2, $i9, $i6, $i4, $i4, $i7;
+        java.lang.Object $r6, $r7, $r6, $r7;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r0 := @parameter0: j$.util.concurrent.l[];
+
+        $r1 := @parameter1: j$.util.concurrent.l[];
+
+        $i0 = lengthof $r0;
+
+        $i1 = <j$.util.concurrent.ConcurrentHashMap: 'int' i>;
+
+        if $i1 <= 1 goto label01;
+
+        $i2 = $i0 >>> 3;
+
+        $i1 = $i2 / $i1;
+
+        goto label02;
+
+     label01:
+        $i1 = $i0;
+
+     label02:
+        if $i1 >= 16 goto label03;
+
+        $i10 = 16;
+
+        goto label04;
+
+     label03:
+        $i10 = $i1;
+
+     label04:
+        if $r1 != null goto label08;
+
+        $i1 = $i0 << 1;
+
+     label05:
+        $r1 = newarray (j$.util.concurrent.l)[$i1];
+
+     label06:
+        this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] b> = $r1;
+
+        this.<j$.util.concurrent.ConcurrentHashMap: 'int' transferIndex> = $i0;
+
+        goto label08;
+
+     label07:
+        this.<j$.util.concurrent.ConcurrentHashMap: 'int' sizeCtl> = 2147483647;
+
+        return;
+
+     label08:
+        $i11 = lengthof $r1;
+
+        $r18 = new j$.util.concurrent.g;
+
+        specialinvoke $r18.<j$.util.concurrent.g: 'void' <init>(j$.util.concurrent.l[])>($r1);
+
+        $r12 = $r18;
+
+        $r13 = $r0;
+
+        $r14 = this;
+
+        $i3 = 0;
+
+        $i1 = 0;
+
+        $z1 = true;
+
+        $i2 = 0;
+
+        $i9 = 0;
+
+     label09:
+        if $z1 == 0 goto label15;
+
+        $i3 = $i3 + -1;
+
+        if $i3 >= $i1 goto label13;
+
+        if $i2 != 0 goto label13;
+
+        $i4 = $r14.<j$.util.concurrent.ConcurrentHashMap: 'int' transferIndex>;
+
+        if $i4 > 0 goto label10;
+
+        $r15 = $r14;
+
+        $r16 = $r13;
+
+        $i3 = -1;
+
+        goto label14;
+
+     label10:
+        $r3 = <j$.util.concurrent.ConcurrentHashMap: sun.misc.Unsafe j>;
+
+        $l5 = <j$.util.concurrent.ConcurrentHashMap: 'long' l>;
+
+        if $i4 <= $i10 goto label11;
+
+        $i6 = $i4 - $i10;
+
+        goto label12;
+
+     label11:
+        $i6 = 0;
+
+     label12:
+        $r15 = $r14;
+
+        $r16 = $r13;
+
+        $z0 = virtualinvoke $r3.<sun.misc.Unsafe: 'boolean' compareAndSwapInt(java.lang.Object,'long','int','int')>(this, $l5, $i4, $i6);
+
+        if $z0 == 0 goto label09;
+
+        $i3 = $i4 + -1;
+
+        $i1 = $i6;
+
+        goto label14;
+
+     label13:
+        $r15 = $r14;
+
+        $r16 = $r13;
+
+     label14:
+        $r13 = $r16;
+
+        $r14 = $r15;
+
+        $z1 = false;
+
+        goto label09;
+
+     label15:
+        $r16 = $r13;
+
+        $r17 = null;
+
+        $r10 = null;
+
+        if $i3 < 0 goto label49;
+
+        if $i3 >= $i0 goto label49;
+
+        $i6 = $i3 + $i0;
+
+        if $i6 >= $i11 goto label49;
+
+        $r4 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l m(j$.util.concurrent.l[],'int')>($r13, $i3);
+
+        if $r4 != null goto label16;
+
+        $z1 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'boolean' b(j$.util.concurrent.l[],'int',j$.util.concurrent.l)>($r13, $i3, $r12);
+
+        $r18 = $r12;
+
+        goto label53;
+
+     label16:
+        $i4 = $r4.<j$.util.concurrent.l: 'int' a>;
+
+        if $i4 != -1 goto label17;
+
+        $r18 = $r12;
+
+        $z1 = true;
+
+        goto label53;
+
+     label17:
+        entermonitor $r4;
+
+     label18:
+        $r5 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l m(j$.util.concurrent.l[],'int')>($r13, $i3);
+
+        if $r5 != $r4 goto label44;
+
+        if $i4 < 0 goto label28;
+
+        $i4 = $i4 & $i0;
+
+        $r5 = $r4.<j$.util.concurrent.l: j$.util.concurrent.l d>;
+
+        $r19 = $r4;
+
+     label19:
+        if $r5 == null goto label21;
+
+        $i7 = $r5.<j$.util.concurrent.l: 'int' a>;
+
+        $i7 = $i7 & $i0;
+
+        if $i7 == $i4 goto label20;
+
+        $r19 = $r5;
+
+        $i4 = $i7;
+
+     label20:
+        $r5 = $r5.<j$.util.concurrent.l: j$.util.concurrent.l d>;
+
+        goto label19;
+
+     label21:
+        if $i4 != 0 goto label22;
+
+        $r5 = $r19;
+
+        goto label23;
+
+     label22:
+        $r5 = null;
+
+        $r10 = $r19;
+
+     label23:
+        $r20 = $r4;
+
+     label24:
+        if $r20 == $r19 goto label27;
+
+        $i4 = $r20.<j$.util.concurrent.l: 'int' a>;
+
+        $r6 = $r20.<j$.util.concurrent.l: java.lang.Object b>;
+
+        $r7 = $r20.<j$.util.concurrent.l: java.lang.Object c>;
+
+        $i7 = $i4 & $i0;
+
+        if $i7 != 0 goto label25;
+
+        $r23 = new j$.util.concurrent.l;
+
+        specialinvoke $r23.<j$.util.concurrent.l: 'void' <init>('int',java.lang.Object,java.lang.Object,j$.util.concurrent.l)>($i4, $r6, $r7, $r5);
+
+        $r5 = $r23;
+
+        goto label26;
+
+     label25:
+        $r23 = new j$.util.concurrent.l;
+
+        specialinvoke $r23.<j$.util.concurrent.l: 'void' <init>('int',java.lang.Object,java.lang.Object,j$.util.concurrent.l)>($i4, $r6, $r7, $r10);
+
+        $r10 = $r23;
+
+     label26:
+        $r20 = $r20.<j$.util.concurrent.l: j$.util.concurrent.l d>;
+
+        goto label24;
+
+     label27:
+        staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'void' j(j$.util.concurrent.l[],'int',j$.util.concurrent.l)>($r1, $i3, $r5);
+
+        staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'void' j(j$.util.concurrent.l[],'int',j$.util.concurrent.l)>($r1, $i6, $r10);
+
+        staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'void' j(j$.util.concurrent.l[],'int',j$.util.concurrent.l)>($r13, $i3, $r12);
+
+        $r18 = $r12;
+
+        goto label43;
+
+     label28:
+        $z0 = $r4 instanceof j$.util.concurrent.q;
+
+        if $z0 == 0 goto label44;
+
+        $r8 = (j$.util.concurrent.q) $r4;
+
+        $r21 = null;
+
+        $r22 = null;
+
+        $r10 = $r8.<j$.util.concurrent.q: j$.util.concurrent.r f>;
+
+        $i4 = 0;
+
+        $i7 = 0;
+
+        $r9 = null;
+
+     label29:
+        if $r10 == null goto label36;
+
+        $i8 = $r10.<j$.util.concurrent.l: 'int' a>;
+
+        $r24 = new j$.util.concurrent.r;
+
+        $r6 = $r10.<j$.util.concurrent.l: java.lang.Object b>;
+
+        $r7 = $r10.<j$.util.concurrent.l: java.lang.Object c>;
+
+        specialinvoke $r24.<j$.util.concurrent.r: 'void' <init>('int',java.lang.Object,java.lang.Object,j$.util.concurrent.r,j$.util.concurrent.r)>($i8, $r6, $r7, null, null);
+
+        $i8 = $i8 & $i0;
+
+        if $i8 != 0 goto label32;
+
+        $r24.<j$.util.concurrent.r: j$.util.concurrent.r h> = $r22;
+
+        if $r22 != null goto label30;
+
+        $r17 = $r24;
+
+        goto label31;
+
+     label30:
+        $r22.<j$.util.concurrent.l: j$.util.concurrent.l d> = $r24;
+
+     label31:
+        $i4 = $i4 + 1;
+
+        $r22 = $r24;
+
+        goto label35;
+
+     label32:
+        $r24.<j$.util.concurrent.r: j$.util.concurrent.r h> = $r21;
+
+        if $r21 != null goto label33;
+
+        $r9 = $r24;
+
+        goto label34;
+
+     label33:
+        $r21.<j$.util.concurrent.l: j$.util.concurrent.l d> = $r24;
+
+     label34:
+        $i7 = $i7 + 1;
+
+        $r21 = $r24;
+
+     label35:
+        $r10 = $r10.<j$.util.concurrent.l: j$.util.concurrent.l d>;
+
+        goto label29;
+
+     label36:
+        if $i4 > 6 goto label37;
+
+        $r10 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l r(j$.util.concurrent.r)>($r17);
+
+        goto label39;
+
+     label37:
+        if $i7 == 0 goto label38;
+
+        $r25 = new j$.util.concurrent.q;
+
+        specialinvoke $r25.<j$.util.concurrent.q: 'void' <init>(j$.util.concurrent.r)>($r17);
+
+        $r10 = $r25;
+
+        goto label39;
+
+     label38:
+        $r10 = $r8;
+
+     label39:
+        if $i7 > 6 goto label40;
+
+        $r5 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l r(j$.util.concurrent.r)>($r9);
+
+        goto label42;
+
+     label40:
+        if $i4 == 0 goto label41;
+
+        $r8 = new j$.util.concurrent.q;
+
+        specialinvoke $r8.<j$.util.concurrent.q: 'void' <init>(j$.util.concurrent.r)>($r9);
+
+        $r5 = $r8;
+
+        goto label42;
+
+     label41:
+        $r5 = $r8;
+
+     label42:
+        staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'void' j(j$.util.concurrent.l[],'int',j$.util.concurrent.l)>($r1, $i3, $r10);
+
+        staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'void' j(j$.util.concurrent.l[],'int',j$.util.concurrent.l)>($r1, $i6, $r5);
+
+        $r18 = $r12;
+
+        staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'void' j(j$.util.concurrent.l[],'int',j$.util.concurrent.l)>($r0, $i3, $r12);
+
+        $r16 = $r0;
+
+     label43:
+        $z1 = true;
+
+        goto label45;
+
+     label44:
+        $r18 = $r12;
+
+     label45:
+        exitmonitor $r4;
+
+     label46:
+        $r14 = this;
+
+        $r13 = $r16;
+
+        goto label53;
+
+     label47:
+        $r11 := @caughtexception;
+
+        exitmonitor $r4;
+
+     label48:
+        throw $r11;
+
+     label49:
+        $r18 = $r12;
+
+        if $i9 == 0 goto label50;
+
+        this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] b> = null;
+
+        this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] a> = $r1;
+
+        $i1 = $i0 << 1;
+
+        $i0 = $i0 >>> 1;
+
+        $i0 = $i1 - $i0;
+
+        this.<j$.util.concurrent.ConcurrentHashMap: 'int' sizeCtl> = $i0;
+
+        return;
+
+     label50:
+        $r3 = <j$.util.concurrent.ConcurrentHashMap: sun.misc.Unsafe j>;
+
+        $l5 = <j$.util.concurrent.ConcurrentHashMap: 'long' k>;
+
+        $i6 = this.<j$.util.concurrent.ConcurrentHashMap: 'int' sizeCtl>;
+
+        $i4 = $i6 + -1;
+
+        $z0 = virtualinvoke $r3.<sun.misc.Unsafe: 'boolean' compareAndSwapInt(java.lang.Object,'long','int','int')>(this, $l5, $i6, $i4);
+
+        if $z0 == 0 goto label52;
+
+        $i2 = $i6 + -2;
+
+        $i9 = staticinvoke <java.lang.Integer: 'int' numberOfLeadingZeros('int')>($i0);
+
+        $i9 = $i9 | 32768;
+
+        $i3 = <j$.util.concurrent.ConcurrentHashMap: 'int' h>;
+
+        $i9 = $i9 << $i3;
+
+        if $i2 == $i9 goto label51;
+
+        return;
+
+     label51:
+        $i3 = $i0;
+
+        $r14 = this;
+
+        $z1 = true;
+
+        $i2 = 1;
+
+        $i9 = 1;
+
+        goto label53;
+
+     label52:
+        $r14 = this;
+
+     label53:
+        $r12 = $r18;
+
+        goto label09;
+
+     label54:
+        $r2 := @caughtexception;
+
+        goto label07;
+
+        catch java.lang.Throwable from label05 to label06 with label54;
+        catch java.lang.Throwable from label18 to label46 with label47;
+        catch java.lang.Throwable from label47 to label48 with label47;
+    }
+
+    private final 'void' p(j$.util.concurrent.l[], 'int')
+    {
+        java.lang.Throwable $r5;
+        j$.util.concurrent.l $r3, $r4, $r4;
+        j$.util.concurrent.q $r9;
+        j$.util.concurrent.r $r8, $r6, $r7;
+        'int' $i0, $i1, $i0, $i1, $i1;
+        j$.util.concurrent.ConcurrentHashMap this;
+        java.lang.Object $r0, $r1;
+        j$.util.concurrent.l[] $r2;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r2 := @parameter0: j$.util.concurrent.l[];
+
+        $i0 := @parameter1: 'int';
+
+        $i1 = lengthof $r2;
+
+        if $i1 >= 64 goto label01;
+
+        $i0 = $i1 << 1;
+
+        specialinvoke this.<j$.util.concurrent.ConcurrentHashMap: 'void' q('int')>($i0);
+
+        return;
+
+     label01:
+        $r3 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l m(j$.util.concurrent.l[],'int')>($r2, $i0);
+
+        if $r3 == null goto label11;
+
+        $i1 = $r3.<j$.util.concurrent.l: 'int' a>;
+
+        if $i1 < 0 goto label11;
+
+        entermonitor $r3;
+
+     label02:
+        $r4 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l m(j$.util.concurrent.l[],'int')>($r2, $i0);
+
+        if $r4 != $r3 goto label07;
+
+        $r6 = null;
+
+        $r4 = $r3;
+
+        $r7 = null;
+
+     label03:
+        if $r4 == null goto label06;
+
+        $r8 = new j$.util.concurrent.r;
+
+        $i1 = $r4.<j$.util.concurrent.l: 'int' a>;
+
+        $r0 = $r4.<j$.util.concurrent.l: java.lang.Object b>;
+
+        $r1 = $r4.<j$.util.concurrent.l: java.lang.Object c>;
+
+        specialinvoke $r8.<j$.util.concurrent.r: 'void' <init>('int',java.lang.Object,java.lang.Object,j$.util.concurrent.r,j$.util.concurrent.r)>($i1, $r0, $r1, null, null);
+
+        $r8.<j$.util.concurrent.r: j$.util.concurrent.r h> = $r7;
+
+        if $r7 != null goto label04;
+
+        $r6 = $r8;
+
+        goto label05;
+
+     label04:
+        $r7.<j$.util.concurrent.l: j$.util.concurrent.l d> = $r8;
+
+     label05:
+        $r4 = $r4.<j$.util.concurrent.l: j$.util.concurrent.l d>;
+
+        $r7 = $r8;
+
+        goto label03;
+
+     label06:
+        $r9 = new j$.util.concurrent.q;
+
+        specialinvoke $r9.<j$.util.concurrent.q: 'void' <init>(j$.util.concurrent.r)>($r6);
+
+        staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'void' j(j$.util.concurrent.l[],'int',j$.util.concurrent.l)>($r2, $i0, $r9);
+
+     label07:
+        exitmonitor $r3;
+
+     label08:
+        return;
+
+     label09:
+        $r5 := @caughtexception;
+
+        exitmonitor $r3;
+
+     label10:
+        throw $r5;
+
+     label11:
+        return;
+
+        catch java.lang.Throwable from label02 to label08 with label09;
+        catch java.lang.Throwable from label09 to label10 with label09;
+    }
+
+    private final 'void' q('int')
+    {
+        'boolean' $z0, $z0, $z0;
+        java.lang.Throwable $r3;
+        sun.misc.Unsafe $r2, $r2, $r2;
+        'long' $l0, $l0, $l0;
+        'int' $i1, $i2, $i1, $i1, $i3, $i3, $i3, $i4, $i4, $i4, $i4, $i3, $i3, $i3, $i3, $i3, $i2, $i1, $i2, $i3;
+        j$.util.concurrent.ConcurrentHashMap this;
+        j$.util.concurrent.l[] $r0, $r1, $r1, $r1, $r0;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $i1 := @parameter0: 'int';
+
+        if $i1 < 536870912 goto label01;
+
+        $i1 = 1073741824;
+
+        goto label02;
+
+     label01:
+        $i2 = $i1 >>> 1;
+
+        $i1 = $i1 + $i2;
+
+        $i1 = $i1 + 1;
+
+        $i1 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'int' n('int')>($i1);
+
+     label02:
+        $i2 = this.<j$.util.concurrent.ConcurrentHashMap: 'int' sizeCtl>;
+
+        if $i2 < 0 goto label15;
+
+        $r0 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] a>;
+
+        if $r0 == null goto label06;
+
+        $i3 = lengthof $r0;
+
+        if $i3 == 0 goto label06;
+
+        if $i1 <= $i2 goto label15;
+
+        if $i3 < 1073741824 goto label03;
+
+        return;
+
+     label03:
+        $r1 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] a>;
+
+        if $r0 != $r1 goto label02;
+
+        $i3 = staticinvoke <java.lang.Integer: 'int' numberOfLeadingZeros('int')>($i3);
+
+        $i3 = $i3 | 32768;
+
+        $i4 = <j$.util.concurrent.ConcurrentHashMap: 'int' h>;
+
+        if $i2 >= 0 goto label05;
+
+        $i4 = $i2 >>> $i4;
+
+        if $i4 != $i3 goto label15;
+
+        $i4 = $i3 + 1;
+
+        if $i2 == $i4 goto label15;
+
+        $i4 = <j$.util.concurrent.ConcurrentHashMap: 'int' g>;
+
+        $i3 = $i3 + $i4;
+
+        if $i2 == $i3 goto label15;
+
+        $r1 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] b>;
+
+        if $r1 == null goto label15;
+
+        $i3 = this.<j$.util.concurrent.ConcurrentHashMap: 'int' transferIndex>;
+
+        if $i3 > 0 goto label04;
+
+        return;
+
+     label04:
+        $r2 = <j$.util.concurrent.ConcurrentHashMap: sun.misc.Unsafe j>;
+
+        $l0 = <j$.util.concurrent.ConcurrentHashMap: 'long' k>;
+
+        $i3 = $i2 + 1;
+
+        $z0 = virtualinvoke $r2.<sun.misc.Unsafe: 'boolean' compareAndSwapInt(java.lang.Object,'long','int','int')>(this, $l0, $i2, $i3);
+
+        if $z0 == 0 goto label02;
+
+        specialinvoke this.<j$.util.concurrent.ConcurrentHashMap: 'void' o(j$.util.concurrent.l[],j$.util.concurrent.l[])>($r0, $r1);
+
+        goto label02;
+
+     label05:
+        $r2 = <j$.util.concurrent.ConcurrentHashMap: sun.misc.Unsafe j>;
+
+        $l0 = <j$.util.concurrent.ConcurrentHashMap: 'long' k>;
+
+        $i3 = $i3 << $i4;
+
+        $i3 = $i3 + 2;
+
+        $z0 = virtualinvoke $r2.<sun.misc.Unsafe: 'boolean' compareAndSwapInt(java.lang.Object,'long','int','int')>(this, $l0, $i2, $i3);
+
+        if $z0 == 0 goto label02;
+
+        specialinvoke this.<j$.util.concurrent.ConcurrentHashMap: 'void' o(j$.util.concurrent.l[],j$.util.concurrent.l[])>($r0, null);
+
+        goto label02;
+
+     label06:
+        if $i2 <= $i1 goto label07;
+
+        $i3 = $i2;
+
+        goto label08;
+
+     label07:
+        $i3 = $i1;
+
+     label08:
+        $r2 = <j$.util.concurrent.ConcurrentHashMap: sun.misc.Unsafe j>;
+
+        $l0 = <j$.util.concurrent.ConcurrentHashMap: 'long' k>;
+
+        $z0 = virtualinvoke $r2.<sun.misc.Unsafe: 'boolean' compareAndSwapInt(java.lang.Object,'long','int','int')>(this, $l0, $i2, -1);
+
+        if $z0 == 0 goto label02;
+
+     label09:
+        $r1 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] a>;
+
+     label10:
+        if $r1 != $r0 goto label13;
+
+     label11:
+        $r0 = newarray (j$.util.concurrent.l)[$i3];
+
+        this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] a> = $r0;
+
+     label12:
+        $i2 = $i3 >>> 2;
+
+        $i2 = $i3 - $i2;
+
+     label13:
+        this.<j$.util.concurrent.ConcurrentHashMap: 'int' sizeCtl> = $i2;
+
+        goto label02;
+
+     label14:
+        $r3 := @caughtexception;
+
+        this.<j$.util.concurrent.ConcurrentHashMap: 'int' sizeCtl> = $i2;
+
+        throw $r3;
+
+     label15:
+        return;
+
+        catch java.lang.Throwable from label09 to label10 with label14;
+        catch java.lang.Throwable from label11 to label12 with label14;
+    }
+
+    static j$.util.concurrent.l r(j$.util.concurrent.r)
+    {
+        'int' $i0;
+        java.lang.Object $r0, $r1;
+        j$.util.concurrent.l $r5, $r2, $r3, $r4;
+
+        $r2 := @parameter0: j$.util.concurrent.r;
+
+        $r3 = null;
+
+        $r4 = null;
+
+     label1:
+        if $r2 == null goto label4;
+
+        $r5 = new j$.util.concurrent.l;
+
+        $i0 = $r2.<j$.util.concurrent.l: 'int' a>;
+
+        $r0 = $r2.<j$.util.concurrent.l: java.lang.Object b>;
+
+        $r1 = $r2.<j$.util.concurrent.l: java.lang.Object c>;
+
+        specialinvoke $r5.<j$.util.concurrent.l: 'void' <init>('int',java.lang.Object,java.lang.Object,j$.util.concurrent.l)>($i0, $r0, $r1, null);
+
+        if $r4 != null goto label2;
+
+        $r3 = $r5;
+
+        goto label3;
+
+     label2:
+        $r4.<j$.util.concurrent.l: j$.util.concurrent.l d> = $r5;
+
+     label3:
+        $r2 = $r2.<j$.util.concurrent.l: j$.util.concurrent.l d>;
+
+        $r4 = $r5;
+
+        goto label1;
+
+     label4:
+        return $r3;
+    }
+
+    public final 'void' clear()
+    {
+        java.lang.Throwable $r4;
+        j$.util.concurrent.ConcurrentHashMap this;
+        'long' $l2;
+        j$.util.concurrent.l $r0, $r2, $r2;
+        j$.util.concurrent.q $r3;
+        'int' $i0, $i0, $i1, $i1;
+        j$.util.concurrent.l[] $r1;
+        'boolean' $z0;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r1 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] a>;
+
+        $l2 = 0L;
+
+     label01:
+        $i1 = 0;
+
+     label02:
+        if $r1 == null goto label14;
+
+        $i0 = lengthof $r1;
+
+        if $i1 >= $i0 goto label14;
+
+        $r0 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l m(j$.util.concurrent.l[],'int')>($r1, $i1);
+
+        if $r0 != null goto label03;
+
+        $i1 = $i1 + 1;
+
+        goto label02;
+
+     label03:
+        $i0 = $r0.<j$.util.concurrent.l: 'int' a>;
+
+        if $i0 != -1 goto label04;
+
+        $r1 = virtualinvoke this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] f(j$.util.concurrent.l[],j$.util.concurrent.l)>($r1, $r0);
+
+        goto label01;
+
+     label04:
+        entermonitor $r0;
+
+     label05:
+        $r2 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l m(j$.util.concurrent.l[],'int')>($r1, $i1);
+
+        if $r2 != $r0 goto label10;
+
+        if $i0 < 0 goto label06;
+
+        $r2 = $r0;
+
+        goto label08;
+
+     label06:
+        $z0 = $r0 instanceof j$.util.concurrent.q;
+
+        if $z0 == 0 goto label07;
+
+        $r3 = (j$.util.concurrent.q) $r0;
+
+        $r2 = $r3.<j$.util.concurrent.q: j$.util.concurrent.r f>;
+
+        goto label08;
+
+     label07:
+        $r2 = null;
+
+     label08:
+        if $r2 == null goto label09;
+
+        $l2 = $l2 - 1L;
+
+        $r2 = $r2.<j$.util.concurrent.l: j$.util.concurrent.l d>;
+
+        goto label08;
+
+     label09:
+        staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'void' j(j$.util.concurrent.l[],'int',j$.util.concurrent.l)>($r1, $i1, null);
+
+        $i1 = $i1 + 1;
+
+     label10:
+        exitmonitor $r0;
+
+     label11:
+        goto label02;
+
+     label12:
+        $r4 := @caughtexception;
+
+        exitmonitor $r0;
+
+     label13:
+        throw $r4;
+
+     label14:
+        $i1 = $l2 cmp 0L;
+
+        if $i1 == 0 goto label15;
+
+        specialinvoke this.<j$.util.concurrent.ConcurrentHashMap: 'void' a('long','int')>($l2, -1);
+
+     label15:
+        return;
+
+        catch java.lang.Throwable from label05 to label11 with label12;
+        catch java.lang.Throwable from label12 to label13 with label12;
+    }
+
+    public final java.lang.Object compute(java.lang.Object, j$.util.function.BiFunction)
+    {
+        j$.util.function.BiFunction $r0;
+        java.lang.NullPointerException $r15;
+        'byte' $b5;
+        'boolean' $z0, $z0, $z0, $z0;
+        java.lang.Throwable $r4, $r5, $r11;
+        'long' $l4;
+        j$.util.concurrent.m $r14;
+        j$.util.concurrent.l $r8, $r2, $r7, $r2, $r7, $r12, $r7, $r7, $r12, $r7;
+        j$.util.concurrent.q $r9;
+        j$.util.concurrent.r $r10, $r10, $r10;
+        'int' $i0, $i0, $i3, $i1, $i1, $i1, $i2, $i2, $i3;
+        j$.util.concurrent.ConcurrentHashMap this;
+        java.lang.Object $r1, $r3, $r3, $r3, $r3, $r13, $r3, $r3;
+        j$.util.concurrent.l[] $r6;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r1 := @parameter0: java.lang.Object;
+
+        $r0 := @parameter1: j$.util.function.BiFunction;
+
+        if $r1 == null goto label42;
+
+        if $r0 == null goto label42;
+
+        $i0 = virtualinvoke $r1.<java.lang.Object: 'int' hashCode()>();
+
+        $i0 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'int' k('int')>($i0);
+
+        $r6 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] a>;
+
+        $b5 = 0;
+
+        $r3 = null;
+
+        $i3 = 0;
+
+     label01:
+        if $r6 == null goto label41;
+
+        $i1 = lengthof $r6;
+
+        if $i1 != 0 goto label02;
+
+        goto label41;
+
+     label02:
+        $i1 = $i1 + -1;
+
+        $i1 = $i1 & $i0;
+
+        $r2 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l m(j$.util.concurrent.l[],'int')>($r6, $i1);
+
+        if $r2 != null goto label14;
+
+        $r14 = new j$.util.concurrent.m;
+
+        specialinvoke $r14.<j$.util.concurrent.m: 'void' <init>()>();
+
+        entermonitor $r14;
+
+     label03:
+        $z0 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'boolean' b(j$.util.concurrent.l[],'int',j$.util.concurrent.l)>($r6, $i1, $r14);
+
+     label04:
+        if $z0 == 0 goto label10;
+
+     label05:
+        $r3 = interfaceinvoke $r0.<j$.util.function.BiFunction: java.lang.Object p(java.lang.Object,java.lang.Object)>($r1, null);
+
+        if $r3 == null goto label07;
+
+        $r7 = new j$.util.concurrent.l;
+
+        specialinvoke $r7.<j$.util.concurrent.l: 'void' <init>('int',java.lang.Object,java.lang.Object,j$.util.concurrent.l)>($i0, $r1, $r3, null);
+
+        $r2 = $r7;
+
+     label06:
+        $b5 = 1;
+
+        goto label08;
+
+     label07:
+        $r2 = null;
+
+     label08:
+        staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'void' j(j$.util.concurrent.l[],'int',j$.util.concurrent.l)>($r6, $i1, $r2);
+
+        $i3 = 1;
+
+        goto label10;
+
+     label09:
+        $r4 := @caughtexception;
+
+        staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'void' j(j$.util.concurrent.l[],'int',j$.util.concurrent.l)>($r6, $i1, null);
+
+        throw $r4;
+
+     label10:
+        exitmonitor $r14;
+
+     label11:
+        if $i3 == 0 goto label01;
+
+        goto label38;
+
+     label12:
+        $r5 := @caughtexception;
+
+        exitmonitor $r14;
+
+     label13:
+        throw $r5;
+
+     label14:
+        $i2 = $r2.<j$.util.concurrent.l: 'int' a>;
+
+        if $i2 != -1 goto label15;
+
+        $r6 = virtualinvoke this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] f(j$.util.concurrent.l[],j$.util.concurrent.l)>($r6, $r2);
+
+        goto label01;
+
+     label15:
+        entermonitor $r2;
+
+     label16:
+        $r7 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l m(j$.util.concurrent.l[],'int')>($r6, $i1);
+
+        if $r7 != $r2 goto label36;
+
+        if $i2 < 0 goto label26;
+
+        $r12 = null;
+
+        $r7 = $r2;
+
+        $i2 = 1;
+
+     label17:
+        $i3 = $r7.<j$.util.concurrent.l: 'int' a>;
+
+        if $i3 != $i0 goto label22;
+
+        $r3 = $r7.<j$.util.concurrent.l: java.lang.Object b>;
+
+        if $r3 == $r1 goto label18;
+
+        if $r3 == null goto label22;
+
+        $z0 = virtualinvoke $r1.<java.lang.Object: 'boolean' equals(java.lang.Object)>($r3);
+
+        if $z0 == 0 goto label22;
+
+     label18:
+        $r3 = $r7.<j$.util.concurrent.l: java.lang.Object c>;
+
+        $r3 = interfaceinvoke $r0.<j$.util.function.BiFunction: java.lang.Object p(java.lang.Object,java.lang.Object)>($r1, $r3);
+
+        $r13 = $r3;
+
+        if $r3 == null goto label19;
+
+        $r7.<j$.util.concurrent.l: java.lang.Object c> = $r3;
+
+        goto label24;
+
+     label19:
+        $r7 = $r7.<j$.util.concurrent.l: j$.util.concurrent.l d>;
+
+        if $r12 == null goto label20;
+
+        $r12.<j$.util.concurrent.l: j$.util.concurrent.l d> = $r7;
+
+        goto label21;
+
+     label20:
+        staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'void' j(j$.util.concurrent.l[],'int',j$.util.concurrent.l)>($r6, $i1, $r7);
+
+     label21:
+        $b5 = -1;
+
+        goto label24;
+
+     label22:
+        $r8 = $r7.<j$.util.concurrent.l: j$.util.concurrent.l d>;
+
+        if $r8 != null goto label25;
+
+        $r3 = interfaceinvoke $r0.<j$.util.function.BiFunction: java.lang.Object p(java.lang.Object,java.lang.Object)>($r1, null);
+
+        if $r3 == null goto label23;
+
+        $r12 = new j$.util.concurrent.l;
+
+        specialinvoke $r12.<j$.util.concurrent.l: 'void' <init>('int',java.lang.Object,java.lang.Object,j$.util.concurrent.l)>($i0, $r1, $r3, null);
+
+        $r7.<j$.util.concurrent.l: j$.util.concurrent.l d> = $r12;
+
+        $r13 = $r3;
+
+        $b5 = 1;
+
+        goto label24;
+
+     label23:
+        $r13 = $r3;
+
+     label24:
+        $i3 = $i2;
+
+        $r3 = $r13;
+
+        goto label36;
+
+     label25:
+        $i2 = $i2 + 1;
+
+        $r12 = $r7;
+
+        $r7 = $r8;
+
+        goto label17;
+
+     label26:
+        $z0 = $r2 instanceof j$.util.concurrent.q;
+
+        if $z0 == 0 goto label36;
+
+        $r9 = (j$.util.concurrent.q) $r2;
+
+        $r10 = $r9.<j$.util.concurrent.q: j$.util.concurrent.r e>;
+
+        if $r10 == null goto label27;
+
+        $r10 = virtualinvoke $r10.<j$.util.concurrent.r: j$.util.concurrent.r b('int',java.lang.Object,java.lang.Class)>($i0, $r1, null);
+
+        goto label28;
+
+     label27:
+        $r10 = null;
+
+     label28:
+        if $r10 != null goto label29;
+
+        $r3 = null;
+
+        goto label30;
+
+     label29:
+        $r3 = $r10.<j$.util.concurrent.l: java.lang.Object c>;
+
+     label30:
+        $r3 = interfaceinvoke $r0.<j$.util.function.BiFunction: java.lang.Object p(java.lang.Object,java.lang.Object)>($r1, $r3);
+
+        if $r3 == null goto label32;
+
+        if $r10 == null goto label31;
+
+        $r10.<j$.util.concurrent.l: java.lang.Object c> = $r3;
+
+        goto label35;
+
+     label31:
+        virtualinvoke $r9.<j$.util.concurrent.q: j$.util.concurrent.r f('int',java.lang.Object,java.lang.Object)>($i0, $r1, $r3);
+
+        $b5 = 1;
+
+        goto label35;
+
+     label32:
+        if $r10 == null goto label35;
+
+        $z0 = virtualinvoke $r9.<j$.util.concurrent.q: 'boolean' g(j$.util.concurrent.r)>($r10);
+
+        if $z0 == 0 goto label34;
+
+        $r10 = $r9.<j$.util.concurrent.q: j$.util.concurrent.r f>;
+
+        $r7 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l r(j$.util.concurrent.r)>($r10);
+
+        staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'void' j(j$.util.concurrent.l[],'int',j$.util.concurrent.l)>($r6, $i1, $r7);
+
+        goto label34;
+
+     label33:
+        $r11 := @caughtexception;
+
+        goto label39;
+
+     label34:
+        $b5 = -1;
+
+        goto label35;
+
+     label35:
+        $i3 = 1;
+
+     label36:
+        exitmonitor $r2;
+
+     label37:
+        if $i3 == 0 goto label01;
+
+        if $i3 < 8 goto label38;
+
+        specialinvoke this.<j$.util.concurrent.ConcurrentHashMap: 'void' p(j$.util.concurrent.l[],'int')>($r6, $i1);
+
+     label38:
+        if $b5 == 0 goto label43;
+
+        $l4 = ('long') $b5;
+
+        specialinvoke this.<j$.util.concurrent.ConcurrentHashMap: 'void' a('long','int')>($l4, $i3);
+
+        return $r3;
+
+     label39:
+        exitmonitor $r2;
+
+     label40:
+        throw $r11;
+
+     label41:
+        $r6 = specialinvoke this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] g()>();
+
+        goto label01;
+
+     label42:
+        $r15 = new java.lang.NullPointerException;
+
+        specialinvoke $r15.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r15;
+
+     label43:
+        return $r3;
+
+        catch java.lang.Throwable from label03 to label04 with label12;
+        catch java.lang.Throwable from label05 to label06 with label09;
+        catch java.lang.Throwable from label08 to label11 with label12;
+        catch java.lang.Throwable from label12 to label13 with label12;
+        catch java.lang.Throwable from label16 to label37 with label33;
+        catch java.lang.Throwable from label39 to label40 with label33;
+    }
+
+    public final java.lang.Object compute(java.lang.Object, java.util.function.BiFunction)
+    {
+        j$.util.concurrent.ConcurrentHashMap this;
+        java.util.function.BiFunction $r1;
+        j$.util.function.BiFunction $r2;
+        java.lang.Object $r0, $r0;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        $r1 := @parameter1: java.util.function.BiFunction;
+
+        $r2 = staticinvoke <j$.util.function.BiFunction$VivifiedWrapper: j$.util.function.BiFunction convert(java.util.function.BiFunction)>($r1);
+
+        $r0 = virtualinvoke this.<j$.util.concurrent.ConcurrentHashMap: java.lang.Object compute(java.lang.Object,j$.util.function.BiFunction)>($r0, $r2);
+
+        return $r0;
+    }
+
+    public final java.lang.Object computeIfAbsent(java.lang.Object, j$.util.function.Function)
+    {
+        j$.util.function.Function $r0;
+        java.lang.NullPointerException $r14;
+        'boolean' $z0, $z0, $z0;
+        java.lang.Throwable $r4, $r5, $r11;
+        j$.util.concurrent.m $r13;
+        j$.util.concurrent.l $r2, $r7, $r2, $r7, $r7, $r8, $r8;
+        j$.util.concurrent.q $r9;
+        j$.util.concurrent.r $r10, $r10;
+        'int' $i0, $i0, $i3, $i1, $i1, $i1, $i4, $i2, $i2, $i3;
+        j$.util.concurrent.ConcurrentHashMap this;
+        java.lang.Object $r1, $r12, $r3, $r3, $r3, $r3;
+        j$.util.concurrent.l[] $r6;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r1 := @parameter0: java.lang.Object;
+
+        $r0 := @parameter1: j$.util.function.Function;
+
+        if $r1 == null goto label35;
+
+        if $r0 == null goto label35;
+
+        $i0 = virtualinvoke $r1.<java.lang.Object: 'int' hashCode()>();
+
+        $i0 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'int' k('int')>($i0);
+
+        $r6 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] a>;
+
+        $r12 = null;
+
+        $i3 = 0;
+
+     label01:
+        if $r6 == null goto label34;
+
+        $i1 = lengthof $r6;
+
+        if $i1 != 0 goto label02;
+
+        goto label34;
+
+     label02:
+        $i1 = $i1 + -1;
+
+        $i1 = $i1 & $i0;
+
+        $r2 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l m(j$.util.concurrent.l[],'int')>($r6, $i1);
+
+        $i4 = 1;
+
+        if $r2 != null goto label14;
+
+        $r13 = new j$.util.concurrent.m;
+
+        specialinvoke $r13.<j$.util.concurrent.m: 'void' <init>()>();
+
+        entermonitor $r13;
+
+     label03:
+        $z0 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'boolean' b(j$.util.concurrent.l[],'int',j$.util.concurrent.l)>($r6, $i1, $r13);
+
+     label04:
+        if $z0 == 0 goto label10;
+
+     label05:
+        $r3 = interfaceinvoke $r0.<j$.util.function.Function: java.lang.Object a(java.lang.Object)>($r1);
+
+        if $r3 == null goto label07;
+
+        $r7 = new j$.util.concurrent.l;
+
+        specialinvoke $r7.<j$.util.concurrent.l: 'void' <init>('int',java.lang.Object,java.lang.Object,j$.util.concurrent.l)>($i0, $r1, $r3, null);
+
+        $r2 = $r7;
+
+     label06:
+        goto label08;
+
+     label07:
+        $r2 = null;
+
+     label08:
+        staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'void' j(j$.util.concurrent.l[],'int',j$.util.concurrent.l)>($r6, $i1, $r2);
+
+        $r12 = $r3;
+
+        $i3 = 1;
+
+        goto label10;
+
+     label09:
+        $r4 := @caughtexception;
+
+        staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'void' j(j$.util.concurrent.l[],'int',j$.util.concurrent.l)>($r6, $i1, null);
+
+        throw $r4;
+
+     label10:
+        exitmonitor $r13;
+
+     label11:
+        if $i3 == 0 goto label01;
+
+        goto label30;
+
+     label12:
+        $r5 := @caughtexception;
+
+        exitmonitor $r13;
+
+     label13:
+        throw $r5;
+
+     label14:
+        $i2 = $r2.<j$.util.concurrent.l: 'int' a>;
+
+        if $i2 != -1 goto label15;
+
+        $r6 = virtualinvoke this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] f(j$.util.concurrent.l[],j$.util.concurrent.l)>($r6, $r2);
+
+        goto label01;
+
+     label15:
+        entermonitor $r2;
+
+     label16:
+        $r7 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l m(j$.util.concurrent.l[],'int')>($r6, $i1);
+
+        if $r7 != $r2 goto label26;
+
+        if $i2 < 0 goto label23;
+
+        $r7 = $r2;
+
+        $i2 = 1;
+
+     label17:
+        $i3 = $r7.<j$.util.concurrent.l: 'int' a>;
+
+        if $i3 != $i0 goto label19;
+
+        $r3 = $r7.<j$.util.concurrent.l: java.lang.Object b>;
+
+        if $r3 == $r1 goto label18;
+
+        if $r3 == null goto label19;
+
+        $z0 = virtualinvoke $r1.<java.lang.Object: 'boolean' equals(java.lang.Object)>($r3);
+
+        if $z0 == 0 goto label19;
+
+     label18:
+        $r3 = $r7.<j$.util.concurrent.l: java.lang.Object c>;
+
+        goto label20;
+
+     label19:
+        $r8 = $r7.<j$.util.concurrent.l: j$.util.concurrent.l d>;
+
+        if $r8 != null goto label22;
+
+        $r3 = interfaceinvoke $r0.<j$.util.function.Function: java.lang.Object a(java.lang.Object)>($r1);
+
+        $r12 = $r3;
+
+        if $r3 == null goto label20;
+
+        $r8 = new j$.util.concurrent.l;
+
+        specialinvoke $r8.<j$.util.concurrent.l: 'void' <init>('int',java.lang.Object,java.lang.Object,j$.util.concurrent.l)>($i0, $r1, $r3, null);
+
+        $r7.<j$.util.concurrent.l: j$.util.concurrent.l d> = $r8;
+
+        goto label21;
+
+     label20:
+        $r12 = $r3;
+
+        $i4 = 0;
+
+     label21:
+        $i3 = $i2;
+
+        goto label27;
+
+     label22:
+        $i2 = $i2 + 1;
+
+        $r7 = $r8;
+
+        goto label17;
+
+     label23:
+        $z0 = $r2 instanceof j$.util.concurrent.q;
+
+        if $z0 == 0 goto label26;
+
+        $r9 = (j$.util.concurrent.q) $r2;
+
+        $r10 = $r9.<j$.util.concurrent.q: j$.util.concurrent.r e>;
+
+        if $r10 == null goto label24;
+
+        $r10 = virtualinvoke $r10.<j$.util.concurrent.r: j$.util.concurrent.r b('int',java.lang.Object,java.lang.Class)>($i0, $r1, null);
+
+        if $r10 == null goto label24;
+
+        $r12 = $r10.<j$.util.concurrent.l: java.lang.Object c>;
+
+        goto label25;
+
+     label24:
+        $r3 = interfaceinvoke $r0.<j$.util.function.Function: java.lang.Object a(java.lang.Object)>($r1);
+
+        $r12 = $r3;
+
+        if $r3 == null goto label25;
+
+        virtualinvoke $r9.<j$.util.concurrent.q: j$.util.concurrent.r f('int',java.lang.Object,java.lang.Object)>($i0, $r1, $r3);
+
+        $i3 = 2;
+
+        goto label27;
+
+     label25:
+        $i3 = 2;
+
+     label26:
+        $i4 = 0;
+
+     label27:
+        exitmonitor $r2;
+
+     label28:
+        if $i3 == 0 goto label01;
+
+        if $i3 < 8 goto label29;
+
+        specialinvoke this.<j$.util.concurrent.ConcurrentHashMap: 'void' p(j$.util.concurrent.l[],'int')>($r6, $i1);
+
+     label29:
+        if $i4 != 0 goto label30;
+
+        return $r12;
+
+     label30:
+        if $r12 == null goto label36;
+
+        specialinvoke this.<j$.util.concurrent.ConcurrentHashMap: 'void' a('long','int')>(1L, $i3);
+
+        return $r12;
+
+     label31:
+        $r11 := @caughtexception;
+
+     label32:
+        exitmonitor $r2;
+
+     label33:
+        throw $r11;
+
+     label34:
+        $r6 = specialinvoke this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] g()>();
+
+        goto label01;
+
+     label35:
+        $r14 = new java.lang.NullPointerException;
+
+        specialinvoke $r14.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r14;
+
+     label36:
+        return $r12;
+
+        catch java.lang.Throwable from label03 to label04 with label12;
+        catch java.lang.Throwable from label05 to label06 with label09;
+        catch java.lang.Throwable from label08 to label11 with label12;
+        catch java.lang.Throwable from label12 to label13 with label12;
+        catch java.lang.Throwable from label16 to label28 with label31;
+        catch java.lang.Throwable from label32 to label33 with label31;
+    }
+
+    public final java.lang.Object computeIfAbsent(java.lang.Object, java.util.function.Function)
+    {
+        j$.util.function.Function $r2;
+        j$.util.concurrent.ConcurrentHashMap this;
+        java.lang.Object $r0, $r0;
+        java.util.function.Function $r1;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        $r1 := @parameter1: java.util.function.Function;
+
+        $r2 = staticinvoke <j$.util.function.Function$VivifiedWrapper: j$.util.function.Function convert(java.util.function.Function)>($r1);
+
+        $r0 = virtualinvoke this.<j$.util.concurrent.ConcurrentHashMap: java.lang.Object computeIfAbsent(java.lang.Object,j$.util.function.Function)>($r0, $r2);
+
+        return $r0;
+    }
+
+    public final java.lang.Object computeIfPresent(java.lang.Object, j$.util.function.BiFunction)
+    {
+        j$.util.function.BiFunction $r0;
+        java.lang.NullPointerException $r12;
+        'boolean' $z0, $z0, $z0;
+        java.lang.Throwable $r10;
+        'long' $l3;
+        j$.util.concurrent.l $r2, $r4, $r4, $r11, $r7, $r7, $r4;
+        j$.util.concurrent.q $r8;
+        j$.util.concurrent.r $r9, $r9, $r9;
+        'int' $i0, $i0, $i5, $i6, $i4, $i1, $i1, $i1, $i2, $i2;
+        j$.util.concurrent.ConcurrentHashMap this;
+        java.lang.Object $r1, $r6, $r5, $r6, $r5, $r6, $r5;
+        j$.util.concurrent.l[] $r3;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r1 := @parameter0: java.lang.Object;
+
+        $r0 := @parameter1: j$.util.function.BiFunction;
+
+        if $r1 == null goto label24;
+
+        if $r0 == null goto label24;
+
+        $i0 = virtualinvoke $r1.<java.lang.Object: 'int' hashCode()>();
+
+        $i0 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'int' k('int')>($i0);
+
+        $r3 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] a>;
+
+        $i5 = 0;
+
+        $i6 = 0;
+
+        $r6 = null;
+
+        $i4 = 0;
+
+     label01:
+        if $r3 == null goto label23;
+
+        $i1 = lengthof $r3;
+
+        if $i1 != 0 goto label02;
+
+        goto label23;
+
+     label02:
+        $i1 = $i1 + -1;
+
+        $i1 = $i1 & $i0;
+
+        $r2 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l m(j$.util.concurrent.l[],'int')>($r3, $i1);
+
+        if $r2 != null goto label03;
+
+        goto label20;
+
+     label03:
+        $i2 = $r2.<j$.util.concurrent.l: 'int' a>;
+
+        if $i2 != -1 goto label04;
+
+        $r3 = virtualinvoke this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] f(j$.util.concurrent.l[],j$.util.concurrent.l)>($r3, $r2);
+
+        goto label01;
+
+     label04:
+        entermonitor $r2;
+
+     label05:
+        $r4 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l m(j$.util.concurrent.l[],'int')>($r3, $i1);
+
+        if $r4 != $r2 goto label18;
+
+        if $i2 < 0 goto label13;
+
+        $i4 = 1;
+
+        $r4 = null;
+
+        $r11 = $r2;
+
+     label06:
+        $i2 = $r11.<j$.util.concurrent.l: 'int' a>;
+
+        if $i2 != $i0 goto label11;
+
+        $r5 = $r11.<j$.util.concurrent.l: java.lang.Object b>;
+
+        if $r5 == $r1 goto label07;
+
+        if $r5 == null goto label11;
+
+        $z0 = virtualinvoke $r1.<java.lang.Object: 'boolean' equals(java.lang.Object)>($r5);
+
+        if $z0 == 0 goto label11;
+
+     label07:
+        $r6 = $r11.<j$.util.concurrent.l: java.lang.Object c>;
+
+        $r5 = interfaceinvoke $r0.<j$.util.function.BiFunction: java.lang.Object p(java.lang.Object,java.lang.Object)>($r1, $r6);
+
+        $r6 = $r5;
+
+        if $r5 == null goto label08;
+
+        $r11.<j$.util.concurrent.l: java.lang.Object c> = $r5;
+
+        goto label18;
+
+     label08:
+        $r7 = $r11.<j$.util.concurrent.l: j$.util.concurrent.l d>;
+
+        if $r4 == null goto label09;
+
+        $r4.<j$.util.concurrent.l: j$.util.concurrent.l d> = $r7;
+
+        goto label10;
+
+     label09:
+        staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'void' j(j$.util.concurrent.l[],'int',j$.util.concurrent.l)>($r3, $i1, $r7);
+
+     label10:
+        $i5 = -1;
+
+        $i6 = -1;
+
+        goto label18;
+
+     label11:
+        $r7 = $r11.<j$.util.concurrent.l: j$.util.concurrent.l d>;
+
+        if $r7 != null goto label12;
+
+        goto label18;
+
+     label12:
+        $i4 = $i4 + 1;
+
+        $r4 = $r11;
+
+        $r11 = $r7;
+
+        goto label06;
+
+     label13:
+        $z0 = $r2 instanceof j$.util.concurrent.q;
+
+        if $z0 == 0 goto label18;
+
+        $r8 = (j$.util.concurrent.q) $r2;
+
+        $r9 = $r8.<j$.util.concurrent.q: j$.util.concurrent.r e>;
+
+        if $r9 == null goto label17;
+
+        $r9 = virtualinvoke $r9.<j$.util.concurrent.r: j$.util.concurrent.r b('int',java.lang.Object,java.lang.Class)>($i0, $r1, null);
+
+        if $r9 == null goto label17;
+
+        $r6 = $r9.<j$.util.concurrent.l: java.lang.Object c>;
+
+        $r5 = interfaceinvoke $r0.<j$.util.function.BiFunction: java.lang.Object p(java.lang.Object,java.lang.Object)>($r1, $r6);
+
+        $r6 = $r5;
+
+        if $r5 == null goto label14;
+
+        $r9.<j$.util.concurrent.l: java.lang.Object c> = $r5;
+
+        goto label17;
+
+     label14:
+        $z0 = virtualinvoke $r8.<j$.util.concurrent.q: 'boolean' g(j$.util.concurrent.r)>($r9);
+
+        if $z0 == 0 goto label16;
+
+        $r9 = $r8.<j$.util.concurrent.q: j$.util.concurrent.r f>;
+
+        $r4 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l r(j$.util.concurrent.r)>($r9);
+
+        staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'void' j(j$.util.concurrent.l[],'int',j$.util.concurrent.l)>($r3, $i1, $r4);
+
+        goto label16;
+
+     label15:
+        $r10 := @caughtexception;
+
+        goto label21;
+
+     label16:
+        $i5 = -1;
+
+        $i6 = -1;
+
+     label17:
+        $i4 = 2;
+
+     label18:
+        exitmonitor $r2;
+
+     label19:
+        if $i4 == 0 goto label01;
+
+     label20:
+        if $i5 == 0 goto label25;
+
+        $l3 = ('long') $i6;
+
+        specialinvoke this.<j$.util.concurrent.ConcurrentHashMap: 'void' a('long','int')>($l3, $i4);
+
+        return $r6;
+
+     label21:
+        exitmonitor $r2;
+
+     label22:
+        throw $r10;
+
+     label23:
+        $r3 = specialinvoke this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] g()>();
+
+        goto label01;
+
+     label24:
+        $r12 = new java.lang.NullPointerException;
+
+        specialinvoke $r12.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r12;
+
+     label25:
+        return $r6;
+
+        catch java.lang.Throwable from label05 to label19 with label15;
+        catch java.lang.Throwable from label21 to label22 with label15;
+    }
+
+    public final java.lang.Object computeIfPresent(java.lang.Object, java.util.function.BiFunction)
+    {
+        j$.util.concurrent.ConcurrentHashMap this;
+        java.util.function.BiFunction $r1;
+        j$.util.function.BiFunction $r2;
+        java.lang.Object $r0, $r0;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        $r1 := @parameter1: java.util.function.BiFunction;
+
+        $r2 = staticinvoke <j$.util.function.BiFunction$VivifiedWrapper: j$.util.function.BiFunction convert(java.util.function.BiFunction)>($r1);
+
+        $r0 = virtualinvoke this.<j$.util.concurrent.ConcurrentHashMap: java.lang.Object computeIfPresent(java.lang.Object,j$.util.function.BiFunction)>($r0, $r2);
+
+        return $r0;
+    }
+
+    public final 'boolean' containsKey(java.lang.Object)
+    {
+        java.lang.Object $r0, $r0;
+        j$.util.concurrent.ConcurrentHashMap this;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        $r0 = virtualinvoke this.<j$.util.concurrent.ConcurrentHashMap: java.lang.Object get(java.lang.Object)>($r0);
+
+        if $r0 == null goto label1;
+
+        return 1;
+
+     label1:
+        return 0;
+    }
+
+    public final 'boolean' containsValue(java.lang.Object)
+    {
+        j$.util.concurrent.ConcurrentHashMap this;
+        j$.util.concurrent.l $r2;
+        j$.util.concurrent.p $r4;
+        'int' $i0, $i1;
+        java.lang.Object $r0, $r3;
+        j$.util.concurrent.l[] $r1;
+        'boolean' $z0;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        virtualinvoke $r0.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r1 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] a>;
+
+        if $r1 == null goto label3;
+
+        $r4 = new j$.util.concurrent.p;
+
+        $i0 = lengthof $r1;
+
+        $i1 = lengthof $r1;
+
+        specialinvoke $r4.<j$.util.concurrent.p: 'void' <init>(j$.util.concurrent.l[],'int','int','int')>($r1, $i0, 0, $i1);
+
+     label1:
+        $r2 = virtualinvoke $r4.<j$.util.concurrent.p: j$.util.concurrent.l a()>();
+
+        if $r2 == null goto label3;
+
+        $r3 = $r2.<j$.util.concurrent.l: java.lang.Object c>;
+
+        if $r3 == $r0 goto label2;
+
+        if $r3 == null goto label1;
+
+        $z0 = virtualinvoke $r0.<java.lang.Object: 'boolean' equals(java.lang.Object)>($r3);
+
+        if $z0 == 0 goto label1;
+
+     label2:
+        return 1;
+
+     label3:
+        return 0;
+    }
+
+    public final java.util.Set entrySet()
+    {
+        j$.util.concurrent.e $r0, $r0;
+        j$.util.concurrent.ConcurrentHashMap this;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r0 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.e f>;
+
+        if $r0 == null goto label1;
+
+        return $r0;
+
+     label1:
+        $r0 = new j$.util.concurrent.e;
+
+        specialinvoke $r0.<j$.util.concurrent.e: 'void' <init>(j$.util.concurrent.ConcurrentHashMap)>(this);
+
+        this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.e f> = $r0;
+
+        return $r0;
+    }
+
+    public final 'boolean' equals(java.lang.Object)
+    {
+        j$.util.concurrent.l $r3;
+        j$.util.concurrent.p $r8;
+        java.util.Map $r1;
+        'int' $i0;
+        'boolean' $z0, $z0, $z0, $z0;
+        java.util.Map$Entry $r7;
+        java.util.Iterator $r6;
+        j$.util.concurrent.ConcurrentHashMap this;
+        java.util.Set $r5;
+        java.lang.Object $r0, $r0, $r4, $r4, $r0, $r4, $r0, $r4;
+        j$.util.concurrent.l[] $r2;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        if $r0 == this goto label7;
+
+        $z0 = $r0 instanceof java.util.Map;
+
+        if $z0 != 0 goto label1;
+
+        return 0;
+
+     label1:
+        $r1 = (java.util.Map) $r0;
+
+        $r2 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] a>;
+
+        if $r2 != null goto label2;
+
+        $i0 = 0;
+
+        goto label3;
+
+     label2:
+        $i0 = lengthof $r2;
+
+     label3:
+        $r8 = new j$.util.concurrent.p;
+
+        specialinvoke $r8.<j$.util.concurrent.p: 'void' <init>(j$.util.concurrent.l[],'int','int','int')>($r2, $i0, 0, $i0);
+
+     label4:
+        $r3 = virtualinvoke $r8.<j$.util.concurrent.p: j$.util.concurrent.l a()>();
+
+        if $r3 == null goto label5;
+
+        $r0 = $r3.<j$.util.concurrent.l: java.lang.Object c>;
+
+        $r4 = $r3.<j$.util.concurrent.l: java.lang.Object b>;
+
+        $r4 = interfaceinvoke $r1.<java.util.Map: java.lang.Object get(java.lang.Object)>($r4);
+
+        if $r4 == null goto label8;
+
+        if $r4 == $r0 goto label4;
+
+        $z0 = virtualinvoke $r4.<java.lang.Object: 'boolean' equals(java.lang.Object)>($r0);
+
+        if $z0 != 0 goto label4;
+
+        return 0;
+
+     label5:
+        $r5 = interfaceinvoke $r1.<java.util.Map: java.util.Set entrySet()>();
+
+        $r6 = interfaceinvoke $r5.<java.util.Set: java.util.Iterator iterator()>();
+
+     label6:
+        $z0 = interfaceinvoke $r6.<java.util.Iterator: 'boolean' hasNext()>();
+
+        if $z0 == 0 goto label7;
+
+        $r0 = interfaceinvoke $r6.<java.util.Iterator: java.lang.Object next()>();
+
+        $r7 = (java.util.Map$Entry) $r0;
+
+        $r4 = interfaceinvoke $r7.<java.util.Map$Entry: java.lang.Object getKey()>();
+
+        if $r4 == null goto label8;
+
+        $r0 = interfaceinvoke $r7.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        if $r0 == null goto label8;
+
+        $r4 = virtualinvoke this.<j$.util.concurrent.ConcurrentHashMap: java.lang.Object get(java.lang.Object)>($r4);
+
+        if $r4 == null goto label8;
+
+        if $r0 == $r4 goto label6;
+
+        $z0 = virtualinvoke $r0.<java.lang.Object: 'boolean' equals(java.lang.Object)>($r4);
+
+        if $z0 != 0 goto label6;
+
+        return 0;
+
+     label7:
+        return 1;
+
+     label8:
+        return 0;
+    }
+
+    final j$.util.concurrent.l[] f(j$.util.concurrent.l[], j$.util.concurrent.l)
+    {
+        sun.misc.Unsafe $r0;
+        'long' $l0;
+        j$.util.concurrent.g $r3;
+        j$.util.concurrent.l $r2;
+        'int' $i3, $i1, $i1, $i1, $i2, $i2, $i2, $i2, $i2, $i2, $i2;
+        'boolean' $z0, $z0;
+        j$.util.concurrent.ConcurrentHashMap this;
+        j$.util.concurrent.l[] $r4, $r1, $r5, $r5, $r1;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r1 := @parameter0: j$.util.concurrent.l[];
+
+        $r2 := @parameter1: j$.util.concurrent.l;
+
+        $z0 = $r2 instanceof j$.util.concurrent.g;
+
+        if $z0 == 0 goto label3;
+
+        $r3 = (j$.util.concurrent.g) $r2;
+
+        $r4 = $r3.<j$.util.concurrent.g: j$.util.concurrent.l[] e>;
+
+        if $r4 == null goto label3;
+
+        $i1 = lengthof $r1;
+
+        $i1 = staticinvoke <java.lang.Integer: 'int' numberOfLeadingZeros('int')>($i1);
+
+        $i3 = $i1 | 32768;
+
+     label1:
+        $r5 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] b>;
+
+        if $r4 != $r5 goto label4;
+
+        $r5 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] a>;
+
+        if $r5 != $r1 goto label4;
+
+        $i1 = this.<j$.util.concurrent.ConcurrentHashMap: 'int' sizeCtl>;
+
+        if $i1 >= 0 goto label4;
+
+        $i2 = <j$.util.concurrent.ConcurrentHashMap: 'int' h>;
+
+        $i2 = $i1 >>> $i2;
+
+        if $i2 != $i3 goto label4;
+
+        $i2 = $i3 + 1;
+
+        if $i1 == $i2 goto label4;
+
+        $i2 = <j$.util.concurrent.ConcurrentHashMap: 'int' g>;
+
+        $i2 = $i2 + $i3;
+
+        if $i1 == $i2 goto label4;
+
+        $i2 = this.<j$.util.concurrent.ConcurrentHashMap: 'int' transferIndex>;
+
+        if $i2 > 0 goto label2;
+
+        return $r4;
+
+     label2:
+        $r0 = <j$.util.concurrent.ConcurrentHashMap: sun.misc.Unsafe j>;
+
+        $l0 = <j$.util.concurrent.ConcurrentHashMap: 'long' k>;
+
+        $i2 = $i1 + 1;
+
+        $z0 = virtualinvoke $r0.<sun.misc.Unsafe: 'boolean' compareAndSwapInt(java.lang.Object,'long','int','int')>(this, $l0, $i1, $i2);
+
+        if $z0 == 0 goto label1;
+
+        specialinvoke this.<j$.util.concurrent.ConcurrentHashMap: 'void' o(j$.util.concurrent.l[],j$.util.concurrent.l[])>($r1, $r4);
+
+        return $r4;
+
+     label3:
+        $r1 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] a>;
+
+        return $r1;
+
+     label4:
+        return $r4;
+    }
+
+    public final 'void' forEach(j$.util.function.BiConsumer)
+    {
+        j$.util.concurrent.ConcurrentHashMap this;
+        j$.util.concurrent.l $r1;
+        j$.util.concurrent.p $r5;
+        j$.util.function.BiConsumer $r0;
+        'int' $i0, $i1;
+        java.lang.Object $r3, $r4;
+        j$.util.concurrent.l[] $r2;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r0 := @parameter0: j$.util.function.BiConsumer;
+
+        virtualinvoke $r0.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r2 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] a>;
+
+        if $r2 == null goto label2;
+
+        $r5 = new j$.util.concurrent.p;
+
+        $i1 = lengthof $r2;
+
+        $i0 = lengthof $r2;
+
+        specialinvoke $r5.<j$.util.concurrent.p: 'void' <init>(j$.util.concurrent.l[],'int','int','int')>($r2, $i1, 0, $i0);
+
+     label1:
+        $r1 = virtualinvoke $r5.<j$.util.concurrent.p: j$.util.concurrent.l a()>();
+
+        if $r1 == null goto label2;
+
+        $r3 = $r1.<j$.util.concurrent.l: java.lang.Object b>;
+
+        $r4 = $r1.<j$.util.concurrent.l: java.lang.Object c>;
+
+        interfaceinvoke $r0.<j$.util.function.BiConsumer: 'void' n(java.lang.Object,java.lang.Object)>($r3, $r4);
+
+        goto label1;
+
+     label2:
+        return;
+    }
+
+    public final 'void' forEach(java.util.function.BiConsumer)
+    {
+        java.util.function.BiConsumer $r1;
+        j$.util.function.BiConsumer $r0;
+        j$.util.concurrent.ConcurrentHashMap this;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r1 := @parameter0: java.util.function.BiConsumer;
+
+        $r0 = staticinvoke <j$.util.function.BiConsumer$VivifiedWrapper: j$.util.function.BiConsumer convert(java.util.function.BiConsumer)>($r1);
+
+        virtualinvoke this.<j$.util.concurrent.ConcurrentHashMap: 'void' forEach(j$.util.function.BiConsumer)>($r0);
+
+        return;
+    }
+
+    public java.lang.Object get(java.lang.Object)
+    {
+        j$.util.concurrent.l $r2, $r2, $r4;
+        'int' $i0, $i0, $i1, $i1, $i1, $i1, $i1;
+        'boolean' $z0, $z0;
+        j$.util.concurrent.ConcurrentHashMap this;
+        java.lang.Object $r0, $r3, $r0, $r0, $r3, $r0;
+        j$.util.concurrent.l[] $r1;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        $i0 = virtualinvoke $r0.<java.lang.Object: 'int' hashCode()>();
+
+        $i0 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'int' k('int')>($i0);
+
+        $r1 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] a>;
+
+        if $r1 == null goto label5;
+
+        $i1 = lengthof $r1;
+
+        if $i1 <= 0 goto label5;
+
+        $i1 = $i1 + -1;
+
+        $i1 = $i1 & $i0;
+
+        $r2 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l m(j$.util.concurrent.l[],'int')>($r1, $i1);
+
+        $r4 = $r2;
+
+        if $r2 == null goto label5;
+
+        $i1 = $r2.<j$.util.concurrent.l: 'int' a>;
+
+        if $i1 != $i0 goto label2;
+
+        $r3 = $r2.<j$.util.concurrent.l: java.lang.Object b>;
+
+        if $r3 == $r0 goto label1;
+
+        if $r3 == null goto label3;
+
+        $z0 = virtualinvoke $r0.<java.lang.Object: 'boolean' equals(java.lang.Object)>($r3);
+
+        if $z0 == 0 goto label3;
+
+     label1:
+        $r0 = $r2.<j$.util.concurrent.l: java.lang.Object c>;
+
+        return $r0;
+
+     label2:
+        if $i1 >= 0 goto label3;
+
+        $r2 = virtualinvoke $r2.<j$.util.concurrent.l: j$.util.concurrent.l a('int',java.lang.Object)>($i0, $r0);
+
+        if $r2 == null goto label5;
+
+        $r0 = $r2.<j$.util.concurrent.l: java.lang.Object c>;
+
+        return $r0;
+
+     label3:
+        $r4 = $r4.<j$.util.concurrent.l: j$.util.concurrent.l d>;
+
+        if $r4 == null goto label5;
+
+        $i1 = $r4.<j$.util.concurrent.l: 'int' a>;
+
+        if $i1 != $i0 goto label3;
+
+        $r3 = $r4.<j$.util.concurrent.l: java.lang.Object b>;
+
+        if $r3 == $r0 goto label4;
+
+        if $r3 == null goto label3;
+
+        $z0 = virtualinvoke $r0.<java.lang.Object: 'boolean' equals(java.lang.Object)>($r3);
+
+        if $z0 == 0 goto label3;
+
+     label4:
+        $r0 = $r4.<j$.util.concurrent.l: java.lang.Object c>;
+
+        return $r0;
+
+     label5:
+        return null;
+    }
+
+    public final java.lang.Object getOrDefault(java.lang.Object, java.lang.Object)
+    {
+        j$.util.concurrent.ConcurrentHashMap this;
+        java.lang.Object $r1, $r0, $r0;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        $r1 := @parameter1: java.lang.Object;
+
+        $r0 = virtualinvoke this.<j$.util.concurrent.ConcurrentHashMap: java.lang.Object get(java.lang.Object)>($r0);
+
+        if $r0 != null goto label1;
+
+        return $r1;
+
+     label1:
+        return $r0;
+    }
+
+    final java.lang.Object h(java.lang.Object, java.lang.Object, 'boolean')
+    {
+        java.lang.Throwable $r9;
+        java.lang.NullPointerException $r10;
+        j$.util.concurrent.l $r2, $r2, $r3, $r6, $r6, $r3;
+        j$.util.concurrent.q $r7;
+        j$.util.concurrent.r $r8;
+        'int' $i0, $i0, $i1, $i1, $i1, $i2, $i2, $i3;
+        'boolean' $z0, $z1, $z1, $z1;
+        j$.util.concurrent.ConcurrentHashMap this;
+        java.lang.Object $r0, $r1, $r5, $r5;
+        j$.util.concurrent.l[] $r4;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r1 := @parameter0: java.lang.Object;
+
+        $r0 := @parameter1: java.lang.Object;
+
+        $z0 := @parameter2: 'boolean';
+
+        if $r1 == null goto label21;
+
+        if $r0 == null goto label21;
+
+        $i0 = virtualinvoke $r1.<java.lang.Object: 'int' hashCode()>();
+
+        $i0 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'int' k('int')>($i0);
+
+        $r4 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] a>;
+
+        $i3 = 0;
+
+     label01:
+        if $r4 == null goto label20;
+
+        $i1 = lengthof $r4;
+
+        if $i1 == 0 goto label20;
+
+        $i1 = $i1 + -1;
+
+        $i1 = $i1 & $i0;
+
+        $r2 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l m(j$.util.concurrent.l[],'int')>($r4, $i1);
+
+        if $r2 != null goto label02;
+
+        $r2 = new j$.util.concurrent.l;
+
+        specialinvoke $r2.<j$.util.concurrent.l: 'void' <init>('int',java.lang.Object,java.lang.Object,j$.util.concurrent.l)>($i0, $r1, $r0, null);
+
+        $z1 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'boolean' b(j$.util.concurrent.l[],'int',j$.util.concurrent.l)>($r4, $i1, $r2);
+
+        if $z1 == 0 goto label01;
+
+        goto label16;
+
+     label02:
+        $i2 = $r2.<j$.util.concurrent.l: 'int' a>;
+
+        if $i2 != -1 goto label03;
+
+        $r4 = virtualinvoke this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] f(j$.util.concurrent.l[],j$.util.concurrent.l)>($r4, $r2);
+
+        goto label01;
+
+     label03:
+        entermonitor $r2;
+
+     label04:
+        $r3 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l m(j$.util.concurrent.l[],'int')>($r4, $i1);
+
+        if $r3 != $r2 goto label12;
+
+        if $i2 < 0 goto label09;
+
+        $i3 = 1;
+
+        $r3 = $r2;
+
+     label05:
+        $i2 = $r3.<j$.util.concurrent.l: 'int' a>;
+
+        if $i2 != $i0 goto label07;
+
+        $r5 = $r3.<j$.util.concurrent.l: java.lang.Object b>;
+
+        if $r5 == $r1 goto label06;
+
+        if $r5 == null goto label07;
+
+        $z1 = virtualinvoke $r1.<java.lang.Object: 'boolean' equals(java.lang.Object)>($r5);
+
+        if $z1 == 0 goto label07;
+
+     label06:
+        $r5 = $r3.<j$.util.concurrent.l: java.lang.Object c>;
+
+        if $z0 != 0 goto label13;
+
+        $r3.<j$.util.concurrent.l: java.lang.Object c> = $r0;
+
+        goto label13;
+
+     label07:
+        $r6 = $r3.<j$.util.concurrent.l: j$.util.concurrent.l d>;
+
+        if $r6 != null goto label08;
+
+        $r6 = new j$.util.concurrent.l;
+
+        specialinvoke $r6.<j$.util.concurrent.l: 'void' <init>('int',java.lang.Object,java.lang.Object,j$.util.concurrent.l)>($i0, $r1, $r0, null);
+
+        $r3.<j$.util.concurrent.l: j$.util.concurrent.l d> = $r6;
+
+        goto label12;
+
+     label08:
+        $i3 = $i3 + 1;
+
+        $r3 = $r6;
+
+        goto label05;
+
+     label09:
+        $z1 = $r2 instanceof j$.util.concurrent.q;
+
+        if $z1 == 0 goto label12;
+
+        $r7 = (j$.util.concurrent.q) $r2;
+
+        $r8 = virtualinvoke $r7.<j$.util.concurrent.q: j$.util.concurrent.r f('int',java.lang.Object,java.lang.Object)>($i0, $r1, $r0);
+
+        if $r8 == null goto label10;
+
+        $r5 = $r8.<j$.util.concurrent.l: java.lang.Object c>;
+
+        if $z0 != 0 goto label11;
+
+        $r8.<j$.util.concurrent.l: java.lang.Object c> = $r0;
+
+        goto label11;
+
+     label10:
+        $r5 = null;
+
+     label11:
+        $i3 = 2;
+
+        goto label13;
+
+     label12:
+        $r5 = null;
+
+     label13:
+        exitmonitor $r2;
+
+     label14:
+        if $i3 == 0 goto label01;
+
+        if $i3 < 8 goto label15;
+
+        specialinvoke this.<j$.util.concurrent.ConcurrentHashMap: 'void' p(j$.util.concurrent.l[],'int')>($r4, $i1);
+
+     label15:
+        if $r5 == null goto label16;
+
+        return $r5;
+
+     label16:
+        specialinvoke this.<j$.util.concurrent.ConcurrentHashMap: 'void' a('long','int')>(1L, $i3);
+
+        return null;
+
+     label17:
+        $r9 := @caughtexception;
+
+     label18:
+        exitmonitor $r2;
+
+     label19:
+        throw $r9;
+
+     label20:
+        $r4 = specialinvoke this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] g()>();
+
+        goto label01;
+
+     label21:
+        $r10 = new java.lang.NullPointerException;
+
+        specialinvoke $r10.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r10;
+
+        catch java.lang.Throwable from label04 to label14 with label17;
+        catch java.lang.Throwable from label18 to label19 with label17;
+    }
+
+    public final 'int' hashCode()
+    {
+        j$.util.concurrent.ConcurrentHashMap this;
+        j$.util.concurrent.l $r1;
+        j$.util.concurrent.p $r3;
+        'int' $i1, $i0, $i0, $i1, $i0, $i2;
+        java.lang.Object $r2, $r2;
+        j$.util.concurrent.l[] $r0;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r0 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] a>;
+
+        $i2 = 0;
+
+        if $r0 == null goto label2;
+
+        $r3 = new j$.util.concurrent.p;
+
+        $i1 = lengthof $r0;
+
+        $i0 = lengthof $r0;
+
+        specialinvoke $r3.<j$.util.concurrent.p: 'void' <init>(j$.util.concurrent.l[],'int','int','int')>($r0, $i1, 0, $i0);
+
+     label1:
+        $r1 = virtualinvoke $r3.<j$.util.concurrent.p: j$.util.concurrent.l a()>();
+
+        if $r1 == null goto label3;
+
+        $r2 = $r1.<j$.util.concurrent.l: java.lang.Object b>;
+
+        $i0 = virtualinvoke $r2.<java.lang.Object: 'int' hashCode()>();
+
+        $r2 = $r1.<j$.util.concurrent.l: java.lang.Object c>;
+
+        $i1 = virtualinvoke $r2.<java.lang.Object: 'int' hashCode()>();
+
+        $i0 = $i1 ^ $i0;
+
+        $i2 = $i2 + $i0;
+
+        goto label1;
+
+     label2:
+        return 0;
+
+     label3:
+        return $i2;
+    }
+
+    final java.lang.Object i(java.lang.Object, java.lang.Object, java.lang.Object)
+    {
+        'boolean' $z0, $z0, $z0, $z0, $z0;
+        java.lang.Throwable $r10;
+        j$.util.concurrent.l $r3, $r5, $r7, $r7, $r5, $r11, $r5;
+        j$.util.concurrent.q $r8;
+        j$.util.concurrent.r $r9, $r9, $r9;
+        'int' $i0, $i0, $i1, $i1, $i1, $i2, $i2, $i3;
+        j$.util.concurrent.ConcurrentHashMap this;
+        java.lang.Object $r0, $r1, $r2, $r6, $r6;
+        j$.util.concurrent.l[] $r4;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r2 := @parameter0: java.lang.Object;
+
+        $r0 := @parameter1: java.lang.Object;
+
+        $r1 := @parameter2: java.lang.Object;
+
+        $i0 = virtualinvoke $r2.<java.lang.Object: 'int' hashCode()>();
+
+        $i0 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'int' k('int')>($i0);
+
+        $r4 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] a>;
+
+     label01:
+        if $r4 == null goto label22;
+
+        $i1 = lengthof $r4;
+
+        if $i1 == 0 goto label22;
+
+        $i1 = $i1 + -1;
+
+        $i1 = $i1 & $i0;
+
+        $r3 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l m(j$.util.concurrent.l[],'int')>($r4, $i1);
+
+        if $r3 != null goto label02;
+
+        return null;
+
+     label02:
+        $i2 = $r3.<j$.util.concurrent.l: 'int' a>;
+
+        if $i2 != -1 goto label03;
+
+        $r4 = virtualinvoke this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] f(j$.util.concurrent.l[],j$.util.concurrent.l)>($r4, $r3);
+
+        goto label01;
+
+     label03:
+        entermonitor $r3;
+
+     label04:
+        $r5 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l m(j$.util.concurrent.l[],'int')>($r4, $i1);
+
+        if $r5 != $r3 goto label16;
+
+        $i3 = 1;
+
+        if $i2 < 0 goto label11;
+
+        $r5 = null;
+
+        $r11 = $r3;
+
+     label05:
+        $i2 = $r11.<j$.util.concurrent.l: 'int' a>;
+
+        if $i2 != $i0 goto label10;
+
+        $r6 = $r11.<j$.util.concurrent.l: java.lang.Object b>;
+
+        if $r6 == $r2 goto label06;
+
+        if $r6 == null goto label10;
+
+        $z0 = virtualinvoke $r2.<java.lang.Object: 'boolean' equals(java.lang.Object)>($r6);
+
+        if $z0 == 0 goto label10;
+
+     label06:
+        $r6 = $r11.<j$.util.concurrent.l: java.lang.Object c>;
+
+        if $r1 == null goto label07;
+
+        if $r1 == $r6 goto label07;
+
+        if $r6 == null goto label17;
+
+        $z0 = virtualinvoke $r1.<java.lang.Object: 'boolean' equals(java.lang.Object)>($r6);
+
+        if $z0 == 0 goto label17;
+
+     label07:
+        if $r0 == null goto label08;
+
+        $r11.<j$.util.concurrent.l: java.lang.Object c> = $r0;
+
+        goto label18;
+
+     label08:
+        if $r5 == null goto label09;
+
+        $r7 = $r11.<j$.util.concurrent.l: j$.util.concurrent.l d>;
+
+        $r5.<j$.util.concurrent.l: j$.util.concurrent.l d> = $r7;
+
+        goto label18;
+
+     label09:
+        $r5 = $r11.<j$.util.concurrent.l: j$.util.concurrent.l d>;
+
+        goto label14;
+
+     label10:
+        $r7 = $r11.<j$.util.concurrent.l: j$.util.concurrent.l d>;
+
+        if $r7 == null goto label17;
+
+        $r5 = $r11;
+
+        $r11 = $r7;
+
+        goto label05;
+
+     label11:
+        $z0 = $r3 instanceof j$.util.concurrent.q;
+
+        if $z0 == 0 goto label16;
+
+        $r8 = (j$.util.concurrent.q) $r3;
+
+        $r9 = $r8.<j$.util.concurrent.q: j$.util.concurrent.r e>;
+
+        if $r9 == null goto label17;
+
+        $r9 = virtualinvoke $r9.<j$.util.concurrent.r: j$.util.concurrent.r b('int',java.lang.Object,java.lang.Class)>($i0, $r2, null);
+
+        if $r9 == null goto label17;
+
+        $r6 = $r9.<j$.util.concurrent.l: java.lang.Object c>;
+
+        if $r1 == null goto label12;
+
+        if $r1 == $r6 goto label12;
+
+        if $r6 == null goto label17;
+
+        $z0 = virtualinvoke $r1.<java.lang.Object: 'boolean' equals(java.lang.Object)>($r6);
+
+        if $z0 == 0 goto label17;
+
+     label12:
+        if $r0 == null goto label13;
+
+        $r9.<j$.util.concurrent.l: java.lang.Object c> = $r0;
+
+        goto label18;
+
+     label13:
+        $z0 = virtualinvoke $r8.<j$.util.concurrent.q: 'boolean' g(j$.util.concurrent.r)>($r9);
+
+        if $z0 == 0 goto label18;
+
+        $r9 = $r8.<j$.util.concurrent.q: j$.util.concurrent.r f>;
+
+        $r5 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l r(j$.util.concurrent.r)>($r9);
+
+     label14:
+        staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'void' j(j$.util.concurrent.l[],'int',j$.util.concurrent.l)>($r4, $i1, $r5);
+
+        goto label18;
+
+     label15:
+        $r10 := @caughtexception;
+
+        goto label20;
+
+     label16:
+        $i3 = 0;
+
+     label17:
+        $r6 = null;
+
+     label18:
+        exitmonitor $r3;
+
+     label19:
+        if $i3 == 0 goto label01;
+
+        if $r6 == null goto label22;
+
+        if $r0 != null goto label23;
+
+        specialinvoke this.<j$.util.concurrent.ConcurrentHashMap: 'void' a('long','int')>(-1L, -1);
+
+        return $r6;
+
+     label20:
+        exitmonitor $r3;
+
+     label21:
+        throw $r10;
+
+     label22:
+        return null;
+
+     label23:
+        return $r6;
+
+        catch java.lang.Throwable from label04 to label19 with label15;
+        catch java.lang.Throwable from label20 to label21 with label15;
+    }
+
+    public final 'boolean' isEmpty()
+    {
+        'int' $i0;
+        'long' $l1;
+        j$.util.concurrent.ConcurrentHashMap this;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $l1 = virtualinvoke this.<j$.util.concurrent.ConcurrentHashMap: 'long' l()>();
+
+        $i0 = $l1 cmp 0L;
+
+        if $i0 > 0 goto label1;
+
+        return 1;
+
+     label1:
+        return 0;
+    }
+
+    public final java.util.Set keySet()
+    {
+        j$.util.concurrent.i $r0, $r0;
+        j$.util.concurrent.ConcurrentHashMap this;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r0 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.i d>;
+
+        if $r0 == null goto label1;
+
+        return $r0;
+
+     label1:
+        $r0 = new j$.util.concurrent.i;
+
+        specialinvoke $r0.<j$.util.concurrent.i: 'void' <init>(j$.util.concurrent.ConcurrentHashMap)>(this);
+
+        this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.i d> = $r0;
+
+        return $r0;
+    }
+
+    final 'long' l()
+    {
+        j$.util.concurrent.c[] $r0;
+        j$.util.concurrent.c $r1;
+        j$.util.concurrent.ConcurrentHashMap this;
+        'int' $i0, $i3;
+        'long' $l1, $l2;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r0 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.c[] c>;
+
+        $l2 = this.<j$.util.concurrent.ConcurrentHashMap: 'long' baseCount>;
+
+        if $r0 == null goto label3;
+
+        $i3 = 0;
+
+     label1:
+        $i0 = lengthof $r0;
+
+        if $i3 >= $i0 goto label3;
+
+        $r1 = $r0[$i3];
+
+        if $r1 == null goto label2;
+
+        $l1 = $r1.<j$.util.concurrent.c: 'long' value>;
+
+        $l2 = $l2 + $l1;
+
+     label2:
+        $i3 = $i3 + 1;
+
+        goto label1;
+
+     label3:
+        return $l2;
+    }
+
+    public final java.lang.Object merge(java.lang.Object, java.lang.Object, j$.util.function.BiFunction)
+    {
+        j$.util.function.BiFunction $r2;
+        java.lang.NullPointerException $r14;
+        'boolean' $z0, $z0, $z0, $z0;
+        java.lang.Throwable $r10;
+        'long' $l4;
+        j$.util.concurrent.l $r7, $r3, $r3, $r4, $r12, $r4, $r4, $r12, $r4;
+        j$.util.concurrent.q $r8;
+        j$.util.concurrent.r $r9, $r9, $r9;
+        'int' $i0, $i0, $i3, $i5, $i1, $i1, $i1, $i2, $i2, $i2, $i3;
+        j$.util.concurrent.ConcurrentHashMap this;
+        java.lang.Object $r0, $r1, $r11, $r6, $r6, $r6, $r6, $r13, $r6;
+        j$.util.concurrent.l[] $r5;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        $r1 := @parameter1: java.lang.Object;
+
+        $r2 := @parameter2: j$.util.function.BiFunction;
+
+        $r11 = $r1;
+
+        if $r0 == null goto label31;
+
+        if $r1 == null goto label31;
+
+        if $r2 == null goto label31;
+
+        $i0 = virtualinvoke $r0.<java.lang.Object: 'int' hashCode()>();
+
+        $i0 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'int' k('int')>($i0);
+
+        $r5 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] a>;
+
+        $i3 = 0;
+
+        $r6 = null;
+
+        $i5 = 0;
+
+     label01:
+        if $r5 == null goto label30;
+
+        $i1 = lengthof $r5;
+
+        if $i1 != 0 goto label02;
+
+        goto label30;
+
+     label02:
+        $i1 = $i1 + -1;
+
+        $i1 = $i1 & $i0;
+
+        $r3 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l m(j$.util.concurrent.l[],'int')>($r5, $i1);
+
+        $i2 = 1;
+
+        if $r3 != null goto label03;
+
+        $r3 = new j$.util.concurrent.l;
+
+        specialinvoke $r3.<j$.util.concurrent.l: 'void' <init>('int',java.lang.Object,java.lang.Object,j$.util.concurrent.l)>($i0, $r0, $r1, null);
+
+        $z0 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'boolean' b(j$.util.concurrent.l[],'int',j$.util.concurrent.l)>($r5, $i1, $r3);
+
+        if $z0 == 0 goto label01;
+
+        goto label27;
+
+     label03:
+        $i2 = $r3.<j$.util.concurrent.l: 'int' a>;
+
+        if $i2 != -1 goto label04;
+
+        $r5 = virtualinvoke this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] f(j$.util.concurrent.l[],j$.util.concurrent.l)>($r5, $r3);
+
+        goto label01;
+
+     label04:
+        entermonitor $r3;
+
+     label05:
+        $r4 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l m(j$.util.concurrent.l[],'int')>($r5, $i1);
+
+        if $r4 != $r3 goto label24;
+
+        if $i2 < 0 goto label14;
+
+        $r12 = null;
+
+        $r4 = $r3;
+
+        $i2 = 1;
+
+     label06:
+        $i3 = $r4.<j$.util.concurrent.l: 'int' a>;
+
+        if $i3 != $i0 goto label11;
+
+        $r6 = $r4.<j$.util.concurrent.l: java.lang.Object b>;
+
+        if $r6 == $r0 goto label07;
+
+        if $r6 == null goto label11;
+
+        $z0 = virtualinvoke $r0.<java.lang.Object: 'boolean' equals(java.lang.Object)>($r6);
+
+        if $z0 == 0 goto label11;
+
+     label07:
+        $r6 = $r4.<j$.util.concurrent.l: java.lang.Object c>;
+
+        $r6 = interfaceinvoke $r2.<j$.util.function.BiFunction: java.lang.Object p(java.lang.Object,java.lang.Object)>($r6, $r1);
+
+        $r13 = $r6;
+
+        if $r6 == null goto label08;
+
+        $r4.<j$.util.concurrent.l: java.lang.Object c> = $r6;
+
+        goto label12;
+
+     label08:
+        $r4 = $r4.<j$.util.concurrent.l: j$.util.concurrent.l d>;
+
+        if $r12 == null goto label09;
+
+        $r12.<j$.util.concurrent.l: j$.util.concurrent.l d> = $r4;
+
+        goto label10;
+
+     label09:
+        staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'void' j(j$.util.concurrent.l[],'int',j$.util.concurrent.l)>($r5, $i1, $r4);
+
+     label10:
+        $i5 = -1;
+
+        goto label12;
+
+     label11:
+        $r7 = $r4.<j$.util.concurrent.l: j$.util.concurrent.l d>;
+
+        if $r7 != null goto label13;
+
+        $r12 = new j$.util.concurrent.l;
+
+        specialinvoke $r12.<j$.util.concurrent.l: 'void' <init>('int',java.lang.Object,java.lang.Object,j$.util.concurrent.l)>($i0, $r0, $r1, null);
+
+        $r4.<j$.util.concurrent.l: j$.util.concurrent.l d> = $r12;
+
+        $r13 = $r1;
+
+        $i5 = 1;
+
+     label12:
+        $i3 = $i2;
+
+        $r6 = $r13;
+
+        goto label24;
+
+     label13:
+        $i2 = $i2 + 1;
+
+        $r12 = $r4;
+
+        $r4 = $r7;
+
+        goto label06;
+
+     label14:
+        $z0 = $r3 instanceof j$.util.concurrent.q;
+
+        if $z0 == 0 goto label24;
+
+        $r8 = (j$.util.concurrent.q) $r3;
+
+        $r9 = $r8.<j$.util.concurrent.q: j$.util.concurrent.r e>;
+
+        if $r9 != null goto label15;
+
+        $r9 = null;
+
+        goto label16;
+
+     label15:
+        $r9 = virtualinvoke $r9.<j$.util.concurrent.r: j$.util.concurrent.r b('int',java.lang.Object,java.lang.Class)>($i0, $r0, null);
+
+     label16:
+        if $r9 != null goto label17;
+
+        $r6 = $r1;
+
+        goto label18;
+
+     label17:
+        $r6 = $r9.<j$.util.concurrent.l: java.lang.Object c>;
+
+        $r6 = interfaceinvoke $r2.<j$.util.function.BiFunction: java.lang.Object p(java.lang.Object,java.lang.Object)>($r6, $r1);
+
+     label18:
+        if $r6 == null goto label20;
+
+        if $r9 == null goto label19;
+
+        $r9.<j$.util.concurrent.l: java.lang.Object c> = $r6;
+
+        goto label23;
+
+     label19:
+        virtualinvoke $r8.<j$.util.concurrent.q: j$.util.concurrent.r f('int',java.lang.Object,java.lang.Object)>($i0, $r0, $r6);
+
+        $i3 = 2;
+
+        $i5 = 1;
+
+        goto label24;
+
+     label20:
+        if $r9 == null goto label23;
+
+        $z0 = virtualinvoke $r8.<j$.util.concurrent.q: 'boolean' g(j$.util.concurrent.r)>($r9);
+
+        if $z0 == 0 goto label22;
+
+        $r9 = $r8.<j$.util.concurrent.q: j$.util.concurrent.r f>;
+
+        $r4 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l r(j$.util.concurrent.r)>($r9);
+
+        staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'void' j(j$.util.concurrent.l[],'int',j$.util.concurrent.l)>($r5, $i1, $r4);
+
+        goto label22;
+
+     label21:
+        $r10 := @caughtexception;
+
+        goto label28;
+
+     label22:
+        $i3 = 2;
+
+        $i5 = -1;
+
+        goto label24;
+
+     label23:
+        $i3 = 2;
+
+     label24:
+        exitmonitor $r3;
+
+     label25:
+        if $i3 == 0 goto label01;
+
+        if $i3 < 8 goto label26;
+
+        specialinvoke this.<j$.util.concurrent.ConcurrentHashMap: 'void' p(j$.util.concurrent.l[],'int')>($r5, $i1);
+
+     label26:
+        $i2 = $i5;
+
+        $r11 = $r6;
+
+     label27:
+        if $i2 == 0 goto label32;
+
+        $l4 = ('long') $i2;
+
+        specialinvoke this.<j$.util.concurrent.ConcurrentHashMap: 'void' a('long','int')>($l4, $i3);
+
+        return $r11;
+
+     label28:
+        exitmonitor $r3;
+
+     label29:
+        throw $r10;
+
+     label30:
+        $r5 = specialinvoke this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] g()>();
+
+        goto label01;
+
+     label31:
+        $r14 = new java.lang.NullPointerException;
+
+        specialinvoke $r14.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r14;
+
+     label32:
+        return $r11;
+
+        catch java.lang.Throwable from label05 to label25 with label21;
+        catch java.lang.Throwable from label28 to label29 with label21;
+    }
+
+    public final java.lang.Object merge(java.lang.Object, java.lang.Object, java.util.function.BiFunction)
+    {
+        j$.util.concurrent.ConcurrentHashMap this;
+        java.util.function.BiFunction $r2;
+        j$.util.function.BiFunction $r3;
+        java.lang.Object $r0, $r1, $r1;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r1 := @parameter0: java.lang.Object;
+
+        $r0 := @parameter1: java.lang.Object;
+
+        $r2 := @parameter2: java.util.function.BiFunction;
+
+        $r3 = staticinvoke <j$.util.function.BiFunction$VivifiedWrapper: j$.util.function.BiFunction convert(java.util.function.BiFunction)>($r2);
+
+        $r1 = virtualinvoke this.<j$.util.concurrent.ConcurrentHashMap: java.lang.Object merge(java.lang.Object,java.lang.Object,j$.util.function.BiFunction)>($r1, $r0, $r3);
+
+        return $r1;
+    }
+
+    public java.lang.Object put(java.lang.Object, java.lang.Object)
+    {
+        j$.util.concurrent.ConcurrentHashMap this;
+        java.lang.Object $r0, $r1, $r1;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r1 := @parameter0: java.lang.Object;
+
+        $r0 := @parameter1: java.lang.Object;
+
+        $r1 = virtualinvoke this.<j$.util.concurrent.ConcurrentHashMap: java.lang.Object h(java.lang.Object,java.lang.Object,'boolean')>($r1, $r0, false);
+
+        return $r1;
+    }
+
+    public final 'void' putAll(java.util.Map)
+    {
+        java.util.Map$Entry $r4;
+        java.util.Iterator $r2;
+        j$.util.concurrent.ConcurrentHashMap this;
+        java.util.Set $r1;
+        java.util.Map $r0;
+        'int' $i0;
+        java.lang.Object $r5, $r3, $r3;
+        'boolean' $z0;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r0 := @parameter0: java.util.Map;
+
+        $i0 = interfaceinvoke $r0.<java.util.Map: 'int' size()>();
+
+        specialinvoke this.<j$.util.concurrent.ConcurrentHashMap: 'void' q('int')>($i0);
+
+        $r1 = interfaceinvoke $r0.<java.util.Map: java.util.Set entrySet()>();
+
+        $r2 = interfaceinvoke $r1.<java.util.Set: java.util.Iterator iterator()>();
+
+     label1:
+        $z0 = interfaceinvoke $r2.<java.util.Iterator: 'boolean' hasNext()>();
+
+        if $z0 == 0 goto label2;
+
+        $r3 = interfaceinvoke $r2.<java.util.Iterator: java.lang.Object next()>();
+
+        $r4 = (java.util.Map$Entry) $r3;
+
+        $r3 = interfaceinvoke $r4.<java.util.Map$Entry: java.lang.Object getKey()>();
+
+        $r5 = interfaceinvoke $r4.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        virtualinvoke this.<j$.util.concurrent.ConcurrentHashMap: java.lang.Object h(java.lang.Object,java.lang.Object,'boolean')>($r3, $r5, false);
+
+        goto label1;
+
+     label2:
+        return;
+    }
+
+    public final java.lang.Object putIfAbsent(java.lang.Object, java.lang.Object)
+    {
+        j$.util.concurrent.ConcurrentHashMap this;
+        java.lang.Object $r0, $r1, $r1;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r1 := @parameter0: java.lang.Object;
+
+        $r0 := @parameter1: java.lang.Object;
+
+        $r1 = virtualinvoke this.<j$.util.concurrent.ConcurrentHashMap: java.lang.Object h(java.lang.Object,java.lang.Object,'boolean')>($r1, $r0, true);
+
+        return $r1;
+    }
+
+    public final java.lang.Object remove(java.lang.Object)
+    {
+        java.lang.Object $r0, $r0;
+        j$.util.concurrent.ConcurrentHashMap this;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        $r0 = virtualinvoke this.<j$.util.concurrent.ConcurrentHashMap: java.lang.Object i(java.lang.Object,java.lang.Object,java.lang.Object)>($r0, null, null);
+
+        return $r0;
+    }
+
+    public final 'boolean' remove(java.lang.Object, java.lang.Object)
+    {
+        j$.util.concurrent.ConcurrentHashMap this;
+        java.lang.Object $r0, $r1, $r1;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r1 := @parameter0: java.lang.Object;
+
+        $r0 := @parameter1: java.lang.Object;
+
+        virtualinvoke $r1.<java.lang.Object: java.lang.Class getClass()>();
+
+        if $r0 == null goto label1;
+
+        $r1 = virtualinvoke this.<j$.util.concurrent.ConcurrentHashMap: java.lang.Object i(java.lang.Object,java.lang.Object,java.lang.Object)>($r1, null, $r0);
+
+        if $r1 == null goto label1;
+
+        return 1;
+
+     label1:
+        return 0;
+    }
+
+    public final java.lang.Object replace(java.lang.Object, java.lang.Object)
+    {
+        j$.util.concurrent.ConcurrentHashMap this;
+        java.lang.Object $r0, $r1, $r1;
+        java.lang.NullPointerException $r2;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r1 := @parameter0: java.lang.Object;
+
+        $r0 := @parameter1: java.lang.Object;
+
+        if $r1 == null goto label1;
+
+        if $r0 == null goto label1;
+
+        $r1 = virtualinvoke this.<j$.util.concurrent.ConcurrentHashMap: java.lang.Object i(java.lang.Object,java.lang.Object,java.lang.Object)>($r1, $r0, null);
+
+        return $r1;
+
+     label1:
+        $r2 = new java.lang.NullPointerException;
+
+        specialinvoke $r2.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r2;
+    }
+
+    public final 'boolean' replace(java.lang.Object, java.lang.Object, java.lang.Object)
+    {
+        j$.util.concurrent.ConcurrentHashMap this;
+        java.lang.Object $r0, $r1, $r2, $r2;
+        java.lang.NullPointerException $r3;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r2 := @parameter0: java.lang.Object;
+
+        $r0 := @parameter1: java.lang.Object;
+
+        $r1 := @parameter2: java.lang.Object;
+
+        if $r2 == null goto label2;
+
+        if $r0 == null goto label2;
+
+        if $r1 == null goto label2;
+
+        $r2 = virtualinvoke this.<j$.util.concurrent.ConcurrentHashMap: java.lang.Object i(java.lang.Object,java.lang.Object,java.lang.Object)>($r2, $r1, $r0);
+
+        if $r2 == null goto label1;
+
+        return 1;
+
+     label1:
+        return 0;
+
+     label2:
+        $r3 = new java.lang.NullPointerException;
+
+        specialinvoke $r3.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r3;
+    }
+
+    public final 'void' replaceAll(j$.util.function.BiFunction)
+    {
+        j$.util.concurrent.ConcurrentHashMap this;
+        j$.util.function.BiFunction $r0;
+        j$.util.concurrent.l $r2;
+        j$.util.concurrent.p $r6;
+        'int' $i0, $i1;
+        java.lang.Object $r3, $r5, $r4, $r5, $r4;
+        j$.util.concurrent.l[] $r1;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r0 := @parameter0: j$.util.function.BiFunction;
+
+        virtualinvoke $r0.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r1 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] a>;
+
+        if $r1 == null goto label3;
+
+        $r6 = new j$.util.concurrent.p;
+
+        $i1 = lengthof $r1;
+
+        $i0 = lengthof $r1;
+
+        specialinvoke $r6.<j$.util.concurrent.p: 'void' <init>(j$.util.concurrent.l[],'int','int','int')>($r1, $i1, 0, $i0);
+
+     label1:
+        $r2 = virtualinvoke $r6.<j$.util.concurrent.p: j$.util.concurrent.l a()>();
+
+        if $r2 == null goto label3;
+
+        $r5 = $r2.<j$.util.concurrent.l: java.lang.Object c>;
+
+        $r3 = $r2.<j$.util.concurrent.l: java.lang.Object b>;
+
+     label2:
+        $r4 = interfaceinvoke $r0.<j$.util.function.BiFunction: java.lang.Object p(java.lang.Object,java.lang.Object)>($r3, $r5);
+
+        virtualinvoke $r4.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r5 = virtualinvoke this.<j$.util.concurrent.ConcurrentHashMap: java.lang.Object i(java.lang.Object,java.lang.Object,java.lang.Object)>($r3, $r4, $r5);
+
+        if $r5 != null goto label1;
+
+        $r4 = virtualinvoke this.<j$.util.concurrent.ConcurrentHashMap: java.lang.Object get(java.lang.Object)>($r3);
+
+        $r5 = $r4;
+
+        if $r4 != null goto label2;
+
+        goto label1;
+
+     label3:
+        return;
+    }
+
+    public final 'void' replaceAll(java.util.function.BiFunction)
+    {
+        j$.util.function.BiFunction $r0;
+        j$.util.concurrent.ConcurrentHashMap this;
+        java.util.function.BiFunction $r1;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r1 := @parameter0: java.util.function.BiFunction;
+
+        $r0 = staticinvoke <j$.util.function.BiFunction$VivifiedWrapper: j$.util.function.BiFunction convert(java.util.function.BiFunction)>($r1);
+
+        virtualinvoke this.<j$.util.concurrent.ConcurrentHashMap: 'void' replaceAll(j$.util.function.BiFunction)>($r0);
+
+        return;
+    }
+
+    public final 'int' size()
+    {
+        j$.util.concurrent.ConcurrentHashMap this;
+        'int' $i1, $i1, $i1;
+        'long' $l0;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $l0 = virtualinvoke this.<j$.util.concurrent.ConcurrentHashMap: 'long' l()>();
+
+        $i1 = $l0 cmp 0L;
+
+        if $i1 >= 0 goto label1;
+
+        return 0;
+
+     label1:
+        $i1 = $l0 cmp 2147483647L;
+
+        if $i1 <= 0 goto label2;
+
+        return 2147483647;
+
+     label2:
+        $i1 = ('int') $l0;
+
+        return $i1;
+    }
+
+    public final java.lang.String toString()
+    {
+        j$.util.concurrent.ConcurrentHashMap this;
+        'char' $c1, $c1;
+        j$.util.concurrent.l $r1, $r1, $r3;
+        j$.util.concurrent.p $r6;
+        'int' $i0;
+        java.lang.StringBuilder $r7;
+        java.lang.Object $r4, $r5;
+        java.lang.String $r2;
+        j$.util.concurrent.l[] $r0;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r0 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] a>;
+
+        if $r0 != null goto label1;
+
+        $i0 = 0;
+
+        goto label2;
+
+     label1:
+        $i0 = lengthof $r0;
+
+     label2:
+        $r6 = new j$.util.concurrent.p;
+
+        specialinvoke $r6.<j$.util.concurrent.p: 'void' <init>(j$.util.concurrent.l[],'int','int','int')>($r0, $i0, 0, $i0);
+
+        $r7 = new java.lang.StringBuilder;
+
+        specialinvoke $r7.<java.lang.StringBuilder: 'void' <init>(java.lang.String)>("{");
+
+        $r1 = virtualinvoke $r6.<j$.util.concurrent.p: j$.util.concurrent.l a()>();
+
+        $r3 = $r1;
+
+        if $r1 == null goto label6;
+
+     label3:
+        $r4 = $r3.<j$.util.concurrent.l: java.lang.Object b>;
+
+        $r5 = $r3.<j$.util.concurrent.l: java.lang.Object c>;
+
+        if $r4 != this goto label4;
+
+        $r4 = "(this Map)";
+
+     label4:
+        virtualinvoke $r7.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.Object)>($r4);
+
+        $c1 = ('char') 61;
+
+        virtualinvoke $r7.<java.lang.StringBuilder: java.lang.StringBuilder append('char')>($c1);
+
+        if $r5 != this goto label5;
+
+        $r5 = "(this Map)";
+
+     label5:
+        virtualinvoke $r7.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.Object)>($r5);
+
+        $r1 = virtualinvoke $r6.<j$.util.concurrent.p: j$.util.concurrent.l a()>();
+
+        $r3 = $r1;
+
+        if $r1 == null goto label6;
+
+        virtualinvoke $r7.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", ");
+
+        goto label3;
+
+     label6:
+        $c1 = ('char') 125;
+
+        virtualinvoke $r7.<java.lang.StringBuilder: java.lang.StringBuilder append('char')>($c1);
+
+        $r2 = virtualinvoke $r7.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        return $r2;
+    }
+
+    public final java.util.Collection values()
+    {
+        j$.util.concurrent.s $r0, $r0;
+        j$.util.concurrent.ConcurrentHashMap this;
+
+        this := @this: j$.util.concurrent.ConcurrentHashMap;
+
+        $r0 = this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.s e>;
+
+        if $r0 == null goto label1;
+
+        return $r0;
+
+     label1:
+        $r0 = new j$.util.concurrent.s;
+
+        specialinvoke $r0.<j$.util.concurrent.s: 'void' <init>(j$.util.concurrent.ConcurrentHashMap)>(this);
+
+        this.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.s e> = $r0;
+
+        return $r0;
+    }
+}

@@ -1,0 +1,127 @@
+{
+  "analysis_requirement": "taint_required",
+  "appshark": {
+    "coverage": "complete",
+    "errors": [],
+    "ran_for_scenario": true,
+    "rule": "DeepLinkWebView",
+    "rule_processed": true,
+    "scenario_path_count": 1,
+    "status": "complete"
+  },
+  "flowdroid": {
+    "configured_sinks": [
+      "<android.webkit.WebView: void loadUrl(java.lang.String)>",
+      "<android.webkit.WebView: void loadUrl(java.lang.String,java.util.Map)>"
+    ],
+    "configured_sources": [
+      "<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)>",
+      "<android.content.Intent: android.net.Uri getData()>",
+      "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>"
+    ],
+    "coverage": "complete",
+    "diagnostics": {
+      "attempts": [
+        {
+          "algorithm": "CHA",
+          "callgraph_edge_count": 46,
+          "elapsed_ms": 1229,
+          "exit_code": 0,
+          "oom": false,
+          "outcome": "paths_found",
+          "runtime_sink_count": 1,
+          "runtime_source_count": 3,
+          "solver_exception": false,
+          "timed_out": false,
+          "type_error": false,
+          "zero_path_reason": null
+        }
+      ],
+      "callgraph_edge_count": 46,
+      "configured_sink_count": 2,
+      "configured_source_count": 3,
+      "oom": false,
+      "runtime_sink_count": 1,
+      "runtime_source_count": 3,
+      "solver_exception": false,
+      "timed_out": false,
+      "type_error": false
+    },
+    "discovered_application_sources": [
+      {
+        "anchor": {
+          "line": 19,
+          "path": "dev/ampkit/fixture/vulnerable/MainActivity.java"
+        },
+        "declaration_line": 14,
+        "discovery": "semgrep_anchor_enclosing_method",
+        "fact_id": "fact_479503c9a4231d37c992",
+        "method_name": "onCreate",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source",
+        "signature": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>"
+      }
+    ],
+    "ran_for_scenario": true,
+    "scenario_path_count": 2,
+    "status": "complete",
+    "zero_path_reason": null
+  },
+  "selector": {
+    "coverage_complete": false,
+    "reason": "taint_model_full_scan",
+    "required_manifest_all": [
+      "exported_browsable"
+    ],
+    "required_manifest_any": [],
+    "required_semgrep_kinds": [
+      "source",
+      "sink"
+    ],
+    "selected": true,
+    "skip_deep": false
+  },
+  "semgrep_facts": [
+    {
+      "anchor": {
+        "column": 55,
+        "engine": "semgrep",
+        "line": 19,
+        "path": "dev/ampkit/fixture/vulnerable/MainActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_479503c9a4231d37c992",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 49,
+        "engine": "semgrep",
+        "line": 20,
+        "path": "dev/ampkit/fixture/vulnerable/MainActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_f99eb06c2cca0852d55c",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 26,
+        "path": "dev/ampkit/fixture/vulnerable/MainActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_424d91981e9f332cf1fe",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    }
+  ],
+  "taxonomy_items": [
+    "B01"
+  ]
+}

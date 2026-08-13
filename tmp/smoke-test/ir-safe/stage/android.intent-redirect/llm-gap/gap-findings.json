@@ -1,0 +1,50 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_a42c5230b9b46cc8e9e2",
+    "scenario_id": "android.intent-redirect",
+    "verdict": "suppressed",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "b2ebec4301458c15504f41f6ddfce30d8663a375ebb4ec5004c5e8fd351ca231",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:Intent Redirection",
+      "display": {
+        "path": "dev/ampkit/fixture/safe/SafeJumpActivity.java",
+        "line": 14,
+        "method_signature": "onCreate"
+      }
+    },
+    "sink": {
+      "method_signature": "onCreate",
+      "engine_anchor": "llm:Intent Redirection",
+      "display": {
+        "path": "dev/ampkit/fixture/safe/SafeJumpActivity.java",
+        "line": 19,
+        "method_signature": "onCreate"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.intent-redirect",
+      "llm_description": "The guard checks if intent.getPackage() != null, which is insufficient as it only verifies the package exists, not that it's the trusted package."
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "title": "The isTargetAllowed() method only checks if the intent's package is not null, not if it's the trusted package. This creates a bypass where the security check is ineffective even after the package is supposedly set to 'com.trusted.app'.",
+    "remediation": "Change the isTargetAllowed() method to verify the package is specifically the trusted package: private boolean isTargetAllowed(Intent intent) { return TRUSTED_PACKAGE.equals(intent.getPackage()); }",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "Intent Redirection",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "The intent is received from the system (line 14), modified by setting the package to 'com.trusted.app' (line 15), then checked with an insufficient guard (line 23) that only verifies the package is not null, and finally passed to startActivity() (line 19).",
+        "model_used": "glm-4.5-air",
+        "analysis_type": "gap"
+      }
+    }
+  }
+]

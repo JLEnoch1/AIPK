@@ -1,0 +1,120 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_f557e7eddd36172f6092",
+    "scenario_id": "android.deeplink-webview",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:外部 DeepLink 数据到达 WebView.loadUrl",
+      "display": {
+        "path": "cn/gov/zcy/gpcclient/ui/activity/AppLinksActivity.java",
+        "line": 46,
+        "method_signature": "onCreate"
+      }
+    },
+    "sink": {
+      "method_signature": "s",
+      "engine_anchor": "llm:外部 DeepLink 数据到达 WebView.loadUrl",
+      "display": {
+        "path": "cn/gov/zcy/gpcclient/ui/fragments/ZcyWebViewFragment.java",
+        "line": 141,
+        "method_signature": "s"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.deeplink-webview",
+      "proven": false,
+      "proof_obligations": {
+        "same_tainted_value": false,
+        "https_allowlist": false,
+        "host_allowlist": true,
+        "fail_closed": true,
+        "dominates_sink": true,
+        "not_reassigned": false
+      },
+      "llm_obligation_evidence": {
+        "same_tainted_value": "The guard checks the host (a derived property extracted via uri.getHost()), but the value that reaches the sink is uri.toString() (the full URI string). The guard validates a property of the tainted value, not the full tainted value itself. A deep link with a valid host but malicious path/query/fragment would pass the guard and reach the sink.",
+        "https_allowlist": "The guard in AppLinksActivity.r() only checks the host via pn1.a(Uri.parse(APPConfig.INSTANCE.getBuildConfig().getHost()).getHost(), host). There is no check on uri.getScheme() to enforce 'https'. An attacker could use a deep link with 'http' scheme targeting the same host.",
+        "host_allowlist": "The guard checks pn1.a(Uri.parse(APPConfig.INSTANCE.getBuildConfig().getHost()).getHost(), host) which compares the deep link's host to the app's configured host. This is a host allowlist check, though it only validates one host.",
+        "fail_closed": "If the host check fails (pn1.a returns false), the code does not call q() and the method simply returns without loading any URL. The activity then calls finish() in onCreate(). This is fail-closed behavior.",
+        "dominates_sink": "The host check in r() is executed before q() is called. The only path to the sink (q() → H5Activity → ZcyWebViewFragment → loadUrl()) goes through the guard. If the guard fails, q() is never called.",
+        "not_reassigned": "The full URI string is captured as 'String string = uri.toString()' in r() and passed directly to q(str). However, the value that was checked (host) is a derived property of the URI, not the same value that reaches the sink. The host check could be bypassed by crafting a URI where the host matches but the full URI contains attacker-controlled content in path/query/fragment."
+      },
+      "llm_description": "AppLinksActivity.r() checks the host of the deep link URI against the app's configured host via pn1.a(Uri.parse(APPConfig.INSTANCE.getBuildConfig().getHost()).getHost(), host). However, the guard only checks the host portion, not the scheme, and passes the full uri.toString() to the sink.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.deeplink-webview/llm/response.json",
+      "stage/android.deeplink-webview/llm/intermediate-context.json"
+    ],
+    "title": "AppLinksActivity is an exported Activity with BROWSABLE intent-filter that receives external DeepLink URI data via getIntent().getData(). The extracted URI (after a host-only check) is passed as the full URI string to H5Activity, which creates a ZcyWebViewFragment that loads the URL in a WebView via loadUrl(). The guard only validates the host against a configured host but does NOT enforce the https scheme, does not validate the full URL that reaches the sink, and passes the complete uri.toString() including all query parameters. This allows an attacker to craft deep links that load arbitrary content within the trusted host domain context (e.g., pages with injectable parameters) or exploit the lack of scheme enforcement.",
+    "remediation": "1. Enforce https scheme validation: check uri.getScheme().equals(\"https\") before loading the URL. 2. Validate the full URL path against an allowlist of permitted paths, not just the host. 3. Sanitize or reject URLs with suspicious query parameters. 4. Disable dangerous WebView settings: setAllowFileAccessFromFileURLs(false), setAllowUniversalAccessFromFileURLs(false), setAllowFileAccess(false). 5. Consider using WebResourceRequest interception to validate all URLs before loading.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "外部 DeepLink 数据到达 WebView.loadUrl",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "1. AppLinksActivity.onCreate() extracts DeepLink URI: Uri data = getIntent().getData() (line 46). 2. AppLinksActivity.r(data) is called with the URI. 3. The host is checked: pn1.a(Uri.parse(APPConfig.INSTANCE.getBuildConfig().getHost()).getHost(), host). 4. If the host matches and path is not '/' or '', the full URI string is passed to q(uri.toString()). 5. q(String str) creates an Intent to H5Activity with the URL string in the 'url' bundle key. 6. H5Activity.onCreate() extracts the URL: String string = extras3.getString(\"url\"). 7. Creates ZcyWebViewFragment: t(ZcyWebViewFragment.j.a(string, false)). 8. ZcyWebViewFragment.onCreate() stores the URL: this.d = String.valueOf(arguments.getString(\"url\")). 9. ZcyWebViewFragment.onActivityCreated() posts a runnable calling s(). 10. s() calls zcyWebView.setCookies(str2) and zcyWebView2.loadUrl(str3) — the tainted URL reaches WebView.loadUrl().",
+        "guard_analysis": {
+          "status": "seen_not_proven",
+          "guard_seen": true,
+          "proof_obligations": {
+            "same_tainted_value": false,
+            "https_allowlist": false,
+            "host_allowlist": true,
+            "fail_closed": true,
+            "dominates_sink": true,
+            "not_reassigned": false
+          },
+          "obligation_evidence": {
+            "same_tainted_value": "The guard checks the host (a derived property extracted via uri.getHost()), but the value that reaches the sink is uri.toString() (the full URI string). The guard validates a property of the tainted value, not the full tainted value itself. A deep link with a valid host but malicious path/query/fragment would pass the guard and reach the sink.",
+            "https_allowlist": "The guard in AppLinksActivity.r() only checks the host via pn1.a(Uri.parse(APPConfig.INSTANCE.getBuildConfig().getHost()).getHost(), host). There is no check on uri.getScheme() to enforce 'https'. An attacker could use a deep link with 'http' scheme targeting the same host.",
+            "host_allowlist": "The guard checks pn1.a(Uri.parse(APPConfig.INSTANCE.getBuildConfig().getHost()).getHost(), host) which compares the deep link's host to the app's configured host. This is a host allowlist check, though it only validates one host.",
+            "fail_closed": "If the host check fails (pn1.a returns false), the code does not call q() and the method simply returns without loading any URL. The activity then calls finish() in onCreate(). This is fail-closed behavior.",
+            "dominates_sink": "The host check in r() is executed before q() is called. The only path to the sink (q() → H5Activity → ZcyWebViewFragment → loadUrl()) goes through the guard. If the guard fails, q() is never called.",
+            "not_reassigned": "The full URI string is captured as 'String string = uri.toString()' in r() and passed directly to q(str). However, the value that was checked (host) is a derived property of the URI, not the same value that reaches the sink. The host check could be bypassed by crafting a URI where the host matches but the full URI contains attacker-controlled content in path/query/fragment."
+          },
+          "all_obligations_claimed_satisfied": false,
+          "description": "AppLinksActivity.r() checks the host of the deep link URI against the app's configured host via pn1.a(Uri.parse(APPConfig.INSTANCE.getBuildConfig().getHost()).getHost(), host). However, the guard only checks the host portion, not the scheme, and passes the full uri.toString() to the sink.",
+          "limitations": [
+            "The host check only validates the host portion, not the scheme (http vs https)",
+            "The full URI string including query parameters is passed to the WebView, enabling potential XSS if the host domain has injectable parameters",
+            "The guard does not validate the path or query parameters of the URI",
+            "WebView has JavaScript enabled and file access enabled (setAllowFileAccessFromFileURLs(true), setAllowUniversalAccessFromFileURLs(true) in ZcyWebView), amplifying the impact of any URL loaded"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "cn/gov/zcy/gpcclient/ui/activity/AppLinksActivity.java",
+            "provided_line": 46,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/gov/zcy/gpcclient/ui/activity/AppLinksActivity.java",
+            "line_text": "String queryParameter = uri.getQueryParameter((String) obj);"
+          },
+          "sink": {
+            "provided_path": "cn/gov/zcy/gpcclient/ui/fragments/ZcyWebViewFragment.java",
+            "provided_line": 141,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/gov/zcy/gpcclient/ui/fragments/ZcyWebViewFragment.java",
+            "line_text": "zcyWebView2.loadUrl(str);"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  }
+]

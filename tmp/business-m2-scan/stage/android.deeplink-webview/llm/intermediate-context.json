@@ -1,0 +1,3261 @@
+{
+  "analysis_requirement": "taint_required",
+  "appshark": {
+    "coverage": "complete",
+    "errors": [],
+    "ran_for_scenario": true,
+    "rule": "DeepLinkWebView",
+    "rule_processed": false,
+    "scenario_path_count": 0,
+    "status": "complete"
+  },
+  "flowdroid": {
+    "configured_sink": "<android.webkit.WebView: void loadUrl(java.lang.String)>",
+    "coverage": "incomplete",
+    "diagnostics": {
+      "attempts": [
+        {
+          "algorithm": "CHA",
+          "callgraph_edge_count": null,
+          "elapsed_ms": 600708,
+          "exit_code": 143,
+          "oom": false,
+          "outcome": "type_error",
+          "runtime_sink_count": null,
+          "runtime_source_count": null,
+          "solver_exception": false,
+          "timed_out": true,
+          "type_error": true,
+          "zero_path_reason": "callgraph_type_error"
+        }
+      ],
+      "callgraph_edge_count": null,
+      "configured_sink_count": null,
+      "configured_source_count": null,
+      "oom": false,
+      "runtime_sink_count": null,
+      "runtime_source_count": null,
+      "solver_exception": false,
+      "timed_out": true,
+      "type_error": true
+    },
+    "ran_for_scenario": true,
+    "scenario_path_count": 0,
+    "status": "inconclusive",
+    "zero_path_reason": "callgraph_type_error"
+  },
+  "selector": {
+    "coverage_complete": true,
+    "reason": "fast_gate_match",
+    "required_manifest_all": [
+      "exported_browsable"
+    ],
+    "required_manifest_any": [],
+    "required_semgrep_kinds": [
+      "source",
+      "sink"
+    ],
+    "selected": true,
+    "skip_deep": false
+  },
+  "semgrep_facts": [
+    {
+      "anchor": {
+        "column": 17,
+        "engine": "semgrep",
+        "line": 154,
+        "path": "androidx/appcompat/widget/SuggestionsAdapter.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_85b195b163c57c774027",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 33,
+        "engine": "semgrep",
+        "line": 315,
+        "path": "androidx/core/content/FileProvider.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_27228d19e9322e2a8a26",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 31,
+        "engine": "semgrep",
+        "line": 111,
+        "path": "androidx/core/net/MailTo.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_2e520dcdb4184cf41267",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 84,
+        "engine": "semgrep",
+        "line": 1212,
+        "path": "androidx/media2/session/MediaControllerImplLegacy.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_ad5a5945d6eef5faba1e",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 17,
+        "engine": "semgrep",
+        "line": 155,
+        "path": "androidx/webkit/WebViewAssetLoader.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_54b9c1d21412eec49026",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 18,
+        "engine": "semgrep",
+        "line": 158,
+        "path": "androidx/webkit/WebViewAssetLoader.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_e3c65f34617db5c9e155",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 52,
+        "engine": "semgrep",
+        "line": 158,
+        "path": "androidx/webkit/WebViewAssetLoader.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_e3c65f34617db5c9e155",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 41,
+        "engine": "semgrep",
+        "line": 26,
+        "path": "cn/gov/zcy/gpcclient/im/MixPushActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_a01a08371dd806f609cb",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 37,
+        "engine": "semgrep",
+        "line": 46,
+        "path": "cn/gov/zcy/gpcclient/ui/activity/AppLinksActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_c4eb88776d119f29f127",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 31,
+        "engine": "semgrep",
+        "line": 94,
+        "path": "cn/gov/zcy/gpcclient/ui/activity/SchemaActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_ff1a26f95448b43b9af3",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 141,
+        "path": "cn/gov/zcy/gpcclient/ui/fragments/ZcyWebViewFragment.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_439d70e7cb2286a6e5e3",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 221,
+        "path": "cn/gov/zcy/gpcclient/ui/fragments/ZcyWebViewFragment.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_9cc8587a282de0d7edfa",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 21,
+        "engine": "semgrep",
+        "line": 67,
+        "path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_47ee477cbb88230f74ef",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 103,
+        "path": "cn/sharesdk/framework/authorize/g.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_02a0dd33cbb84cf4a3f7",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 33,
+        "engine": "semgrep",
+        "line": 44,
+        "path": "cn/sharesdk/loopshare/utils/c.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_23ce0a4b20e7c1554ac0",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 34,
+        "engine": "semgrep",
+        "line": 45,
+        "path": "cn/sharesdk/loopshare/utils/c.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_6a4d4b7014dbecfeecdb",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 33,
+        "engine": "semgrep",
+        "line": 40,
+        "path": "cn/sharesdk/loopshare/utils/d.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_cd269bcb1d79f002db59",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 34,
+        "engine": "semgrep",
+        "line": 54,
+        "path": "cn/sharesdk/loopshare/utils/d.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_0cd1a68c210b0816bd77",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 21,
+        "engine": "semgrep",
+        "line": 94,
+        "path": "cn/sharesdk/sina/weibo/utils/WebAuthPage.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-host"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_1f83807c43425d76a50b",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-host"
+    },
+    {
+      "anchor": {
+        "column": 61,
+        "engine": "semgrep",
+        "line": 94,
+        "path": "cn/sharesdk/sina/weibo/utils/WebAuthPage.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_6de9e24025bf18fbee74",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 17,
+        "engine": "semgrep",
+        "line": 118,
+        "path": "cn/sharesdk/sina/weibo/utils/WebAuthPage.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_d7ea39fdb54450fbb82f",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 21,
+        "engine": "semgrep",
+        "line": 150,
+        "path": "cn/sharesdk/sina/weibo/utils/WebSharePage.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-host"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_6c20df1550cb1ed88741",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-host"
+    },
+    {
+      "anchor": {
+        "column": 61,
+        "engine": "semgrep",
+        "line": 150,
+        "path": "cn/sharesdk/sina/weibo/utils/WebSharePage.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_23d1987719187def6afd",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 29,
+        "engine": "semgrep",
+        "line": 194,
+        "path": "cn/sharesdk/sina/weibo/utils/WebSharePage.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_1e27fd6a6ca49e6bc41a",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 29,
+        "engine": "semgrep",
+        "line": 213,
+        "path": "cn/sharesdk/sina/weibo/utils/WebSharePage.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_92d5ae31d6b48156d2df",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 146,
+        "path": "cn/sharesdk/tencent/qq/a.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_af96c526567f2328c56f",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 47,
+        "path": "cn/sharesdk/tencent/qq/utils/DownLoadWebPage.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_b1af4629c7c57d41aa66",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 21,
+        "engine": "semgrep",
+        "line": 165,
+        "path": "cn/sharesdk/tencent/qzone/utils/ShareActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_19fa22c8e3e5503bc49a",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 146,
+        "path": "cn/sharesdk/tencent/qzone/utils/a.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_6f42e98d524d9c88ea47",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 42,
+        "engine": "semgrep",
+        "line": 89,
+        "path": "com/alibaba/mtl/log/d/e.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-host"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_4572416578889418a7a4",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-host"
+    },
+    {
+      "anchor": {
+        "column": 42,
+        "engine": "semgrep",
+        "line": 95,
+        "path": "com/alibaba/mtl/log/d/e.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-host"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_8fc2a21dd03520b6be12",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-host"
+    },
+    {
+      "anchor": {
+        "column": 20,
+        "engine": "semgrep",
+        "line": 98,
+        "path": "com/baidu/location/b/i.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-host"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_70e1fba766fee0a41d6b",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-host"
+    },
+    {
+      "anchor": {
+        "column": 25,
+        "engine": "semgrep",
+        "line": 94,
+        "path": "com/baidu/location/b/n.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_cbb1f59604ffe2a0d9eb",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 20,
+        "engine": "semgrep",
+        "line": 54,
+        "path": "com/baidu/location/h/g.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-host"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_fefb6ff0cedb248f6659",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-host"
+    },
+    {
+      "anchor": {
+        "column": 20,
+        "engine": "semgrep",
+        "line": 292,
+        "path": "com/baidu/location/indoor/mapversion/b/a.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-host"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_f6f1b1d258294ef050b0",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-host"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 169,
+        "path": "com/beizi/ad/internal/activity/DownloadAppInfoActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_20b2fa0b1923c0dcff95",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 49,
+        "engine": "semgrep",
+        "line": 77,
+        "path": "com/beizi/ad/internal/activity/a.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_2a1975a3a3ac54b50627",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 41,
+        "engine": "semgrep",
+        "line": 101,
+        "path": "com/beizi/ad/internal/activity/a.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_83ad7c25cb05ee2ab666",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 42,
+        "engine": "semgrep",
+        "line": 114,
+        "path": "com/beizi/ad/internal/activity/a.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_99ab6a0b7cd67bf4eaa5",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 40,
+        "engine": "semgrep",
+        "line": 752,
+        "path": "com/beizi/ad/internal/e/a.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_e85a848d335523b61ad9",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 37,
+        "engine": "semgrep",
+        "line": 757,
+        "path": "com/beizi/ad/internal/e/a.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_af33ae0c3672ecebdf4e",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 38,
+        "engine": "semgrep",
+        "line": 770,
+        "path": "com/beizi/ad/internal/e/a.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_813554b8acbb89fcf243",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 40,
+        "engine": "semgrep",
+        "line": 1106,
+        "path": "com/beizi/ad/internal/f/c.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_0ed493feaeae5fdb7489",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 37,
+        "engine": "semgrep",
+        "line": 1111,
+        "path": "com/beizi/ad/internal/f/c.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_c595dc30bb01cd369691",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 38,
+        "engine": "semgrep",
+        "line": 1124,
+        "path": "com/beizi/ad/internal/f/c.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_9975657d48354714d2bc",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 33,
+        "engine": "semgrep",
+        "line": 93,
+        "path": "com/beizi/ad/internal/view/b.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_177b20c70feb88e9c18f",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 94,
+        "path": "com/beizi/ad/internal/view/b.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_4dbe9c6208d33cad22f8",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 95,
+        "path": "com/beizi/ad/internal/view/b.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_f3e5fbb77355b91d3adc",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 33,
+        "engine": "semgrep",
+        "line": 103,
+        "path": "com/beizi/ad/internal/view/b.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_a05bbddd0f0d480fe271",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 104,
+        "path": "com/beizi/ad/internal/view/b.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_9efc7fc3738c79cd79a4",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 33,
+        "engine": "semgrep",
+        "line": 112,
+        "path": "com/beizi/ad/internal/view/b.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_bd62444e0e8014409b1f",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 33,
+        "engine": "semgrep",
+        "line": 138,
+        "path": "com/beizi/ad/internal/view/b.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_493892a1f7071fd6cb04",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 34,
+        "engine": "semgrep",
+        "line": 139,
+        "path": "com/beizi/ad/internal/view/b.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_6535605dc70b325a27b6",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 33,
+        "engine": "semgrep",
+        "line": 156,
+        "path": "com/beizi/ad/internal/view/b.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_d0ac79c3b5eff72e74bb",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 34,
+        "engine": "semgrep",
+        "line": 157,
+        "path": "com/beizi/ad/internal/view/b.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_2a297b2a0656102043b2",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 33,
+        "engine": "semgrep",
+        "line": 166,
+        "path": "com/beizi/ad/internal/view/b.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_04dfe920e4e709370ee4",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 34,
+        "engine": "semgrep",
+        "line": 167,
+        "path": "com/beizi/ad/internal/view/b.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_c8f35527f98b1494819c",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 33,
+        "engine": "semgrep",
+        "line": 177,
+        "path": "com/beizi/ad/internal/view/b.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_10ae6450321a5d43a236",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 33,
+        "engine": "semgrep",
+        "line": 203,
+        "path": "com/beizi/ad/internal/view/b.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_99fe3b2667b7e40b4322",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 50,
+        "engine": "semgrep",
+        "line": 224,
+        "path": "com/beizi/ad/internal/view/b.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_3d2c88b45a41f15d3258",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 108,
+        "engine": "semgrep",
+        "line": 224,
+        "path": "com/beizi/ad/internal/view/b.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_3d2c88b45a41f15d3258",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 33,
+        "engine": "semgrep",
+        "line": 228,
+        "path": "com/beizi/ad/internal/view/b.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_b12caba7f4e6b45fa163",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 33,
+        "engine": "semgrep",
+        "line": 242,
+        "path": "com/beizi/ad/internal/view/b.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_4fa95c81cc641ec20753",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 33,
+        "engine": "semgrep",
+        "line": 250,
+        "path": "com/beizi/ad/internal/view/b.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_5fb7d6bf2150a187e41e",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 34,
+        "engine": "semgrep",
+        "line": 251,
+        "path": "com/beizi/ad/internal/view/b.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_5601b5f3a0a3364fc27d",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 33,
+        "engine": "semgrep",
+        "line": 270,
+        "path": "com/beizi/ad/internal/view/b.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_d3d73721024394a171a7",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 49,
+        "engine": "semgrep",
+        "line": 271,
+        "path": "com/beizi/ad/internal/view/b.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_4d1a052bf3b1ea92a034",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 33,
+        "engine": "semgrep",
+        "line": 287,
+        "path": "com/beizi/ad/internal/view/b.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_8da63fe5ead31063939a",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 34,
+        "engine": "semgrep",
+        "line": 288,
+        "path": "com/beizi/ad/internal/view/b.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_3b16e16457c3e005c745",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 17,
+        "engine": "semgrep",
+        "line": 134,
+        "path": "com/beizi/fusion/widget/JSView.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_02d6b4e8479f68b4dbd0",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 17,
+        "engine": "semgrep",
+        "line": 117,
+        "path": "com/beizi/fusion/widget/LandingView.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_d29d683d4fae598c69d0",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 33,
+        "engine": "semgrep",
+        "line": 170,
+        "path": "com/bumptech/glide/f.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_3c64bc888b30755e7778",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 1662,
+        "path": "com/bykv/vk/component/ttvideo/player/TTPlayerClient.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_03e92bfdad99c54569ba",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 64,
+        "engine": "semgrep",
+        "line": 37,
+        "path": "com/bytedance/adsdk/ugeno/up/vl.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_4fec89dd1c9ea0d43bac",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 37,
+        "engine": "semgrep",
+        "line": 58,
+        "path": "com/bytedance/embedapplog/q.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_a4157ed0a4c4b7c8a532",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 37,
+        "engine": "semgrep",
+        "line": 108,
+        "path": "com/bytedance/embedapplog/q.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_6443b567d5dbb22ac382",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 33,
+        "engine": "semgrep",
+        "line": 147,
+        "path": "com/bytedance/pangle/provider/ContentProviderProxy.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_496c4c14eb937014224f",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 211,
+        "path": "com/bytedance/sdk/component/adexpress/up/j.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_af0b7d9c366b7d2eeae3",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 18,
+        "engine": "semgrep",
+        "line": 16,
+        "path": "com/bytedance/sdk/component/ae/cw/j/r.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_067ac9e10e7baea54b70",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 18,
+        "engine": "semgrep",
+        "line": 20,
+        "path": "com/bytedance/sdk/component/ae/cw/j/r.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_6bcee786c2e7bc45fadf",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 19,
+        "engine": "semgrep",
+        "line": 21,
+        "path": "com/bytedance/sdk/component/ae/cw/j/r.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_65400c2949b3ffb03fe1",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 28,
+        "engine": "semgrep",
+        "line": 32,
+        "path": "com/bytedance/sdk/component/ae/cw/j/r.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_6ace32221aa85fda3e59",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 21,
+        "engine": "semgrep",
+        "line": 35,
+        "path": "com/bytedance/sdk/component/ae/cw/j/r.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_5d8581e70182cff7ddf1",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 18,
+        "engine": "semgrep",
+        "line": 45,
+        "path": "com/bytedance/sdk/component/ae/cw/j/r.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_e2e1135ec15ac89d0bc5",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 98,
+        "engine": "semgrep",
+        "line": 56,
+        "path": "com/bytedance/sdk/component/ae/cw/j/r.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_9eefd2e190dfa1eefaa5",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 42,
+        "engine": "semgrep",
+        "line": 62,
+        "path": "com/bytedance/sdk/component/g/xt/cw.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_3de818754b44a5ac7261",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 42,
+        "engine": "semgrep",
+        "line": 139,
+        "path": "com/bytedance/sdk/component/g/xt/cw.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_12380c2399c29a77f51a",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 17,
+        "engine": "semgrep",
+        "line": 43,
+        "path": "com/bytedance/sdk/component/j/kt.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-host"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_20767b45b2a69c535c2a",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-host"
+    },
+    {
+      "anchor": {
+        "column": 65,
+        "engine": "semgrep",
+        "line": 85,
+        "path": "com/bytedance/sdk/component/tl/xt/xt/xt/j.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_97315020364b61490bc9",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 148,
+        "engine": "semgrep",
+        "line": 96,
+        "path": "com/bytedance/sdk/component/tl/xt/xt/xt/j.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_e83f1fdb6095594c0846",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 45,
+        "engine": "semgrep",
+        "line": 103,
+        "path": "com/bytedance/sdk/component/tl/xt/xt/xt/j.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_6053f1df1429870527de",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 61,
+        "engine": "semgrep",
+        "line": 104,
+        "path": "com/bytedance/sdk/component/tl/xt/xt/xt/j.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_568ad97bea87f93d4fe5",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 46,
+        "engine": "semgrep",
+        "line": 105,
+        "path": "com/bytedance/sdk/component/tl/xt/xt/xt/j.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_192dc3cbb913d1ce4e92",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 97,
+        "engine": "semgrep",
+        "line": 107,
+        "path": "com/bytedance/sdk/component/tl/xt/xt/xt/j.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_7c4350b896dfb755401e",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 64,
+        "engine": "semgrep",
+        "line": 65,
+        "path": "com/bytedance/sdk/component/tl/xt/xt/xt/xt.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_7393efcdebda99ed6a49",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 41,
+        "engine": "semgrep",
+        "line": 76,
+        "path": "com/bytedance/sdk/component/tl/xt/xt/xt/xt.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_c3de639145f59507b98d",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 46,
+        "engine": "semgrep",
+        "line": 84,
+        "path": "com/bytedance/sdk/component/tl/xt/xt/xt/xt.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_cc7024b0659a74dd10b3",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 61,
+        "engine": "semgrep",
+        "line": 85,
+        "path": "com/bytedance/sdk/component/tl/xt/xt/xt/xt.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_a0337cdd107a4cc4c5f6",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 88,
+        "engine": "semgrep",
+        "line": 86,
+        "path": "com/bytedance/sdk/component/tl/xt/xt/xt/xt.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_12391e4827c0b7ff2cc0",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 25,
+        "engine": "semgrep",
+        "line": 24,
+        "path": "com/bytedance/sdk/component/utils/qv.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_012e5a11f8ef967f2950",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 25,
+        "engine": "semgrep",
+        "line": 60,
+        "path": "com/bytedance/sdk/component/utils/qv.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_78b0163e0bd9d102457d",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 193,
+        "path": "com/bytedance/sdk/component/widget/web/BizWebView.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_c79d2f0ef6301ade02ad",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 25,
+        "engine": "semgrep",
+        "line": 199,
+        "path": "com/bytedance/sdk/component/widget/web/BizWebView.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_44fb18ca1e3740b45ea6",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 169,
+        "path": "com/bytedance/sdk/component/widget/web/MultiWebview.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_96cf6e80a7f39877e71c",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 17,
+        "engine": "semgrep",
+        "line": 1037,
+        "path": "com/bytedance/sdk/component/widget/web/WebViewImpl.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_5ceab482709a9967eb35",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 21,
+        "engine": "semgrep",
+        "line": 1053,
+        "path": "com/bytedance/sdk/component/widget/web/WebViewImpl.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_d6a903bcbab7d698d5be",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 45,
+        "engine": "semgrep",
+        "line": 992,
+        "path": "com/bytedance/sdk/openadsdk/az/tl.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_7a5bc36e86fd177eb66b",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 34,
+        "engine": "semgrep",
+        "line": 1075,
+        "path": "com/bytedance/sdk/openadsdk/az/tl.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_d357e022b7beffe8be54",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 35,
+        "engine": "semgrep",
+        "line": 1076,
+        "path": "com/bytedance/sdk/openadsdk/az/tl.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_acf346cce7f96d14f827",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 33,
+        "engine": "semgrep",
+        "line": 203,
+        "path": "com/bytedance/sdk/openadsdk/core/activity/base/TTVideoWebPageActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_0860d5299959c8f84a71",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 560,
+        "path": "com/bytedance/sdk/openadsdk/core/activity/base/TTVideoWebPageActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_8a4553d917152ad04306",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 424,
+        "path": "com/bytedance/sdk/openadsdk/core/activity/base/TTWebPageActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_80e561e88f66343a405e",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 17,
+        "engine": "semgrep",
+        "line": 88,
+        "path": "com/bytedance/sdk/openadsdk/core/c.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_dc3efa33921659444163",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 271,
+        "path": "com/bytedance/sdk/openadsdk/core/component/reward/endcard/cw.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_93a55a0514aa0883be4e",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 339,
+        "path": "com/bytedance/sdk/openadsdk/core/component/reward/endcard/j.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_1884809fa315f2a2906e",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 124,
+        "path": "com/bytedance/sdk/openadsdk/core/component/reward/endcard/xt.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_2dd7424186a2b62cc4a6",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 126,
+        "path": "com/bytedance/sdk/openadsdk/core/component/reward/view/lp/RewardJointBottomView.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_78a88907c8c8441353bc",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 366,
+        "path": "com/bytedance/sdk/openadsdk/core/g/j/xt/g.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_c04d5c7e78171bf1ec64",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 637,
+        "path": "com/bytedance/sdk/openadsdk/core/g/j/xt/g.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_dbb72c43dd19b9b467cb",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 77,
+        "engine": "semgrep",
+        "line": 11,
+        "path": "com/bytedance/sdk/openadsdk/core/live/cw.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_7922352d51f9876bd97c",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 65,
+        "engine": "semgrep",
+        "line": 311,
+        "path": "com/bytedance/sdk/openadsdk/core/live/j/m.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_a1315b3c7821d2fd3a07",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 62,
+        "engine": "semgrep",
+        "line": 389,
+        "path": "com/bytedance/sdk/openadsdk/core/live/j/m.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_2aff1a5b9b93bdf34304",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 56,
+        "engine": "semgrep",
+        "line": 241,
+        "path": "com/bytedance/sdk/openadsdk/core/live/j/up.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_6d8b3568fa395a4a8a19",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 65,
+        "engine": "semgrep",
+        "line": 78,
+        "path": "com/bytedance/sdk/openadsdk/core/multipro/cw/j.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_f78b91a9038d12e07d7f",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 64,
+        "engine": "semgrep",
+        "line": 87,
+        "path": "com/bytedance/sdk/openadsdk/core/multipro/cw/j.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_34831e5eb987e84b7db3",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 45,
+        "engine": "semgrep",
+        "line": 52,
+        "path": "com/bytedance/sdk/openadsdk/core/multipro/j/xt.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_ba8396c4b36564489851",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 45,
+        "engine": "semgrep",
+        "line": 1724,
+        "path": "com/bytedance/sdk/openadsdk/core/p/oq.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_e8ec30ddef6813e4df09",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 125,
+        "engine": "semgrep",
+        "line": 1724,
+        "path": "com/bytedance/sdk/openadsdk/core/p/oq.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_e8ec30ddef6813e4df09",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 37,
+        "engine": "semgrep",
+        "line": 1455,
+        "path": "com/bytedance/sdk/openadsdk/core/rn.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_2fb04e4f7eaa4325d9ac",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 38,
+        "engine": "semgrep",
+        "line": 1456,
+        "path": "com/bytedance/sdk/openadsdk/core/rn.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_93e74483a3557ea52790",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 38,
+        "engine": "semgrep",
+        "line": 1457,
+        "path": "com/bytedance/sdk/openadsdk/core/rn.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_20e9c3e21bfbe869cc82",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 41,
+        "engine": "semgrep",
+        "line": 1464,
+        "path": "com/bytedance/sdk/openadsdk/core/rn.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_60fe5d1df6342af81ba3",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 41,
+        "engine": "semgrep",
+        "line": 1469,
+        "path": "com/bytedance/sdk/openadsdk/core/rn.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_93ac1418be1df7a2f890",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 42,
+        "engine": "semgrep",
+        "line": 1474,
+        "path": "com/bytedance/sdk/openadsdk/core/rn.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_dab8c56fa410048390b3",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 18,
+        "engine": "semgrep",
+        "line": 2174,
+        "path": "com/bytedance/sdk/openadsdk/core/rn.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_b203aa0f72622aa7df19",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 83,
+        "path": "com/bytedance/sdk/openadsdk/core/ugeno/component/interact/InteractWebView.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_b4adc38e290a8e879e90",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 284,
+        "path": "com/bytedance/sdk/openadsdk/core/ugeno/component/interact/PlayableFeedWebView.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_5a796e8ab2c2b4e7526f",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 10,
+        "engine": "semgrep",
+        "line": 30,
+        "path": "com/bytedance/sdk/openadsdk/core/ugeno/component/interact/vl.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_5bca546109d9ac6ec201",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 120,
+        "path": "com/bytedance/sdk/openadsdk/core/ugeno/webview/PageWebView.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_d02cd4d601bf8f42b0b1",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 21,
+        "engine": "semgrep",
+        "line": 219,
+        "path": "com/bytedance/sdk/openadsdk/core/widget/g.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_3b47d302d9066df390b8",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 237,
+        "path": "com/bytedance/sdk/openadsdk/core/widget/g.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_45fe3698e1d6a15b9aaf",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 21,
+        "engine": "semgrep",
+        "line": 120,
+        "path": "com/bytedance/sdk/openadsdk/core/widget/qv.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_5b004b30aa5a5678afc3",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 136,
+        "path": "com/bytedance/sdk/openadsdk/core/widget/qv.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_4e2583bd204a522fe37a",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 21,
+        "engine": "semgrep",
+        "line": 80,
+        "path": "com/bytedance/sdk/openadsdk/core/widget/r.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_642c15581e9f84c7c434",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 97,
+        "path": "com/bytedance/sdk/openadsdk/core/widget/r.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_78eac8f13d21590f86a8",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 21,
+        "engine": "semgrep",
+        "line": 242,
+        "path": "com/bytedance/sdk/openadsdk/core/widget/up.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_17e55fdbd5d3e5afb05b",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 258,
+        "path": "com/bytedance/sdk/openadsdk/core/widget/up.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_ab344278bdbeafee2979",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 21,
+        "engine": "semgrep",
+        "line": 579,
+        "path": "com/bytedance/sdk/openadsdk/core/widget/xt.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_15af55a4b5e9608eeaab",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 595,
+        "path": "com/bytedance/sdk/openadsdk/core/widget/xt.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_bc725d7b64d0d37a96b3",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 33,
+        "engine": "semgrep",
+        "line": 19,
+        "path": "com/google/android/datatransport/runtime/scheduling/jobscheduling/AlarmManagerSchedulerBroadcastReceiver.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_65533c64dd0d1bb22d58",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 34,
+        "engine": "semgrep",
+        "line": 20,
+        "path": "com/google/android/datatransport/runtime/scheduling/jobscheduling/AlarmManagerSchedulerBroadcastReceiver.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_6c28553d41d37703d33d",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 41,
+        "engine": "semgrep",
+        "line": 21,
+        "path": "com/google/android/datatransport/runtime/scheduling/jobscheduling/AlarmManagerSchedulerBroadcastReceiver.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_60cb411ea3775ba3eee2",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 18,
+        "engine": "semgrep",
+        "line": 295,
+        "path": "com/google/android/exoplayer2/source/hls/playlist/a.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_fdddef5199cc54ab1882",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 17,
+        "engine": "semgrep",
+        "line": 110,
+        "path": "com/google/android/exoplayer2/source/rtsp/c0.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-host"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_1ef7c78ef9f037ca5cd4",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-host"
+    },
+    {
+      "anchor": {
+        "column": 17,
+        "engine": "semgrep",
+        "line": 54,
+        "path": "com/google/android/exoplayer2/upstream/ContentDataSource.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_6a119054342a1dceb0f1",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 34,
+        "engine": "semgrep",
+        "line": 134,
+        "path": "com/huawei/hms/push/j.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_6c8466aa1bc7270e7399",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 39,
+        "engine": "semgrep",
+        "line": 141,
+        "path": "com/huawei/hms/push/j.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_328695e931227c270fe4",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 391,
+        "path": "com/huawei/secure/android/common/webview/SafeWebView.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_30d18cc7451de019e3d9",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 396,
+        "path": "com/huawei/secure/android/common/webview/SafeWebView.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_ea2bcf7fbe0f07423478",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 408,
+        "path": "com/huawei/secure/android/common/webview/SafeWebView.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_9dbfac3c201d90cc63be",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 19,
+        "path": "com/icinfo/hxcertcore/activity/AgreementActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_4f81c0fdf7121065e846",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 103,
+        "path": "com/icinfo/hxcertcore/activity/HXCertCoreActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_cab60062113d765c5e65",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 17,
+        "engine": "semgrep",
+        "line": 106,
+        "path": "com/icinfo/hxcertcore/activity/HXCertCoreActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_a91b7144319287bc7675",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 17,
+        "engine": "semgrep",
+        "line": 108,
+        "path": "com/icinfo/hxcertcore/activity/HXCertCoreActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_014077bbd930d4d13447",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 117,
+        "path": "com/icinfo/hxcertcore/hxJSBridge/HXBridgeUtil.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_c6a8df9e9381002c237c",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 121,
+        "path": "com/icinfo/hxcertcore/hxJSBridge/HXBridgeUtil.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_6ef309bc6dc10001793e",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 33,
+        "engine": "semgrep",
+        "line": 48,
+        "path": "com/mob/tools/MobUIShell.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_36f35a771c4727ed1b39",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 30,
+        "engine": "semgrep",
+        "line": 58,
+        "path": "com/netease/nimlib/biz/f/h.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_ca1633ac70d6f5593539",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 30,
+        "engine": "semgrep",
+        "line": 82,
+        "path": "com/netease/nimlib/net/a/a/g.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_0e1be62c0cb527440c79",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 30,
+        "engine": "semgrep",
+        "line": 139,
+        "path": "com/netease/nimlib/net/a/a/g.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_f3f7fd8fb176607ea936",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 31,
+        "engine": "semgrep",
+        "line": 145,
+        "path": "com/netease/nimlib/net/a/a/g.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_60137571ba0a6c7ec44a",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 30,
+        "engine": "semgrep",
+        "line": 50,
+        "path": "com/netease/nimlib/qchat/i.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_c1c6a04710745dec23f0",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 20,
+        "engine": "semgrep",
+        "line": 125,
+        "path": "com/netease/nimlib/sdk/util/UriUtils.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_34b1f8994f94b36131a1",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 23,
+        "engine": "semgrep",
+        "line": 154,
+        "path": "com/netease/nimlib/sdk/util/UriUtils.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_781636d446a07432c774",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 28,
+        "engine": "semgrep",
+        "line": 156,
+        "path": "com/netease/nimlib/sdk/util/UriUtils.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_834cce6818f7294119cb",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 20,
+        "engine": "semgrep",
+        "line": 174,
+        "path": "com/netease/nimlib/sdk/util/UriUtils.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_7ee24ea50e26e4393782",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 16,
+        "engine": "semgrep",
+        "line": 197,
+        "path": "com/netease/nimlib/sdk/util/UriUtils.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_3a1ad838deb10c308368",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 16,
+        "engine": "semgrep",
+        "line": 204,
+        "path": "com/netease/nimlib/sdk/util/UriUtils.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_a6a20f5325988a6ba2ad",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 16,
+        "engine": "semgrep",
+        "line": 211,
+        "path": "com/netease/nimlib/sdk/util/UriUtils.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_4da062b28dd3e8f6eb10",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 50,
+        "engine": "semgrep",
+        "line": 211,
+        "path": "com/netease/nimlib/sdk/util/UriUtils.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_4da062b28dd3e8f6eb10",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 30,
+        "engine": "semgrep",
+        "line": 165,
+        "path": "com/netease/nimlib/session/g.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_995d615ef1ce552bd072",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 30,
+        "engine": "semgrep",
+        "line": 83,
+        "path": "com/netease/nimlib/v2/c/c.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_0fe666541c8df35f02a7",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 31,
+        "engine": "semgrep",
+        "line": 89,
+        "path": "com/netease/nimlib/v2/c/c.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_dd60874013c5d1d0746f",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 30,
+        "engine": "semgrep",
+        "line": 107,
+        "path": "com/netease/nimlib/v2/c/c.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_2261b4deae609e14eec6",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 34,
+        "engine": "semgrep",
+        "line": 44,
+        "path": "com/qq/e/ads/hybrid/HybridAD.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_7b5d8e48fe5554cf6559",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 18,
+        "engine": "semgrep",
+        "line": 56,
+        "path": "com/qq/e/ads/hybrid/HybridAD.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_555610783c66f52d4d63",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 14,
+        "engine": "semgrep",
+        "line": 59,
+        "path": "com/sina/weibo/sdk/share/a.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_a4b6ef9975ccd77e471f",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 21,
+        "engine": "semgrep",
+        "line": 196,
+        "path": "com/sina/weibo/sdk/web/WebActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_0987edc1ffebee844ce2",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 17,
+        "engine": "semgrep",
+        "line": 207,
+        "path": "com/sina/weibo/sdk/web/WebActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_fb7f0f9da7252c9b9a13",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 142,
+        "path": "com/ss/android/downloadlib/addownload/compliance/AppPrivacyPolicyActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_df0fcc9d2ab2fbf84e9b",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 30,
+        "engine": "semgrep",
+        "line": 166,
+        "path": "com/tencent/mm/opensdk/openapi/BaseWXApiImplV10.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_2f2659df56a01d58d653",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 38,
+        "engine": "semgrep",
+        "line": 177,
+        "path": "com/tencent/mm/opensdk/openapi/BaseWXApiImplV10.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_774bfd6c8b398626a699",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 27,
+        "engine": "semgrep",
+        "line": 181,
+        "path": "com/tencent/mm/opensdk/openapi/BaseWXApiImplV10.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_51cc0fd97f9bc36ee1a0",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 31,
+        "engine": "semgrep",
+        "line": 182,
+        "path": "com/tencent/mm/opensdk/openapi/BaseWXApiImplV10.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_780f418fceb7b01a2723",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 30,
+        "engine": "semgrep",
+        "line": 183,
+        "path": "com/tencent/mm/opensdk/openapi/BaseWXApiImplV10.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_2174aa0231371b34dbf9",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 27,
+        "engine": "semgrep",
+        "line": 184,
+        "path": "com/tencent/mm/opensdk/openapi/BaseWXApiImplV10.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_b0b6f0389a2524218ae2",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 29,
+        "engine": "semgrep",
+        "line": 185,
+        "path": "com/tencent/mm/opensdk/openapi/BaseWXApiImplV10.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_7bff0369aec33fbf5be2",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 38,
+        "engine": "semgrep",
+        "line": 191,
+        "path": "com/tencent/mm/opensdk/openapi/BaseWXApiImplV10.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_45bf4bd38c7e9324186f",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 31,
+        "engine": "semgrep",
+        "line": 195,
+        "path": "com/tencent/mm/opensdk/openapi/BaseWXApiImplV10.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_6be6597e8e9f70cec4ad",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 38,
+        "engine": "semgrep",
+        "line": 201,
+        "path": "com/tencent/mm/opensdk/openapi/BaseWXApiImplV10.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_62a8d2e3d8bf39d6c90e",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 31,
+        "engine": "semgrep",
+        "line": 205,
+        "path": "com/tencent/mm/opensdk/openapi/BaseWXApiImplV10.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_c8a21d672a4141571249",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 38,
+        "engine": "semgrep",
+        "line": 211,
+        "path": "com/tencent/mm/opensdk/openapi/BaseWXApiImplV10.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_fb5bd290d1461a7dd953",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 31,
+        "engine": "semgrep",
+        "line": 215,
+        "path": "com/tencent/mm/opensdk/openapi/BaseWXApiImplV10.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_f86230376b31ae7efe32",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 34,
+        "engine": "semgrep",
+        "line": 224,
+        "path": "com/tencent/mm/opensdk/openapi/BaseWXApiImplV10.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_ac4838f8de7a3bb2fd65",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 24,
+        "engine": "semgrep",
+        "line": 228,
+        "path": "com/tencent/mm/opensdk/openapi/BaseWXApiImplV10.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_0946d81cba9cd585abd1",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 25,
+        "engine": "semgrep",
+        "line": 229,
+        "path": "com/tencent/mm/opensdk/openapi/BaseWXApiImplV10.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_c6fe389331235cb64d1d",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 26,
+        "engine": "semgrep",
+        "line": 230,
+        "path": "com/tencent/mm/opensdk/openapi/BaseWXApiImplV10.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_7257305f286071094b4f",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 24,
+        "engine": "semgrep",
+        "line": 231,
+        "path": "com/tencent/mm/opensdk/openapi/BaseWXApiImplV10.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_54cbe58e7d4d775075ce",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 52,
+        "engine": "semgrep",
+        "line": 665,
+        "path": "com/tencent/mm/opensdk/openapi/BaseWXApiImplV10.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-host"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_c2f0b02f143bf82a443b",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-host"
+    },
+    {
+      "anchor": {
+        "column": 61,
+        "engine": "semgrep",
+        "line": 667,
+        "path": "com/tencent/mm/opensdk/openapi/BaseWXApiImplV10.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_2e0d35a841c37ebf493a",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 55,
+        "engine": "semgrep",
+        "line": 671,
+        "path": "com/tencent/mm/opensdk/openapi/BaseWXApiImplV10.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_165812bc44e1e4d4d6d8",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 51,
+        "engine": "semgrep",
+        "line": 672,
+        "path": "com/tencent/mm/opensdk/openapi/BaseWXApiImplV10.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_6f53982ec644bcfe164b",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 62,
+        "engine": "semgrep",
+        "line": 673,
+        "path": "com/tencent/mm/opensdk/openapi/BaseWXApiImplV10.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_74a6e7bfa53174afc117",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 37,
+        "engine": "semgrep",
+        "line": 54,
+        "path": "com/umeng/analytics/vshelper/b.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_f72de02a0420ce39b5a0",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 38,
+        "engine": "semgrep",
+        "line": 55,
+        "path": "com/umeng/analytics/vshelper/b.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_2db882acc14b49cc17b1",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 65,
+        "engine": "semgrep",
+        "line": 923,
+        "path": "com/umeng/umcrash/UMCrash.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_947e70a8130ca9c2c705",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 64,
+        "engine": "semgrep",
+        "line": 925,
+        "path": "com/umeng/umcrash/UMCrash.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_b83f32aab5cce9f5b5a0",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 37,
+        "engine": "semgrep",
+        "line": 69,
+        "path": "com/ut/mini/UTHybridHelper.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_3c5d90ea5ef2a4713d07",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 38,
+        "engine": "semgrep",
+        "line": 75,
+        "path": "com/ut/mini/UTHybridHelper.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_cbd3f7b8906336cc79d4",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 50,
+        "engine": "semgrep",
+        "line": 261,
+        "path": "com/ut/mini/UTPageHitHelper.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_180352286db2aca6b4e3",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 51,
+        "engine": "semgrep",
+        "line": 265,
+        "path": "com/ut/mini/UTPageHitHelper.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_be8c5f7ebe5172afe6ea",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 46,
+        "engine": "semgrep",
+        "line": 275,
+        "path": "com/ut/mini/UTPageHitHelper.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_3895606c81cabcdd02db",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 46,
+        "engine": "semgrep",
+        "line": 289,
+        "path": "com/ut/mini/UTPageHitHelper.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_a6ddac9e1237df03c6c6",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 39,
+        "engine": "semgrep",
+        "line": 487,
+        "path": "com/ut/mini/UTPageHitHelper.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_a9a0bcafc8aacc5ecb31",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 23,
+        "engine": "semgrep",
+        "line": 61,
+        "path": "com/yalantis/ucrop/util/MimeType.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_6d306d02c70398ae74f5",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 61,
+        "engine": "semgrep",
+        "line": 577,
+        "path": "defpackage/fh5.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_0831e3372daee80b4c6b",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 17,
+        "engine": "semgrep",
+        "line": 106,
+        "path": "defpackage/gk1.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_e4f9b4d97e2fb09a2d4e",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 54,
+        "engine": "semgrep",
+        "line": 106,
+        "path": "defpackage/gk1.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_e4f9b4d97e2fb09a2d4e",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 16,
+        "engine": "semgrep",
+        "line": 37,
+        "path": "defpackage/h73.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_b784d831b0e3d073412b",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 39,
+        "engine": "semgrep",
+        "line": 82,
+        "path": "defpackage/ie1.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_27a18b55de400047a558",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 17,
+        "engine": "semgrep",
+        "line": 58,
+        "path": "defpackage/lw0.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_96198043b5743c576c05",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 31,
+        "engine": "semgrep",
+        "line": 12,
+        "path": "defpackage/n62.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_9b68f968d8c1d82964f6",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 16,
+        "engine": "semgrep",
+        "line": 121,
+        "path": "defpackage/r73.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_6d5b59f7cabaefec1dcc",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 16,
+        "engine": "semgrep",
+        "line": 82,
+        "path": "defpackage/sf.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_9f53888145ff9a760502",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 184,
+        "engine": "semgrep",
+        "line": 33,
+        "path": "defpackage/y95.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_9f5caecbe02fa0fd4d16",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 213,
+        "engine": "semgrep",
+        "line": 33,
+        "path": "defpackage/y95.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_9f5caecbe02fa0fd4d16",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 251,
+        "engine": "semgrep",
+        "line": 33,
+        "path": "defpackage/y95.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_9f5caecbe02fa0fd4d16",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 281,
+        "engine": "semgrep",
+        "line": 33,
+        "path": "defpackage/y95.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_9f5caecbe02fa0fd4d16",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 320,
+        "engine": "semgrep",
+        "line": 33,
+        "path": "defpackage/y95.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_9f5caecbe02fa0fd4d16",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    {
+      "anchor": {
+        "column": 44,
+        "engine": "semgrep",
+        "line": 39,
+        "path": "io/flutter/plugins/imagepicker/FileUtils.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_af1b163bfd2dcd334fd6",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 45,
+        "path": "io/flutter/plugins/urllauncher/WebViewActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_f18eb9bff254dd13d228",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 21,
+        "engine": "semgrep",
+        "line": 61,
+        "path": "io/flutter/plugins/urllauncher/WebViewActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_dfc5c1f07fd895bdbd89",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 21,
+        "engine": "semgrep",
+        "line": 67,
+        "path": "io/flutter/plugins/urllauncher/WebViewActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_611c6cb2f9ed4bad7806",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 21,
+        "engine": "semgrep",
+        "line": 53,
+        "path": "io/flutter/plugins/webviewflutter/WebChromeClientHostApiImpl.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_4bbd070e73e5ad31bed5",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 21,
+        "engine": "semgrep",
+        "line": 62,
+        "path": "io/flutter/plugins/webviewflutter/WebChromeClientHostApiImpl.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_40c779dcf78aca42d690",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 107,
+        "path": "xyz/adscope/common/network/cookie/CookieManager.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_5c94b2a85f32271fc1f8",
+      "kind": "guard",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.guard-scheme"
+    }
+  ]
+}

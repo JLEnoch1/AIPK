@@ -1,0 +1,2243 @@
+{
+  "artifact": {
+    "bytes": 8619,
+    "dex": [
+      {
+        "bytes": 1908,
+        "method_ids": 14,
+        "name": "classes.dex"
+      }
+    ],
+    "dex_count": 1,
+    "method_ids_total": 14,
+    "native_library_count": 0,
+    "path": "/Users/zcy/Documents/AIPK/prototype/falsification-001/apks/vulnerable.apk",
+    "sha256": "342215e533d58ee22d1a4e2e053ac07644992d522048749a5dea678e74b3069b",
+    "uncompressed_bytes": 6418,
+    "zip_entries": 6
+  },
+  "fault_injection": null,
+  "finished_at": "2026-07-29T14:07:13+08:00",
+  "host": {
+    "cpu_count": 8,
+    "machine": "arm64",
+    "platform": "macOS-14.7.6-arm64-arm-64bit",
+    "python": "3.12.13"
+  },
+  "jadx_args_override": null,
+  "process_events": [
+    {
+      "elapsed_ms": 0,
+      "engine": "llm",
+      "event": "llm_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.deeplink-webview",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm",
+      "event": "llm_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.intent-redirect",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm",
+      "event": "llm_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.code-security",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm",
+      "event": "llm_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.config-risk",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm",
+      "event": "llm_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.provider-risk",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm",
+      "event": "llm_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.permission-risk",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm",
+      "event": "llm_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.manifest-attack",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm",
+      "event": "llm_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.implicit-intent",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm",
+      "event": "llm_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.pending-intent",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm",
+      "event": "llm_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.intent-parse-uri",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm",
+      "event": "llm_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.sticky-broadcast",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm",
+      "event": "llm_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.provider-sql",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm",
+      "event": "llm_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.provider-path-traversal",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm",
+      "event": "llm_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.provider-call-abuse",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm",
+      "event": "llm_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.provider-grant-uri",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm",
+      "event": "llm_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.webview-risk",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm",
+      "event": "llm_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.crypto-risk",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm",
+      "event": "llm_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.network-risk",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm",
+      "event": "llm_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.storage-risk",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm",
+      "event": "llm_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.injection-command",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm",
+      "event": "llm_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.injection-reflection",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm",
+      "event": "llm_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.injection-deserialization",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm",
+      "event": "llm_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.injection-xxe",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm",
+      "event": "llm_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.injection-zipslip",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm",
+      "event": "llm_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.runtime-protection",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm",
+      "event": "llm_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.sdk-risk",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm",
+      "event": "llm_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.privacy-risk",
+      "status": "disabled"
+    },
+    {
+      "cache_hit": false,
+      "count": 1,
+      "engine": "AppShark",
+      "event": "process_start",
+      "rule_ids": [
+        "DeepLinkWebView"
+      ],
+      "scenario_id": "android.deeplink-webview"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_start",
+      "rule_ids": [],
+      "scenario_id": "android.intent-redirect"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_skipped",
+      "reason": "heuristic_only_skip_deep",
+      "rule_ids": [],
+      "scenario_id": "android.code-security"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_skipped",
+      "reason": "heuristic_only_skip_deep",
+      "rule_ids": [],
+      "scenario_id": "android.config-risk"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_start",
+      "rule_ids": [],
+      "scenario_id": "android.provider-risk"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_skipped",
+      "reason": "heuristic_only_skip_deep",
+      "rule_ids": [],
+      "scenario_id": "android.permission-risk"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_skipped",
+      "reason": "heuristic_only_skip_deep",
+      "rule_ids": [],
+      "scenario_id": "android.manifest-attack"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_skipped",
+      "reason": "heuristic_only_skip_deep",
+      "rule_ids": [],
+      "scenario_id": "android.implicit-intent"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_skipped",
+      "reason": "heuristic_only_skip_deep",
+      "rule_ids": [],
+      "scenario_id": "android.pending-intent"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_skipped",
+      "reason": "heuristic_only_skip_deep",
+      "rule_ids": [],
+      "scenario_id": "android.intent-parse-uri"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_skipped",
+      "reason": "heuristic_only_skip_deep",
+      "rule_ids": [],
+      "scenario_id": "android.sticky-broadcast"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_skipped",
+      "reason": "heuristic_only_skip_deep",
+      "rule_ids": [],
+      "scenario_id": "android.provider-sql"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_skipped",
+      "reason": "heuristic_only_skip_deep",
+      "rule_ids": [],
+      "scenario_id": "android.provider-path-traversal"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_skipped",
+      "reason": "heuristic_only_skip_deep",
+      "rule_ids": [],
+      "scenario_id": "android.provider-call-abuse"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_skipped",
+      "reason": "heuristic_only_skip_deep",
+      "rule_ids": [],
+      "scenario_id": "android.provider-grant-uri"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_skipped",
+      "reason": "heuristic_only_skip_deep",
+      "rule_ids": [],
+      "scenario_id": "android.webview-risk"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_skipped",
+      "reason": "heuristic_only_skip_deep",
+      "rule_ids": [],
+      "scenario_id": "android.crypto-risk"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_skipped",
+      "reason": "heuristic_only_skip_deep",
+      "rule_ids": [],
+      "scenario_id": "android.network-risk"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_skipped",
+      "reason": "heuristic_only_skip_deep",
+      "rule_ids": [],
+      "scenario_id": "android.storage-risk"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_skipped",
+      "reason": "heuristic_only_skip_deep",
+      "rule_ids": [],
+      "scenario_id": "android.injection-command"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_skipped",
+      "reason": "heuristic_only_skip_deep",
+      "rule_ids": [],
+      "scenario_id": "android.injection-reflection"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_skipped",
+      "reason": "heuristic_only_skip_deep",
+      "rule_ids": [],
+      "scenario_id": "android.injection-deserialization"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_skipped",
+      "reason": "heuristic_only_skip_deep",
+      "rule_ids": [],
+      "scenario_id": "android.injection-xxe"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_skipped",
+      "reason": "heuristic_only_skip_deep",
+      "rule_ids": [],
+      "scenario_id": "android.injection-zipslip"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_skipped",
+      "reason": "heuristic_only_skip_deep",
+      "rule_ids": [],
+      "scenario_id": "android.runtime-protection"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_skipped",
+      "reason": "heuristic_only_skip_deep",
+      "rule_ids": [],
+      "scenario_id": "android.sdk-risk"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_skipped",
+      "reason": "heuristic_only_skip_deep",
+      "rule_ids": [],
+      "scenario_id": "android.privacy-risk"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm_gap",
+      "event": "llm_gap_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.deeplink-webview",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm_gap",
+      "event": "llm_gap_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.intent-redirect",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm_gap",
+      "event": "llm_gap_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.code-security",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm_gap",
+      "event": "llm_gap_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.config-risk",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm_gap",
+      "event": "llm_gap_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.provider-risk",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm_gap",
+      "event": "llm_gap_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.permission-risk",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm_gap",
+      "event": "llm_gap_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.manifest-attack",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm_gap",
+      "event": "llm_gap_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.implicit-intent",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm_gap",
+      "event": "llm_gap_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.pending-intent",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm_gap",
+      "event": "llm_gap_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.intent-parse-uri",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm_gap",
+      "event": "llm_gap_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.sticky-broadcast",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm_gap",
+      "event": "llm_gap_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.provider-sql",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm_gap",
+      "event": "llm_gap_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.provider-path-traversal",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm_gap",
+      "event": "llm_gap_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.provider-call-abuse",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm_gap",
+      "event": "llm_gap_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.provider-grant-uri",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm_gap",
+      "event": "llm_gap_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.webview-risk",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm_gap",
+      "event": "llm_gap_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.crypto-risk",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm_gap",
+      "event": "llm_gap_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.network-risk",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm_gap",
+      "event": "llm_gap_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.storage-risk",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm_gap",
+      "event": "llm_gap_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.injection-command",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm_gap",
+      "event": "llm_gap_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.injection-reflection",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm_gap",
+      "event": "llm_gap_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.injection-deserialization",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm_gap",
+      "event": "llm_gap_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.injection-xxe",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm_gap",
+      "event": "llm_gap_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.injection-zipslip",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm_gap",
+      "event": "llm_gap_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.runtime-protection",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm_gap",
+      "event": "llm_gap_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.sdk-risk",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm_gap",
+      "event": "llm_gap_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.privacy-risk",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "cross_validation",
+      "event": "cross_validation",
+      "status": "disabled",
+      "validated_count": 3
+    }
+  ],
+  "profile": "static-m2",
+  "scan_id": "scan-20260729T140703+0800",
+  "scenario_pack": "static-m2@2.0.0",
+  "schema_version": "run/v1",
+  "stages": [
+    {
+      "coverage": "complete",
+      "elapsed_ms": 1,
+      "stage": "preflight",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 25,
+      "errors": [],
+      "facts": {
+        "allow_backup_absent": false,
+        "allow_backup_risk": false,
+        "allow_backup_true": false,
+        "browsable": true,
+        "component_name_candidates": [
+          ".MainActivity"
+        ],
+        "debuggable": false,
+        "exported_activity": true,
+        "exported_browsable": true,
+        "exported_components": [
+          {
+            "exported": true,
+            "exported_explicit": true,
+            "has_intent_filter": true,
+            "name": ".MainActivity",
+            "permission": null,
+            "type": "Activity"
+          }
+        ],
+        "exported_false_explicit": true,
+        "exported_true": true,
+        "has_exported_activity": true,
+        "has_exported_provider": false,
+        "has_exported_receiver": false,
+        "has_exported_service": false,
+        "has_intent_filter": true,
+        "has_network_security_config": false,
+        "has_normal_protection_permission": false,
+        "has_single_instance_launch_mode": false,
+        "has_single_task_launch_mode": false,
+        "has_task_affinity": false,
+        "has_task_hijacking_risk": false,
+        "normal_protection_permissions": [],
+        "nsc_allows_cleartext": false,
+        "package": "dev.ampkit.fixture.vulnerable",
+        "uses_cleartext_traffic": false,
+        "uses_permissions": [
+          "android.permission.INTERNET"
+        ],
+        "view_action": true
+      },
+      "peak_rss_kb": null,
+      "producer": {
+        "name": "aapt2",
+        "version": "Android Asset Packaging Tool (aapt) 2.20-15087165"
+      },
+      "stage": "manifest",
+      "status": "complete"
+    },
+    {
+      "cache": {
+        "hit": false,
+        "key": "2497251b1fd736f13174"
+      },
+      "coverage": "degraded",
+      "elapsed_ms": 1111,
+      "errors": [],
+      "peak_rss_kb": 237568,
+      "producer": {
+        "name": "jadx",
+        "version": "1.5.5"
+      },
+      "source_files": 2,
+      "stage": "jadx",
+      "status": "complete",
+      "warning_count": 0
+    },
+    {
+      "cache": {
+        "hit": false,
+        "key": "3cb9a918718f1cf0d5cc"
+      },
+      "coverage": "complete",
+      "elapsed_ms": 3051,
+      "errors": [],
+      "fact_count": 9,
+      "parse_error_count": 0,
+      "peak_rss_kb": 97232,
+      "producer": {
+        "name": "semgrep",
+        "version": "1.171.0"
+      },
+      "stage": "semgrep",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "log-sensitive": 2,
+        "sink": 1,
+        "source": 6
+      },
+      "reason": "fast_gate_match",
+      "rule_ids": [
+        "DeepLinkWebView"
+      ],
+      "selected": true,
+      "skip_deep": false,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "cache": {
+        "hit": false,
+        "key": "d65d24f500f97e6a7234"
+      },
+      "coverage": "complete",
+      "elapsed_ms": 1607,
+      "errors": [],
+      "path_count": 2,
+      "peak_rss_kb": 400944,
+      "process_start_count": 1,
+      "producer": {
+        "commit": "60ab8911eabd6b93c0967dbcf634468d274402b0",
+        "jar_sha256": "fff9b821d27f8e8d16bd0fd0ce787872e101f2f155c69f17e457c579f0e81202",
+        "jdk": "openjdk version \"11.0.31\" 2026-04-21",
+        "name": "AppShark",
+        "version": "0.1.2"
+      },
+      "rule_ids": [
+        "DeepLinkWebView"
+      ],
+      "stage": "appshark",
+      "status": "complete"
+    },
+    {
+      "cache": {
+        "hit": false
+      },
+      "coverage": "complete",
+      "elapsed_ms": 2419,
+      "errors": [],
+      "path_count": 4,
+      "peak_rss_kb": 427728,
+      "producer": {
+        "jar_sha256": null,
+        "jdk": null,
+        "name": "FlowDroid",
+        "version": "2.9.0"
+      },
+      "stage": "flowdroid",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "findings_count": 0,
+      "producer": {
+        "api": "n/a",
+        "model": "n/a",
+        "name": "llm"
+      },
+      "stage": "llm",
+      "status": "disabled"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.deeplink-webview",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "log-sensitive": 2,
+        "sink": 1,
+        "source": 6
+      },
+      "reason": "complete_coverage_no_candidate",
+      "rule_ids": [],
+      "selected": false,
+      "skip_deep": false,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "process_start_count": 0,
+      "stage": "appshark",
+      "status": "skipped"
+    },
+    {
+      "coverage": "incomplete",
+      "elapsed_ms": 0,
+      "errors": [],
+      "path_count": 0,
+      "stage": "flowdroid",
+      "status": "unavailable"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "findings_count": 0,
+      "producer": {
+        "api": "n/a",
+        "model": "n/a",
+        "name": "llm"
+      },
+      "stage": "llm",
+      "status": "disabled"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.intent-redirect",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "log-sensitive": 2,
+        "sink": 1,
+        "source": 6
+      },
+      "reason": "no_heuristic_fact",
+      "rule_ids": [],
+      "selected": false,
+      "skip_deep": true,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "process_start_count": 0,
+      "stage": "appshark",
+      "status": "skipped"
+    },
+    {
+      "coverage": "incomplete",
+      "elapsed_ms": 0,
+      "errors": [],
+      "path_count": 0,
+      "stage": "flowdroid",
+      "status": "unavailable"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "findings_count": 0,
+      "producer": {
+        "api": "n/a",
+        "model": "n/a",
+        "name": "llm"
+      },
+      "stage": "llm",
+      "status": "disabled"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.code-security",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "log-sensitive": 2,
+        "sink": 1,
+        "source": 6
+      },
+      "reason": "no_heuristic_fact",
+      "rule_ids": [],
+      "selected": false,
+      "skip_deep": true,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "process_start_count": 0,
+      "stage": "appshark",
+      "status": "skipped"
+    },
+    {
+      "coverage": "incomplete",
+      "elapsed_ms": 0,
+      "errors": [],
+      "path_count": 0,
+      "stage": "flowdroid",
+      "status": "unavailable"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "findings_count": 0,
+      "producer": {
+        "api": "n/a",
+        "model": "n/a",
+        "name": "llm"
+      },
+      "stage": "llm",
+      "status": "disabled"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.config-risk",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "log-sensitive": 2,
+        "sink": 1,
+        "source": 6
+      },
+      "reason": "complete_coverage_no_candidate",
+      "rule_ids": [],
+      "selected": false,
+      "skip_deep": false,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "process_start_count": 0,
+      "stage": "appshark",
+      "status": "skipped"
+    },
+    {
+      "coverage": "incomplete",
+      "elapsed_ms": 0,
+      "errors": [],
+      "path_count": 0,
+      "stage": "flowdroid",
+      "status": "unavailable"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "findings_count": 0,
+      "producer": {
+        "api": "n/a",
+        "model": "n/a",
+        "name": "llm"
+      },
+      "stage": "llm",
+      "status": "disabled"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.provider-risk",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "log-sensitive": 2,
+        "sink": 1,
+        "source": 6
+      },
+      "reason": "heuristic_fact_match",
+      "rule_ids": [],
+      "selected": true,
+      "skip_deep": true,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "process_start_count": 0,
+      "stage": "appshark",
+      "status": "skipped"
+    },
+    {
+      "coverage": "incomplete",
+      "elapsed_ms": 0,
+      "errors": [],
+      "path_count": 0,
+      "stage": "flowdroid",
+      "status": "unavailable"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "findings_count": 0,
+      "producer": {
+        "api": "n/a",
+        "model": "n/a",
+        "name": "llm"
+      },
+      "stage": "llm",
+      "status": "disabled"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.permission-risk",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "log-sensitive": 2,
+        "sink": 1,
+        "source": 6
+      },
+      "reason": "no_heuristic_fact",
+      "rule_ids": [],
+      "selected": false,
+      "skip_deep": true,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "process_start_count": 0,
+      "stage": "appshark",
+      "status": "skipped"
+    },
+    {
+      "coverage": "incomplete",
+      "elapsed_ms": 0,
+      "errors": [],
+      "path_count": 0,
+      "stage": "flowdroid",
+      "status": "unavailable"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "findings_count": 0,
+      "producer": {
+        "api": "n/a",
+        "model": "n/a",
+        "name": "llm"
+      },
+      "stage": "llm",
+      "status": "disabled"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.manifest-attack",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "log-sensitive": 2,
+        "sink": 1,
+        "source": 6
+      },
+      "reason": "no_heuristic_fact",
+      "rule_ids": [],
+      "selected": false,
+      "skip_deep": true,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "process_start_count": 0,
+      "stage": "appshark",
+      "status": "skipped"
+    },
+    {
+      "coverage": "incomplete",
+      "elapsed_ms": 0,
+      "errors": [],
+      "path_count": 0,
+      "stage": "flowdroid",
+      "status": "unavailable"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "findings_count": 0,
+      "producer": {
+        "api": "n/a",
+        "model": "n/a",
+        "name": "llm"
+      },
+      "stage": "llm",
+      "status": "disabled"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.implicit-intent",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "log-sensitive": 2,
+        "sink": 1,
+        "source": 6
+      },
+      "reason": "no_heuristic_fact",
+      "rule_ids": [],
+      "selected": false,
+      "skip_deep": true,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "process_start_count": 0,
+      "stage": "appshark",
+      "status": "skipped"
+    },
+    {
+      "coverage": "incomplete",
+      "elapsed_ms": 0,
+      "errors": [],
+      "path_count": 0,
+      "stage": "flowdroid",
+      "status": "unavailable"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "findings_count": 0,
+      "producer": {
+        "api": "n/a",
+        "model": "n/a",
+        "name": "llm"
+      },
+      "stage": "llm",
+      "status": "disabled"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.pending-intent",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "log-sensitive": 2,
+        "sink": 1,
+        "source": 6
+      },
+      "reason": "no_heuristic_fact",
+      "rule_ids": [],
+      "selected": false,
+      "skip_deep": true,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "process_start_count": 0,
+      "stage": "appshark",
+      "status": "skipped"
+    },
+    {
+      "coverage": "incomplete",
+      "elapsed_ms": 0,
+      "errors": [],
+      "path_count": 0,
+      "stage": "flowdroid",
+      "status": "unavailable"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "findings_count": 0,
+      "producer": {
+        "api": "n/a",
+        "model": "n/a",
+        "name": "llm"
+      },
+      "stage": "llm",
+      "status": "disabled"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.intent-parse-uri",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "log-sensitive": 2,
+        "sink": 1,
+        "source": 6
+      },
+      "reason": "no_heuristic_fact",
+      "rule_ids": [],
+      "selected": false,
+      "skip_deep": true,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "process_start_count": 0,
+      "stage": "appshark",
+      "status": "skipped"
+    },
+    {
+      "coverage": "incomplete",
+      "elapsed_ms": 0,
+      "errors": [],
+      "path_count": 0,
+      "stage": "flowdroid",
+      "status": "unavailable"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "findings_count": 0,
+      "producer": {
+        "api": "n/a",
+        "model": "n/a",
+        "name": "llm"
+      },
+      "stage": "llm",
+      "status": "disabled"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.sticky-broadcast",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "log-sensitive": 2,
+        "sink": 1,
+        "source": 6
+      },
+      "reason": "no_heuristic_fact",
+      "rule_ids": [],
+      "selected": false,
+      "skip_deep": true,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "process_start_count": 0,
+      "stage": "appshark",
+      "status": "skipped"
+    },
+    {
+      "coverage": "incomplete",
+      "elapsed_ms": 0,
+      "errors": [],
+      "path_count": 0,
+      "stage": "flowdroid",
+      "status": "unavailable"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "findings_count": 0,
+      "producer": {
+        "api": "n/a",
+        "model": "n/a",
+        "name": "llm"
+      },
+      "stage": "llm",
+      "status": "disabled"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.provider-sql",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "log-sensitive": 2,
+        "sink": 1,
+        "source": 6
+      },
+      "reason": "no_heuristic_fact",
+      "rule_ids": [],
+      "selected": false,
+      "skip_deep": true,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "process_start_count": 0,
+      "stage": "appshark",
+      "status": "skipped"
+    },
+    {
+      "coverage": "incomplete",
+      "elapsed_ms": 0,
+      "errors": [],
+      "path_count": 0,
+      "stage": "flowdroid",
+      "status": "unavailable"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "findings_count": 0,
+      "producer": {
+        "api": "n/a",
+        "model": "n/a",
+        "name": "llm"
+      },
+      "stage": "llm",
+      "status": "disabled"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.provider-path-traversal",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "log-sensitive": 2,
+        "sink": 1,
+        "source": 6
+      },
+      "reason": "no_heuristic_fact",
+      "rule_ids": [],
+      "selected": false,
+      "skip_deep": true,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "process_start_count": 0,
+      "stage": "appshark",
+      "status": "skipped"
+    },
+    {
+      "coverage": "incomplete",
+      "elapsed_ms": 0,
+      "errors": [],
+      "path_count": 0,
+      "stage": "flowdroid",
+      "status": "unavailable"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "findings_count": 0,
+      "producer": {
+        "api": "n/a",
+        "model": "n/a",
+        "name": "llm"
+      },
+      "stage": "llm",
+      "status": "disabled"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.provider-call-abuse",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "log-sensitive": 2,
+        "sink": 1,
+        "source": 6
+      },
+      "reason": "no_heuristic_fact",
+      "rule_ids": [],
+      "selected": false,
+      "skip_deep": true,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "process_start_count": 0,
+      "stage": "appshark",
+      "status": "skipped"
+    },
+    {
+      "coverage": "incomplete",
+      "elapsed_ms": 0,
+      "errors": [],
+      "path_count": 0,
+      "stage": "flowdroid",
+      "status": "unavailable"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "findings_count": 0,
+      "producer": {
+        "api": "n/a",
+        "model": "n/a",
+        "name": "llm"
+      },
+      "stage": "llm",
+      "status": "disabled"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.provider-grant-uri",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "log-sensitive": 2,
+        "sink": 1,
+        "source": 6
+      },
+      "reason": "no_heuristic_fact",
+      "rule_ids": [],
+      "selected": false,
+      "skip_deep": true,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "process_start_count": 0,
+      "stage": "appshark",
+      "status": "skipped"
+    },
+    {
+      "coverage": "incomplete",
+      "elapsed_ms": 0,
+      "errors": [],
+      "path_count": 0,
+      "stage": "flowdroid",
+      "status": "unavailable"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "findings_count": 0,
+      "producer": {
+        "api": "n/a",
+        "model": "n/a",
+        "name": "llm"
+      },
+      "stage": "llm",
+      "status": "disabled"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.webview-risk",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "log-sensitive": 2,
+        "sink": 1,
+        "source": 6
+      },
+      "reason": "no_heuristic_fact",
+      "rule_ids": [],
+      "selected": false,
+      "skip_deep": true,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "process_start_count": 0,
+      "stage": "appshark",
+      "status": "skipped"
+    },
+    {
+      "coverage": "incomplete",
+      "elapsed_ms": 0,
+      "errors": [],
+      "path_count": 0,
+      "stage": "flowdroid",
+      "status": "unavailable"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "findings_count": 0,
+      "producer": {
+        "api": "n/a",
+        "model": "n/a",
+        "name": "llm"
+      },
+      "stage": "llm",
+      "status": "disabled"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.crypto-risk",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "log-sensitive": 2,
+        "sink": 1,
+        "source": 6
+      },
+      "reason": "no_heuristic_fact",
+      "rule_ids": [],
+      "selected": false,
+      "skip_deep": true,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "process_start_count": 0,
+      "stage": "appshark",
+      "status": "skipped"
+    },
+    {
+      "coverage": "incomplete",
+      "elapsed_ms": 0,
+      "errors": [],
+      "path_count": 0,
+      "stage": "flowdroid",
+      "status": "unavailable"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "findings_count": 0,
+      "producer": {
+        "api": "n/a",
+        "model": "n/a",
+        "name": "llm"
+      },
+      "stage": "llm",
+      "status": "disabled"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.network-risk",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "log-sensitive": 2,
+        "sink": 1,
+        "source": 6
+      },
+      "reason": "no_heuristic_fact",
+      "rule_ids": [],
+      "selected": false,
+      "skip_deep": true,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "process_start_count": 0,
+      "stage": "appshark",
+      "status": "skipped"
+    },
+    {
+      "coverage": "incomplete",
+      "elapsed_ms": 0,
+      "errors": [],
+      "path_count": 0,
+      "stage": "flowdroid",
+      "status": "unavailable"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "findings_count": 0,
+      "producer": {
+        "api": "n/a",
+        "model": "n/a",
+        "name": "llm"
+      },
+      "stage": "llm",
+      "status": "disabled"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.storage-risk",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "log-sensitive": 2,
+        "sink": 1,
+        "source": 6
+      },
+      "reason": "no_heuristic_fact",
+      "rule_ids": [],
+      "selected": false,
+      "skip_deep": true,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "process_start_count": 0,
+      "stage": "appshark",
+      "status": "skipped"
+    },
+    {
+      "coverage": "incomplete",
+      "elapsed_ms": 0,
+      "errors": [],
+      "path_count": 0,
+      "stage": "flowdroid",
+      "status": "unavailable"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "findings_count": 0,
+      "producer": {
+        "api": "n/a",
+        "model": "n/a",
+        "name": "llm"
+      },
+      "stage": "llm",
+      "status": "disabled"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.injection-command",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "log-sensitive": 2,
+        "sink": 1,
+        "source": 6
+      },
+      "reason": "no_heuristic_fact",
+      "rule_ids": [],
+      "selected": false,
+      "skip_deep": true,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "process_start_count": 0,
+      "stage": "appshark",
+      "status": "skipped"
+    },
+    {
+      "coverage": "incomplete",
+      "elapsed_ms": 0,
+      "errors": [],
+      "path_count": 0,
+      "stage": "flowdroid",
+      "status": "unavailable"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "findings_count": 0,
+      "producer": {
+        "api": "n/a",
+        "model": "n/a",
+        "name": "llm"
+      },
+      "stage": "llm",
+      "status": "disabled"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.injection-reflection",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "log-sensitive": 2,
+        "sink": 1,
+        "source": 6
+      },
+      "reason": "no_heuristic_fact",
+      "rule_ids": [],
+      "selected": false,
+      "skip_deep": true,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "process_start_count": 0,
+      "stage": "appshark",
+      "status": "skipped"
+    },
+    {
+      "coverage": "incomplete",
+      "elapsed_ms": 0,
+      "errors": [],
+      "path_count": 0,
+      "stage": "flowdroid",
+      "status": "unavailable"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "findings_count": 0,
+      "producer": {
+        "api": "n/a",
+        "model": "n/a",
+        "name": "llm"
+      },
+      "stage": "llm",
+      "status": "disabled"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.injection-deserialization",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "log-sensitive": 2,
+        "sink": 1,
+        "source": 6
+      },
+      "reason": "no_heuristic_fact",
+      "rule_ids": [],
+      "selected": false,
+      "skip_deep": true,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "process_start_count": 0,
+      "stage": "appshark",
+      "status": "skipped"
+    },
+    {
+      "coverage": "incomplete",
+      "elapsed_ms": 0,
+      "errors": [],
+      "path_count": 0,
+      "stage": "flowdroid",
+      "status": "unavailable"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "findings_count": 0,
+      "producer": {
+        "api": "n/a",
+        "model": "n/a",
+        "name": "llm"
+      },
+      "stage": "llm",
+      "status": "disabled"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.injection-xxe",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "log-sensitive": 2,
+        "sink": 1,
+        "source": 6
+      },
+      "reason": "no_heuristic_fact",
+      "rule_ids": [],
+      "selected": false,
+      "skip_deep": true,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "process_start_count": 0,
+      "stage": "appshark",
+      "status": "skipped"
+    },
+    {
+      "coverage": "incomplete",
+      "elapsed_ms": 0,
+      "errors": [],
+      "path_count": 0,
+      "stage": "flowdroid",
+      "status": "unavailable"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "findings_count": 0,
+      "producer": {
+        "api": "n/a",
+        "model": "n/a",
+        "name": "llm"
+      },
+      "stage": "llm",
+      "status": "disabled"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.injection-zipslip",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "log-sensitive": 2,
+        "sink": 1,
+        "source": 6
+      },
+      "reason": "no_heuristic_fact",
+      "rule_ids": [],
+      "selected": false,
+      "skip_deep": true,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "process_start_count": 0,
+      "stage": "appshark",
+      "status": "skipped"
+    },
+    {
+      "coverage": "incomplete",
+      "elapsed_ms": 0,
+      "errors": [],
+      "path_count": 0,
+      "stage": "flowdroid",
+      "status": "unavailable"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "findings_count": 0,
+      "producer": {
+        "api": "n/a",
+        "model": "n/a",
+        "name": "llm"
+      },
+      "stage": "llm",
+      "status": "disabled"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.runtime-protection",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "log-sensitive": 2,
+        "sink": 1,
+        "source": 6
+      },
+      "reason": "no_heuristic_fact",
+      "rule_ids": [],
+      "selected": false,
+      "skip_deep": true,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "process_start_count": 0,
+      "stage": "appshark",
+      "status": "skipped"
+    },
+    {
+      "coverage": "incomplete",
+      "elapsed_ms": 0,
+      "errors": [],
+      "path_count": 0,
+      "stage": "flowdroid",
+      "status": "unavailable"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "findings_count": 0,
+      "producer": {
+        "api": "n/a",
+        "model": "n/a",
+        "name": "llm"
+      },
+      "stage": "llm",
+      "status": "disabled"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.sdk-risk",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "log-sensitive": 2,
+        "sink": 1,
+        "source": 6
+      },
+      "reason": "no_heuristic_fact",
+      "rule_ids": [],
+      "selected": false,
+      "skip_deep": true,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "process_start_count": 0,
+      "stage": "appshark",
+      "status": "skipped"
+    },
+    {
+      "coverage": "incomplete",
+      "elapsed_ms": 0,
+      "errors": [],
+      "path_count": 0,
+      "stage": "flowdroid",
+      "status": "unavailable"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "findings_count": 0,
+      "producer": {
+        "api": "n/a",
+        "model": "n/a",
+        "name": "llm"
+      },
+      "stage": "llm",
+      "status": "disabled"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.privacy-risk",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "producer": {
+        "api": "anthropic",
+        "model": "claude-haiku-4-5-20251001",
+        "name": "cross_validation"
+      },
+      "stage": "cross_validation",
+      "status": "disabled",
+      "validated_count": 3
+    }
+  ],
+  "started_at": "2026-07-29T14:07:03+08:00",
+  "state": "COMPLETED_PARTIAL",
+  "timing": {
+    "partial_elapsed_ms": 5933,
+    "total_elapsed_ms": 10062
+  },
+  "tool_lock": {
+    "ampkit": "0.1.0",
+    "appshark_commit": "60ab8911eabd6b93c0967dbcf634468d274402b0",
+    "scenario_pack": "static-m2@2.0.0"
+  }
+}

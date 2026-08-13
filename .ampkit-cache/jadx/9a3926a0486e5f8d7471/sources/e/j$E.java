@@ -54,7 +54,7 @@ public final /* synthetic */ class j$E implements Spliterator.OfLong {
     @Override // java.util.Spliterator.OfLong
     /* JADX INFO: renamed from: forEachRemaining, reason: avoid collision after fix types in other method */
     public final /* synthetic */ void forEachRemaining2(LongConsumer longConsumer) {
-        this.f9445a.c(f.j$D.b(longConsumer));
+        this.f9445a.forEachRemaining(f.j$D.b(longConsumer));
     }
 
     @Override // java.util.Spliterator
@@ -89,7 +89,7 @@ public final /* synthetic */ class j$E implements Spliterator.OfLong {
     @Override // java.util.Spliterator.OfLong
     /* JADX INFO: renamed from: tryAdvance, reason: avoid collision after fix types in other method */
     public final /* synthetic */ boolean tryAdvance2(LongConsumer longConsumer) {
-        return this.f9445a.p(f.j$D.b(longConsumer));
+        return this.f9445a.tryAdvance(f.j$D.b(longConsumer));
     }
 
     @Override // java.util.Spliterator.OfLong, java.util.Spliterator.OfPrimitive, java.util.Spliterator

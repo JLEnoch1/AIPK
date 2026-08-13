@@ -1,0 +1,104 @@
+[
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "medium",
+    "coverage_gaps": [],
+    "entry": {
+      "package": "cn.gov.zcy.gpcclient"
+    },
+    "evidence_level": "static_heuristic",
+    "evidence_refs": [
+      "stage/semgrep/results.json"
+    ],
+    "evidence_type": "static_heuristic_no_taint_path",
+    "finding_id": "fnd_51b0394ae37b60862831",
+    "guard": {
+      "policy": "android.provider-call-abuse",
+      "status": "heuristic"
+    },
+    "location": {
+      "file": "com/bytedance/msdk/core/j/j/xt/j/r/xt.java",
+      "line": 223,
+      "method_signature": null,
+      "precision": "exact"
+    },
+    "remediation": "在 call() 中验证方法名白名单；或移除 call() 方法。",
+    "scenario_id": "android.provider-call-abuse",
+    "schema_version": "finding/v2",
+    "sink": {
+      "display": {
+        "column": 20,
+        "engine": "semgrep",
+        "line": 223,
+        "path": "com/bytedance/msdk/core/j/j/xt/j/r/xt.java",
+        "rule_id": "rules.semgrep.ampkit.android.provider-call-abuse.source"
+      },
+      "engine_anchor": null,
+      "method_signature": ""
+    },
+    "source": {
+      "display": {
+        "column": 20,
+        "engine": "semgrep",
+        "line": 223,
+        "path": "com/bytedance/msdk/core/j/j/xt/j/r/xt.java",
+        "rule_id": "rules.semgrep.ampkit.android.provider-call-abuse.source"
+      },
+      "engine_anchor": null
+    },
+    "taint_path": null,
+    "title": "Content Provider 实现 call() 方法 — 外部应用可调用任意方法",
+    "verdict": "needs_review"
+  },
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "medium",
+    "coverage_gaps": [],
+    "entry": {
+      "package": "cn.gov.zcy.gpcclient"
+    },
+    "evidence_level": "static_heuristic",
+    "evidence_refs": [
+      "stage/semgrep/results.json"
+    ],
+    "evidence_type": "static_heuristic_no_taint_path",
+    "finding_id": "fnd_c1dce9560b05d3961a18",
+    "guard": {
+      "policy": "android.provider-call-abuse",
+      "status": "heuristic"
+    },
+    "location": {
+      "file": "defpackage/io3.java",
+      "line": 557,
+      "method_signature": null,
+      "precision": "exact"
+    },
+    "remediation": "在 call() 中使用方法名白名单验证；或移除 call() 方法。",
+    "scenario_id": "android.provider-call-abuse",
+    "schema_version": "finding/v2",
+    "sink": {
+      "display": {
+        "column": 21,
+        "engine": "semgrep",
+        "line": 557,
+        "path": "defpackage/io3.java",
+        "rule_id": "rules.semgrep.ampkit.android.provider-call-abuse.sink"
+      },
+      "engine_anchor": null,
+      "method_signature": ""
+    },
+    "source": {
+      "display": {
+        "column": 21,
+        "engine": "semgrep",
+        "line": 557,
+        "path": "defpackage/io3.java",
+        "rule_id": "rules.semgrep.ampkit.android.provider-call-abuse.sink"
+      },
+      "engine_anchor": null
+    },
+    "taint_path": null,
+    "title": "call() 方法根据方法名执行危险操作 — 可能被滥用",
+    "verdict": "actionable_static"
+  }
+]

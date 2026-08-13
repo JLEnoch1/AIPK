@@ -1,0 +1,600 @@
+{
+  "artifact": {
+    "bytes": 8609,
+    "dex": [
+      {
+        "bytes": 1268,
+        "method_ids": 9,
+        "name": "classes.dex"
+      }
+    ],
+    "dex_count": 1,
+    "method_ids_total": 9,
+    "native_library_count": 0,
+    "path": "/Users/zcy/Documents/AIPK/prototype/intent-redirect/apks/guard-ignored.apk",
+    "sha256": "a1ae7a0b09e95be26fd39d1a56fd7a5476a3085c54bf4cbbc6cfbd29734034e5",
+    "uncompressed_bytes": 4819,
+    "zip_entries": 6
+  },
+  "fault_injection": null,
+  "finished_at": "2026-08-07T17:05:40+08:00",
+  "host": {
+    "cpu_count": 8,
+    "machine": "arm64",
+    "platform": "macOS-14.7.6-arm64-arm-64bit",
+    "python": "3.12.13"
+  },
+  "jadx_args_override": null,
+  "process_events": [
+    {
+      "elapsed_ms": 0,
+      "engine": "llm",
+      "event": "llm_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.deeplink-webview",
+      "status": "disabled"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm",
+      "event": "llm_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.intent-redirect",
+      "status": "disabled"
+    },
+    {
+      "discovered_sinks_count": 0,
+      "discovered_sources_count": 0,
+      "elapsed_ms": 0,
+      "engine": "flowdroid",
+      "event": "flowdroid_rerun",
+      "reason": "CHA completed zero-path is terminal; rerun cannot add reachability. LLM-discovered sources/sinks persisted as declarative extensions.",
+      "status": "superseded"
+    },
+    {
+      "cache_hit": false,
+      "count": 1,
+      "engine": "AppShark",
+      "event": "process_start",
+      "rule_ids": [
+        "DeepLinkWebView",
+        "IntentRedirect"
+      ],
+      "scenario_id": "android.deeplink-webview"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_start",
+      "rule_ids": [
+        "DeepLinkWebView",
+        "IntentRedirect"
+      ],
+      "scenario_id": "android.intent-redirect"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm_gap",
+      "event": "llm_gap_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.deeplink-webview",
+      "status": "superseded"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "llm_gap",
+      "event": "llm_gap_analysis",
+      "findings_count": 0,
+      "scenario_id": "android.intent-redirect",
+      "status": "superseded"
+    },
+    {
+      "elapsed_ms": 0,
+      "engine": "cross_validation",
+      "event": "cross_validation",
+      "status": "complete",
+      "validated_count": 0
+    }
+  ],
+  "profile": "static-m1",
+  "scan_id": "scan-20260807T170532+0800",
+  "scenario_pack": "static-m2@2.0.0",
+  "schema_version": "run/v1",
+  "stages": [
+    {
+      "coverage": "complete",
+      "elapsed_ms": 1,
+      "stage": "preflight",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 8,
+      "errors": [],
+      "facts": {
+        "allow_backup_absent": true,
+        "allow_backup_risk": true,
+        "allow_backup_true": false,
+        "browsable": false,
+        "component_name_candidates": [
+          ".GuardIgnoredActivity"
+        ],
+        "debuggable": false,
+        "exported_activity": true,
+        "exported_browsable": false,
+        "exported_components": [
+          {
+            "exported": true,
+            "exported_explicit": true,
+            "has_intent_filter": true,
+            "name": ".GuardIgnoredActivity",
+            "permission": null,
+            "type": "Activity"
+          }
+        ],
+        "exported_false_explicit": false,
+        "exported_true": true,
+        "has_exported_activity": true,
+        "has_exported_provider": false,
+        "has_exported_receiver": false,
+        "has_exported_service": false,
+        "has_intent_filter": true,
+        "has_network_security_config": false,
+        "has_normal_protection_permission": false,
+        "has_single_instance_launch_mode": false,
+        "has_single_task_launch_mode": false,
+        "has_task_affinity": false,
+        "has_task_hijacking_risk": false,
+        "normal_protection_permissions": [],
+        "nsc_allows_cleartext": false,
+        "package": "dev.ampkit.fixture.guardignored",
+        "uses_cleartext_traffic": false,
+        "uses_permissions": [],
+        "view_action": true
+      },
+      "peak_rss_kb": null,
+      "producer": {
+        "name": "aapt2",
+        "version": "Android Asset Packaging Tool (aapt) 2.20-15087165"
+      },
+      "stage": "manifest",
+      "status": "complete"
+    },
+    {
+      "cache": {
+        "hit": false,
+        "key": "63a11054ee3c3266ee22"
+      },
+      "coverage": "complete",
+      "elapsed_ms": 1076,
+      "errors": [],
+      "peak_rss_kb": 234624,
+      "producer": {
+        "name": "jadx",
+        "version": "1.5.5"
+      },
+      "source_files": 2,
+      "stage": "jadx",
+      "status": "complete",
+      "warning_count": 0
+    },
+    {
+      "cache": {
+        "hit": false,
+        "key": "13fa12d4e1ffcf861815"
+      },
+      "coverage": "complete",
+      "elapsed_ms": 2518,
+      "errors": [],
+      "fact_count": 6,
+      "parse_error_count": 0,
+      "peak_rss_kb": 96720,
+      "producer": {
+        "name": "semgrep",
+        "version": "1.171.0"
+      },
+      "stage": "semgrep",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": true,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "guard": 3,
+        "sink": 2,
+        "source": 1
+      },
+      "reason": "taint_model_full_scan_manifest_context_negative",
+      "rule_ids": [
+        "DeepLinkWebView"
+      ],
+      "selected": true,
+      "semgrep_candidate_present": false,
+      "skip_deep": false,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "cache": {
+        "hit": false,
+        "key": "e18ceb5aa013d5649649"
+      },
+      "coverage": "complete",
+      "diagnostics": {
+        "analysis_started": true,
+        "attempts": [
+          {
+            "algorithm": "CHA",
+            "callgraph_edge_count": 15,
+            "elapsed_ms": 927,
+            "exit_code": 0,
+            "oom": false,
+            "outcome": "paths_found",
+            "runtime_sink_count": 1,
+            "runtime_source_count": 1,
+            "solver_exception": false,
+            "timed_out": false,
+            "type_error": false,
+            "zero_path_reason": null
+          }
+        ],
+        "callgraph_edge_count": 15,
+        "configured_sink_count": 7,
+        "configured_source_count": 3,
+        "definition_inventory": {
+          "custom_sink_count": 0,
+          "custom_source_count": 0,
+          "framework_api_sink_count": 7,
+          "framework_api_source_count": 3,
+          "sink_count": 7,
+          "sinks": [
+            "<android.webkit.WebView: void loadUrl(java.lang.String)>",
+            "<android.webkit.WebView: void loadUrl(java.lang.String,java.util.Map)>",
+            "<android.content.Context: void startActivity(android.content.Intent)>",
+            "<android.app.Activity: void startActivity(android.content.Intent)>",
+            "<android.content.Context: android.content.ComponentName startService(android.content.Intent)>",
+            "<android.content.Context: void sendBroadcast(android.content.Intent)>",
+            "<android.content.Context: void sendOrderedBroadcast(android.content.Intent,java.lang.String)>"
+          ],
+          "source_count": 3,
+          "sources": [
+            "<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)>",
+            "<android.content.Intent: android.net.Uri getData()>",
+            "<android.app.Activity: android.content.Intent getIntent()>"
+          ]
+        },
+        "entrypoint_component_count": 1,
+        "oom": false,
+        "runtime_sink_count": 1,
+        "runtime_source_count": 1,
+        "solver_exception": false,
+        "timed_out": false,
+        "type_error": false,
+        "zero_path_reason": null
+      },
+      "elapsed_ms": 1391,
+      "errors": [],
+      "path_count": 0,
+      "peak_rss_kb": 401920,
+      "process_start_count": 1,
+      "producer": {
+        "engines": [
+          "FlowDroid",
+          "AppShark"
+        ],
+        "name": "dataflow_union"
+      },
+      "rule_ids": [
+        "DeepLinkWebView",
+        "IntentRedirect"
+      ],
+      "stage": "appshark",
+      "status": "complete"
+    },
+    {
+      "cache": {
+        "hit": false
+      },
+      "coverage": "complete",
+      "diagnostics": {
+        "analysis_started": true,
+        "attempts": [
+          {
+            "algorithm": "CHA",
+            "callgraph_edge_count": 15,
+            "elapsed_ms": 927,
+            "exit_code": 0,
+            "oom": false,
+            "outcome": "paths_found",
+            "runtime_sink_count": 1,
+            "runtime_source_count": 1,
+            "solver_exception": false,
+            "timed_out": false,
+            "type_error": false,
+            "zero_path_reason": null
+          }
+        ],
+        "callgraph_edge_count": 15,
+        "configured_sink_count": 7,
+        "configured_source_count": 3,
+        "definition_inventory": {
+          "custom_sink_count": 0,
+          "custom_source_count": 0,
+          "framework_api_sink_count": 7,
+          "framework_api_source_count": 3,
+          "sink_count": 7,
+          "sinks": [
+            "<android.webkit.WebView: void loadUrl(java.lang.String)>",
+            "<android.webkit.WebView: void loadUrl(java.lang.String,java.util.Map)>",
+            "<android.content.Context: void startActivity(android.content.Intent)>",
+            "<android.app.Activity: void startActivity(android.content.Intent)>",
+            "<android.content.Context: android.content.ComponentName startService(android.content.Intent)>",
+            "<android.content.Context: void sendBroadcast(android.content.Intent)>",
+            "<android.content.Context: void sendOrderedBroadcast(android.content.Intent,java.lang.String)>"
+          ],
+          "source_count": 3,
+          "sources": [
+            "<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)>",
+            "<android.content.Intent: android.net.Uri getData()>",
+            "<android.app.Activity: android.content.Intent getIntent()>"
+          ]
+        },
+        "entrypoint_component_count": 1,
+        "oom": false,
+        "runtime_sink_count": 1,
+        "runtime_source_count": 1,
+        "solver_exception": false,
+        "timed_out": false,
+        "type_error": false,
+        "zero_path_reason": null
+      },
+      "elapsed_ms": 927,
+      "errors": [],
+      "path_count": 1,
+      "peak_rss_kb": 247504,
+      "producer": {
+        "cgalgo": "CHA",
+        "jar_sha256": null,
+        "jdk": "/opt/homebrew/Cellar/openjdk@17/17.0.20/libexec/openjdk.jdk/Contents/Home/bin/java",
+        "name": "FlowDroid",
+        "version": "2.15.1-patched",
+        "xmx": "10g"
+      },
+      "stage": "flowdroid",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "findings_count": 0,
+      "producer": {
+        "api": "n/a",
+        "model": "n/a",
+        "name": "llm"
+      },
+      "stage": "llm",
+      "status": "disabled"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.deeplink-webview",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": true,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "guard": 3,
+        "sink": 2,
+        "source": 1
+      },
+      "reason": "taint_model_full_scan",
+      "rule_ids": [
+        "IntentRedirect"
+      ],
+      "selected": true,
+      "semgrep_candidate_present": true,
+      "skip_deep": false,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "cache": {
+        "hit": false,
+        "key": "e18ceb5aa013d5649649"
+      },
+      "coverage": "complete",
+      "diagnostics": {
+        "analysis_started": true,
+        "attempts": [
+          {
+            "algorithm": "CHA",
+            "callgraph_edge_count": 15,
+            "elapsed_ms": 927,
+            "exit_code": 0,
+            "oom": false,
+            "outcome": "paths_found",
+            "runtime_sink_count": 1,
+            "runtime_source_count": 1,
+            "solver_exception": false,
+            "timed_out": false,
+            "type_error": false,
+            "zero_path_reason": null
+          }
+        ],
+        "callgraph_edge_count": 15,
+        "configured_sink_count": 7,
+        "configured_source_count": 3,
+        "definition_inventory": {
+          "custom_sink_count": 0,
+          "custom_source_count": 0,
+          "framework_api_sink_count": 7,
+          "framework_api_source_count": 3,
+          "sink_count": 7,
+          "sinks": [
+            "<android.webkit.WebView: void loadUrl(java.lang.String)>",
+            "<android.webkit.WebView: void loadUrl(java.lang.String,java.util.Map)>",
+            "<android.content.Context: void startActivity(android.content.Intent)>",
+            "<android.app.Activity: void startActivity(android.content.Intent)>",
+            "<android.content.Context: android.content.ComponentName startService(android.content.Intent)>",
+            "<android.content.Context: void sendBroadcast(android.content.Intent)>",
+            "<android.content.Context: void sendOrderedBroadcast(android.content.Intent,java.lang.String)>"
+          ],
+          "source_count": 3,
+          "sources": [
+            "<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)>",
+            "<android.content.Intent: android.net.Uri getData()>",
+            "<android.app.Activity: android.content.Intent getIntent()>"
+          ]
+        },
+        "entrypoint_component_count": 1,
+        "oom": false,
+        "runtime_sink_count": 1,
+        "runtime_source_count": 1,
+        "solver_exception": false,
+        "timed_out": false,
+        "type_error": false,
+        "zero_path_reason": null
+      },
+      "elapsed_ms": 1391,
+      "errors": [],
+      "path_count": 1,
+      "peak_rss_kb": 401920,
+      "process_start_count": 0,
+      "producer": {
+        "engines": [
+          "FlowDroid",
+          "AppShark"
+        ],
+        "name": "dataflow_union"
+      },
+      "rule_ids": [
+        "DeepLinkWebView",
+        "IntentRedirect"
+      ],
+      "stage": "appshark",
+      "status": "complete"
+    },
+    {
+      "cache": {
+        "hit": false
+      },
+      "coverage": "complete",
+      "diagnostics": {
+        "analysis_started": true,
+        "attempts": [
+          {
+            "algorithm": "CHA",
+            "callgraph_edge_count": 15,
+            "elapsed_ms": 927,
+            "exit_code": 0,
+            "oom": false,
+            "outcome": "paths_found",
+            "runtime_sink_count": 1,
+            "runtime_source_count": 1,
+            "solver_exception": false,
+            "timed_out": false,
+            "type_error": false,
+            "zero_path_reason": null
+          }
+        ],
+        "callgraph_edge_count": 15,
+        "configured_sink_count": 7,
+        "configured_source_count": 3,
+        "definition_inventory": {
+          "custom_sink_count": 0,
+          "custom_source_count": 0,
+          "framework_api_sink_count": 7,
+          "framework_api_source_count": 3,
+          "sink_count": 7,
+          "sinks": [
+            "<android.webkit.WebView: void loadUrl(java.lang.String)>",
+            "<android.webkit.WebView: void loadUrl(java.lang.String,java.util.Map)>",
+            "<android.content.Context: void startActivity(android.content.Intent)>",
+            "<android.app.Activity: void startActivity(android.content.Intent)>",
+            "<android.content.Context: android.content.ComponentName startService(android.content.Intent)>",
+            "<android.content.Context: void sendBroadcast(android.content.Intent)>",
+            "<android.content.Context: void sendOrderedBroadcast(android.content.Intent,java.lang.String)>"
+          ],
+          "source_count": 3,
+          "sources": [
+            "<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)>",
+            "<android.content.Intent: android.net.Uri getData()>",
+            "<android.app.Activity: android.content.Intent getIntent()>"
+          ]
+        },
+        "entrypoint_component_count": 1,
+        "oom": false,
+        "runtime_sink_count": 1,
+        "runtime_source_count": 1,
+        "solver_exception": false,
+        "timed_out": false,
+        "type_error": false,
+        "zero_path_reason": null
+      },
+      "elapsed_ms": 927,
+      "errors": [],
+      "path_count": 1,
+      "peak_rss_kb": 247504,
+      "producer": {
+        "cgalgo": "CHA",
+        "jar_sha256": null,
+        "jdk": "/opt/homebrew/Cellar/openjdk@17/17.0.20/libexec/openjdk.jdk/Contents/Home/bin/java",
+        "name": "FlowDroid",
+        "version": "2.15.1-patched",
+        "xmx": "10g"
+      },
+      "stage": "flowdroid",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "findings_count": 0,
+      "producer": {
+        "api": "n/a",
+        "model": "n/a",
+        "name": "llm"
+      },
+      "stage": "llm",
+      "status": "disabled"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.intent-redirect",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "errors": [],
+      "producer": {
+        "api": "n/a",
+        "model": "n/a",
+        "name": "cross_validation"
+      },
+      "reason": "tool↔tool and LLM→tool cross-validation (no LLM validating LLM)",
+      "stage": "cross_validation",
+      "status": "complete",
+      "validated_count": 0
+    }
+  ],
+  "started_at": "2026-08-07T17:05:32+08:00",
+  "state": "COMPLETED",
+  "timing": {
+    "partial_elapsed_ms": 4963,
+    "total_elapsed_ms": 7378
+  },
+  "tool_lock": {
+    "ampkit": "0.1.0",
+    "appshark_commit": "60ab8911eabd6b93c0967dbcf634468d274402b0",
+    "scenario_pack": "static-m2@2.0.0"
+  }
+}

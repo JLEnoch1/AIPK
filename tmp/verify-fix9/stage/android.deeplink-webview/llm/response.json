@@ -1,0 +1,11 @@
+{
+  "scenario_id": "android.deeplink-webview",
+  "model": "glm-4.5-air",
+  "api": "anthropic",
+  "raw_response": "```json\n{\n  \"findings\": [\n    {\n      \"vulnerability_type\": \"外部 DeepLink 数据到达 WebView.loadUrl\",\n      \"severity\": \"low\",\n      \"confidence\": \"high\",\n      \"description\": \"External DeepLink data flows to WebView.loadUrl(), but is properly protected by a validation guard\",\n      \"source_location\": {\"file\": \"dev/ampkit/fixture/safe/MainActivity.java\", \"line\": 16, \"method\": \"onCreate\"},\n      \"sink_location\": {\"file\": \"dev/ampkit/fixture/safe/MainActivity.java\", \"line\": 29, \"method\": \"onCreate\"},\n      \"guard_found\": true,\n      \"guard_description\": \"A fail-closed allowlist checking that the URL scheme is 'https' and the host is 'allowed.invalid' before allowing loadUrl\",\n      \"taint_flow_description\": \"External data enters via the 'url' query parameter from getIntent().getData(). This parameter is extracted, parsed into a Uri, and then validated before being passed to webView.loadUrl().\",\n      \"remediation\": \"No remediation needed as the input is properly validated. Maintain this guard to prevent potential exploitation.\"\n    }\n  ]\n}\n```",
+  "usage": {
+    "input_tokens": 2240,
+    "output_tokens": 2570
+  },
+  "findings_parsed": 1
+}

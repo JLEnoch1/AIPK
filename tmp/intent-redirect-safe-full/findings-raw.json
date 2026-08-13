@@ -1,0 +1,314 @@
+[
+  {
+    "analysis_state": {
+      "engines": [
+        "flowdroid"
+      ],
+      "machine_path_confirmed": true,
+      "path_node_count": 2,
+      "reachability": "path_confirmed"
+    },
+    "artifact_sha256": "b2ebec4301458c15504f41f6ddfce30d8663a375ebb4ec5004c5e8fd351ca231",
+    "confidence": "medium",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "advisory_only": true,
+      "engines_agreeing": [
+        "flowdroid"
+      ],
+      "judgment": "single_engine",
+      "model_used": "n/a",
+      "reasoning": "Only one engine (flowdroid) reports this finding — no cross-validation possible"
+    },
+    "engines": [
+      "flowdroid"
+    ],
+    "entry": {
+      "component_exported": true,
+      "exported_browsable": false,
+      "method": "<dev.ampkit.fixture.safe.SafeJumpActivity: void onCreate(android.os.Bundle)>",
+      "package": "dev.ampkit.fixture.safe"
+    },
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['flowdroid'] engine(s)",
+        "engines": [
+          "flowdroid"
+        ],
+        "evidence_level": "static_taint_path",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": [
+          "$r1 = virtualinvoke this.<dev.ampkit.fixture.safe.SafeJumpActivity: android.content.Intent getIntent()>()",
+          "<dev.ampkit.fixture.safe.SafeJumpActivity: void onCreate(android.os.Bundle)>",
+          "$r1"
+        ],
+        "location": {
+          "line": 14,
+          "method_signature": "<dev.ampkit.fixture.safe.SafeJumpActivity: void onCreate(android.os.Bundle)>",
+          "path": "dev/ampkit/fixture/safe/SafeJumpActivity.java",
+          "precision": "statement",
+          "statement": "$r1 = virtualinvoke this.<dev.ampkit.fixture.safe.SafeJumpActivity: android.content.Intent getIntent()>()"
+        },
+        "step": "source"
+      },
+      {
+        "description": "Data flows through 2 intermediate step(s)",
+        "path": [
+          "<dev.ampkit.fixture.safe.SafeJumpActivity: void onCreate(android.os.Bundle)>->$r1",
+          "<dev.ampkit.fixture.safe.SafeJumpActivity: void onCreate(android.os.Bundle)>->$r1"
+        ],
+        "path_available": true,
+        "path_nodes": [
+          {
+            "access_path": "$r1",
+            "class_name": "dev.ampkit.fixture.safe.SafeJumpActivity",
+            "index": 0,
+            "label": "SafeJumpActivity.getIntent()",
+            "method_name": "onCreate",
+            "method_signature": "<dev.ampkit.fixture.safe.SafeJumpActivity: void onCreate(android.os.Bundle)>",
+            "statement": "$r1 = virtualinvoke this.<dev.ampkit.fixture.safe.SafeJumpActivity: android.content.Intent getIntent()>()"
+          },
+          {
+            "access_path": "$r1",
+            "class_name": "dev.ampkit.fixture.safe.SafeJumpActivity",
+            "index": 1,
+            "label": "SafeJumpActivity.startActivity()",
+            "method_name": "onCreate",
+            "method_signature": "<dev.ampkit.fixture.safe.SafeJumpActivity: void onCreate(android.os.Bundle)>",
+            "statement": "virtualinvoke this.<dev.ampkit.fixture.safe.SafeJumpActivity: void startActivity(android.content.Intent)>($r1)"
+          }
+        ],
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: <android.content.Context: void startActivity(android.content.Intent)>",
+        "engine_anchor": [
+          "virtualinvoke this.<dev.ampkit.fixture.safe.SafeJumpActivity: void startActivity(android.content.Intent)>($r1)",
+          "<dev.ampkit.fixture.safe.SafeJumpActivity: void onCreate(android.os.Bundle)>",
+          "$r1"
+        ],
+        "location": {
+          "line": 19,
+          "method_signature": "<dev.ampkit.fixture.safe.SafeJumpActivity: void onCreate(android.os.Bundle)>",
+          "path": "dev/ampkit/fixture/safe/SafeJumpActivity.java",
+          "precision": "statement",
+          "statement": "virtualinvoke this.<dev.ampkit.fixture.safe.SafeJumpActivity: void startActivity(android.content.Intent)>($r1)"
+        },
+        "method_signature": "<android.content.Context: void startActivity(android.content.Intent)>",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: proven (policy: intent-target-allowlist/v1)",
+        "llm_description": "",
+        "policy": "intent-target-allowlist/v1",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "proven",
+        "step": "guard"
+      },
+      {
+        "confidence": "",
+        "description": "Cross-validation judgment: single_engine",
+        "judgment": "single_engine",
+        "reasoning": "Only one engine (flowdroid) reports this finding — no cross-validation possible",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "static_taint_path",
+    "evidence_refs": [
+      "stage/android.intent-redirect/flowdroid/results.json",
+      "stage/semgrep/results.json",
+      "stage/android.intent-redirect/judge/guard-traces.json"
+    ],
+    "evidence_type": "static_taint_path",
+    "extensions": {
+      "intent_redirect": {
+        "entry_component_exported": true,
+        "signature_permission": "not_proven",
+        "target_allowlist": "proven",
+        "target_intent_control": "constrained"
+      }
+    },
+    "finding_id": "fnd_2555d5284d16997a44de",
+    "guard": {
+      "evidence_ref": "stage/judge/guard-traces.json",
+      "policy": "intent-target-allowlist/v1",
+      "status": "proven"
+    },
+    "location": {
+      "file": "dev/ampkit/fixture/safe/SafeJumpActivity.java",
+      "line": 14,
+      "method_signature": "<dev.ampkit.fixture.safe.SafeJumpActivity: void onCreate(android.os.Bundle)>",
+      "precision": "statement"
+    },
+    "path_nodes": [
+      {
+        "access_path": "$r1",
+        "method": "<dev.ampkit.fixture.safe.SafeJumpActivity: void onCreate(android.os.Bundle)>",
+        "statement": "$r1 = virtualinvoke this.<dev.ampkit.fixture.safe.SafeJumpActivity: android.content.Intent getIntent()>()"
+      },
+      {
+        "access_path": "$r1",
+        "method": "<dev.ampkit.fixture.safe.SafeJumpActivity: void onCreate(android.os.Bundle)>",
+        "statement": "virtualinvoke this.<dev.ampkit.fixture.safe.SafeJumpActivity: void startActivity(android.content.Intent)>($r1)"
+      }
+    ],
+    "remediation": "使用 setPackage/setComponent 限定目标组件，或添加签名级 permission 保护入口。",
+    "report": {
+      "cvss": {
+        "base_score": 0.0,
+        "rating": "Info",
+        "rationale": "该记录不是已建立利用条件的漏洞，CVSS Base Score 不适用。",
+        "vector": null,
+        "version": "3.1"
+      },
+      "description": "外部可控 Intent 可能被应用再次转发，目标包名或组件未被可靠固定，从而启动非预期组件或绕过原有入口限制。",
+      "evidence": {
+        "api_trace": [
+          "<dev.ampkit.fixture.safe.SafeJumpActivity: void onCreate(android.os.Bundle)>",
+          "$r1 = virtualinvoke this.<dev.ampkit.fixture.safe.SafeJumpActivity: android.content.Intent getIntent()>()",
+          "$r1",
+          "<dev.ampkit.fixture.safe.SafeJumpActivity: void onCreate(android.os.Bundle)>->$r1",
+          "<android.content.Context: void startActivity(android.content.Intent)>",
+          "virtualinvoke this.<dev.ampkit.fixture.safe.SafeJumpActivity: void startActivity(android.content.Intent)>($r1)"
+        ],
+        "code_locations": [
+          {
+            "file": "dev/ampkit/fixture/safe/SafeJumpActivity.java",
+            "label": "Source",
+            "line": 14,
+            "method_signature": "<dev.ampkit.fixture.safe.SafeJumpActivity: void onCreate(android.os.Bundle)>"
+          },
+          {
+            "file": "dev/ampkit/fixture/safe/SafeJumpActivity.java",
+            "label": "Sink",
+            "line": 19,
+            "method_signature": "<dev.ampkit.fixture.safe.SafeJumpActivity: void onCreate(android.os.Bundle)>"
+          }
+        ],
+        "runtime_screenshots": []
+      },
+      "finding_id": "fnd_2555d5284d16997a44de",
+      "impact": "启动非预期组件，或绕过组件入口的权限与业务校验。",
+      "owasp_mobile_top_10": [
+        {
+          "id": "M3",
+          "name": "Insecure Authentication/Authorization",
+          "version": "2024"
+        },
+        {
+          "id": "M4",
+          "name": "Insufficient Input/Output Validation",
+          "version": "2024"
+        }
+      ],
+      "remediation_steps": [
+        "确认报告中的代码锚点、攻击入口和受影响业务路径。",
+        "使用 setPackage/setComponent 限定目标组件，或添加签名级 permission 保护入口。",
+        "新增正向、拒绝分支和绕过用例，验证修复在异常输入下保持 fail-closed。",
+        "重新构建 APK 并运行对应 AMPKIT 场景，确认 finding 消失或 Guard 被机器证据证明有效。"
+      ],
+      "severity": "Info",
+      "title": "Intent 目标已被 fail-closed allowlist 约束"
+    },
+    "scenario_id": "android.intent-redirect",
+    "schema_version": "finding/v2",
+    "sink": {
+      "display": {
+        "line": 19,
+        "method_signature": "<dev.ampkit.fixture.safe.SafeJumpActivity: void onCreate(android.os.Bundle)>",
+        "path": "dev/ampkit/fixture/safe/SafeJumpActivity.java",
+        "precision": "statement",
+        "statement": "virtualinvoke this.<dev.ampkit.fixture.safe.SafeJumpActivity: void startActivity(android.content.Intent)>($r1)"
+      },
+      "engine_anchor": [
+        "virtualinvoke this.<dev.ampkit.fixture.safe.SafeJumpActivity: void startActivity(android.content.Intent)>($r1)",
+        "<dev.ampkit.fixture.safe.SafeJumpActivity: void onCreate(android.os.Bundle)>",
+        "$r1"
+      ],
+      "method_signature": "<android.content.Context: void startActivity(android.content.Intent)>"
+    },
+    "source": {
+      "display": {
+        "line": 14,
+        "method_signature": "<dev.ampkit.fixture.safe.SafeJumpActivity: void onCreate(android.os.Bundle)>",
+        "path": "dev/ampkit/fixture/safe/SafeJumpActivity.java",
+        "precision": "statement",
+        "statement": "$r1 = virtualinvoke this.<dev.ampkit.fixture.safe.SafeJumpActivity: android.content.Intent getIntent()>()"
+      },
+      "engine_anchor": [
+        "$r1 = virtualinvoke this.<dev.ampkit.fixture.safe.SafeJumpActivity: android.content.Intent getIntent()>()",
+        "<dev.ampkit.fixture.safe.SafeJumpActivity: void onCreate(android.os.Bundle)>",
+        "$r1"
+      ],
+      "method_signature": "<android.app.Activity: android.content.Intent getIntent()>"
+    },
+    "taint_path": [
+      "<dev.ampkit.fixture.safe.SafeJumpActivity: void onCreate(android.os.Bundle)>->$r1",
+      "<dev.ampkit.fixture.safe.SafeJumpActivity: void onCreate(android.os.Bundle)>->$r1"
+    ],
+    "taint_path_mapped": [
+      {
+        "access_path": "$r1",
+        "class_name": "dev.ampkit.fixture.safe.SafeJumpActivity",
+        "line_number": 14,
+        "method_name": "onCreate",
+        "method_signature": "<dev.ampkit.fixture.safe.SafeJumpActivity: void onCreate(android.os.Bundle)>",
+        "node": "<dev.ampkit.fixture.safe.SafeJumpActivity: void onCreate(android.os.Bundle)>->$r1",
+        "precision": "statement",
+        "source_file": "dev/ampkit/fixture/safe/SafeJumpActivity.java",
+        "source_file_path": "/Users/zcy/Documents/AIPK/.ampkit-cache/jadx/de936a49af460abe72dd/sources/dev/ampkit/fixture/safe/SafeJumpActivity.java",
+        "statement": "$r1 = virtualinvoke this.<dev.ampkit.fixture.safe.SafeJumpActivity: android.content.Intent getIntent()>()"
+      },
+      {
+        "access_path": "$r1",
+        "class_name": "dev.ampkit.fixture.safe.SafeJumpActivity",
+        "line_number": 19,
+        "method_name": "onCreate",
+        "method_signature": "<dev.ampkit.fixture.safe.SafeJumpActivity: void onCreate(android.os.Bundle)>",
+        "node": "<dev.ampkit.fixture.safe.SafeJumpActivity: void onCreate(android.os.Bundle)>->$r1",
+        "precision": "statement",
+        "source_file": "dev/ampkit/fixture/safe/SafeJumpActivity.java",
+        "source_file_path": "/Users/zcy/Documents/AIPK/.ampkit-cache/jadx/de936a49af460abe72dd/sources/dev/ampkit/fixture/safe/SafeJumpActivity.java",
+        "statement": "virtualinvoke this.<dev.ampkit.fixture.safe.SafeJumpActivity: void startActivity(android.content.Intent)>($r1)"
+      }
+    ],
+    "title": "Intent 目标已被 fail-closed allowlist 约束",
+    "verdict": "suppressed",
+    "verdict_grading": {
+      "evidence_dimensions": {
+        "completeness": {
+          "max": 2,
+          "rationale": "complete: taint path + guard evaluated",
+          "score": 2
+        },
+        "dataflow": {
+          "max": 2,
+          "rationale": "taint path: direct source→sink (2 steps)",
+          "score": 1
+        },
+        "exposure": {
+          "max": 2,
+          "rationale": "component_exported=true",
+          "score": 2
+        },
+        "guard": {
+          "max": 2,
+          "rationale": "guard proven effective (fail-closed)",
+          "score": 0
+        }
+      },
+      "graded_verdict": "suppressed",
+      "grading_rules_applied": [
+        "R1: suppressed (guard proven)"
+      ],
+      "max_score": 8,
+      "original_verdict": "suppressed",
+      "total_score": 5
+    }
+  }
+]

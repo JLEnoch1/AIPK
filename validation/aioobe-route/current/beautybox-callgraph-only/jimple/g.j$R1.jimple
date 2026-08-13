@@ -1,0 +1,139 @@
+final class g.j$r1 extends g.j$s0
+{
+    public final 'int' h;
+    final java.lang.Object i;
+    final java.lang.Object j;
+    final java.lang.Object k;
+
+    public 'void' <init>('int', java.lang.Object, java.lang.Object, java.lang.Object, 'int')
+    {
+        'int' $i0, $i1;
+        java.lang.Object $r0, $r1, $r2;
+        g.j$r1 this;
+
+        this := @this: g.j$r1;
+
+        $i0 := @parameter0: 'int';
+
+        $r0 := @parameter1: java.lang.Object;
+
+        $r1 := @parameter2: java.lang.Object;
+
+        $r2 := @parameter3: java.lang.Object;
+
+        $i1 := @parameter4: 'int';
+
+        this.<g.j$r1: 'int' h> = 3;
+
+        this.<g.j$r1: java.lang.Object i> = $r0;
+
+        this.<g.j$r1: java.lang.Object k> = $r1;
+
+        this.<g.j$r1: java.lang.Object j> = $r2;
+
+        specialinvoke this.<g.j$s0: 'void' <init>('int')>(1);
+
+        return;
+    }
+
+    public final g.j$K1 q0()
+    {
+        g.j$s1 $r14;
+        g.j$y1 $r12;
+        j$.util.function.BiFunction $r6;
+        f.j$c $r7, $r7, $r7, $r7;
+        g.j$C1 $r11;
+        j$.util.function.BiConsumer $r4, $r5;
+        g.j$G1 $r15;
+        'int' $i0;
+        g.j$r1 this;
+        f.j$R $r9;
+        g.j$x1 $r13;
+        f.j$V $r3, $r3, $r3, $r3;
+        java.lang.Object $r0, $r1, $r2;
+        f.j$P $r10;
+        f.j$N $r8;
+
+        this := @this: g.j$r1;
+
+        $i0 = this.<g.j$r1: 'int' h>;
+
+        $r0 = this.<g.j$r1: java.lang.Object i>;
+
+        $r1 = this.<g.j$r1: java.lang.Object k>;
+
+        $r2 = this.<g.j$r1: java.lang.Object j>;
+
+        lookupswitch($i0)
+        {
+            case 0: goto label4;
+            case 1: goto label3;
+            case 2: goto label2;
+            case 3: goto label1;
+            default: goto label5;
+        };
+
+     label1:
+        $r11 = new g.j$C1;
+
+        $r3 = (f.j$V) $r2;
+
+        $r4 = (j$.util.function.BiConsumer) $r1;
+
+        $r5 = (j$.util.function.BiConsumer) $r0;
+
+        specialinvoke $r11.<g.j$C1: 'void' <init>(f.j$V,j$.util.function.BiConsumer,j$.util.function.BiConsumer)>($r3, $r4, $r5);
+
+        return $r11;
+
+     label2:
+        $r12 = new g.j$y1;
+
+        $r6 = (j$.util.function.BiFunction) $r1;
+
+        $r7 = (f.j$c) $r0;
+
+        specialinvoke $r12.<g.j$y1: 'void' <init>(java.lang.Object,j$.util.function.BiFunction,f.j$c)>($r2, $r6, $r7);
+
+        return $r12;
+
+     label3:
+        $r13 = new g.j$x1;
+
+        $r3 = (f.j$V) $r2;
+
+        $r8 = (f.j$N) $r1;
+
+        $r7 = (f.j$c) $r0;
+
+        specialinvoke $r13.<g.j$x1: 'void' <init>(f.j$V,f.j$N,f.j$c)>($r3, $r8, $r7);
+
+        return $r13;
+
+     label4:
+        $r14 = new g.j$s1;
+
+        $r3 = (f.j$V) $r2;
+
+        $r9 = (f.j$R) $r1;
+
+        $r7 = (f.j$c) $r0;
+
+        specialinvoke $r14.<g.j$s1: 'void' <init>(f.j$V,f.j$R,f.j$c)>($r3, $r9, $r7);
+
+        return $r14;
+
+     label5:
+        $r15 = new g.j$G1;
+
+        $r3 = (f.j$V) $r2;
+
+        $r10 = (f.j$P) $r1;
+
+        $r7 = (f.j$c) $r0;
+
+        specialinvoke $r15.<g.j$G1: 'void' <init>(f.j$V,f.j$P,f.j$c)>($r3, $r10, $r7);
+
+        return $r15;
+    }
+}

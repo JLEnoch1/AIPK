@@ -1,0 +1,5 @@
+public interface  j$.util.function.BiConsumer extends java.lang.Object
+{
+
+    public abstract 'void' n(java.lang.Object, java.lang.Object);
+}

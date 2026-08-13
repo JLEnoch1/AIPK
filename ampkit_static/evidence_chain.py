@@ -191,6 +191,24 @@ def score_dataflow(finding: dict[str, Any]) -> tuple[int, str]:
     if evidence_level == "llm_semantic_analysis":
         return (0, "LLM semantic: taint trace from Jimple+Callgraph, no automated path")
 
+    # Callgraph-verified LLM trace (DEC-028): The LLM's method signature
+    # chain has been verified against the structural CallGraph. This confirms
+    # method reachability (caller→callee) but NOT data flow. It is stronger
+    # than llm_semantic_analysis (which has no structural verification) but
+    # weaker than an automated taint path (which proves actual data flow).
+    # dataflow=1 (partial): structural reachability confirmed, but no
+    # taint propagation proof.
+    # HOWEVER: if sink_match_level is "none", the trace endpoint is not a
+    # scenario-defined danger API.  dataflow=0 because the trace does not
+    # reach the expected sink — the graph edges are correct but the endpoint
+    # is semantically irrelevant (e.g. Log.d() instead of WebView.loadUrl()).
+    if evidence_level == "callgraph_verified_llm":
+        callgraph_verification = finding.get("callgraph_verification") or {}
+        sink_match_level = callgraph_verification.get("sink_match_level")
+        if sink_match_level == "none":
+            return (0, "callgraph-verified LLM trace: graph edges confirmed but endpoint is not a scenario sink")
+        return (1, "callgraph-verified LLM trace: method reachability confirmed by CHA callgraph")
+
     # No data-flow evidence
     return (0, "no data-flow evidence")
 
@@ -242,6 +260,8 @@ def score_completeness(finding: dict[str, Any]) -> tuple[int, str]:
 
     Evidence sources:
       - evidence_level (static_incomplete → incomplete)
+      - zero_path_reason (solver_exception/oom/timeout → incomplete)
+      - partial_results (solver interrupted but some paths found → degraded)
       - coverage_gaps (errors, timeouts)
       - guard status (not_evaluated → incomplete)
 
@@ -251,19 +271,57 @@ def score_completeness(finding: dict[str, Any]) -> tuple[int, str]:
     coverage_gaps = finding.get("coverage_gaps") or []
     guard = finding.get("guard") or {}
     guard_status = guard.get("status") or ""
+    zero_path_reason = finding.get("zero_path_reason") or ""
+    termination_state = finding.get("termination_state")
+    process_exit_code = finding.get("process_exit_code")
+    process_signal = finding.get("process_signal")
+    process_failed = bool(
+        finding.get("process_failed")
+        or (isinstance(process_exit_code, int) and process_exit_code != 0)
+        or process_signal
+    )
 
     # Incomplete analysis
     if evidence_level == "static_incomplete":
         return (0, "analysis incomplete")
 
-    # Guard not evaluated → incomplete
+    # A successful termination state does not erase an abnormal process exit,
+    # and exit 137 alone is not enough to relabel the failure as OOM.
+    if process_failed:
+        return (0, "analysis incomplete: process failed")
+
+    if termination_state not in (None, "Success") and not (
+        finding.get("partial_results") and finding.get("taint_path")
+    ):
+        return (0, f"analysis incomplete: termination state {termination_state}")
+
+    # Solver exception / OOM — analysis was interrupted, results are unreliable.
+    # "0 leaks" after AIOOBE is NOT a true negative — the solver crashed.
+    if zero_path_reason in ("taint_solver_exception", "analysis_oom"):
+        return (0, "analysis incomplete: solver exception")
+
+    # Timeout — analysis was interrupted
+    if zero_path_reason.endswith("_timeout"):
+        return (0, "analysis incomplete: solver timeout")
+
+    # Partial FlowDroid results: TerminationState != Success but some paths
+    # were found (e.g., DataFlowOutOfMemory with partial results in XML).
+    # These paths are real but the analysis didn't cover the full search space.
+    if finding.get("partial_results"):
+        return (1, "degraded: partial analysis results (solver interrupted)")
+
+    # Completeness is not solely a termination-state property.  Even a normal
+    # solver run cannot close the evidence chain until the guard was evaluated.
     if guard_status == "not_evaluated":
         return (0, "guard not evaluated")
 
-    # Coverage gaps with critical errors
+    # Coverage gaps with critical errors (including solver_exception keyword)
     critical_gaps = [
         g for g in coverage_gaps
-        if any(kw in g.lower() for kw in ("timeout", "oom", "failed", "unavailable", "incomplete"))
+        if any(kw in g.lower() for kw in (
+            "timeout", "oom", "failed", "unavailable", "incomplete",
+            "solver exception",
+        ))
     ]
     if critical_gaps:
         return (1, f"degraded: {len(critical_gaps)} critical coverage gap(s)")
@@ -287,6 +345,14 @@ def score_completeness(finding: dict[str, Any]) -> tuple[int, str]:
     # LLM semantic analysis: LLM read Jimple+Callgraph, produced taint trace
     if evidence_level == "llm_semantic_analysis":
         return (1, "degraded: LLM semantic analysis (no automated taint path)")
+
+    # Callgraph-verified LLM trace (DEC-028): LLM's method signature chain
+    # verified against the structural CallGraph. The analysis is degraded
+    # because there is no automated taint path, but the callgraph verification
+    # provides structural evidence that the LLM's claimed method calls are
+    # possible.
+    if evidence_level == "callgraph_verified_llm":
+        return (1, "degraded: callgraph-verified LLM analysis (no automated taint path)")
 
     # Default
     if evidence_level == "static_taint_path":
@@ -472,6 +538,15 @@ def _derive_confidence(
             return "medium"
         return "low"
 
+    # Medium confidence: callgraph-verified LLM trace (DEC-028)
+    # The LLM's method signatures were verified against the CallGraph,
+    # providing structural evidence. This is stronger than llm_semantic_analysis
+    # but still not a proven taint path.
+    if evidence_level == "callgraph_verified_llm":
+        if cv_judgment in ("corroborated", "tool_confirmed"):
+            return "high"
+        return "medium"
+
     # Low confidence: inconclusive or heuristic_only
     if evidence_level in ("static_incomplete", "static_absence"):
         return "low"
@@ -596,6 +671,16 @@ def grade_verdict(
     elif evidence_level == "llm_semantic_analysis":
         graded_verdict = "needs_review"
 
+    # Rule 6b: Callgraph-verified LLM trace → needs_review (DEC-028)
+    # The LLM's method signature chain has been verified against the
+    # structural CallGraph. This confirms method reachability (caller→callee)
+    # but NOT data flow. It is stronger than llm_semantic_analysis (which
+    # has no structural verification) but still weaker than an automated
+    # taint path. The verdict is needs_review — the finding has structural
+    # evidence but no taint propagation proof.
+    elif evidence_level == "callgraph_verified_llm":
+        graded_verdict = "needs_review"
+
     # Rule 7: manifest → heuristic_only
     elif evidence_level == "static_manifest":
         graded_verdict = "heuristic_only"
@@ -694,6 +779,10 @@ def _applied_rules(
         rules.append(f"R5: llm_analysis (cv={cv_judgment})")
     elif evidence_level == "llm_gap_analysis":
         rules.append("R6: heuristic_only (gap analysis)")
+    elif evidence_level == "llm_semantic_analysis":
+        rules.append("R6a: needs_review (LLM semantic analysis)")
+    elif evidence_level == "callgraph_verified_llm":
+        rules.append("R6b: needs_review (callgraph-verified LLM trace)")
     elif evidence_level == "static_manifest":
         rules.append("R7: heuristic_only (manifest)")
     elif evidence_level == "static_incomplete":

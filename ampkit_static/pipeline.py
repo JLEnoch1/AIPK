@@ -149,9 +149,18 @@ def run_process(
                         os.kill(proc.pid, signal.SIGKILL)
                     stdout, stderr = proc.communicate()
                 break
+    return_code = proc.returncode
+    process_signal = -return_code if return_code is not None and return_code < 0 else None
     return {
         "command": command,
-        "exit_code": proc.returncode,
+        "exit_code": return_code,
+        # subprocess uses a negative return code when the child was terminated
+        # by a signal.  Keep this separate from shell-style exit 137: the latter
+        # is not, by itself, proof that SIGKILL or an OOM killer was involved.
+        "signal": process_signal,
+        "signal_name": (
+            signal.Signals(process_signal).name if process_signal else None
+        ),
         "timed_out": timed_out,
         "elapsed_ms": round((time.monotonic() - started) * 1000),
         "peak_rss_kb": peak_rss_kb or None,
@@ -2605,6 +2614,12 @@ def _render_finding_block(
         lines.append(f"- 交叉验证：`{cv['judgment']}` — {cv.get('reasoning', '')}")
     elif cv and cv.get("judgment") == "unconfirmed":
         lines.append(f"- 交叉验证：`unconfirmed` — {cv.get('reasoning', '')}")
+    # Sink match level (callgraph-verified LLM traces only)
+    cg_ver = finding.get("callgraph_verification") or {}
+    sink_match = cg_ver.get("sink_match_level")
+    if sink_match and sink_match != "exact":
+        sink_note = cg_ver.get("sink_match_note", "")
+        lines.append(f"- Sink 匹配：`{sink_match}` — {sink_note}")
     lines.extend([
         "",
         "#### Description + Impact",
@@ -3159,6 +3174,71 @@ def scan_apk(
                     src = flowdroid_primary_stage_dir / fname
                     if src.is_file():
                         shutil.copy2(src, sc_flowdroid_dir / fname)
+
+        # ── Export CallGraph edges for LLM trace verification (DEC-028) ──
+        # The CallGraph exporter runs as a separate Java program that uses
+        # FlowDroid's SetupApplication API to build the callgraph and export
+        # edges involving source/sink methods to JSON. This JSON is used by
+        # callgraph_verifier.py to verify LLM's structured method signatures.
+        if flowdroid_primary_stage_dir and flowdroid_result.get("status") not in ("skipped", "unavailable"):
+            try:
+                from ampkit_static.flowdroid_adapter import export_callgraph_edges
+                ss_path = flowdroid_primary_stage_dir / "SourcesAndSinks.txt"
+                cg_json_path = export_callgraph_edges(
+                    apk,
+                    flowdroid_primary_stage_dir,
+                    source_sink_file=ss_path if ss_path.is_file() else None,
+                )
+                if cg_json_path:
+                    _log_progress(f"stage: callgraph — exported edges to {cg_json_path}")
+            except Exception as e:
+                _log_progress(f"stage: callgraph — export failed (non-fatal): {e}")
+
+        # ── Scenario reachability check (Plan B: callgraph-first architecture) ──
+        # Check which scenarios have source→sink paths in the callgraph.  This
+        # produces P0/P1/P2 triage that can drive solver budget allocation.
+        # Currently observation-only (shadow mode) — does not change solver
+        # behavior.  The data is used for Plan A/B comparison (Step 5).
+        scenario_reachability_results: list[dict[str, Any]] = []
+        scenario_solver_actions: dict[str, str] = {}
+        if flowdroid_primary_stage_dir and flowdroid_result.get("status") not in ("skipped", "unavailable"):
+            try:
+                from ampkit_static.scenario_reachability import (
+                    check_scenario_reachability_from_file,
+                    solver_scenario_filter,
+                    summarize_reachability,
+                )
+                cg_json = flowdroid_primary_stage_dir / "callgraph_edges.json"
+                if cg_json.is_file():
+                    reachable_scenarios = [
+                        pack.scenario(sid) for sid in selected_taint_scenario_ids
+                    ]
+                    reachability = check_scenario_reachability_from_file(
+                        cg_json, reachable_scenarios,
+                    )
+                    scenario_reachability_results = [r.to_dict() for r in reachability]
+                    scenario_solver_actions = solver_scenario_filter(
+                        reachability, selected_taint_scenario_ids,
+                    )
+                    summary = summarize_reachability(reachability)
+                    _log_progress(
+                        f"stage: reachability — "
+                        f"P0={summary['p0_count']}, P1={summary['p1_count']}, "
+                        f"P2={summary['p2_count']} "
+                        f"(solver candidates: {summary['solver_candidates']})"
+                    )
+                    # Persist reachability data for shadow comparison
+                    write_json(
+                        output / "stage/scenario-reachability.json",
+                        {
+                            "schema_version": "scenario-reachability/v1",
+                            "summary": summary,
+                            "scenarios": scenario_reachability_results,
+                            "solver_actions": scenario_solver_actions,
+                        },
+                    )
+            except Exception as e:
+                _log_progress(f"stage: reachability — check failed (non-fatal): {e}")
 
     # ─── Phase 2c: Run the bounded LLM semantic reviewer (Spec-003) ───
     # This reviewer is independent operationally, but its output is not a
@@ -3741,6 +3821,98 @@ def scan_apk(
     from ampkit_static.union_aggregator import union_merge
     merged_findings = union_merge(all_findings)
 
+    # ─── Callgraph verification of LLM traces (DEC-028) ───
+    # After the UNION merge, verify LLM findings' method signature chains
+    # against the exported CallGraph. Verified findings get evidence_level
+    # "callgraph_verified_llm" which scores dataflow=1 (not 0) and
+    # verdict=needs_review, breaking the "untrusted" ceiling while preserving
+    # the "LLM cannot produce proven" rule.
+    if llm_findings and flowdroid_primary_stage_dir:
+        try:
+            from ampkit_static.callgraph_verifier import verify_llm_trace, load_callgraph_edges
+            cg_json = flowdroid_primary_stage_dir / "callgraph_edges.json"
+            if cg_json.is_file():
+                callgraph_edges = load_callgraph_edges(cg_json)
+                if callgraph_edges:
+                    verified_count = 0
+                    for finding in merged_findings:
+                        if finding.get("evidence_level") != "llm_semantic_analysis":
+                            continue
+                        llm_trace = finding.get("llm_trace") or {}
+                        if not llm_trace.get("source_method_signature"):
+                            continue
+                        # Resolve scenario sink signatures for this finding's scenario
+                        scenario_id = str(finding.get("scenario_id") or "")
+                        finding_sink_sigs: list[str] = []
+                        if scenario_id in pack._scenarios:
+                            finding_sink_sigs = pack.scenario(scenario_id).flowdroid_sink_signatures
+                        verification = verify_llm_trace(
+                            llm_trace, callgraph_edges,
+                            scenario_sink_sigs=finding_sink_sigs,
+                        )
+                        finding["callgraph_verification"] = verification
+                        if verification["verification_level"] in ("callgraph_verified", "partial"):
+                            finding["evidence_level"] = "callgraph_verified_llm"
+                            finding["evidence_type"] = "callgraph_verified_llm"
+                            verified_count += 1
+                    if verified_count:
+                        _log_progress(f"stage: callgraph-verify — {verified_count} LLM findings verified")
+        except Exception as e:
+            _log_progress(f"stage: callgraph-verify — verification failed (non-fatal): {e}")
+
+    # ─── Propagate FlowDroid solver diagnostics into findings ───
+    # When the FlowDroid solver crashed (AIOOBE, OOM, timeout), the
+    # diagnostics already record this in the stage result, but the
+    # individual findings don't carry this information. Propagate
+    # solver_exception, zero_path_reason, and partial_results into
+    # each finding's coverage_gaps so that score_completeness() in
+    # evidence_chain.py can correctly grade the analysis as incomplete
+    # or degraded instead of complete.
+    flowdroid_diagnostics = (
+        flowdroid_combined_result.get("diagnostics") or {}
+        if flowdroid_combined_result
+        else {}
+    )
+    flowdroid_solver_exception = bool(flowdroid_diagnostics.get("solver_exception"))
+    flowdroid_oom = bool(flowdroid_diagnostics.get("oom"))
+    flowdroid_timed_out = bool(flowdroid_diagnostics.get("timed_out"))
+    flowdroid_zero_path_reason = flowdroid_diagnostics.get("zero_path_reason")
+    flowdroid_partial_results = bool(flowdroid_diagnostics.get("partial_results"))
+    flowdroid_termination_state = flowdroid_diagnostics.get("termination_state")
+    flowdroid_process_exit_code = flowdroid_diagnostics.get("exit_code")
+    flowdroid_process_signal = flowdroid_diagnostics.get("signal")
+    flowdroid_process_failed = bool(
+        (isinstance(flowdroid_process_exit_code, int) and flowdroid_process_exit_code != 0)
+        or flowdroid_process_signal
+    )
+
+    if flowdroid_solver_exception or flowdroid_oom or flowdroid_timed_out or flowdroid_process_failed:
+        for finding in merged_findings:
+            scenario_id = str(finding.get("scenario_id") or "")
+            # Only propagate to findings for scenarios that FlowDroid was
+            # supposed to analyze (not skipped or unavailable scenarios)
+            if scenario_id not in selected_taint_scenario_ids:
+                continue
+            gaps = finding.setdefault("coverage_gaps", [])
+            if flowdroid_solver_exception and "FlowDroid solver exception" not in gaps:
+                gaps.append("FlowDroid solver exception")
+            if flowdroid_oom and "FlowDroid OOM" not in gaps:
+                gaps.append("FlowDroid OOM")
+            if flowdroid_timed_out and "FlowDroid timeout" not in gaps:
+                gaps.append("FlowDroid timeout")
+            # Propagate zero_path_reason for score_completeness()
+            if flowdroid_zero_path_reason and not finding.get("zero_path_reason"):
+                finding["zero_path_reason"] = flowdroid_zero_path_reason
+            # Propagate partial_results flag for degraded scoring
+            if flowdroid_partial_results:
+                finding["partial_results"] = True
+            # Propagate termination_state for downstream diagnostics
+            if flowdroid_termination_state:
+                finding["termination_state"] = flowdroid_termination_state
+            finding["process_exit_code"] = flowdroid_process_exit_code
+            finding["process_signal"] = flowdroid_process_signal
+            finding["process_failed"] = flowdroid_process_failed
+
     # ─── Domain-aware filtering ───
     # DEC-028: taint_required scenarios without a real taint path are not security
     # vulnerabilities.  A Semgrep source+sink pair is a prioritization signal,
@@ -3772,9 +3944,14 @@ def scan_apk(
                 # DEC-028 amendment: preserve LLM semantic findings when taint
                 # solver didn't run. The LLM read Jimple + Callgraph and produced
                 # a semantic taint trace — this is the best available evidence.
+                # Also preserve callgraph-verified LLM findings (DEC-028):
+                # these have evidence_level=callgraph_verified_llm, meaning
+                # their method signature chain was verified against the CHA
+                # callgraph. They should NOT be demoted — they have structural
+                # evidence of method reachability.
                 if (
                     flowdroid_was_callgraph_only
-                    and finding.get("evidence_level") == "llm_semantic_analysis"
+                    and finding.get("evidence_level") in ("llm_semantic_analysis", "callgraph_verified_llm")
                 ):
                     pass  # Preserve verdict (needs_review from grade_verdict)
                 else:

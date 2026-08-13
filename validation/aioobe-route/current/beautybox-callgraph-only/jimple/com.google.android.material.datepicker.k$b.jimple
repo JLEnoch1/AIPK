@@ -1,0 +1,49 @@
+public class com.google.android.material.datepicker.k$b extends androidx.recyclerview.widget.RecyclerView$c0
+{
+    final android.widget.TextView t;
+    final com.google.android.material.datepicker.MaterialCalendarGridView u;
+
+    'void' <init>(android.widget.LinearLayout, 'boolean')
+    {
+        android.widget.LinearLayout $r0;
+        com.google.android.material.datepicker.MaterialCalendarGridView $r3;
+        com.google.android.material.datepicker.k$b this;
+        android.widget.TextView $r2;
+        'int' $i0, $i0;
+        android.view.View $r1, $r1;
+        'boolean' $z0;
+
+        this := @this: com.google.android.material.datepicker.k$b;
+
+        $r0 := @parameter0: android.widget.LinearLayout;
+
+        $z0 := @parameter1: 'boolean';
+
+        specialinvoke this.<androidx.recyclerview.widget.RecyclerView$c0: 'void' <init>(android.view.View)>($r0);
+
+        $i0 = <u2.e: 'int' D>;
+
+        $r1 = virtualinvoke $r0.<android.view.View: android.view.View findViewById('int')>($i0);
+
+        $r2 = (android.widget.TextView) $r1;
+
+        this.<com.google.android.material.datepicker.k$b: android.widget.TextView t> = $r2;
+
+        staticinvoke <e0.b0: 'void' m0(android.view.View,'boolean')>($r2, true);
+
+        $i0 = <u2.e: 'int' z>;
+
+        $r1 = virtualinvoke $r0.<android.view.View: android.view.View findViewById('int')>($i0);
+
+        $r3 = (com.google.android.material.datepicker.MaterialCalendarGridView) $r1;
+
+        this.<com.google.android.material.datepicker.k$b: com.google.android.material.datepicker.MaterialCalendarGridView u> = $r3;
+
+        if $z0 != 0 goto label1;
+
+        virtualinvoke $r2.<android.view.View: 'void' setVisibility('int')>(8);
+
+     label1:
+        return;
+    }
+}

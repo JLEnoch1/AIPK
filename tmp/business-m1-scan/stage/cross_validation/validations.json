@@ -1,0 +1,20 @@
+[
+  {
+    "finding_id": "fnd_f557e7eddd36172f6092",
+    "judgment": "agree",
+    "reasoning": "The source code confirms the vulnerability pattern: line 55 shows host validation via pn1.a(Uri.parse(APPConfig...).getHost(), host) but no scheme validation. An attacker can craft a deep link like http://valid-host.com which passes the host check but uses HTTP instead of HTTPS, enabling MITM. The URI is then forwarded to H5Activity→ZcyWebViewFragment which loads it in a WebView with dangerous settings (JS enabled, file access enabled, allowFileAccessFromFileURLs/allowUniversalAccessFromFileURLs=true). This is a real, exploitable deep-link-to-WebView vulnerability.",
+    "confidence": "high"
+  },
+  {
+    "finding_id": "fnd_5ae4501a380eeb73f084",
+    "judgment": "disagree",
+    "reasoning": "This is a generic heuristic flag with no specific source/sink, no code evidence, and no actionable vulnerability description. It merely states that a deep-link-to-WebView path needs manual review without identifying any concrete flaw. While the app does have such a path (confirmed in Finding 1), this heuristic finding itself provides no verifiable security claim and is redundant noise.",
+    "confidence": "high"
+  },
+  {
+    "finding_id": "fnd_c83d4591c77451a4d14b",
+    "judgment": "disagree",
+    "reasoning": "This is another generic heuristic flag with no specific source/sink, no code evidence, and no actionable vulnerability description. It simply states that an intent redirect path needs manual review. Without identifying the specific exported component, the tainted intent data flow, and the dangerous intent dispatch, this is not a verifiable security finding and should be treated as a false positive.",
+    "confidence": "high"
+  }
+]

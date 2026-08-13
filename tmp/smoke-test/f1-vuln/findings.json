@@ -1,0 +1,528 @@
+[
+  {
+    "artifact_sha256": "342215e533d58ee22d1a4e2e053ac07644992d522048749a5dea678e74b3069b",
+    "confidence": "medium",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "confidence": "high",
+      "judgment": "agree",
+      "model_used": "glm-4.5-air",
+      "reasoning": "The code directly extracts URL from deep link and passes it to WebView.loadUrl() without validation, creating an XSS vulnerability."
+    },
+    "engines": [
+      "llm"
+    ],
+    "entry": {},
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['llm'] engine(s)",
+        "engines": [
+          "llm"
+        ],
+        "evidence_level": "static_llm_analysis",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": "llm:外部 DeepLink 数据到达 WebView.loadUrl",
+        "location": {
+          "line": 12,
+          "method_signature": "onCreate",
+          "path": "dev/ampkit/fixture/vulnerable/MainActivity.java"
+        },
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: onCreate",
+        "engine_anchor": "llm:外部 DeepLink 数据到达 WebView.loadUrl",
+        "location": {
+          "line": 24,
+          "method_signature": "onCreate",
+          "path": "dev/ampkit/fixture/vulnerable/MainActivity.java"
+        },
+        "method_signature": "onCreate",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: not_seen (policy: android.deeplink-webview)",
+        "llm_description": "No guard or sanitizer found",
+        "policy": "android.deeplink-webview",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "not_seen",
+        "step": "guard"
+      },
+      {
+        "confidence": "high",
+        "description": "Cross-validation judgment: agree",
+        "judgment": "agree",
+        "reasoning": "The code directly extracts URL from deep link and passes it to WebView.loadUrl() without validation, creating an XSS vulnerability.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "static_llm_analysis",
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "extensions": {
+      "llm_analysis": {
+        "confidence": "high",
+        "model_used": "glm-4.5-air",
+        "severity": "high",
+        "taint_flow_description": "The intent data (Uri) from getIntent().getData() is tainted. The queryParameter2 variable is extracted using data.getQueryParameter('url'), which contains untrusted data from the DeepLink. This value is directly passed to webView.loadUrl() without validation.",
+        "vulnerability_type": "外部 DeepLink 数据到达 WebView.loadUrl"
+      }
+    },
+    "finding_id": "fnd_6bba30549ba9f58b6a22",
+    "guard": {
+      "llm_description": "No guard or sanitizer found",
+      "policy": "android.deeplink-webview",
+      "status": "not_seen"
+    },
+    "location": {
+      "file": null,
+      "line": null,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "Implement proper URL validation before passing to WebView.loadUrl(). Use a fail-closed approach with an allowlist that only allows HTTPS scheme and specific trusted hosts. For example: if (queryParameter2 != null && queryParameter2.startsWith(\"https://trusted-domain.com/\")) { webView.loadUrl(queryParameter2); }",
+    "scenario_id": "android.deeplink-webview",
+    "schema_version": "finding/v1",
+    "sink": {
+      "display": {
+        "line": 24,
+        "method_signature": "onCreate",
+        "path": "dev/ampkit/fixture/vulnerable/MainActivity.java"
+      },
+      "engine_anchor": "llm:外部 DeepLink 数据到达 WebView.loadUrl",
+      "method_signature": "onCreate"
+    },
+    "source": {
+      "display": {
+        "line": 12,
+        "method_signature": "onCreate",
+        "path": "dev/ampkit/fixture/vulnerable/MainActivity.java"
+      },
+      "engine_anchor": "llm:外部 DeepLink 数据到达 WebView.loadUrl"
+    },
+    "taint_path": null,
+    "title": "An exported Activity with BROWSABLE intent-filter receives external data via DeepLink URI and passes it directly to WebView.loadUrl() without proper validation, allowing arbitrary URL loading.",
+    "verdict": "actionable_static",
+    "verdict_grading": {
+      "graded_verdict": "needs_review",
+      "grading_rules_applied": [
+        "R5: llm_analysis (cv=agree)"
+      ],
+      "original_verdict": "actionable_static"
+    }
+  },
+  {
+    "artifact_sha256": "342215e533d58ee22d1a4e2e053ac07644992d522048749a5dea678e74b3069b",
+    "confidence": "high",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "confidence": "high",
+      "judgment": "agree",
+      "model_used": "glm-4.5-air",
+      "reasoning": "AppShark correctly identifies taint flow from deep link URL parameter to WebView.loadUrl() method call."
+    },
+    "engines": [
+      "appshark"
+    ],
+    "entry": {
+      "exported_browsable": true,
+      "method": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+      "package": "dev.ampkit.fixture.vulnerable"
+    },
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['appshark'] engine(s)",
+        "engines": [
+          "appshark"
+        ],
+        "evidence_level": "static_taint_path",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": [
+          "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>->$r5_2"
+        ],
+        "location": {
+          "column": 55,
+          "engine": "semgrep",
+          "line": 19,
+          "path": "dev/ampkit/fixture/vulnerable/MainActivity.java",
+          "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+        },
+        "step": "source"
+      },
+      {
+        "description": "Data flows through 1 intermediate step(s)",
+        "path": [
+          "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>->$r5_2"
+        ],
+        "path_available": true,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: <android.webkit.WebView: void loadUrl(java.lang.String)>",
+        "engine_anchor": [
+          "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>->$r5_2"
+        ],
+        "location": {
+          "column": 13,
+          "engine": "semgrep",
+          "line": 26,
+          "path": "dev/ampkit/fixture/vulnerable/MainActivity.java",
+          "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+        },
+        "method_signature": "<android.webkit.WebView: void loadUrl(java.lang.String)>",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: not_seen (policy: deeplink-webview-allowlist/v1)",
+        "llm_description": "",
+        "policy": "deeplink-webview-allowlist/v1",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "not_seen",
+        "step": "guard"
+      },
+      {
+        "confidence": "high",
+        "description": "Cross-validation judgment: agree",
+        "judgment": "agree",
+        "reasoning": "AppShark correctly identifies taint flow from deep link URL parameter to WebView.loadUrl() method call.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "static_taint_path",
+    "evidence_refs": [
+      "stage/android.deeplink-webview/appshark/results.json",
+      "stage/android.deeplink-webview/appshark/completion.json",
+      "stage/semgrep/results.json",
+      "stage/android.deeplink-webview/judge/guard-traces.json",
+      "stage/android.deeplink-webview/flowdroid/results.json"
+    ],
+    "evidence_type": "static_taint_path",
+    "extensions": {},
+    "finding_id": "fnd_09720922d866c16d56c3",
+    "guard": {
+      "evidence_ref": "stage/judge/guard-traces.json",
+      "policy": "deeplink-webview-allowlist/v1",
+      "status": "not_seen"
+    },
+    "location": {
+      "file": "dev/ampkit/fixture/vulnerable/MainActivity.java",
+      "line": 19,
+      "method_signature": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+      "precision": "exact"
+    },
+    "remediation": "仅允许业务需要的 https host；校验失败立即返回，并复测本场景。",
+    "scenario_id": "android.deeplink-webview",
+    "schema_version": "finding/v2",
+    "sink": {
+      "display": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 26,
+        "path": "dev/ampkit/fixture/vulnerable/MainActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "engine_anchor": [
+        "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>->$r5_2"
+      ],
+      "method_signature": "<android.webkit.WebView: void loadUrl(java.lang.String)>"
+    },
+    "source": {
+      "display": {
+        "column": 55,
+        "engine": "semgrep",
+        "line": 19,
+        "path": "dev/ampkit/fixture/vulnerable/MainActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "engine_anchor": [
+        "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>->$r5_2"
+      ]
+    },
+    "taint_path": [
+      "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>->$r5_2"
+    ],
+    "title": "外部 DeepLink 数据到达 WebView.loadUrl",
+    "union_meta": {
+      "merged_count": 2,
+      "source_findings": [
+        "fnd_88b8979a8a6a576d5186",
+        "fnd_bea9b8629320c3022d5e"
+      ]
+    },
+    "verdict": "actionable_static",
+    "verdict_grading": {
+      "graded_verdict": "needs_review",
+      "grading_rules_applied": [
+        "R3: needs_review (single engine)"
+      ],
+      "original_verdict": "actionable_static"
+    }
+  },
+  {
+    "artifact_sha256": "342215e533d58ee22d1a4e2e053ac07644992d522048749a5dea678e74b3069b",
+    "confidence": "low",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "confidence": "medium",
+      "judgment": "agree",
+      "model_used": "glm-4.5-air",
+      "reasoning": "The code confirms the vulnerability by loading unvalidated URLs from deep link parameters into WebView."
+    },
+    "engines": [
+      "unknown"
+    ],
+    "entry": {},
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['unknown'] engine(s)",
+        "engines": [
+          "unknown"
+        ],
+        "evidence_level": "llm_gap_analysis",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": "llm:Missing URL Validation Before WebView Load",
+        "location": {
+          "line": 13,
+          "method_signature": "onCreate",
+          "path": "dev/ampkit/fixture/vulnerable/MainActivity.java"
+        },
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: onCreate",
+        "engine_anchor": "llm:Missing URL Validation Before WebView Load",
+        "location": {
+          "line": 21,
+          "method_signature": "onCreate",
+          "path": "dev/ampkit/fixture/vulnerable/MainActivity.java"
+        },
+        "method_signature": "onCreate",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: seen_not_proven (policy: android.deeplink-webview)",
+        "llm_description": "A simple null check for the 'url' parameter exists, but it doesn't validate the URL's scheme or domain.",
+        "policy": "android.deeplink-webview",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "seen_not_proven",
+        "step": "guard"
+      },
+      {
+        "confidence": "medium",
+        "description": "Cross-validation judgment: agree",
+        "judgment": "agree",
+        "reasoning": "The code confirms the vulnerability by loading unvalidated URLs from deep link parameters into WebView.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "llm_gap_analysis",
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "extensions": {
+      "llm_analysis": {
+        "analysis_type": "gap",
+        "confidence": "high",
+        "model_used": "glm-4.5-air",
+        "severity": "high",
+        "taint_flow_description": "The 'url' parameter from the deep link (Uri) is directly passed to webView.loadUrl() without validation of its content.",
+        "vulnerability_type": "Missing URL Validation Before WebView Load"
+      }
+    },
+    "finding_id": "fnd_46ed7b5164c62f78c016",
+    "guard": {
+      "llm_description": "A simple null check for the 'url' parameter exists, but it doesn't validate the URL's scheme or domain.",
+      "policy": "android.deeplink-webview",
+      "status": "seen_not_proven"
+    },
+    "location": {
+      "file": null,
+      "line": null,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "Add proper URL validation before loading in WebView. Check the URL scheme (disallow javascript:, data:, etc.) and validate that the domain matches expected domains. Consider using a whitelist approach for allowed domains and schemes.",
+    "scenario_id": "android.deeplink-webview",
+    "schema_version": "finding/v1",
+    "sink": {
+      "display": {
+        "line": 21,
+        "method_signature": "onCreate",
+        "path": "dev/ampkit/fixture/vulnerable/MainActivity.java"
+      },
+      "engine_anchor": "llm:Missing URL Validation Before WebView Load",
+      "method_signature": "onCreate"
+    },
+    "source": {
+      "display": {
+        "line": 13,
+        "method_signature": "onCreate",
+        "path": "dev/ampkit/fixture/vulnerable/MainActivity.java"
+      },
+      "engine_anchor": "llm:Missing URL Validation Before WebView Load"
+    },
+    "taint_path": null,
+    "title": "The application loads URLs from deep link parameters into a WebView without validating the URL scheme or domain, potentially allowing for XSS attacks or phishing.",
+    "verdict": "suppressed",
+    "verdict_grading": {
+      "graded_verdict": "heuristic_only",
+      "grading_rules_applied": [
+        "R6: heuristic_only (gap analysis)"
+      ],
+      "original_verdict": "suppressed"
+    }
+  },
+  {
+    "artifact_sha256": "342215e533d58ee22d1a4e2e053ac07644992d522048749a5dea678e74b3069b",
+    "confidence": "low",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "confidence": "low",
+      "judgment": "needs_context",
+      "model_used": "glm-4.5-air",
+      "reasoning": "Logging deep link parameters could expose sensitive information, but we need to understand what data is typically passed in these parameters."
+    },
+    "engines": [
+      "unknown"
+    ],
+    "entry": {},
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['unknown'] engine(s)",
+        "engines": [
+          "unknown"
+        ],
+        "evidence_level": "llm_gap_analysis",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": "llm:Sensitive Information Logging",
+        "location": {
+          "line": 15,
+          "method_signature": "onCreate",
+          "path": "dev/ampkit/fixture/vulnerable/MainActivity.java"
+        },
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: onCreate",
+        "engine_anchor": "llm:Sensitive Information Logging",
+        "location": {
+          "line": 15,
+          "method_signature": "onCreate",
+          "path": "dev/ampkit/fixture/vulnerable/MainActivity.java"
+        },
+        "method_signature": "onCreate",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: not_seen (policy: android.deeplink-webview)",
+        "llm_description": "No guard exists to prevent logging of potentially sensitive deep link parameters.",
+        "policy": "android.deeplink-webview",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "not_seen",
+        "step": "guard"
+      },
+      {
+        "confidence": "low",
+        "description": "Cross-validation judgment: needs_context",
+        "judgment": "needs_context",
+        "reasoning": "Logging deep link parameters could expose sensitive information, but we need to understand what data is typically passed in these parameters.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "llm_gap_analysis",
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "extensions": {
+      "llm_analysis": {
+        "analysis_type": "gap",
+        "confidence": "high",
+        "model_used": "glm-4.5-air",
+        "severity": "medium",
+        "taint_flow_description": "The 'marker' and 'url' parameters from the deep link are directly logged without any sanitization.",
+        "vulnerability_type": "Sensitive Information Logging"
+      }
+    },
+    "finding_id": "fnd_db7c257c34c75a326243",
+    "guard": {
+      "llm_description": "No guard exists to prevent logging of potentially sensitive deep link parameters.",
+      "policy": "android.deeplink-webview",
+      "status": "not_seen"
+    },
+    "location": {
+      "file": null,
+      "line": null,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "Avoid logging sensitive information from deep links. If logging is necessary, sanitize or redact sensitive parameters before logging.",
+    "scenario_id": "android.deeplink-webview",
+    "schema_version": "finding/v1",
+    "sink": {
+      "display": {
+        "line": 15,
+        "method_signature": "onCreate",
+        "path": "dev/ampkit/fixture/vulnerable/MainActivity.java"
+      },
+      "engine_anchor": "llm:Sensitive Information Logging",
+      "method_signature": "onCreate"
+    },
+    "source": {
+      "display": {
+        "line": 15,
+        "method_signature": "onCreate",
+        "path": "dev/ampkit/fixture/vulnerable/MainActivity.java"
+      },
+      "engine_anchor": "llm:Sensitive Information Logging"
+    },
+    "taint_path": null,
+    "title": "The application logs deep link parameters ('marker' and 'url') which could contain sensitive information.",
+    "verdict": "needs_review",
+    "verdict_grading": {
+      "graded_verdict": "heuristic_only",
+      "grading_rules_applied": [
+        "R6: heuristic_only (gap analysis)"
+      ],
+      "original_verdict": "needs_review"
+    }
+  }
+]

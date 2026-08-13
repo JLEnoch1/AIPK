@@ -1,0 +1,94 @@
+final class g.j$t extends g.j$S1
+{
+    public final 'int' t;
+    final java.lang.Object u;
+
+    public 'void' <init>(g.j$c, 'int', java.lang.Object, 'int')
+    {
+        g.j$t this;
+        g.j$c $r0;
+        'int' $i0, $i1;
+        java.lang.Object $r1;
+
+        this := @this: g.j$t;
+
+        $r0 := @parameter0: g.j$c;
+
+        $i0 := @parameter1: 'int';
+
+        $r1 := @parameter2: java.lang.Object;
+
+        $i1 := @parameter3: 'int';
+
+        this.<g.j$t: 'int' t> = $i1;
+
+        this.<g.j$t: java.lang.Object u> = $r1;
+
+        specialinvoke this.<g.j$S1: 'void' <init>(g.j$c,'int')>($r0, $i0);
+
+        return;
+    }
+
+    final g.j$b2 H0('int', g.j$b2)
+    {
+        g.j$b2 $r0;
+        g.j$r $r4;
+        g.j$d0 $r2;
+        g.j$t this;
+        g.j$T $r3;
+        'int' $i0, $i0;
+        g.j$N1 $r1, $r1;
+
+        this := @this: g.j$t;
+
+        $i0 := @parameter0: 'int';
+
+        $r0 := @parameter1: g.j$b2;
+
+        $i0 = this.<g.j$t: 'int' t>;
+
+        lookupswitch($i0)
+        {
+            case 0: goto label4;
+            case 1: goto label3;
+            case 2: goto label2;
+            case 3: goto label1;
+            default: goto label5;
+        };
+
+     label1:
+        $r1 = new g.j$N1;
+
+        specialinvoke $r1.<g.j$N1: 'void' <init>(g.j$c,g.j$b2,'int')>(this, $r0, 0);
+
+        return $r1;
+
+     label2:
+        $r2 = new g.j$d0;
+
+        specialinvoke $r2.<g.j$d0: 'void' <init>(g.j$c,g.j$b2,'int')>(this, $r0, 2);
+
+        return $r2;
+
+     label3:
+        $r3 = new g.j$T;
+
+        specialinvoke $r3.<g.j$T: 'void' <init>(g.j$c,g.j$b2,'int')>(this, $r0, 4);
+
+        return $r3;
+
+     label4:
+        $r4 = new g.j$r;
+
+        specialinvoke $r4.<g.j$r: 'void' <init>(g.j$c,g.j$b2,'int')>(this, $r0, 1);
+
+        return $r4;
+
+     label5:
+        $r1 = new g.j$N1;
+
+        specialinvoke $r1.<g.j$N1: 'void' <init>(g.j$c,g.j$b2,'int')>(this, $r0, 1);
+
+        return $r1;
+    }
+}

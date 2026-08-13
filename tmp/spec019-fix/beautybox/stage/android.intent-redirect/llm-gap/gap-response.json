@@ -1,0 +1,12 @@
+{
+  "scenario_id": "android.intent-redirect",
+  "model": "glm-4.5-air",
+  "analysis_type": "gap",
+  "raw_response": "```json\n{\n  \"findings\": [\n    {\n      \"vulnerability_type\": \"Intent Redirection\",\n      \"severity\": \"high\",\n      \"confidence\": \"medium\",\n      \"description\": \"The SearchView class creates Intents for voice search without explicitly setting the component, potentially allowing the Intent to be redirected to unexpected components.\",\n      \"gap_reason\": \"This vulnerability might be missed by pattern-based tools because the code doesn't directly create the Intent from user input, but it does modify the Intent based on the SearchableInfo object without setting the component explicitly.\",\n      \"source_location\": {\"file\": \"androidx/appcompat/widget/SearchView.java\", \"line\": 4600, \"method\": \"a0\"},\n      \"sink_location\": {\"file\": \"androidx/appcompat/widget/SearchView.java\", \"line\": 4613, \"method\": \"a0\"},\n      \"guard_found\": false,\n      \"guard_description\": \"There's no explicit guard to prevent Intent redirection in this method.\",\n      \"taint_flow_description\": \"The Intent is created by either the F() or E() method, which modify the intent based on the SearchableInfo object. The Intent is then passed to getContext().startActivity() without setting the component explicitly, potentially allowing it to be redirected to a different component.\",\n      \"remediation\": \"Explicitly set the component on the Intent before calling getContext().startActivity(). Use the SearchableInfo to get the expected component and set it on the Intent.\"\n    }\n  ]\n}\n```",
+  "usage": {
+    "input_tokens": 129391,
+    "output_tokens": 13313
+  },
+  "findings_parsed": 1,
+  "existing_findings_count": 1
+}

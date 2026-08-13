@@ -1,0 +1,21 @@
+[
+  {
+    "path_identity": "2a97d76be789a68c5d15",
+    "policy": "intent-target-allowlist/v1",
+    "proof_obligations": {
+      "allowlist_not_attacker_controlled": false,
+      "fail_closed": false,
+      "guard_dominates_sink": false,
+      "guard_result_controls_branch": false,
+      "guard_seen": false,
+      "same_tainted_value": false
+    },
+    "proven": false,
+    "source_evidence_ref": "stage/android.intent-redirect/judge/source/2a97d76be789a68c5d15-JumpActivity.java",
+    "source_file": "/Users/zcy/Documents/AIPK/.ampkit-cache/jadx/31f580c4ccba0bb4aa82/sources/dev/ampkit/fixture/vulnerable/JumpActivity.java",
+    "status": "not_seen",
+    "trace": [
+      "No getIntent() assignment found in source"
+    ]
+  }
+]

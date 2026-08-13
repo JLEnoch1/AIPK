@@ -1,0 +1,83 @@
+{
+  "rows": [
+    {
+      "sample": "BeautyBox_5.1.5.apk",
+      "mode": "full_solver",
+      "log": "/Users/zcy/Documents/AIPK/tmp/flowdroid-nocallbacks-beautybox-20260731/stderr.txt",
+      "simplelocaldefs_triggered": true,
+      "failure_phase": "mixed",
+      "failure_phases": [
+        "callgraph_local_splitter",
+        "unknown"
+      ],
+      "exit_code": 0,
+      "signal": null,
+      "oom_confirmed": true
+    },
+    {
+      "sample": "Magisk-v30.7.apk",
+      "mode": "full_solver",
+      "log": "/Users/zcy/Documents/AIPK/tmp/flowdroid-magisk-nocallbacks-20260731/stderr.txt",
+      "simplelocaldefs_triggered": true,
+      "failure_phase": "mixed",
+      "failure_phases": [
+        "callgraph_local_splitter",
+        "solver_worker",
+        "unknown"
+      ],
+      "exit_code": 0,
+      "signal": null,
+      "oom_confirmed": false
+    },
+    {
+      "sample": "business-89mb.apk",
+      "mode": "full_solver",
+      "log": "/Users/zcy/Documents/AIPK/tmp/business-m2-full-20260731-retry/stage/android.deeplink-webview/flowdroid/stderr.txt",
+      "simplelocaldefs_triggered": true,
+      "failure_phase": "mixed",
+      "failure_phases": [
+        "callgraph_local_splitter",
+        "solver_worker",
+        "unknown"
+      ],
+      "exit_code": 0,
+      "signal": null,
+      "oom_confirmed": false
+    },
+    {
+      "sample": "BeautyBox_5.1.5.apk",
+      "mode": "callgraph_only",
+      "log": "/Users/zcy/Documents/AIPK/validation/aioobe-route/current/beautybox-callgraph-only/stderr.txt",
+      "simplelocaldefs_triggered": false,
+      "failure_phase": null,
+      "failure_phases": [],
+      "exit_code": 0,
+      "signal": null,
+      "oom_confirmed": false
+    }
+  ],
+  "summary": {
+    "callgraph_only": {
+      "samples": 1,
+      "simplelocaldefs": 0,
+      "aioobe": 0,
+      "simplelocaldefs_trigger_rate": 0.0
+    },
+    "full_solver": {
+      "samples": 3,
+      "simplelocaldefs": 3,
+      "aioobe": 3,
+      "simplelocaldefs_trigger_rate": 1.0
+    }
+  },
+  "unique_sample_count": 3,
+  "paired_sample_count": 1,
+  "paired_samples": [
+    "BeautyBox_5.1.5.apk"
+  ],
+  "representative_gate": {
+    "status": "insufficient",
+    "reason": "only 1 APK has paired full_solver/callgraph_only evidence; production representativeness is not established",
+    "minimum_acceptance_rule": "pre-registered production-representative cohort with paired modes; callgraph-only stable export required for every SimpleLocalDefs-triggering sample"
+  }
+}

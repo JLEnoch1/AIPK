@@ -1,0 +1,454 @@
+public final class gitzinger.com.flowdroidaliasactivitytest.R$color extends java.lang.Object
+{
+    public static final 'int' abc_background_cache_hint_selector_material_dark;
+    public static final 'int' abc_background_cache_hint_selector_material_light;
+    public static final 'int' abc_btn_colored_borderless_text_material;
+    public static final 'int' abc_btn_colored_text_material;
+    public static final 'int' abc_color_highlight_material;
+    public static final 'int' abc_hint_foreground_material_dark;
+    public static final 'int' abc_hint_foreground_material_light;
+    public static final 'int' abc_input_method_navigation_guard;
+    public static final 'int' abc_primary_text_disable_only_material_dark;
+    public static final 'int' abc_primary_text_disable_only_material_light;
+    public static final 'int' abc_primary_text_material_dark;
+    public static final 'int' abc_primary_text_material_light;
+    public static final 'int' abc_search_url_text;
+    public static final 'int' abc_search_url_text_normal;
+    public static final 'int' abc_search_url_text_pressed;
+    public static final 'int' abc_search_url_text_selected;
+    public static final 'int' abc_secondary_text_material_dark;
+    public static final 'int' abc_secondary_text_material_light;
+    public static final 'int' abc_tint_btn_checkable;
+    public static final 'int' abc_tint_default;
+    public static final 'int' abc_tint_edittext;
+    public static final 'int' abc_tint_seek_thumb;
+    public static final 'int' abc_tint_spinner;
+    public static final 'int' abc_tint_switch_track;
+    public static final 'int' accent_material_dark;
+    public static final 'int' accent_material_light;
+    public static final 'int' background_floating_material_dark;
+    public static final 'int' background_floating_material_light;
+    public static final 'int' background_material_dark;
+    public static final 'int' background_material_light;
+    public static final 'int' bright_foreground_disabled_material_dark;
+    public static final 'int' bright_foreground_disabled_material_light;
+    public static final 'int' bright_foreground_inverse_material_dark;
+    public static final 'int' bright_foreground_inverse_material_light;
+    public static final 'int' bright_foreground_material_dark;
+    public static final 'int' bright_foreground_material_light;
+    public static final 'int' button_material_dark;
+    public static final 'int' button_material_light;
+    public static final 'int' colorAccent;
+    public static final 'int' colorPrimary;
+    public static final 'int' colorPrimaryDark;
+    public static final 'int' dim_foreground_disabled_material_dark;
+    public static final 'int' dim_foreground_disabled_material_light;
+    public static final 'int' dim_foreground_material_dark;
+    public static final 'int' dim_foreground_material_light;
+    public static final 'int' error_color_material_dark;
+    public static final 'int' error_color_material_light;
+    public static final 'int' foreground_material_dark;
+    public static final 'int' foreground_material_light;
+    public static final 'int' highlighted_text_material_dark;
+    public static final 'int' highlighted_text_material_light;
+    public static final 'int' material_blue_grey_800;
+    public static final 'int' material_blue_grey_900;
+    public static final 'int' material_blue_grey_950;
+    public static final 'int' material_deep_teal_200;
+    public static final 'int' material_deep_teal_500;
+    public static final 'int' material_grey_100;
+    public static final 'int' material_grey_300;
+    public static final 'int' material_grey_50;
+    public static final 'int' material_grey_600;
+    public static final 'int' material_grey_800;
+    public static final 'int' material_grey_850;
+    public static final 'int' material_grey_900;
+    public static final 'int' notification_action_color_filter;
+    public static final 'int' notification_icon_bg_color;
+    public static final 'int' primary_dark_material_dark;
+    public static final 'int' primary_dark_material_light;
+    public static final 'int' primary_material_dark;
+    public static final 'int' primary_material_light;
+    public static final 'int' primary_text_default_material_dark;
+    public static final 'int' primary_text_default_material_light;
+    public static final 'int' primary_text_disabled_material_dark;
+    public static final 'int' primary_text_disabled_material_light;
+    public static final 'int' ripple_material_dark;
+    public static final 'int' ripple_material_light;
+    public static final 'int' secondary_text_default_material_dark;
+    public static final 'int' secondary_text_default_material_light;
+    public static final 'int' secondary_text_disabled_material_dark;
+    public static final 'int' secondary_text_disabled_material_light;
+    public static final 'int' switch_thumb_disabled_material_dark;
+    public static final 'int' switch_thumb_disabled_material_light;
+    public static final 'int' switch_thumb_material_dark;
+    public static final 'int' switch_thumb_material_light;
+    public static final 'int' switch_thumb_normal_material_dark;
+    public static final 'int' switch_thumb_normal_material_light;
+    public static final 'int' tooltip_background_dark;
+    public static final 'int' tooltip_background_light;
+
+    public 'void' <init>()
+    {
+        gitzinger.com.flowdroidaliasactivitytest.R$color this;
+
+        this := @this: gitzinger.com.flowdroidaliasactivitytest.R$color;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        return;
+    }
+
+    public static 'void' <clinit>()
+    {
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' tooltip_background_light> = 2130968662;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' tooltip_background_dark> = 2130968661;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' switch_thumb_normal_material_light> = 2130968660;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' switch_thumb_normal_material_dark> = 2130968659;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' switch_thumb_material_light> = 2130968658;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' switch_thumb_material_dark> = 2130968657;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' switch_thumb_disabled_material_light> = 2130968656;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' switch_thumb_disabled_material_dark> = 2130968655;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' secondary_text_disabled_material_light> = 2130968654;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' secondary_text_disabled_material_dark> = 2130968653;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' secondary_text_default_material_light> = 2130968652;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' secondary_text_default_material_dark> = 2130968651;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' ripple_material_light> = 2130968650;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' ripple_material_dark> = 2130968649;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' primary_text_disabled_material_light> = 2130968648;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' primary_text_disabled_material_dark> = 2130968647;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' primary_text_default_material_light> = 2130968646;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' primary_text_default_material_dark> = 2130968645;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' primary_material_light> = 2130968644;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' primary_material_dark> = 2130968643;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' primary_dark_material_light> = 2130968642;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' primary_dark_material_dark> = 2130968641;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' notification_icon_bg_color> = 2130968640;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' notification_action_color_filter> = 2130968639;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' material_grey_900> = 2130968638;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' material_grey_850> = 2130968637;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' material_grey_800> = 2130968636;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' material_grey_600> = 2130968635;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' material_grey_50> = 2130968634;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' material_grey_300> = 2130968633;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' material_grey_100> = 2130968632;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' material_deep_teal_500> = 2130968631;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' material_deep_teal_200> = 2130968630;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' material_blue_grey_950> = 2130968629;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' material_blue_grey_900> = 2130968628;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' material_blue_grey_800> = 2130968627;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' highlighted_text_material_light> = 2130968626;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' highlighted_text_material_dark> = 2130968625;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' foreground_material_light> = 2130968624;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' foreground_material_dark> = 2130968623;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' error_color_material_light> = 2130968622;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' error_color_material_dark> = 2130968621;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' dim_foreground_material_light> = 2130968620;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' dim_foreground_material_dark> = 2130968619;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' dim_foreground_disabled_material_light> = 2130968618;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' dim_foreground_disabled_material_dark> = 2130968617;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' colorPrimaryDark> = 2130968616;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' colorPrimary> = 2130968615;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' colorAccent> = 2130968614;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' button_material_light> = 2130968613;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' button_material_dark> = 2130968612;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' bright_foreground_material_light> = 2130968611;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' bright_foreground_material_dark> = 2130968610;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' bright_foreground_inverse_material_light> = 2130968609;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' bright_foreground_inverse_material_dark> = 2130968608;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' bright_foreground_disabled_material_light> = 2130968607;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' bright_foreground_disabled_material_dark> = 2130968606;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' background_material_light> = 2130968605;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' background_material_dark> = 2130968604;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' background_floating_material_light> = 2130968603;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' background_floating_material_dark> = 2130968602;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' accent_material_light> = 2130968601;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' accent_material_dark> = 2130968600;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_tint_switch_track> = 2130968599;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_tint_spinner> = 2130968598;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_tint_seek_thumb> = 2130968597;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_tint_edittext> = 2130968596;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_tint_default> = 2130968595;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_tint_btn_checkable> = 2130968594;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_secondary_text_material_light> = 2130968593;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_secondary_text_material_dark> = 2130968592;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_search_url_text_selected> = 2130968591;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_search_url_text_pressed> = 2130968590;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_search_url_text_normal> = 2130968589;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_search_url_text> = 2130968588;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_primary_text_material_light> = 2130968587;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_primary_text_material_dark> = 2130968586;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_primary_text_disable_only_material_light> = 2130968585;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_primary_text_disable_only_material_dark> = 2130968584;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_input_method_navigation_guard> = 2130968583;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_hint_foreground_material_light> = 2130968582;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_hint_foreground_material_dark> = 2130968581;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_color_highlight_material> = 2130968580;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_btn_colored_text_material> = 2130968579;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_btn_colored_borderless_text_material> = 2130968578;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_background_cache_hint_selector_material_light> = 2130968577;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_background_cache_hint_selector_material_dark> = 2130968576;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' tooltip_background_light> = 2130968662;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' tooltip_background_dark> = 2130968661;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' switch_thumb_normal_material_light> = 2130968660;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' switch_thumb_normal_material_dark> = 2130968659;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' switch_thumb_material_light> = 2130968658;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' switch_thumb_material_dark> = 2130968657;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' switch_thumb_disabled_material_light> = 2130968656;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' switch_thumb_disabled_material_dark> = 2130968655;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' secondary_text_disabled_material_light> = 2130968654;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' secondary_text_disabled_material_dark> = 2130968653;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' secondary_text_default_material_light> = 2130968652;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' secondary_text_default_material_dark> = 2130968651;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' ripple_material_light> = 2130968650;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' ripple_material_dark> = 2130968649;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' primary_text_disabled_material_light> = 2130968648;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' primary_text_disabled_material_dark> = 2130968647;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' primary_text_default_material_light> = 2130968646;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' primary_text_default_material_dark> = 2130968645;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' primary_material_light> = 2130968644;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' primary_material_dark> = 2130968643;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' primary_dark_material_light> = 2130968642;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' primary_dark_material_dark> = 2130968641;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' notification_icon_bg_color> = 2130968640;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' notification_action_color_filter> = 2130968639;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' material_grey_900> = 2130968638;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' material_grey_850> = 2130968637;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' material_grey_800> = 2130968636;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' material_grey_600> = 2130968635;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' material_grey_50> = 2130968634;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' material_grey_300> = 2130968633;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' material_grey_100> = 2130968632;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' material_deep_teal_500> = 2130968631;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' material_deep_teal_200> = 2130968630;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' material_blue_grey_950> = 2130968629;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' material_blue_grey_900> = 2130968628;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' material_blue_grey_800> = 2130968627;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' highlighted_text_material_light> = 2130968626;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' highlighted_text_material_dark> = 2130968625;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' foreground_material_light> = 2130968624;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' foreground_material_dark> = 2130968623;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' error_color_material_light> = 2130968622;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' error_color_material_dark> = 2130968621;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' dim_foreground_material_light> = 2130968620;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' dim_foreground_material_dark> = 2130968619;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' dim_foreground_disabled_material_light> = 2130968618;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' dim_foreground_disabled_material_dark> = 2130968617;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' colorPrimaryDark> = 2130968616;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' colorPrimary> = 2130968615;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' colorAccent> = 2130968614;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' button_material_light> = 2130968613;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' button_material_dark> = 2130968612;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' bright_foreground_material_light> = 2130968611;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' bright_foreground_material_dark> = 2130968610;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' bright_foreground_inverse_material_light> = 2130968609;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' bright_foreground_inverse_material_dark> = 2130968608;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' bright_foreground_disabled_material_light> = 2130968607;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' bright_foreground_disabled_material_dark> = 2130968606;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' background_material_light> = 2130968605;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' background_material_dark> = 2130968604;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' background_floating_material_light> = 2130968603;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' background_floating_material_dark> = 2130968602;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' accent_material_light> = 2130968601;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' accent_material_dark> = 2130968600;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_tint_switch_track> = 2130968599;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_tint_spinner> = 2130968598;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_tint_seek_thumb> = 2130968597;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_tint_edittext> = 2130968596;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_tint_default> = 2130968595;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_tint_btn_checkable> = 2130968594;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_secondary_text_material_light> = 2130968593;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_secondary_text_material_dark> = 2130968592;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_search_url_text_selected> = 2130968591;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_search_url_text_pressed> = 2130968590;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_search_url_text_normal> = 2130968589;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_search_url_text> = 2130968588;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_primary_text_material_light> = 2130968587;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_primary_text_material_dark> = 2130968586;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_primary_text_disable_only_material_light> = 2130968585;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_primary_text_disable_only_material_dark> = 2130968584;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_input_method_navigation_guard> = 2130968583;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_hint_foreground_material_light> = 2130968582;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_hint_foreground_material_dark> = 2130968581;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_color_highlight_material> = 2130968580;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_btn_colored_text_material> = 2130968579;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_btn_colored_borderless_text_material> = 2130968578;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_background_cache_hint_selector_material_light> = 2130968577;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$color: 'int' abc_background_cache_hint_selector_material_dark> = 2130968576;
+
+        return;
+    }
+}

@@ -1,0 +1,84 @@
+public class com.android.insecurebank.Transfer extends android.app.Application
+{
+    private static final java.lang.String TAG;
+    'int' statusCode;
+
+    public 'void' <init>()
+    {
+        com.android.insecurebank.Transfer this;
+
+        this := @this: com.android.insecurebank.Transfer;
+
+        specialinvoke this.<android.app.Application: 'void' <init>()>();
+
+        return;
+    }
+
+    public 'int' transferFunds(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String)
+    {
+        java.lang.Throwable $r5, $r6;
+        java.io.IOException $r8;
+        com.android.insecurebank.RestClient $r7;
+        org.apache.http.HttpException $r9;
+        com.android.insecurebank.Transfer this;
+        'int' $i0, $i0, $i0;
+        java.lang.String $r0, $r1, $r2, $r3, $r4;
+
+        this := @this: com.android.insecurebank.Transfer;
+
+        $r0 := @parameter0: java.lang.String;
+
+        $r1 := @parameter1: java.lang.String;
+
+        $r2 := @parameter2: java.lang.String;
+
+        $r3 := @parameter3: java.lang.String;
+
+        $r4 := @parameter4: java.lang.String;
+
+        $r7 = new com.android.insecurebank.RestClient;
+
+        specialinvoke $r7.<com.android.insecurebank.RestClient: 'void' <init>()>();
+
+     label1:
+        $i0 = virtualinvoke $r7.<com.android.insecurebank.RestClient: 'int' dotransfer(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String)>($r3, $r4, $r0, $r1, $r2);
+
+     label2:
+        this.<com.android.insecurebank.Transfer: 'int' statusCode> = $i0;
+
+        $i0 = this.<com.android.insecurebank.Transfer: 'int' statusCode>;
+
+        return $i0;
+
+     label3:
+        $r5 := @caughtexception;
+
+        $r8 = (java.io.IOException) $r5;
+
+        virtualinvoke $r8.<java.io.IOException: 'void' printStackTrace()>();
+
+     label4:
+        $i0 = this.<com.android.insecurebank.Transfer: 'int' statusCode>;
+
+        return $i0;
+
+     label5:
+        $r6 := @caughtexception;
+
+        $r9 = (org.apache.http.HttpException) $r6;
+
+        virtualinvoke $r9.<org.apache.http.HttpException: 'void' printStackTrace()>();
+
+        goto label4;
+
+        catch java.io.IOException from label1 to label2 with label3;
+        catch org.apache.http.HttpException from label1 to label2 with label5;
+    }
+
+    public static 'void' <clinit>()
+    {
+        <com.android.insecurebank.Transfer: java.lang.String TAG> = "Transfer.java";
+
+        return;
+    }
+}

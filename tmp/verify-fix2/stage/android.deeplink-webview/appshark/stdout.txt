@@ -1,0 +1,21 @@
+this message should only appear in test case
+[0m2026-07-28 13:39:49:618:welcome to appshark 0.1.2
+[0m2026-07-28 13:39:49:630:started...
+[0m2026-07-28 13:39:49:655:loadNecessaryClasses
+[0m2026-07-28 13:39:50:569:loadNecessaryClasses Done classes=6283
+[0m2026-07-28 13:39:50:569:soot init done
+[0m2026-07-28 13:39:50:571:[/Users/zcy/Documents/AIPK/.tools/appshark/config/tools/ApkName.sh, /Users/zcy/Documents/AIPK/prototype/intent-redirect/apks/vulnerable.apk]
+[0m2026-07-28 13:39:50:621:apk parse done
+[0m2026-07-28 13:39:50:622:Load config file /Users/zcy/Documents/AIPK/rules/appshark/DeepLinkWebView.json
+[0m2026-07-28 13:39:50:640:Load config file /Users/zcy/Documents/AIPK/rules/appshark/IntentRedirect.json
+[0m2026-07-28 13:39:50:642:Load config file /Users/zcy/Documents/AIPK/rules/appshark/ExportedProvider.json
+[0m2026-07-28 13:39:50:643:rules loaded
+[0m2026-07-28 13:39:50:650:Load config file /Users/zcy/Documents/AIPK/.tools/appshark/config/EngineConfig.json5
+[0m2026-07-28 13:39:50:675:processMethods........
+[0m2026-07-28 13:39:50:737:exportActivities=[dev.ampkit.fixture.vulnerable.JumpActivity]
+[0m2026-07-28 13:39:50:738:entryMethod addMethod <CustomClass: void Main_Entry_dev_ampkit_fixture_vulnerable_JumpActivity()>
+[0m2026-07-28 13:39:50:743:net.bytedance.security.app.ruleprocessor.SliceModeProcessor process rule DeepLinkWebView
+[0m2026-07-28 13:39:50:743:net.bytedance.security.app.ruleprocessor.SliceModeProcessor process rule ExportedProvider
+[0m2026-07-28 13:39:50:743:net.bytedance.security.app.ruleprocessor.SliceModeProcessor process rule IntentRedirect
+[0m2026-07-28 13:39:50:748:DeepLinkWebView collected 0 analyzers
+[0m2026-07-28 13:39:50:751:analyzers: 0

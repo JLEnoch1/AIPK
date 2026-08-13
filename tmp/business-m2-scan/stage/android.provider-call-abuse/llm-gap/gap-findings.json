@@ -1,0 +1,140 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_028674753e6d15e788b9",
+    "scenario_id": "android.provider-call-abuse",
+    "verdict": "actionable_static",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:android.provider-call-abuse",
+      "display": {
+        "path": "android/support/v4/media/session/MediaSessionCompat.java",
+        "line": 1,
+        "method_signature": "MediaSessionCallbackApi21.onCommand"
+      }
+    },
+    "sink": {
+      "method_signature": "MediaSessionCallbackApi21.onCommand [COMMAND_GET_EXTRA_BINDER branch → resultReceiver.send]",
+      "engine_anchor": "llm:android.provider-call-abuse",
+      "display": {
+        "path": "android/support/v4/media/session/MediaSessionCompat.java",
+        "line": 1,
+        "method_signature": "MediaSessionCallbackApi21.onCommand [COMMAND_GET_EXTRA_BINDER branch → resultReceiver.send]"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.provider-call-abuse",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No permission check or caller-identity validation guards the COMMAND_GET_EXTRA_BINDER branch. setCurrentControllerInfo on API<28 sets RemoteUserInfo with pid=-1, uid=-1, making downstream permission checks ineffective.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.provider-call-abuse/llm/response.json",
+      "stage/android.provider-call-abuse/llm/intermediate-context.json"
+    ],
+    "title": "MediaSessionCallbackApi21.onCommand() acts as an implicit method-dispatch gateway analogous to ContentProvider.call(). It processes the COMMAND_GET_EXTRA_BINDER command from any external MediaController, returning the full IMediaSession binder interface. This exposes the complete media session API (sendCommand, adjustVolume, play/pause/stop, playFromUri, etc.) to any app that can obtain the session token. The dispatch occurs inside the support library layer, not the application's own callback, so the application may be unaware that this privileged binder is being handed out. On API < 28, caller identity (setCurrentControllerInfo) is derived from getCallingPackage() which may be LEGACY_CONTROLLER, effectively bypassing per-caller authorization.",
+    "remediation": "Add a caller-identity check before the COMMAND_GET_EXTRA_BINDER branch: verify MediaSessionManager.RemoteUserInfo against an allow-list of trusted packages/UIDs, or require a custom permission on the MediaSession. On API >= 28, use MediaSessionManager.isTrustedForMediaControl(). For older APIs, validate Binder.getCallingUid() against expected UIDs. Consider removing the COMMAND_GET_EXTRA_BINDER response entirely if the compat layer is not needed.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "android.provider-call-abuse",
+        "confidence": "medium",
+        "severity": "high",
+        "taint_flow_description": "1. External app obtains a MediaSessionCompat.Token (via MediaBrowserService or leaked Intent). 2. App creates a MediaControllerCompat and calls sendCommand('android.support.v4.media.session.command.GET_EXTRA_BINDER', null, resultReceiver). 3. Framework dispatches to MediaSession.Callback.onCommand(). 4. MediaSessionCallbackApi21.onCommand() matches COMMAND_GET_EXTRA_BINDER, retrieves the IMediaSession extraBinder from the session token, places it into a Bundle via BundleCompat.putBinder(), and calls resultReceiver.send(0, bundle). 5. The external app receives the IMediaSession binder and can invoke any of its ~50 IPC methods (sendCommand, playFromUri, adjustVolume, etc.) without further authorization.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No permission check or caller-identity validation guards the COMMAND_GET_EXTRA_BINDER branch. setCurrentControllerInfo on API<28 sets RemoteUserInfo with pid=-1, uid=-1, making downstream permission checks ineffective.",
+          "limitations": [
+            "The MediaSession itself may be non-exported or protected by the framework's MediaSessionManager, but this is configuration-dependent and not enforced in code.",
+            "IMediaSession binder exposure is by design for compat, but the lack of any guard on the COMMAND_GET_EXTRA_BINDER path means any controller that reaches onCommand obtains full access."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_028674753e6d15e788b9",
+    "scenario_id": "android.provider-call-abuse",
+    "verdict": "needs_review",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:android.provider-call-abuse",
+      "display": {
+        "path": "android/support/v4/media/session/MediaSessionCompat.java",
+        "line": 1,
+        "method_signature": "MediaSessionCallbackApi21.onCustomAction"
+      }
+    },
+    "sink": {
+      "method_signature": "Callback.onPlayFromUri",
+      "engine_anchor": "llm:android.provider-call-abuse",
+      "display": {
+        "path": "android/support/v4/media/session/MediaSessionCompat.java",
+        "line": 1,
+        "method_signature": "Callback.onPlayFromUri"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.provider-call-abuse",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No URI scheme or authority validation is performed on the Uri extracted from the Bundle before it is passed to onPlayFromUri. The only handling is ensureClassLoader on the extras Bundle.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.provider-call-abuse/llm/response.json",
+      "stage/android.provider-call-abuse/llm/intermediate-context.json"
+    ],
+    "title": "MediaSessionCallbackApi21.onCustomAction() is an action-string dispatch method that processes ACTION_PLAY_FROM_URI by extracting an attacker-controlled Uri from the incoming Bundle and passing it to Callback.this.onPlayFromUri(uri, extras). If the application's onPlayFromUri implementation resolves the URI to load local content (e.g., via ContentResolver.openFileDescriptor or FileInputStream), an external app can read arbitrary content URIs or trigger side effects. The same pattern applies to ACTION_PREPARE_FROM_URI. No URI scheme or authority validation is performed before dispatch.",
+    "remediation": "Validate the URI scheme before dispatching to onPlayFromUri: reject 'file://', 'content://', or any non-https schemes unless explicitly required. Alternatively, validate the URI authority against an allow-list. On API >= 28, use MediaSessionManager.isTrustedForMediaControl() to verify the caller before processing custom actions.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "android.provider-call-abuse",
+        "confidence": "medium",
+        "severity": "medium",
+        "taint_flow_description": "1. External app calls MediaControllerCompat.TransportControls.sendCustomAction('android.support.v4.media.session.action.PLAY_FROM_URI', bundle) where bundle contains a crafted Uri under ACTION_ARGUMENT_URI. 2. Framework invokes MediaSession.Callback.onCustomAction(). 3. MediaSessionCallbackApi21.onCustomAction() matches ACTION_PLAY_FROM_URI, extracts Uri via bundle.getParcelable(ACTION_ARGUMENT_URI) and extras via bundle.getBundle(ACTION_ARGUMENT_EXTRAS). 4. Calls Callback.this.onPlayFromUri(attackerUri, extras). 5. Application's onPlayFromUri may resolve the URI to access local content providers or files.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No URI scheme or authority validation is performed on the Uri extracted from the Bundle before it is passed to onPlayFromUri. The only handling is ensureClassLoader on the extras Bundle.",
+          "limitations": [
+            "The actual impact depends on the application's onPlayFromUri implementation; if it only uses the URI for remote streaming, the risk is lower.",
+            "The MediaSession must be active and its token obtainable by the attacker."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  }
+]

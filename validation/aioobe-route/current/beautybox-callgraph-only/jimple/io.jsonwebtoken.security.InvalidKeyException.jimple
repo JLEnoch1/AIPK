@@ -1,0 +1,17 @@
+public class io.jsonwebtoken.security.InvalidKeyException extends io.jsonwebtoken.security.KeyException
+{
+
+    public 'void' <init>(java.lang.String)
+    {
+        java.lang.String $r0;
+        io.jsonwebtoken.security.InvalidKeyException this;
+
+        this := @this: io.jsonwebtoken.security.InvalidKeyException;
+
+        $r0 := @parameter0: java.lang.String;
+
+        specialinvoke this.<io.jsonwebtoken.security.KeyException: 'void' <init>(java.lang.String)>($r0);
+
+        return;
+    }
+}

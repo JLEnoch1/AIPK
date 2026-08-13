@@ -1,0 +1,155 @@
+[
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "medium",
+    "coverage_gaps": [],
+    "entry": {
+      "package": "cn.gov.zcy.gpcclient"
+    },
+    "evidence_level": "static_heuristic",
+    "evidence_refs": [
+      "stage/semgrep/results.json"
+    ],
+    "evidence_type": "static_heuristic_no_taint_path",
+    "finding_id": "fnd_af7bc1076dfb613d244d",
+    "guard": {
+      "policy": "android.webview-risk",
+      "status": "heuristic"
+    },
+    "location": {
+      "file": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+      "line": 100,
+      "method_signature": null,
+      "precision": "exact"
+    },
+    "remediation": "设置 setAllowFileAccess(false)；禁止 file:// URL 加载。",
+    "scenario_id": "android.webview-risk",
+    "schema_version": "finding/v2",
+    "sink": {
+      "display": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 100,
+        "path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+        "rule_id": "rules.semgrep.ampkit.android.webview-risk.file-access"
+      },
+      "engine_anchor": null,
+      "method_signature": ""
+    },
+    "source": {
+      "display": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 100,
+        "path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+        "rule_id": "rules.semgrep.ampkit.android.webview-risk.file-access"
+      },
+      "engine_anchor": null
+    },
+    "taint_path": null,
+    "title": "WebView 允许文件访问 — 本地文件可能通过 file:// URL 读取",
+    "verdict": "actionable_static"
+  },
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "medium",
+    "coverage_gaps": [],
+    "entry": {
+      "package": "cn.gov.zcy.gpcclient"
+    },
+    "evidence_level": "static_heuristic",
+    "evidence_refs": [
+      "stage/semgrep/results.json"
+    ],
+    "evidence_type": "static_heuristic_no_taint_path",
+    "finding_id": "fnd_5befae581371d1ecc18f",
+    "guard": {
+      "policy": "android.webview-risk",
+      "status": "heuristic"
+    },
+    "location": {
+      "file": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+      "line": 102,
+      "method_signature": null,
+      "precision": "exact"
+    },
+    "remediation": "设置 setAllowUniversalAccessFromFileURLs(false)；禁止 file:// URL 加载。",
+    "scenario_id": "android.webview-risk",
+    "schema_version": "finding/v2",
+    "sink": {
+      "display": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 102,
+        "path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+        "rule_id": "rules.semgrep.ampkit.android.webview-risk.universal-file-access"
+      },
+      "engine_anchor": null,
+      "method_signature": ""
+    },
+    "source": {
+      "display": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 102,
+        "path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+        "rule_id": "rules.semgrep.ampkit.android.webview-risk.universal-file-access"
+      },
+      "engine_anchor": null
+    },
+    "taint_path": null,
+    "title": "WebView 允许从文件 URL 进行通用访问 — JavaScript 可读取任意本地文件",
+    "verdict": "actionable_static"
+  },
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "medium",
+    "coverage_gaps": [],
+    "entry": {
+      "package": "cn.gov.zcy.gpcclient"
+    },
+    "evidence_level": "static_heuristic",
+    "evidence_refs": [
+      "stage/semgrep/results.json"
+    ],
+    "evidence_type": "static_heuristic_no_taint_path",
+    "finding_id": "fnd_0d22133e8f662ce95921",
+    "guard": {
+      "policy": "android.webview-risk",
+      "status": "heuristic"
+    },
+    "location": {
+      "file": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+      "line": 107,
+      "method_signature": null,
+      "precision": "exact"
+    },
+    "remediation": "设置 setMixedContentMode(MIXED_CONTENT_NEVER_ALLOW)。",
+    "scenario_id": "android.webview-risk",
+    "schema_version": "finding/v2",
+    "sink": {
+      "display": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 107,
+        "path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+        "rule_id": "rules.semgrep.ampkit.android.webview-risk.mixed-content"
+      },
+      "engine_anchor": null,
+      "method_signature": ""
+    },
+    "source": {
+      "display": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 107,
+        "path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+        "rule_id": "rules.semgrep.ampkit.android.webview-risk.mixed-content"
+      },
+      "engine_anchor": null
+    },
+    "taint_path": null,
+    "title": "WebView 允许混合内容 — HTTPS 页面加载 HTTP 资源",
+    "verdict": "actionable_static"
+  }
+]

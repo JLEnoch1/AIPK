@@ -1,0 +1,75 @@
+final class g.j$w3 extends java.lang.Object implements java.lang.Runnable
+{
+    final java.lang.Runnable a;
+    final java.lang.Runnable b;
+
+    'void' <init>(java.lang.Runnable, java.lang.Runnable)
+    {
+        g.j$w3 this;
+        java.lang.Runnable $r0, $r1;
+
+        this := @this: g.j$w3;
+
+        $r0 := @parameter0: java.lang.Runnable;
+
+        $r1 := @parameter1: java.lang.Runnable;
+
+        this.<g.j$w3: java.lang.Runnable a> = $r0;
+
+        this.<g.j$w3: java.lang.Runnable b> = $r1;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        return;
+    }
+
+    public final 'void' run()
+    {
+        java.lang.Throwable $r0, $r2, $r3;
+        g.j$w3 this;
+        java.lang.Runnable $r1, $r1, $r1;
+
+        this := @this: g.j$w3;
+
+     label1:
+        $r1 = this.<g.j$w3: java.lang.Runnable a>;
+
+        interfaceinvoke $r1.<java.lang.Runnable: 'void' run()>();
+
+     label2:
+        $r1 = this.<g.j$w3: java.lang.Runnable b>;
+
+        interfaceinvoke $r1.<java.lang.Runnable: 'void' run()>();
+
+        return;
+
+     label3:
+        $r2 := @caughtexception;
+
+     label4:
+        $r1 = this.<g.j$w3: java.lang.Runnable b>;
+
+        interfaceinvoke $r1.<java.lang.Runnable: 'void' run()>();
+
+     label5:
+        goto label8;
+
+     label6:
+        $r3 := @caughtexception;
+
+     label7:
+        virtualinvoke $r2.<java.lang.Throwable: 'void' addSuppressed(java.lang.Throwable)>($r3);
+
+     label8:
+        throw $r2;
+
+     label9:
+        $r0 := @caughtexception;
+
+        goto label8;
+
+        catch java.lang.Throwable from label1 to label2 with label3;
+        catch java.lang.Throwable from label4 to label5 with label6;
+        catch java.lang.Throwable from label7 to label8 with label9;
+    }
+}

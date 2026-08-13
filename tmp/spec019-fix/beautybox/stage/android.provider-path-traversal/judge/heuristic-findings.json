@@ -1,0 +1,104 @@
+[
+  {
+    "artifact_sha256": "39161ffa49cb22d334e8899a2727467de7cee94af74c953fcd9a1746f22dbcac",
+    "confidence": "medium",
+    "coverage_gaps": [],
+    "entry": {
+      "package": "com.secret.prettyhezi"
+    },
+    "evidence_level": "static_heuristic",
+    "evidence_refs": [
+      "stage/semgrep/results.json"
+    ],
+    "evidence_type": "static_heuristic_no_taint_path",
+    "finding_id": "fnd_3ea25e04c72787d76dc9",
+    "guard": {
+      "policy": "android.provider-path-traversal",
+      "status": "heuristic"
+    },
+    "location": {
+      "file": "androidx/core/content/FileProvider.java",
+      "line": 68,
+      "method_signature": null,
+      "precision": "exact"
+    },
+    "remediation": "验证 URI 路径不包含 '..'；使用 getCanonicalPath() 检查路径在安全目录内。",
+    "scenario_id": "android.provider-path-traversal",
+    "schema_version": "finding/v2",
+    "sink": {
+      "display": {
+        "column": 21,
+        "engine": "semgrep",
+        "line": 68,
+        "path": "androidx/core/content/FileProvider.java",
+        "rule_id": "rules.semgrep.ampkit.android.provider-path-traversal.sink"
+      },
+      "engine_anchor": null,
+      "method_signature": ""
+    },
+    "source": {
+      "display": {
+        "column": 21,
+        "engine": "semgrep",
+        "line": 68,
+        "path": "androidx/core/content/FileProvider.java",
+        "rule_id": "rules.semgrep.ampkit.android.provider-path-traversal.sink"
+      },
+      "engine_anchor": null
+    },
+    "taint_path": null,
+    "title": "文件路径从 URI 直接构造 — 可能穿越目录",
+    "verdict": "actionable_static"
+  },
+  {
+    "artifact_sha256": "39161ffa49cb22d334e8899a2727467de7cee94af74c953fcd9a1746f22dbcac",
+    "confidence": "medium",
+    "coverage_gaps": [],
+    "entry": {
+      "package": "com.secret.prettyhezi"
+    },
+    "evidence_level": "static_heuristic",
+    "evidence_refs": [
+      "stage/semgrep/results.json"
+    ],
+    "evidence_type": "static_heuristic_no_taint_path",
+    "finding_id": "fnd_a2057e3c76844e14d10a",
+    "guard": {
+      "policy": "android.provider-path-traversal",
+      "status": "heuristic"
+    },
+    "location": {
+      "file": "androidx/core/content/FileProvider.java",
+      "line": 266,
+      "method_signature": null,
+      "precision": "exact"
+    },
+    "remediation": "在 openFile() 中验证 URI 路径不包含 '..'；使用 getCanonicalPath() 检查。",
+    "scenario_id": "android.provider-path-traversal",
+    "schema_version": "finding/v2",
+    "sink": {
+      "display": {
+        "column": 5,
+        "engine": "semgrep",
+        "line": 266,
+        "path": "androidx/core/content/FileProvider.java",
+        "rule_id": "rules.semgrep.ampkit.android.provider-path-traversal.source"
+      },
+      "engine_anchor": null,
+      "method_signature": ""
+    },
+    "source": {
+      "display": {
+        "column": 5,
+        "engine": "semgrep",
+        "line": 266,
+        "path": "androidx/core/content/FileProvider.java",
+        "rule_id": "rules.semgrep.ampkit.android.provider-path-traversal.source"
+      },
+      "engine_anchor": null
+    },
+    "taint_path": null,
+    "title": "Content Provider openFile() — 可能允许路径穿越",
+    "verdict": "needs_review"
+  }
+]

@@ -1,0 +1,7 @@
+public interface  kotlin.text.i extends java.lang.Object
+{
+
+    public abstract r4.c a();
+
+    public abstract kotlin.text.i next();
+}

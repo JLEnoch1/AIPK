@@ -1,0 +1,76 @@
+class com.google.android.material.datepicker.k$a extends java.lang.Object implements android.widget.AdapterView$OnItemClickListener
+{
+    final com.google.android.material.datepicker.MaterialCalendarGridView b;
+    final com.google.android.material.datepicker.k c;
+
+    'void' <init>(com.google.android.material.datepicker.k, com.google.android.material.datepicker.MaterialCalendarGridView)
+    {
+        com.google.android.material.datepicker.k$a this;
+        com.google.android.material.datepicker.MaterialCalendarGridView $r1;
+        com.google.android.material.datepicker.k $r0;
+
+        this := @this: com.google.android.material.datepicker.k$a;
+
+        $r0 := @parameter0: com.google.android.material.datepicker.k;
+
+        $r1 := @parameter1: com.google.android.material.datepicker.MaterialCalendarGridView;
+
+        this.<com.google.android.material.datepicker.k$a: com.google.android.material.datepicker.k c> = $r0;
+
+        this.<com.google.android.material.datepicker.k$a: com.google.android.material.datepicker.MaterialCalendarGridView b> = $r1;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        return;
+    }
+
+    public 'void' onItemClick(android.widget.AdapterView, android.view.View, 'int', 'long')
+    {
+        com.google.android.material.datepicker.MaterialCalendarGridView $r2, $r2;
+        'long' $l1, $l1;
+        com.google.android.material.datepicker.k$a this;
+        com.google.android.material.datepicker.MaterialCalendar$l $r5;
+        java.lang.Long $r6;
+        'int' $i0;
+        android.view.View $r1;
+        android.widget.AdapterView $r0;
+        com.google.android.material.datepicker.k $r4;
+        com.google.android.material.datepicker.j $r3, $r3;
+        'boolean' $z0;
+
+        this := @this: com.google.android.material.datepicker.k$a;
+
+        $r0 := @parameter0: android.widget.AdapterView;
+
+        $r1 := @parameter1: android.view.View;
+
+        $i0 := @parameter2: 'int';
+
+        $l1 := @parameter3: 'long';
+
+        $r2 = this.<com.google.android.material.datepicker.k$a: com.google.android.material.datepicker.MaterialCalendarGridView b>;
+
+        $r3 = virtualinvoke $r2.<com.google.android.material.datepicker.MaterialCalendarGridView: com.google.android.material.datepicker.j b()>();
+
+        $z0 = virtualinvoke $r3.<com.google.android.material.datepicker.j: 'boolean' l('int')>($i0);
+
+        if $z0 == 0 goto label1;
+
+        $r4 = this.<com.google.android.material.datepicker.k$a: com.google.android.material.datepicker.k c>;
+
+        $r5 = staticinvoke <com.google.android.material.datepicker.k: com.google.android.material.datepicker.MaterialCalendar$l t(com.google.android.material.datepicker.k)>($r4);
+
+        $r2 = this.<com.google.android.material.datepicker.k$a: com.google.android.material.datepicker.MaterialCalendarGridView b>;
+
+        $r3 = virtualinvoke $r2.<com.google.android.material.datepicker.MaterialCalendarGridView: com.google.android.material.datepicker.j b()>();
+
+        $r6 = virtualinvoke $r3.<com.google.android.material.datepicker.j: java.lang.Long c('int')>($i0);
+
+        $l1 = virtualinvoke $r6.<java.lang.Long: 'long' longValue()>();
+
+        interfaceinvoke $r5.<com.google.android.material.datepicker.MaterialCalendar$l: 'void' a('long')>($l1);
+
+     label1:
+        return;
+    }
+}

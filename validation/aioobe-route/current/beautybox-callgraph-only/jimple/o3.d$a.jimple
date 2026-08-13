@@ -1,0 +1,17 @@
+class o3.d$a extends l3.d
+{
+
+    'void' <init>(java.lang.Class)
+    {
+        o3.d$a this;
+        java.lang.Class $r0;
+
+        this := @this: o3.d$a;
+
+        $r0 := @parameter0: java.lang.Class;
+
+        specialinvoke this.<l3.d: 'void' <init>(java.lang.Class)>($r0);
+
+        return;
+    }
+}

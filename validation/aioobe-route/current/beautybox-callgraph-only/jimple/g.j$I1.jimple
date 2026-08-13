@@ -1,0 +1,150 @@
+final class g.j$i1 extends g.j$m1 implements g.j$Y1
+{
+    private final 'double'[] h;
+
+    'void' <init>(e.j$J, g.j$s0, 'double'[])
+    {
+        e.j$J $r0;
+        g.j$s0 $r1;
+        g.j$i1 this;
+        'double'[] $r2;
+        'int' $i0;
+
+        this := @this: g.j$i1;
+
+        $r0 := @parameter0: e.j$J;
+
+        $r1 := @parameter1: g.j$s0;
+
+        $r2 := @parameter2: 'double'[];
+
+        $i0 = lengthof $r2;
+
+        specialinvoke this.<g.j$m1: 'void' <init>('int',e.j$J,g.j$s0)>($i0, $r0, $r1);
+
+        this.<g.j$i1: 'double'[] h> = $r2;
+
+        return;
+    }
+
+    'void' <init>(g.j$i1, e.j$J, 'long', 'long')
+    {
+        e.j$J $r0;
+        'double'[] $r1, $r1;
+        'long' $l0, $l1;
+        g.j$i1 this, $r2;
+        'int' $i2;
+
+        this := @this: g.j$i1;
+
+        $r2 := @parameter0: g.j$i1;
+
+        $r0 := @parameter1: e.j$J;
+
+        $l0 := @parameter2: 'long';
+
+        $l1 := @parameter3: 'long';
+
+        $r1 = $r2.<g.j$i1: 'double'[] h>;
+
+        $i2 = lengthof $r1;
+
+        specialinvoke this.<g.j$m1: 'void' <init>(g.j$m1,e.j$J,'long','long','int')>($r2, $r0, $l0, $l1, $i2);
+
+        $r1 = $r2.<g.j$i1: 'double'[] h>;
+
+        this.<g.j$i1: 'double'[] h> = $r1;
+
+        return;
+    }
+
+    final g.j$m1 b(e.j$J, 'long', 'long')
+    {
+        e.j$J $r0;
+        g.j$i1 this, $r1;
+        'long' $l0, $l1;
+
+        this := @this: g.j$i1;
+
+        $r0 := @parameter0: e.j$J;
+
+        $l0 := @parameter1: 'long';
+
+        $l1 := @parameter2: 'long';
+
+        $r1 = new g.j$i1;
+
+        specialinvoke $r1.<g.j$i1: 'void' <init>(g.j$i1,e.j$J,'long','long')>(this, $r0, $l0, $l1);
+
+        return $r1;
+    }
+
+    public final 'void' d('double')
+    {
+        java.lang.IndexOutOfBoundsException $r2;
+        'double'[] $r1;
+        g.j$i1 this;
+        'int' $i0, $i1, $i1, $i0;
+        java.lang.String $r0;
+        'double' $d0;
+
+        this := @this: g.j$i1;
+
+        $d0 := @parameter0: 'double';
+
+        $i0 = this.<g.j$m1: 'int' f>;
+
+        $i1 = this.<g.j$m1: 'int' g>;
+
+        if $i0 >= $i1 goto label1;
+
+        $r1 = this.<g.j$i1: 'double'[] h>;
+
+        $i1 = $i0 + 1;
+
+        this.<g.j$m1: 'int' f> = $i1;
+
+        $r1[$i0] = $d0;
+
+        return;
+
+     label1:
+        $r2 = new java.lang.IndexOutOfBoundsException;
+
+        $i0 = this.<g.j$m1: 'int' f>;
+
+        $r0 = staticinvoke <java.lang.Integer: java.lang.String toString('int')>($i0);
+
+        specialinvoke $r2.<java.lang.IndexOutOfBoundsException: 'void' <init>(java.lang.String)>($r0);
+
+        throw $r2;
+    }
+
+    public final volatile 'void' j(java.lang.Object)
+    {
+        java.lang.Object $r0;
+        g.j$i1 this;
+
+        this := @this: g.j$i1;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        staticinvoke <g.j$s0: 'void' n(g.j$Y1,java.lang.Object)>(this, $r0);
+
+        return;
+    }
+
+    public final 'void' s(java.lang.Double)
+    {
+        g.j$i1 this;
+        java.lang.Double $r0;
+
+        this := @this: g.j$i1;
+
+        $r0 := @parameter0: java.lang.Double;
+
+        staticinvoke <g.j$s0: 'void' m(g.j$Y1,java.lang.Double)>(this, $r0);
+
+        return;
+    }
+}

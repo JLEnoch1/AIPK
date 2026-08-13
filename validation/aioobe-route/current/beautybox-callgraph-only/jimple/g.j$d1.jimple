@@ -1,0 +1,46 @@
+final class g.j$D1 extends g.j$s0
+{
+    final f.j$r h;
+    final 'int' i;
+
+    'void' <init>(f.j$r, 'int')
+    {
+        'int' $i0;
+        g.j$D1 this;
+        f.j$r $r0;
+
+        this := @this: g.j$D1;
+
+        $r0 := @parameter0: f.j$r;
+
+        $i0 := @parameter1: 'int';
+
+        this.<g.j$D1: f.j$r h> = $r0;
+
+        this.<g.j$D1: 'int' i> = $i0;
+
+        specialinvoke this.<g.j$s0: 'void' <init>('int')>(2);
+
+        return;
+    }
+
+    public final g.j$K1 q0()
+    {
+        g.j$E1 $r1;
+        g.j$D1 this;
+        f.j$r $r0;
+        'int' $i0;
+
+        this := @this: g.j$D1;
+
+        $r1 = new g.j$E1;
+
+        $i0 = this.<g.j$D1: 'int' i>;
+
+        $r0 = this.<g.j$D1: f.j$r h>;
+
+        specialinvoke $r1.<g.j$E1: 'void' <init>('int',f.j$r)>($i0, $r0);
+
+        return $r1;
+    }
+}

@@ -1,0 +1,29 @@
+public final class g.j$z3 extends java.lang.Object implements java.security.PrivilegedAction
+{
+
+    public 'void' <init>()
+    {
+        g.j$z3 this;
+
+        this := @this: g.j$z3;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        return;
+    }
+
+    public final java.lang.Object run()
+    {
+        java.lang.Boolean $r0;
+        g.j$z3 this;
+        'boolean' $z0;
+
+        this := @this: g.j$z3;
+
+        $z0 = staticinvoke <java.lang.Boolean: 'boolean' getBoolean(java.lang.String)>("org.openjdk.java.util.stream.tripwire");
+
+        $r0 = staticinvoke <java.lang.Boolean: java.lang.Boolean valueOf('boolean')>($z0);
+
+        return $r0;
+    }
+}

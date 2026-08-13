@@ -33,3 +33,6 @@ out/
 .agents/
 .claude/skills/
 .claude/scheduled_tasks.lock
+
+# Generated analysis logs
+/tmp/flowdroid-targeted-beautybox-classified-20260731/stderr.txt

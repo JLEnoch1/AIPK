@@ -1,0 +1,48 @@
+{
+  "AppInfo": {
+    "AppName": "unknown",
+    "PackageName": "dev.ampkit.fixture.vulnerable",
+    "appsharkTakeTime": 1138,
+    "classCount": 1,
+    "methodCount": 2,
+    "min_sdk": -1,
+    "target_sdk": -1,
+    "versionCode": 1,
+    "versionName": "1.0"
+  },
+  "BasicInfo": {
+    "ComponentsInfo": {
+      "exportedActivities": {
+        "dev.ampkit.fixture.vulnerable.JumpActivity": {
+          "<activity exported=true name=.JumpActivity>": [
+            {
+              "<intent-filter>": [
+                {
+                  "content": "<action name=android.intent.action.VIEW>",
+                  "isString": true
+                },
+                {
+                  "content": "<category name=android.intent.category.DEFAULT>",
+                  "isString": true
+                }
+              ]
+            }
+          ],
+          "exported": true
+        }
+      }
+    },
+    "JSNativeInterface": []
+  },
+  "DeepLinkInfo": {},
+  "DefinePermissions": {},
+  "HTTP_API": [],
+  "JsBridgeInfo": [],
+  "ManifestRisk": {
+    "allowBackup": false,
+    "debuggable": true,
+    "usesCleartextTraffic": true
+  },
+  "Profile": "/var/folders/8t/1yhb9k1n4lg3drwkzf708fwm0000gn/T/ampkit-appshark-4cqj5_k9/out/vulnerability/0-profiler.json",
+  "UsePermissions": []
+}

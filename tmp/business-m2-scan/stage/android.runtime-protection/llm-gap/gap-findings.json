@@ -1,0 +1,206 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_fbdf1e83466239c96dbb",
+    "scenario_id": "android.runtime-protection",
+    "verdict": "needs_review",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:android.runtime-protection.biometric-cancel-timing-bypass",
+      "display": {
+        "path": "androidx/biometric/BiometricFragment.java",
+        "line": 130,
+        "method_signature": "onCreateView"
+      }
+    },
+    "sink": {
+      "method_signature": "cancel",
+      "engine_anchor": "llm:android.runtime-protection.biometric-cancel-timing-bypass",
+      "display": {
+        "path": "androidx/biometric/BiometricFragment.java",
+        "line": 107,
+        "method_signature": "cancel"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.runtime-protection",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "A 250ms delayed handler sets mStartRespectingCancel=true, intended to eventually respect cancel signals after the device credential launch window passes.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "title": "BiometricFragment.cancel() silently ignores cancellation requests during a 250ms window after the prompt is shown when device credential is allowed. An attacker can exploit this timing window to prevent the application from programmatically cancelling the biometric prompt, keeping the authentication session alive beyond the app's intended lifecycle. This could be used to force a user through authentication even after the app tries to abort (e.g., after detecting a security event).",
+    "remediation": "Remove the cancel-ignoring window or add an immediate force-cancel path that is invoked regardless of mStartRespectingCancel. Alternatively, use a shorter timeout or add a flag to force-cancel on security-sensitive events.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "android.runtime-protection.biometric-cancel-timing-bypass",
+        "confidence": "high",
+        "severity": "medium",
+        "taint_flow_description": "1) onCreateView sets mStartRespectingCancel=false when isDeviceCredentialAllowed() is true (line ~130). 2) A 250ms postDelayed Runnable sets mStartRespectingCancel=true. 3) During this 250ms window, any call to cancel() hits the early return at line 107-109, silently ignoring the cancellation request. 4) The biometric prompt remains active and the CancellationSignal is never triggered.",
+        "guard_analysis": {
+          "status": "seen_not_proven",
+          "guard_seen": true,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "A 250ms delayed handler sets mStartRespectingCancel=true, intended to eventually respect cancel signals after the device credential launch window passes.",
+          "limitations": [
+            "The 250ms delay is arbitrary and not configurable",
+            "No fallback mechanism if cancel is needed urgently during the window"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_e4019ca38588fd8ce733",
+    "scenario_id": "android.runtime-protection",
+    "verdict": "needs_review",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:android.runtime-protection.biometric-error-suppression",
+      "display": {
+        "path": "androidx/biometric/BiometricFragment.java",
+        "line": 67,
+        "method_signature": "onAuthenticationError (anonymous BiometricPrompt.AuthenticationCallback)"
+      }
+    },
+    "sink": {
+      "method_signature": "dismissAndForwardResult",
+      "engine_anchor": "llm:android.runtime-protection.biometric-error-suppression",
+      "display": {
+        "path": "androidx/biometric/FingerprintHelperFragment.java",
+        "line": 56,
+        "method_signature": "dismissAndForwardResult"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.runtime-protection",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No guard exists to ensure the app is notified of suppressed errors. The early return when isConfirmingDeviceCredential() is true silently drops the error.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "title": "When device credential confirmation is in progress (Utils.isConfirmingDeviceCredential() returns true), biometric authentication error callbacks are silently dropped in both BiometricFragment and FingerprintHelperFragment. An attacker who can trigger the device credential confirmation flow (e.g., by pressing the negative button on API <=28) can suppress all biometric authentication errors, preventing the app from learning about failed biometric attempts. This could mask brute-force attacks or allow the app to remain in an inconsistent state.",
+    "remediation": "When isConfirmingDeviceCredential() is true, either queue the error for delivery after device credential confirmation completes, or at minimum log the suppressed error so it can be audited. Consider adding a flag in the callback to indicate the error was suppressed.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "android.runtime-protection.biometric-error-suppression",
+        "confidence": "high",
+        "severity": "medium",
+        "taint_flow_description": "1) Biometric authentication fails (e.g., too many attempts, hardware error). 2) onAuthenticationError is invoked by the system. 3) If Utils.isConfirmingDeviceCredential() returns true (set when device credential confirmation is launched), the callback returns immediately at line 67 without forwarding the error to mClientAuthenticationCallback. 4) The same pattern exists in FingerprintHelperFragment.dismissAndForwardResult at line 56. 5) The app's AuthenticationCallback never receives the error, leaving it unaware of the failure.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No guard exists to ensure the app is notified of suppressed errors. The early return when isConfirmingDeviceCredential() is true silently drops the error.",
+          "limitations": [
+            "No audit trail for suppressed errors",
+            "App cannot detect that errors are being suppressed"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_a6ff88a55470ef1d56e7",
+    "scenario_id": "android.runtime-protection",
+    "verdict": "actionable_static",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:android.runtime-protection.biometric-device-credential-null-crypto",
+      "display": {
+        "path": "androidx/biometric/BiometricPrompt.java",
+        "line": 234,
+        "method_signature": "maybeHandleDeviceCredentialResult"
+      }
+    },
+    "sink": {
+      "method_signature": "mAuthenticationCallback.onAuthenticationSucceeded",
+      "engine_anchor": "llm:android.runtime-protection.biometric-device-credential-null-crypto",
+      "display": {
+        "path": "androidx/biometric/BiometricPrompt.java",
+        "line": 234,
+        "method_signature": "mAuthenticationCallback.onAuthenticationSucceeded"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.runtime-protection",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No guard exists to verify that the CryptoObject is non-null when the app requires strong biometric authentication. The authenticate(PromptInfo, CryptoObject) method correctly rejects device credential with crypto, but authenticate(PromptInfo) without crypto has no such protection.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "title": "When device credential fallback is enabled (allow_device_credential=true), successful device credential authentication invokes onAuthenticationSucceeded with a null CryptoObject. The app's AuthenticationCallback receives the same onAuthenticationSucceeded callback for both biometric and device credential authentication, with no way to distinguish the authentication method. Device credentials (PIN/pattern/password) are significantly weaker than biometric authentication - they can be shoulder-surfed, coerced, or shared. An attacker who obtains the device PIN can bypass the biometric guard entirely while the app believes strong authentication occurred.",
+    "remediation": "If strong biometric authentication is required, do not enable allow_device_credential. If both must be supported, check AuthenticationResult.getCryptoObject() in the callback and enforce that null CryptoObject results are treated as weaker authentication. Consider using the CryptoObject-based authenticate() overload to cryptographically bind the authentication to biometric-only verification.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "android.runtime-protection.biometric-device-credential-null-crypto",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "1) App calls authenticate(promptInfo) with allow_device_credential=true. 2) User fails biometric and falls back to device credential. 3) DeviceCredentialHandlerActivity.onActivityResult receives RESULT_OK (-1). 4) handleDeviceCredentialResult sets mDeviceCredentialResult=1 and calls startIgnoringReset(). 5) maybeHandleDeviceCredentialResult reads mDeviceCredentialResult=1 and calls mAuthenticationCallback.onAuthenticationSucceeded(new AuthenticationResult(null)). 6) The app's callback receives onAuthenticationSucceeded with a null CryptoObject, indistinguishable from a biometric success that also had no CryptoObject.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No guard exists to verify that the CryptoObject is non-null when the app requires strong biometric authentication. The authenticate(PromptInfo, CryptoObject) method correctly rejects device credential with crypto, but authenticate(PromptInfo) without crypto has no such protection.",
+          "limitations": [
+            "The null CryptoObject is the only signal but is not enforced",
+            "Apps that do not check getCryptoObject() will treat device credential auth as equivalent to biometric auth"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  }
+]

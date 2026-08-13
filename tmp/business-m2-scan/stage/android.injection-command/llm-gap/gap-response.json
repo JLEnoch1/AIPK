@@ -1,0 +1,12 @@
+{
+  "scenario_id": "android.injection-command",
+  "model": "glm-5.1",
+  "analysis_type": "gap",
+  "raw_response": "```json\n{\n  \"findings\": []\n}\n```",
+  "usage": {
+    "input_tokens": 129730,
+    "output_tokens": 942
+  },
+  "findings_parsed": 0,
+  "existing_findings_count": 2
+}

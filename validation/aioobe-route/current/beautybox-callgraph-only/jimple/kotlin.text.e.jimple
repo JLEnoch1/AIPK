@@ -1,0 +1,103 @@
+final class kotlin.text.e extends java.lang.Object implements t4.d
+{
+    private final java.lang.CharSequence a;
+    private final 'int' b;
+    private final 'int' c;
+    private final p4.p d;
+
+    public 'void' <init>(java.lang.CharSequence, 'int', 'int', p4.p)
+    {
+        kotlin.text.e this;
+        java.lang.CharSequence $r0;
+        p4.p $r1;
+        'int' $i0, $i1;
+
+        this := @this: kotlin.text.e;
+
+        $r0 := @parameter0: java.lang.CharSequence;
+
+        $i0 := @parameter1: 'int';
+
+        $i1 := @parameter2: 'int';
+
+        $r1 := @parameter3: p4.p;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "input");
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r1, "getNextMatch");
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        this.<kotlin.text.e: java.lang.CharSequence a> = $r0;
+
+        this.<kotlin.text.e: 'int' b> = $i0;
+
+        this.<kotlin.text.e: 'int' c> = $i1;
+
+        this.<kotlin.text.e: p4.p d> = $r1;
+
+        return;
+    }
+
+    public static final p4.p b(kotlin.text.e)
+    {
+        kotlin.text.e $r0;
+        p4.p r1;
+
+        $r0 := @parameter0: kotlin.text.e;
+
+        r1 = $r0.<kotlin.text.e: p4.p d>;
+
+        return r1;
+    }
+
+    public static final java.lang.CharSequence c(kotlin.text.e)
+    {
+        kotlin.text.e $r0;
+        java.lang.CharSequence r1;
+
+        $r0 := @parameter0: kotlin.text.e;
+
+        r1 = $r0.<kotlin.text.e: java.lang.CharSequence a>;
+
+        return r1;
+    }
+
+    public static final 'int' d(kotlin.text.e)
+    {
+        'int' i0;
+        kotlin.text.e $r0;
+
+        $r0 := @parameter0: kotlin.text.e;
+
+        i0 = $r0.<kotlin.text.e: 'int' c>;
+
+        return i0;
+    }
+
+    public static final 'int' e(kotlin.text.e)
+    {
+        'int' i0;
+        kotlin.text.e $r0;
+
+        $r0 := @parameter0: kotlin.text.e;
+
+        i0 = $r0.<kotlin.text.e: 'int' b>;
+
+        return i0;
+    }
+
+    public java.util.Iterator iterator()
+    {
+        kotlin.text.e$a $r0;
+        kotlin.text.e this;
+
+        this := @this: kotlin.text.e;
+
+        $r0 = new kotlin.text.e$a;
+
+        specialinvoke $r0.<kotlin.text.e$a: 'void' <init>(kotlin.text.e)>(this);
+
+        return $r0;
+    }
+}

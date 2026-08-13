@@ -1,0 +1,105 @@
+final class j$.util.concurrent.g extends j$.util.concurrent.l
+{
+    final j$.util.concurrent.l[] e;
+
+    'void' <init>(j$.util.concurrent.l[])
+    {
+        j$.util.concurrent.g this;
+        j$.util.concurrent.l[] $r0;
+
+        this := @this: j$.util.concurrent.g;
+
+        $r0 := @parameter0: j$.util.concurrent.l[];
+
+        specialinvoke this.<j$.util.concurrent.l: 'void' <init>('int',java.lang.Object,java.lang.Object,j$.util.concurrent.l)>(-1, null, null, null);
+
+        this.<j$.util.concurrent.g: j$.util.concurrent.l[] e> = $r0;
+
+        return;
+    }
+
+    final j$.util.concurrent.l a('int', java.lang.Object)
+    {
+        j$.util.concurrent.g this, this;
+        j$.util.concurrent.l $r1, $r1, $r4;
+        'int' $i0, $i1, $i1, $i1, $i1;
+        java.lang.Object $r0, $r2;
+        j$.util.concurrent.l[] $r3;
+        'boolean' $z0, $z0;
+
+        this := @this: j$.util.concurrent.g;
+
+        $i0 := @parameter0: 'int';
+
+        $r0 := @parameter1: java.lang.Object;
+
+        $r3 = this.<j$.util.concurrent.g: j$.util.concurrent.l[] e>;
+
+     label1:
+        if $r0 == null goto label6;
+
+        if $r3 == null goto label6;
+
+        $i1 = lengthof $r3;
+
+        if $i1 == 0 goto label6;
+
+        $i1 = $i1 + -1;
+
+        $i1 = $i1 & $i0;
+
+        $r1 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l m(j$.util.concurrent.l[],'int')>($r3, $i1);
+
+        $r4 = $r1;
+
+        if $r1 != null goto label2;
+
+        return null;
+
+     label2:
+        $i1 = $r4.<j$.util.concurrent.l: 'int' a>;
+
+        if $i1 != $i0 goto label3;
+
+        $r2 = $r4.<j$.util.concurrent.l: java.lang.Object b>;
+
+        if $r2 == $r0 goto label7;
+
+        if $r2 == null goto label3;
+
+        $z0 = virtualinvoke $r0.<java.lang.Object: 'boolean' equals(java.lang.Object)>($r2);
+
+        if $z0 == 0 goto label3;
+
+        return $r4;
+
+     label3:
+        if $i1 >= 0 goto label5;
+
+        $z0 = $r4 instanceof j$.util.concurrent.g;
+
+        if $z0 == 0 goto label4;
+
+        this = (j$.util.concurrent.g) $r4;
+
+        $r3 = this.<j$.util.concurrent.g: j$.util.concurrent.l[] e>;
+
+        goto label1;
+
+     label4:
+        $r1 = virtualinvoke $r4.<j$.util.concurrent.l: j$.util.concurrent.l a('int',java.lang.Object)>($i0, $r0);
+
+        return $r1;
+
+     label5:
+        $r4 = $r4.<j$.util.concurrent.l: j$.util.concurrent.l d>;
+
+        if $r4 != null goto label2;
+
+     label6:
+        return null;
+
+     label7:
+        return $r4;
+    }
+}

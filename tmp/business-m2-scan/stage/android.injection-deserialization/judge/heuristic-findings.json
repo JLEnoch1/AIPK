@@ -1,0 +1,68 @@
+[
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "medium",
+    "coverage_gaps": [],
+    "entry": {
+      "package": "cn.gov.zcy.gpcclient"
+    },
+    "evidence_level": "static_heuristic",
+    "evidence_refs": [
+      "stage/semgrep/results.json"
+    ],
+    "evidence_type": "static_heuristic_no_taint_path",
+    "finding_id": "fnd_00280f187dc45a162e1f",
+    "guard": {
+      "policy": "android.injection-deserialization",
+      "status": "not_seen"
+    },
+    "location": {
+      "file": "com/luck/picture/lib/PictureExternalPreviewActivity.java",
+      "line": 569,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "使用白名单验证反序列化类型；或使用 JSON 序列化替代 Java 序列化。",
+    "scenario_id": "android.injection-deserialization",
+    "schema_version": "finding/v2",
+    "sink": {
+      "display": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 569,
+        "path": "com/luck/picture/lib/PictureExternalPreviewActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.injection-deserialization.sink"
+      },
+      "engine_anchor": null,
+      "method_signature": ""
+    },
+    "source": {
+      "display": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 569,
+        "path": "com/luck/picture/lib/PictureExternalPreviewActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.injection-deserialization.source"
+      },
+      "engine_anchor": null
+    },
+    "taint_path": [
+      {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 569,
+        "path": "com/luck/picture/lib/PictureExternalPreviewActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.injection-deserialization.source"
+      },
+      {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 569,
+        "path": "com/luck/picture/lib/PictureExternalPreviewActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.injection-deserialization.sink"
+      }
+    ],
+    "title": "ObjectInputStream.readObject — 可能允许反序列化攻击",
+    "verdict": "actionable_static"
+  }
+]

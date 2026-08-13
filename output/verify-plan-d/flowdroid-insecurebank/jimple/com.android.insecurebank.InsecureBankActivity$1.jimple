@@ -1,0 +1,37 @@
+class com.android.insecurebank.InsecureBankActivity$1 extends java.lang.Object implements android.view.View$OnClickListener
+{
+    final com.android.insecurebank.InsecureBankActivity this$0;
+
+    'void' <init>(com.android.insecurebank.InsecureBankActivity)
+    {
+        com.android.insecurebank.InsecureBankActivity $r0;
+        com.android.insecurebank.InsecureBankActivity$1 this;
+
+        this := @this: com.android.insecurebank.InsecureBankActivity$1;
+
+        $r0 := @parameter0: com.android.insecurebank.InsecureBankActivity;
+
+        this.<com.android.insecurebank.InsecureBankActivity$1: com.android.insecurebank.InsecureBankActivity this$0> = $r0;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        return;
+    }
+
+    public 'void' onClick(android.view.View)
+    {
+        android.view.View $r0;
+        com.android.insecurebank.InsecureBankActivity $r1;
+        com.android.insecurebank.InsecureBankActivity$1 this;
+
+        this := @this: com.android.insecurebank.InsecureBankActivity$1;
+
+        $r0 := @parameter0: android.view.View;
+
+        $r1 = this.<com.android.insecurebank.InsecureBankActivity$1: com.android.insecurebank.InsecureBankActivity this$0>;
+
+        virtualinvoke $r1.<com.android.insecurebank.InsecureBankActivity: 'void' goto_loginscreen()>();
+
+        return;
+    }
+}

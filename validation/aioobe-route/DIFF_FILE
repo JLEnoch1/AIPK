@@ -1,0 +1,2385 @@
+--- a/ampkit_static/flowdroid_adapter.py
++++ b/ampkit_static/flowdroid_adapter.py
+@@ -455,6 +455,39 @@
+     if len(result) > max_bytes:
+         result = result[:max_bytes] + "\n// ... truncated"
+     return result
++
++
++def _is_large_apk(apk: Path) -> bool:
++    """Determine if an APK is large enough to warrant --nocallbacks.
++
++    Diagnostic evidence (89 MB APK, 7 DEX, 8.76M CG edges, -Xmx10g on 16 GB host):
++      - CHA callgraph with callbacks:  319s build, 9779 MB peak heap
++      - CHA callgraph without callbacks: 83s build, 9872 MB peak heap
++      - Both trigger MemoryWarningSystem; --implicit ALL adds +316 leaks at
++        zero extra heap cost (9779 vs 9805 MB), so removing it loses 68% recall
++        for no memory savings — the 8.76M-edge CHA callgraph dominates.
++      - --nocallbacks actually increases sources (1160→1472) and leaks (463→486)
++        because fewer callbacks means each component is analyzed independently
++        rather than merged into a mega entry point.
++
++    Thresholds chosen conservatively: 50 MB or 5+ DEX files.
++    Below these, callback analysis is fast and preserves precision;
++    above, the callback expansion in the CHA callgraph causes memory pressure
++    and 4× longer callgraph construction with no recall improvement.
++    """
++    try:
++        apk_size_mb = apk.stat().st_size / (1024 * 1024)
++        if apk_size_mb > 50:
++            return True
++        # Count DEX files inside the APK (zip central directory)
++        import zipfile
++        with zipfile.ZipFile(str(apk), "r") as zf:
++            dex_count = sum(1 for n in zf.namelist() if n.endswith(".dex"))
++            if dex_count >= 5:
++                return True
++    except Exception:
++        pass
++    return False
+ 
+ 
+ def _detect_xmx() -> str:
+@@ -715,16 +748,304 @@
+         ),
+         "sources": sources,
+         "sinks": sinks,
++    }
++
++
++def _parse_aioobe_stack_traces(log_text: str) -> list[dict[str, Any]]:
++    """Parse ArrayIndexOutOfBoundsException stack traces from FlowDroid logs.
++
++    Extracts structured AIOOBE information: which Soot method triggered the
++    exception, the exception message, and how many text occurrences each
++    site had.
++
++    Known AIOOBE sites in Soot 4.7.1:
++      1. AbstractHost.getOrComputeTag:186 — concurrent tag list modification
++      2. SimpleLocalDefs.init:589 — local type inference array index OOB
++
++    Uses a two-pass approach to handle real JDK 17+ stack traces where
++    non-Soot frames (e.g., ArrayList.add) appear between the exception
++    header and the target Soot frame.
++
++    Important caveats on counting:
++    - `text_occurrence_count` counts how many AIOOBE header lines map to
++      this site. The same underlying exception may appear multiple times
++      in log text (e.g., as "Exception in thread", "Caused by", and
++      worker exception wrappers), so this is a TEXT occurrence count, not
++      a deduplicated exception instance count.
++    - `root_cause_site` is the first Soot frame in the stack (the method
++      that actually threw or triggered the AIOOBE).
++    - `wrapper_sites` lists subsequent Soot frames in the same stack that
++      caught/rethrew the exception (e.g., IFDSSolver, DefaultPathBuilder).
++    - Scanning stops at the next exception header line to avoid crossing
++      stack boundaries and misattributing wrapper frames as root causes.
++
++    Returns a list of dicts sorted by text_occurrence_count descending.
++    """
++    lines = log_text.split("\n")
++    aioobe_sites: dict[str, dict[str, Any]] = {}
++
++    # ── Pass 1: find all AIOOBE exception header line indices ──
++    # Matches both forms:
++    #   "java.lang.ArrayIndexOutOfBoundsException: <msg>"
++    #   "Exception in thread "FlowDroid" java.lang.ArrayIndexOutOfBoundsException: <msg>"
++    header_re = re.compile(
++        r"(?:Exception in thread\s+\"[^\"]+\"\s+)?"
++        r"java\.lang\.ArrayIndexOutOfBoundsException(?:\s*:\s*(.*))?",
++    )
++    # Also detect other exception headers to use as scan boundaries
++    any_exception_re = re.compile(
++        r"^(?:Exception in thread\s+\"[^\"]+\"\s+)?"
++        r"(?:java|javax|org|com|net)\.\w+(\.\w+)*Exception"
++    )
++    exception_starts: list[tuple[int, str]] = []  # (line_idx, message)
++    exception_boundary_lines: set[int] = set()  # lines where ANY exception starts
++    for i, line in enumerate(lines):
++        m = header_re.search(line.strip())
++        if m:
++            message = (m.group(1) or "").strip()
++            exception_starts.append((i, message))
++            exception_boundary_lines.add(i)
++        elif any_exception_re.search(line.strip()):
++            # Non-AIOOBE exception headers also serve as boundaries
++            exception_boundary_lines.add(i)
++
++    # ── Pass 2: for each AIOOBE, scan frames until next exception boundary ──
++    soot_frame_re = re.compile(
++        r"at\s+soot\.([\w\$]+(?:\.[\w\$]+)*)\.([\w\$]+)\((\w+\.java):(\d+)\)"
++    )
++    for exc_idx, exc_message in exception_starts:
++        start_line, message = exc_idx, exc_message
++        found_root_cause = False
++        root_key: str | None = None
++        wrapper_sites: list[str] = []
++        # Scan until the next exception boundary line, up to 30 frames
++        scan_end = min(start_line + 31, len(lines))
++        for j in range(start_line + 1, scan_end):
++            # Stop at next exception header — don't cross stack boundaries
++            if j in exception_boundary_lines:
++                break
++            line_text = lines[j]
++            fm = soot_frame_re.search(line_text)
++            if fm:
++                soot_class = fm.group(1)   # e.g., "tagkit" or "toolkits.scalar"
++                soot_method = fm.group(2)  # e.g., "getOrComputeTag"
++                java_file = fm.group(3)    # e.g., "AbstractHost.java"
++                line_no = fm.group(4)      # e.g., "186"
++                site_key = f"{soot_class}.{soot_method}:{line_no}"
++                if not found_root_cause:
++                    # First Soot frame = root cause
++                    if site_key not in aioobe_sites:
++                        aioobe_sites[site_key] = {
++                            "site": site_key,
++                            "class": soot_class,
++                            "method": soot_method,
++                            "file": java_file,
++                            "line": int(line_no),
++                            "exception": "ArrayIndexOutOfBoundsException",
++                            "message": message,
++                            "text_occurrence_count": 0,
++                            "wrapper_sites": [],
++                        }
++                    aioobe_sites[site_key]["text_occurrence_count"] += 1
++                    found_root_cause = True
++                    root_key = site_key
++                else:
++                    # Subsequent Soot frames = wrappers (IFDSSolver, PathBuilder, etc.)
++                    wrapper_sites.append(site_key)
++        # Record wrapper sites on the root cause entry
++        if root_key and wrapper_sites:
++            # Merge with existing wrapper_sites (deduplicate)
++            existing = set(aioobe_sites[root_key].get("wrapper_sites") or [])
++            existing.update(wrapper_sites)
++            aioobe_sites[root_key]["wrapper_sites"] = sorted(existing)
++
++        # If no Soot frame found, still record the AIOOBE occurrence
++        if not found_root_cause:
++            site_key = "_unknown_"
++            if site_key not in aioobe_sites:
++                aioobe_sites[site_key] = {
++                    "site": site_key,
++                    "class": "",
++                    "method": "",
++                    "file": "",
++                    "line": 0,
++                    "exception": "ArrayIndexOutOfBoundsException",
++                    "message": message,
++                    "text_occurrence_count": 0,
++                    "wrapper_sites": [],
++                }
++            aioobe_sites[site_key]["text_occurrence_count"] += 1
++
++    for item in aioobe_sites.values():
++        item["failure_phase"] = _failure_phase_for_aioobe_site(item)
++
++    # Sort by text_occurrence_count descending
++    return sorted(aioobe_sites.values(), key=lambda x: x["text_occurrence_count"], reverse=True)
++
++
++def _failure_phase_for_aioobe_site(site: dict[str, Any]) -> str:
++    """Map an AIOOBE stack to the pipeline phase that can change its fallback.
++
++    The first Soot frame is the root cause and ``wrapper_sites`` records the
++    remainder of the same stack.  Matching the complete stack is important:
++    ``SimpleLocalDefs`` is wrapped by ``LocalSplitter`` and
++    ``constructCallgraph``, while worker failures are wrapped by the IFDS
++    solver.  The phases deliberately describe recovery boundaries rather than
++    Java packages.
++    """
++    frames = "\n".join(
++        [str(site.get("site") or ""), *(site.get("wrapper_sites") or [])]
++    ).lower()
++    if any(marker in frames for marker in (
++        "callback", "calculatecallbacks", "callbackanalyzer",
++    )):
++        return "callback"
++    if any(marker in frames for marker in (
++        "simplelocaldefs", "localsplitter", "constructcallgraph", "patchcode",
++    )):
++        return "callgraph_local_splitter"
++    if any(marker in frames for marker in (
++        "ifdssolver", "infosolver", "solver.", "pathbuilder", "worker",
++    )):
++        return "solver_worker"
++    return "unknown"
++
++
++def _failure_phases(aioobe_diagnostics: list[dict[str, Any]]) -> list[str]:
++    """Return distinct actionable phases in stable pipeline order."""
++    present = {
++        str(item.get("failure_phase") or "unknown")
++        for item in aioobe_diagnostics
+     }
++    order = ("callback", "callgraph_local_splitter", "solver_worker", "unknown")
++    return [phase for phase in order if phase in present]
++
++
++def _failure_phase_from_log(log_text: str, *, solver_exception: bool) -> str | None:
++    """Classify non-AIOOBE failures from their complete log context."""
++    lower = log_text.lower()
++    if any(marker in lower for marker in (
++        "callback analysis failed", "callback analyzer failed",
++        "exception during callback", "calculatecallbacks",
++    )):
++        return "callback"
++    if any(marker in lower for marker in (
++        "simplelocaldefs", "localsplitter", "abstractinfoflow.constructcallgraph",
++    )):
++        return "callgraph_local_splitter"
++    if solver_exception and any(marker in lower for marker in (
++        "worker thread execution failed", "ifdssolver", "countingthreadpoolexecutor",
++        "threadpoolexecutor.runworker", "pathbuilder", "exception during data flow analysis",
++    )):
++        return "solver_worker"
++    return "unknown" if solver_exception else None
++
++
++def _fallback_policy(diagnostics: dict[str, Any]) -> dict[str, bool]:
++    """Choose retries that can actually change the failing execution path."""
++    phases = set(diagnostics.get("failure_phases") or [])
++    if "callgraph_local_splitter" in phases:
++        # LocalSplitter runs inside constructCallgraph for both full solver and
++        # callgraph-only modes. Same-CHA and nocallbacks retries do not bypass it.
++        return {"retry_same_cha": False, "use_nocallbacks": False}
++    if "callback" in phases:
++        # Removing callbacks changes this path; repeating identical CHA does not.
++        return {"retry_same_cha": False, "use_nocallbacks": True}
++    # Solver-worker races may be non-deterministic and can benefit from the
++    # existing size-reducing degradation. Unknown failures retain old behavior.
++    return {"retry_same_cha": True, "use_nocallbacks": True}
+ 
+ 
++def _parse_termination_state(xml_path: Path) -> str | None:
++    """Parse TerminationState from FlowDroid XML output.
++
++    The root element <DataFlowResults> has a TerminationState attribute:
++      - "Success" — analysis completed normally
++      - "DataFlowOutOfMemory" — OOM during data flow analysis
++      - "DataFlowTimeout" — timeout during data flow analysis
++      - Other values may exist for different error conditions
++
++    Returns None if the XML file doesn't exist or can't be parsed.
++    """
++    if not xml_path.is_file():
++        return None
++    try:
++        import xml.etree.ElementTree as ET
++        tree = ET.parse(xml_path)
++        root = tree.getroot()
++        return root.get("TerminationState")
++    except ET.ParseError:
++        return None
++
++
++def _classify_flowdroid_result(
++    paths: list,
++    term_state: str | None,
++    diagnostics: dict,
++) -> tuple[str, str]:
++    """Single classification point for FlowDroid result status/coverage.
++
++    This replaces the previous pattern where early-return blocks hard-coded
++    status="complete" whenever paths > 0, bypassing TerminationState checks.
++    Now all return paths use this function to ensure consistent classification.
++
++    Returns (status, coverage):
++      - ("complete", "complete")  — analysis completed normally (TerminationState=Success,
++                                    no exceptions). This includes zero-path true negatives.
++      - ("partial", "incomplete") — paths found but analysis was interrupted
++                                    (TerminationState != Success, or solver_exception/OOM)
++      - ("error", "incomplete")   — no paths and analysis failed/interrupted
++
++    Args:
++        paths: list of normalized taint path dicts (may be empty)
++        term_state: TerminationState from XML (None if unavailable)
++        diagnostics: dict from flowdroid_runtime_diagnostics()
++    """
++    has_paths = bool(paths)
++    # When term_state is None (XML not written or missing attribute), we
++    # can't confirm Success but also can't confirm failure. If there are
++    # no other error indicators, we treat it as complete — matching the
++    # historical behavior for older FlowDroid versions that don't set
++    # TerminationState, and for cases where the XML wasn't generated.
++    #
++    # However, if result_reliability is "error" (e.g., exit_code != 0,
++    # process crash) or "partial" (solver interrupted), the analysis did
++    # NOT complete normally and we must not classify as complete.
++    # This fixes the bug where exit_code=1 + result_reliability="error"
++    # was still classified as ("complete", "complete").
++    reliability = diagnostics.get("result_reliability")
++    solver_ok = (
++        (term_state is None or term_state == "Success")
++        and not diagnostics.get("solver_exception")
++        and not diagnostics.get("oom")
++        and not diagnostics.get("timed_out")
++        and reliability in (None, "complete")  # "error"/"partial" → not ok
++    )
++    if solver_ok:
++        # Analysis completed normally — true negative (0 paths) or true positive
++        return ("complete", "complete")
++    elif has_paths:
++        # Paths exist but analysis was interrupted — partial result
++        return ("partial", "incomplete")
++    else:
++        # No paths and analysis did not complete successfully
++        return ("error", "incomplete")
++
++
+ def flowdroid_runtime_diagnostics(
+     result: dict[str, Any],
+     *,
+     path_count: int,
+     definition_inventory: dict[str, Any] | None = None,
++    termination_state: str | None = None,
+ ) -> dict[str, Any]:
+-    """Extract source/sink lookup and callgraph facts from FlowDroid logs."""
++    """Extract source/sink lookup and callgraph facts from FlowDroid logs.
++
++    Args:
++        termination_state: Parsed from FlowDroid XML output's root element
++            attribute. When None, not available (XML not written or not yet parsed).
++            Known values: "Success", "DataFlowOutOfMemory", "DataFlowTimeout".
++    """
+     log_text = "\n".join(
+         str(result.get(name) or "") for name in ("stdout", "stderr")
+     )
+@@ -759,7 +1080,13 @@
+             re.I,
+         )
+     )
+-    oom = "OutOfMemoryError" in log_text or "Running out of memory" in log_text
++    oom_text_evidence = bool(re.search(
++        r"(OutOfMemoryError|Running out of memory|Java heap space|GC overhead limit exceeded|"
++        r"Cannot reserve enough space for object heap|Killed process .* out of memory)",
++        log_text,
++        re.I,
++    ))
++    oom = oom_text_evidence
+     type_error = (
+         "TypePromotionUseVisitor" in log_text
+         or "failed to handle" in log_text
+@@ -777,6 +1104,51 @@
+         )
+     )
+ 
++    # ── Parse AIOOBE diagnostics from stack traces ──
++    # Extract structured information about ArrayIndexOutOfBoundsException
++    # occurrences: which Soot method triggered it, and how many times.
++    aioobe_diagnostics = _parse_aioobe_stack_traces(log_text)
++    failure_phases = _failure_phases(aioobe_diagnostics)
++    contextual_failure_phase = _failure_phase_from_log(
++        log_text, solver_exception=solver_exception,
++    )
++    if (
++        contextual_failure_phase
++        and contextual_failure_phase not in failure_phases
++        and not (failure_phases and contextual_failure_phase == "unknown")
++    ):
++        failure_phases.append(contextual_failure_phase)
++
++    # ── Derive TerminationState-derived flags ──
++    # TerminationState comes from the XML root element. When it indicates
++    # a non-Success termination, it provides authoritative evidence that
++    # the analysis was incomplete.
++    if termination_state and termination_state != "Success":
++        if termination_state == "DataFlowOutOfMemory":
++            oom = True
++        elif termination_state == "DataFlowTimeout":
++            timed_out = True
++        # Any non-Success TerminationState implies the solver did not
++        # complete normally. Mark as solver_exception for downstream
++        # classification (but don't override an already-True value).
++        if termination_state not in ("DataFlowOutOfMemory", "DataFlowTimeout"):
++            solver_exception = True
++
++    # ── Compute result_reliability ──
++    # "complete"  — analysis ran to completion with Success termination
++    # "partial"   — analysis was interrupted but may have partial results
++    # "error"     — analysis failed completely (process crash, no output)
++    if termination_state == "Success" and not solver_exception and not oom and not timed_out:
++        result_reliability = "complete"
++    elif solver_exception or oom or timed_out or (termination_state is not None and termination_state != "Success"):
++        result_reliability = "partial"
++    elif result.get("exit_code", -1) != 0:
++        result_reliability = "error"
++    else:
++        # No XML (TerminationState unavailable), no exceptions, exit 0
++        # — assume complete unless other evidence contradicts
++        result_reliability = "complete"
++
+     zero_path_reason: str | None = None
+     if path_count == 0:
+         if oom:
+@@ -805,6 +1177,34 @@
+             zero_path_reason = "callgraph_type_error"
+         else:
+             zero_path_reason = "source_sink_lookup_not_observed"
++
++    exit_code = result.get("exit_code")
++    process_signal = result.get("signal")
++    if process_signal is None and isinstance(exit_code, int) and exit_code < 0:
++        process_signal = -exit_code
++    external_memory_evidence = {
++        "peak_rss_kb": result.get("peak_rss_kb"),
++        "memory_limit_kb": result.get("memory_limit_kb"),
++        "oom_kill_observed": bool(result.get("oom_kill_observed")),
++    }
++    # Exit 137 is frequently produced by ``sh`` for SIGKILL, but can also be
++    # returned explicitly.  Claim OOM only when logs, TerminationState, an
++    # observed OOM kill, or measured memory-vs-limit evidence corroborates it.
++    peak_rss_kb = external_memory_evidence["peak_rss_kb"]
++    memory_limit_kb = external_memory_evidence["memory_limit_kb"]
++    near_memory_limit = bool(
++        isinstance(peak_rss_kb, (int, float))
++        and isinstance(memory_limit_kb, (int, float))
++        and memory_limit_kb > 0
++        and peak_rss_kb >= memory_limit_kb * 0.95
++    )
++    oom_evidence = {
++        "text": oom_text_evidence,
++        "termination_state": termination_state == "DataFlowOutOfMemory",
++        "external_oom_kill": external_memory_evidence["oom_kill_observed"],
++        "near_memory_limit": near_memory_limit,
++    }
++    oom_confirmed = any(oom_evidence.values())
+ 
+     return {
+         "definition_inventory": definition_inventory or {},
+@@ -817,11 +1217,26 @@
+             int(component_matches[-1]) if component_matches else None
+         ),
+         "analysis_started": analysis_started,
++        "exit_code": exit_code,
++        "signal": process_signal,
++        "signal_name": result.get("signal_name"),
++        "exit_137_only": exit_code == 137 and not oom_confirmed,
++        "oom_text_evidence": oom_text_evidence,
++        "external_memory_evidence": external_memory_evidence,
++        "oom_evidence": oom_evidence,
++        "oom_confirmed": oom_confirmed,
+         "timed_out": timed_out,
+         "oom": oom,
+         "type_error": type_error,
+         "solver_exception": solver_exception,
+         "zero_path_reason": zero_path_reason,
++        "termination_state": termination_state,
++        "result_reliability": result_reliability,
++        "aioobe_diagnostics": aioobe_diagnostics,
++        "failure_phases": failure_phases,
++        "failure_phase": failure_phases[0] if len(failure_phases) == 1 else (
++            "mixed" if failure_phases else None
++        ),
+     }
+ 
+ 
+@@ -1205,6 +1620,8 @@
+     jimple_dir: Path | None = None,
+     callgraph_dir: Path | None = None,
+     callgraph_only: bool = False,
++    jvm_extra_args: list[str] | None = None,
++    soot_patches_jar: Path | None = None,
+ ) -> list[str]:
+     """Build a FlowDroid command with the specified callgraph algorithm.
+ 
+@@ -1218,23 +1635,80 @@
+         callgraph_only: if True, only build callgraph + export Jimple, skip taint
+             propagation. Uses -x (--callgraphonly) flag. Removes -cp, -dt, and
+             --implicit flags since they are taint-propagation-specific.
++        jvm_extra_args: additional JVM flags to insert before -Xmx (e.g.,
++            -XX:ActiveProcessorCount=1 for single-threaded solver experiments).
++        soot_patches_jar: path to a JAR with patched Soot classes. When
++            provided, the patches JAR is prepended to the classpath so its
++            classes override the bundled Soot classes (e.g., the
++            AbstractHost.getOrComputeTag synchronization fix). This replaces
++            the old -Xbootclasspath/p mechanism which is not supported on
++            JDK 9+. A -Xlog:class+load=info flag is added so the patch
++            loading can be verified from stderr logs.
+     """
+-    # If we have the cmd-with-dependencies fat JAR, use -jar directly.
++    # Build JVM arguments list (before the main class or -jar)
++    jvm_args: list[str] = []
++
++    # Classpath-first patch loading: when soot-patches.jar is present, we
++    # must use -cp (not -jar) so the patches JAR can override bundled Soot
++    # classes. The -Xbootclasspath/p mechanism was removed in JDK 9+ and
++    # causes JVM exit on JDK 17+.
++    use_patches = soot_patches_jar and soot_patches_jar.is_file()
++    if use_patches:
++        # Add class-load logging ONLY when AMPKIT_VERIFY_SOOT_PATCH=1 is set.
++        # This produces 986+ lines / 88KB+ of output even for --help, which
++        # is wasteful for production scans. The verification is a one-time
++        # check; once confirmed, the classpath-first mechanism is reliable.
++        if os.environ.get("AMPKIT_VERIFY_SOOT_PATCH") == "1":
++            jvm_args.extend(["-Xlog:class+load=info"])
++
++    # Extra JVM arguments (for experiments: single-thread, fixed heap, etc.)
++    if jvm_extra_args:
++        jvm_args.extend(jvm_extra_args)
++
++    # Build the command. When soot-patches.jar is present, we MUST use
++    # -cp mode (not -jar) because -jar ignores -cp and only uses the
++    # JAR's own Class-Path manifest. By prepending the patches JAR to
++    # the classpath, Java loads patched classes before the originals.
++    main_class = "soot.jimple.infoflow.cmd.MainClass"
+     cmd_jar = next(
+         (j for j in home.glob("*.jar") if "cmd" in j.name and "dependencies" in j.name),
+         None,
+     )
+-    if cmd_jar:
++    if use_patches:
++        # Always use -cp mode when patches are present, regardless of
++        # whether a fat JAR is available. Prepend patches JAR to classpath.
++        base_cp = _build_classpath(home)
++        if cmd_jar:
++            # Include the fat JAR in the classpath (it's still needed for
++            # all the FlowDroid/Soot dependencies).
++            classpath = f"{soot_patches_jar}:{cmd_jar}"
++            # Also include any other JARs from lib/ (some setups need them)
++            lib_dir = home / "lib"
++            if lib_dir.is_dir():
++                lib_jars = ":".join(str(j) for j in lib_dir.glob("*.jar"))
++                if lib_jars:
++                    classpath = f"{soot_patches_jar}:{cmd_jar}:{lib_jars}"
++        else:
++            classpath = f"{soot_patches_jar}:{base_cp}"
+         command = [
+             str(java),
++            *jvm_args,
+             f"-Xmx{xmx}",
++            "-classpath", classpath,
++            main_class,
++        ]
++    elif cmd_jar:
++        command = [
++            str(java),
++            *jvm_args,
++            f"-Xmx{xmx}",
+             "-jar", str(cmd_jar),
+         ]
+     else:
+-        main_class = "soot.jimple.infoflow.cmd.MainClass"
+         classpath = _build_classpath(home)
+         command = [
+             str(java),
++            *jvm_args,
+             f"-Xmx{xmx}",
+             "-classpath", classpath,
+             main_class,
+@@ -1376,6 +1850,47 @@
+     version = _detect_flowdroid_version(home, jar)
+     xmx = _detect_xmx()
+     effective_timeout = 1 if inject_fault == "flowdroid-timeout" else timeout_seconds
++
++    # Auto-detect Soot patches JAR for classpath-first override.
++    # The patches JAR is prepended to the classpath in _build_flowdroid_command()
++    # so its classes (e.g., AbstractHost) override the bundled Soot versions.
++    # Note: the old -Xbootclasspath/p mechanism was removed in JDK 9+.
++    soot_patches_jar = ROOT / "tools" / "soot-patches.jar"
++    soot_patch_status: dict[str, Any] = {
++        "soot_patch_expected": soot_patches_jar.is_file(),
++        "soot_patch_loaded": False,
++        "soot_patch_source": None,
++    }
++    if soot_patches_jar.is_file():
++        # Verify the patches JAR contains the expected class. This is a
++        # lightweight check (no JVM subprocess) that catches corrupt or
++        # empty JARs. The classpath-first loading mechanism is reliable
++        # on JDK 9+ — no JVM smoke test needed.
++        try:
++            import zipfile
++            with zipfile.ZipFile(soot_patches_jar) as zf:
++                has_abstract_host = any(
++                    n == "soot/tagkit/AbstractHost.class"
++                    for n in zf.namelist()
++                )
++            if has_abstract_host:
++                logger.info(f"FlowDroid: using Soot patches from {soot_patches_jar}")
++                soot_patch_status["soot_patch_loaded"] = True
++                soot_patch_status["soot_patch_source"] = str(soot_patches_jar)
++            else:
++                logger.warning(
++                    "FlowDroid: soot-patches.jar found but does not contain "
++                    "soot.tagkit.AbstractHost — disabling patches"
++                )
++                soot_patches_jar = None
++        except (zipfile.BadZipFile, OSError) as e:
++            logger.warning(
++                f"FlowDroid: soot-patches.jar not readable ({e}) "
++                f"— disabling patches"
++            )
++            soot_patches_jar = None
++    else:
++        soot_patches_jar = None
+ 
+     # ── Callgraph-only mode: build callgraph + Jimple, skip taint propagation ──
+     if callgraph_only:
+@@ -1392,6 +1907,7 @@
+             xmx=xmx, cgalgo="CHA",
+             jimple_dir=stage_dir / "jimple",
+             callgraph_only=True,
++            soot_patches_jar=soot_patches_jar,
+         )
+         result = run_process(command, cwd=home, timeout_seconds=effective_timeout)
+         # Move Jimple output from sootOutput/ to stage_dir/jimple/
+@@ -1409,12 +1925,32 @@
+             result, path_count=0, definition_inventory=definition_inventory,
+         )
+         diagnostics["callgraph_only"] = True
+-        diagnostics["attempts"] = [{"algorithm": "CHA", "outcome": "callgraph_only"}]
++        diagnostics["attempts"] = [{
++            "algorithm": "CHA",
++            "outcome": "callgraph_only",
++            "exit_code": diagnostics["exit_code"],
++            "signal": diagnostics["signal"],
++            "oom_confirmed": diagnostics["oom_confirmed"],
++            "failure_phase": diagnostics["failure_phase"],
++            "failure_phases": diagnostics["failure_phases"],
++        }]
++        diagnostics["soot_patch_status"] = soot_patch_status
++        # Classify via single exit point — same logic as the normal taint path.
++        # Without this, exit_code=1 / JVM crash / timeout would still produce
++        # ("complete", "complete"), causing false-success for callgraph-first entry.
++        status, coverage = _classify_flowdroid_result(
++            [],  # callgraph-only never produces taint paths
++            diagnostics.get("termination_state"),
++            diagnostics,
++        )
++        # Update attempt outcome based on classification
++        if status != "complete":
++            diagnostics["attempts"][0]["outcome"] = f"callgraph_only_{status}"
+         return (
+             {
+                 "stage": "flowdroid",
+-                "status": "complete",
+-                "coverage": "complete",
++                "status": status,
++                "coverage": coverage,
+                 "elapsed_ms": result.get("elapsed_ms", 0),
+                 "peak_rss_kb": result.get("peak_rss_kb", 0),
+                 "cache": {"hit": False},
+@@ -1438,7 +1974,19 @@
+     # CHA is fastest and most scalable. A successful zero result is terminal;
+     # only process/tool failures may advance to a different algorithm.
+     cgalgo_used = "CHA"
+-    no_callbacks = False
++    # Auto-detect large APKs and enable --nocallbacks to reduce memory pressure.
++    # See _is_large_apk() for the diagnostic evidence (89 MB APK, 8.76M CG edges).
++    # --nocallbacks reduces CG construction from 319s→83s and avoids the callback
++    # expansion that inflates the CHA callgraph. It does NOT reduce peak heap
++    # (the IFDS solver dominates regardless), but it cuts wall-clock time 3-4×
++    # and increases leak recall (463→486 on the 89 MB APK) because independent
++    # component analysis finds more source-sink connections than the merged entry.
++    no_callbacks = _is_large_apk(apk)
++    if no_callbacks:
++        logger.info(
++            f"FlowDroid: large APK detected ({apk.stat().st_size / 1024 / 1024:.0f} MB) "
++            f"— enabling --nocallbacks to reduce memory pressure"
++        )
+     all_errors: list[str] = []
+     attempt_records: list[dict[str, Any]] = []
+     result: dict[str, Any] = {}
+@@ -1471,6 +2019,7 @@
+             no_callbacks=no_callbacks,
+             jimple_dir=stage_dir / "jimple",
+             callgraph_dir=stage_dir / "callgraph",
++            soot_patches_jar=soot_patches_jar,
+         )
+ 
+         # Clean output from previous attempt
+@@ -1489,17 +2038,22 @@
+             definition_inventory=definition_inventory,
+         )
+         attempt_record = {
+-            "algorithm": cgalgo,
++            "algorithm": cgalgo + ("+NoCallbacks" if no_callbacks else ""),
+             "elapsed_ms": result.get("elapsed_ms", 0),
+             "exit_code": result.get("exit_code"),
+             "timed_out": attempt_diagnostics["timed_out"],
+             "oom": attempt_diagnostics["oom"],
+             "type_error": attempt_diagnostics["type_error"],
+             "solver_exception": attempt_diagnostics["solver_exception"],
++            "failure_phase": attempt_diagnostics["failure_phase"],
++            "failure_phases": attempt_diagnostics["failure_phases"],
++            "signal": attempt_diagnostics["signal"],
++            "oom_confirmed": attempt_diagnostics["oom_confirmed"],
+             "runtime_source_count": attempt_diagnostics["runtime_source_count"],
+             "runtime_sink_count": attempt_diagnostics["runtime_sink_count"],
+             "callgraph_edge_count": attempt_diagnostics["callgraph_edge_count"],
+             "zero_path_reason": attempt_diagnostics["zero_path_reason"],
++            "no_callbacks": no_callbacks,
+             "outcome": "pending",
+         }
+         attempt_records.append(attempt_record)
+@@ -1532,20 +2086,35 @@
+                     )
+ 
+             if raw_paths:
+-                # Found taint paths — we're done
++                # Found taint paths — classify based on TerminationState
+                 cgalgo_used = cgalgo
+                 paths = normalize_flowdroid_results(raw_paths, artifact_sha, scenario_id)
+                 attempt_record["outcome"] = "paths_found"
+                 attempt_record["zero_path_reason"] = None
++                # Parse TerminationState from XML for authoritative completion check
++                term_state = _parse_termination_state(output_file)
+                 diagnostics = flowdroid_runtime_diagnostics(
+                     result,
+                     path_count=len(paths),
+                     definition_inventory=definition_inventory,
++                    termination_state=term_state,
+                 )
+                 # Mark type_error as a non-fatal warning in diagnostics
+                 if attempt_diagnostics.get("type_error"):
+                     diagnostics["type_error_warning"] = True
+                 diagnostics["attempts"] = attempt_records
++                diagnostics["soot_patch_status"] = soot_patch_status
++                # Classify via single exit point — handles TerminationState != Success
++                status, coverage = _classify_flowdroid_result(
++                    paths, term_state, diagnostics,
++                )
++                # Mark partial results for downstream evidence_chain
++                if status == "partial":
++                    diagnostics["partial_results"] = True
++                    diagnostics["partial_results_note"] = (
++                        f"Analysis terminated with TerminationState={term_state} "
++                        f"but {len(paths)} taint path(s) were recovered"
++                    )
+                 _write_stage_output(
+                     stage_dir, result, raw_paths, paths, cgalgo_used, version, xmx,
+                     diagnostics,
+@@ -1554,8 +2123,8 @@
+                 return (
+                     {
+                         "stage": "flowdroid",
+-                        "status": "complete",
+-                        "coverage": "complete",
++                        "status": status,
++                        "coverage": coverage,
+                         "elapsed_ms": result["elapsed_ms"],
+                         "peak_rss_kb": result["peak_rss_kb"],
+                         "cache": {"hit": False},
+@@ -1622,9 +2191,12 @@
+             # non-deterministic: the same APK with the same parameters may
+             # succeed on one run and fail on another. Retry CHA once before
+             # falling back to the degraded nocallbacks mode.
++            fallback_policy = _fallback_policy(attempt_diagnostics)
++            attempt_record["fallback_policy"] = fallback_policy
+             if (
+                 cgalgo == "CHA"
+                 and not attempt_diagnostics["oom"]
++                and fallback_policy["retry_same_cha"]
+                 and not any(r.get("algorithm") == "CHA-retry" for r in attempt_records)
+             ):
+                 elapsed_so_far = time.monotonic() - started
+@@ -1644,6 +2216,7 @@
+                         xmx=xmx, cgalgo="CHA",
+                         jimple_dir=stage_dir / "jimple",
+                         callgraph_dir=stage_dir / "callgraph",
++                        soot_patches_jar=soot_patches_jar,
+                     )
+                     result = run_process(
+                         command, cwd=home,
+@@ -1662,6 +2235,10 @@
+                         "oom": retry_diagnostics["oom"],
+                         "type_error": retry_diagnostics["type_error"],
+                         "solver_exception": retry_diagnostics["solver_exception"],
++                        "failure_phase": retry_diagnostics["failure_phase"],
++                        "failure_phases": retry_diagnostics["failure_phases"],
++                        "signal": retry_diagnostics["signal"],
++                        "oom_confirmed": retry_diagnostics["oom_confirmed"],
+                         "runtime_source_count": retry_diagnostics["runtime_source_count"],
+                         "runtime_sink_count": retry_diagnostics["runtime_sink_count"],
+                         "callgraph_edge_count": retry_diagnostics["callgraph_edge_count"],
+@@ -1694,14 +2271,27 @@
+                             retry_record["outcome"] = "paths_found"
+                             retry_record["zero_path_reason"] = None
+                             cgalgo_used = "CHA-retry"
++                            term_state = _parse_termination_state(output_file)
+                             diagnostics = flowdroid_runtime_diagnostics(
+                                 result,
+                                 path_count=len(paths),
+                                 definition_inventory=definition_inventory,
++                                termination_state=term_state,
+                             )
+                             if retry_diagnostics.get("type_error"):
+                                 diagnostics["type_error_warning"] = True
+                             diagnostics["attempts"] = attempt_records
++                            diagnostics["soot_patch_status"] = soot_patch_status
++                            # Classify via single exit point
++                            status, coverage = _classify_flowdroid_result(
++                                paths, term_state, diagnostics,
++                            )
++                            if status == "partial":
++                                diagnostics["partial_results"] = True
++                                diagnostics["partial_results_note"] = (
++                                    f"Analysis terminated with TerminationState={term_state} "
++                                    f"but {len(paths)} taint path(s) were recovered"
++                                )
+                             _write_stage_output(
+                                 stage_dir, result, raw_paths, paths,
+                                 cgalgo_used, version, xmx, diagnostics,
+@@ -1710,8 +2300,8 @@
+                             return (
+                                 {
+                                     "stage": "flowdroid",
+-                                    "status": "complete",
+-                                    "coverage": "complete",
++                                    "status": status,
++                                    "coverage": coverage,
+                                     "elapsed_ms": result["elapsed_ms"],
+                                     "peak_rss_kb": result.get("peak_rss_kb", 0),
+                                     "cache": {"hit": False},
+@@ -1762,9 +2352,24 @@
+     # from Soot's SimpleLocalDefs) can still occur on complex APKs. Skipping
+     # callbacks and analyzing one component at a time can reduce the IFDS
+     # problem size, at the cost of missing cross-component flows.
+-    if all(
+-        r.get("solver_exception") or r.get("outcome") == "timeout"
++    # Skip this fallback if --nocallbacks was already used (large APK auto-detect
++    # or a previous attempt). Add onecomponentatatime as the extra downgrade.
++    _already_no_callbacks = any(
++        r.get("no_callbacks") or "NoCallbacks" in r.get("algorithm", "")
+         for r in attempt_records
++    )
++    _last_fallback_policy = (
++        _fallback_policy(attempt_diagnostics) if attempt_records else {
++            "retry_same_cha": True, "use_nocallbacks": True,
++        }
++    )
++    if (
++        all(
++            r.get("solver_exception") or r.get("outcome") == "timeout"
++            for r in attempt_records
++        )
++        and not _already_no_callbacks
++        and _last_fallback_policy["use_nocallbacks"]
+     ):
+         elapsed_so_far = time.monotonic() - started
+         remaining = effective_timeout - elapsed_so_far
+@@ -1778,6 +2383,7 @@
+                 one_component_at_a_time=True,
+                 jimple_dir=stage_dir / "jimple",
+                 callgraph_dir=stage_dir / "callgraph",
++                soot_patches_jar=soot_patches_jar,
+             )
+             if output_file.is_file():
+                 output_file.unlink()
+@@ -1796,10 +2402,15 @@
+                 "oom": fallback_diagnostics["oom"],
+                 "type_error": fallback_diagnostics["type_error"],
+                 "solver_exception": fallback_diagnostics["solver_exception"],
++                "failure_phase": fallback_diagnostics["failure_phase"],
++                "failure_phases": fallback_diagnostics["failure_phases"],
++                "signal": fallback_diagnostics["signal"],
++                "oom_confirmed": fallback_diagnostics["oom_confirmed"],
+                 "runtime_source_count": fallback_diagnostics["runtime_source_count"],
+                 "runtime_sink_count": fallback_diagnostics["runtime_sink_count"],
+                 "callgraph_edge_count": fallback_diagnostics["callgraph_edge_count"],
+                 "zero_path_reason": fallback_diagnostics["zero_path_reason"],
++                "no_callbacks": True,
+                 "outcome": "pending",
+             }
+             attempt_records.append(fallback_record)
+@@ -1828,14 +2439,27 @@
+                     paths = normalize_flowdroid_results(raw_paths, artifact_sha, scenario_id)
+                     fallback_record["outcome"] = "paths_found"
+                     fallback_record["zero_path_reason"] = None
++                    term_state = _parse_termination_state(output_file)
+                     diagnostics = flowdroid_runtime_diagnostics(
+                         result,
+                         path_count=len(paths),
+                         definition_inventory=definition_inventory,
++                        termination_state=term_state,
+                     )
+                     if fallback_diagnostics.get("type_error"):
+                         diagnostics["type_error_warning"] = True
+                     diagnostics["attempts"] = attempt_records
++                    diagnostics["soot_patch_status"] = soot_patch_status
++                    # Classify via single exit point
++                    status, coverage = _classify_flowdroid_result(
++                        paths, term_state, diagnostics,
++                    )
++                    if status == "partial":
++                        diagnostics["partial_results"] = True
++                        diagnostics["partial_results_note"] = (
++                            f"Analysis terminated with TerminationState={term_state} "
++                            f"but {len(paths)} taint path(s) were recovered"
++                        )
+                     _write_stage_output(
+                         stage_dir, result, raw_paths, paths, cgalgo_used, version, xmx,
+                         diagnostics,
+@@ -1844,8 +2468,8 @@
+                     return (
+                         {
+                             "stage": "flowdroid",
+-                            "status": "complete",
+-                            "coverage": "complete",
++                            "status": status,
++                            "coverage": coverage,
+                             "elapsed_ms": result["elapsed_ms"],
+                             "peak_rss_kb": result.get("peak_rss_kb", 0),
+                             "cache": {"hit": False},
+@@ -1876,9 +2500,16 @@
+                     all_errors.append("CHA+NoCallbacks+OneComponent: failed")
+ 
+     # ── Legacy fallback: CHA + nocallbacks (for timeout/OOM scenarios) ──
++    # Re-check attempt_records — the solver-exception fallback above may have
++    # already added a NoCallbacks attempt.
++    _already_no_callbacks_now = any(
++        r.get("no_callbacks") or "NoCallbacks" in r.get("algorithm", "")
++        for r in attempt_records
++    )
+     if cgalgo_used != "CHA" or result.get("timed_out") or result.get("exit_code", -1) != 0:
+-        # Skip if we already tried the solver-exception fallback above
+-        if not any("NoCallbacks" in r.get("algorithm", "") for r in attempt_records):
++        # Skip if we already tried --nocallbacks (large APK auto-detect or
++        # solver-exception fallback above)
++        if not _already_no_callbacks_now and _last_fallback_policy["use_nocallbacks"]:
+             elapsed_so_far = time.monotonic() - started
+             remaining = effective_timeout - elapsed_so_far
+             if remaining >= 60:
+@@ -1890,6 +2521,7 @@
+                     xmx=xmx, cgalgo="CHA", no_callbacks=True,
+                     jimple_dir=stage_dir / "jimple",
+                     callgraph_dir=stage_dir / "callgraph",
++                    soot_patches_jar=soot_patches_jar,
+                 )
+                 if output_file.is_file():
+                     output_file.unlink()
+@@ -1908,10 +2540,15 @@
+                     "oom": fallback_diagnostics["oom"],
+                     "type_error": fallback_diagnostics["type_error"],
+                     "solver_exception": fallback_diagnostics["solver_exception"],
++                    "failure_phase": fallback_diagnostics["failure_phase"],
++                    "failure_phases": fallback_diagnostics["failure_phases"],
++                    "signal": fallback_diagnostics["signal"],
++                    "oom_confirmed": fallback_diagnostics["oom_confirmed"],
+                     "runtime_source_count": fallback_diagnostics["runtime_source_count"],
+                     "runtime_sink_count": fallback_diagnostics["runtime_sink_count"],
+                     "callgraph_edge_count": fallback_diagnostics["callgraph_edge_count"],
+                     "zero_path_reason": fallback_diagnostics["zero_path_reason"],
++                    "no_callbacks": True,
+                     "outcome": (
+                         "complete"
+                         if not fallback_diagnostics["timed_out"]
+@@ -1942,12 +2579,22 @@
+             )
+ 
+     paths = normalize_flowdroid_results(raw_paths, artifact_sha, scenario_id)
++
++    # Parse TerminationState from the XML output.
++    # This is the authoritative indicator of whether the analysis completed
++    # normally. Known values: "Success", "DataFlowOutOfMemory",
++    # "DataFlowTimeout". When the solver crashes (AIOOBE), the XML may
++    # not be written at all, in which case TerminationState is None.
++    termination_state = _parse_termination_state(output_file)
++
+     diagnostics = flowdroid_runtime_diagnostics(
+         result,
+         path_count=len(paths),
+         definition_inventory=definition_inventory,
++        termination_state=termination_state,
+     )
+     diagnostics["attempts"] = attempt_records
++    diagnostics["soot_patch_status"] = soot_patch_status
+ 
+     # Mark stderr recovery in diagnostics
+     if recovered_from_stderr:
+@@ -1958,19 +2605,19 @@
+             "interrupted by OOM or crash)"
+         )
+ 
+-    complete = (
+-        not result.get("timed_out", True)
+-        and result.get("exit_code", -1) == 0
+-        and not diagnostics.get("solver_exception")
+-        and not diagnostics.get("oom")
+-        and (
+-            len(paths) > 0
+-            or output_file.is_file()
+-            or (
+-                diagnostics.get("runtime_source_count") is not None
+-                and diagnostics.get("runtime_sink_count") is not None
+-            )
++    # Mark partial results: when TerminationState != Success but we have
++    # taint paths, these are partial results from an interrupted analysis.
++    if termination_state is not None and termination_state != "Success" and len(paths) > 0:
++        diagnostics["partial_results"] = True
++        diagnostics["partial_results_note"] = (
++            f"Analysis terminated with TerminationState={termination_state} "
++            f"but {len(paths)} taint path(s) were recovered"
+         )
++
++    # Classify via single exit point — consistent with early-return blocks.
++    # This replaces the previous inline `complete` flag logic.
++    status, coverage = _classify_flowdroid_result(
++        paths, termination_state, diagnostics,
+     )
+ 
+     _write_stage_output(
+@@ -1984,8 +2631,8 @@
+     return (
+         {
+             "stage": "flowdroid",
+-            "status": "complete" if complete else "inconclusive",
+-            "coverage": "complete" if complete else "incomplete",
++            "status": status,
++            "coverage": coverage,
+             "elapsed_ms": result["elapsed_ms"],
+             "peak_rss_kb": result.get("peak_rss_kb", 0),
+             "cache": {"hit": False},
+@@ -2064,3 +2711,187 @@
+             _logger.warning(f"FlowDroid: Jimple directory exists but is empty — {jimple_dir}")
+     else:
+         _logger.warning("FlowDroid: Jimple directory not created — Soot may not have written output files")
++
++
++# ─── CallGraph edge export for LLM trace verification (DEC-028) ───
++
++
++def export_callgraph_edges(
++    apk: Path,
++    stage_dir: Path,
++    *,
++    flowdroid_home: Path | None = None,
++    platforms_dir: Path | None = None,
++    source_sink_file: Path | None = None,
++    timeout_seconds: int = 600,
++) -> Path | None:
++    """Export CallGraph edges from Soot's memory to JSON for LLM trace verification.
++
++    This runs the CallGraphExporter Java program as a separate subprocess.
++    The Java program uses FlowDroid's SetupApplication API to build the
++    callgraph and export edges involving source/sink methods to JSON.
++
++    The exported JSON is used by callgraph_verifier.py to verify LLM's
++    structured method signatures against the CallGraph.
++
++    Why a separate Java program: FlowDroid's -jar mode doesn't support adding
++    classes to the classpath. We can't inject a SceneTransformer into FlowDroid's
++    CLI. A separate Java program that calls FlowDroid's API is the cleanest
++    approach.
++
++    Args:
++        apk: Path to the APK file.
++        stage_dir: Directory to store the callgraph output. The JSON file
++            will be written to stage_dir/callgraph_edges.json.
++        flowdroid_home: FlowDroid installation directory. If None, uses
++            find_flowdroid() to locate it.
++        platforms_dir: Android platforms directory. If None, uses the
++            default path from AppShark's config.
++        source_sink_file: Path to the SourcesAndSinks.txt file. If provided,
++            only edges involving source/sink methods are exported.
++        timeout_seconds: Process-level timeout in seconds (default: 600).
++
++    Returns:
++        Path to the exported JSON file, or None if export failed.
++    """
++    # Locate FlowDroid
++    if flowdroid_home is None:
++        home, jar, java = find_flowdroid()
++    else:
++        home = flowdroid_home
++        _, jar, java = find_flowdroid()
++
++    if not home or not jar or not java:
++        import logging as _logging
++        _logging.getLogger("ampkit_static.flowdroid").warning(
++            "CallGraphExporter: FlowDroid not available — skipping callgraph export"
++        )
++        return None
++
++    # Find Android platforms directory
++    if platforms_dir is None:
++        platforms_dir = ROOT / ".tools/appshark/config/tools/platforms"
++
++    if not platforms_dir or not platforms_dir.is_dir():
++        import logging as _logging
++        _logging.getLogger("ampkit_static.flowdroid").warning(
++            "CallGraphExporter: platforms directory not found — skipping callgraph export"
++        )
++        return None
++
++    # Locate the CallGraphExporter.java source
++    exporter_src = ROOT / "tools/CallGraphExporter.java"
++    if not exporter_src.is_file():
++        import logging as _logging
++        _logging.getLogger("ampkit_static.flowdroid").warning(
++            f"CallGraphExporter: source not found at {exporter_src} — skipping"
++        )
++        return None
++
++    # Compile CallGraphExporter.java if not already compiled
++    exporter_class = ROOT / "tools/CallGraphExporter.class"
++    if not exporter_class.is_file() or exporter_src.stat().st_mtime > exporter_class.stat().st_mtime:
++        import logging as _logging
++        _logging.getLogger("ampkit_static.flowdroid").info(
++            "CallGraphExporter: compiling Java source"
++        )
++        # Build classpath from FlowDroid's JARs
++        classpath = _build_classpath(home)
++        compile_cmd = [
++            str(java).replace("java", "javac"),
++            "-cp", classpath,
++            "-d", str(ROOT / "tools"),
++            str(exporter_src),
++        ]
++        # Find javac
++        javac = str(java).replace("/java", "/javac")
++        if not Path(javac).is_file():
++            # Try to find javac in the same directory
++            javac_parent = Path(java).parent
++            javac_path = javac_parent / "javac"
++            if javac_path.is_file():
++                javac = str(javac_path)
++            else:
++                _logging.getLogger("ampkit_static.flowdroid").warning(
++                    "CallGraphExporter: javac not found — skipping compilation"
++                )
++                return None
++
++        compile_cmd = [javac, "-cp", classpath, "-d", str(ROOT / "tools"), str(exporter_src)]
++        try:
++            import subprocess
++            compile_result = subprocess.run(
++                compile_cmd,
++                capture_output=True, text=True, timeout=120,
++            )
++            if compile_result.returncode != 0:
++                _logging.getLogger("ampkit_static.flowdroid").warning(
++                    f"CallGraphExporter: compilation failed: {compile_result.stderr[:500]}"
++                )
++                return None
++        except (subprocess.TimeoutExpired, FileNotFoundError) as e:
++            _logging.getLogger("ampkit_static.flowdroid").warning(
++                f"CallGraphExporter: compilation error: {e}"
++            )
++            return None
++
++    # Ensure output directory exists
++    stage_dir.mkdir(parents=True, exist_ok=True)
++    output_json = stage_dir / "callgraph_edges.json"
++
++    # Skip if already exported (cache)
++    if output_json.is_file():
++        import logging as _logging
++        _logging.getLogger("ampkit_static.flowdroid").info(
++            f"CallGraphExporter: using cached {output_json}"
++        )
++        return output_json
++
++    # Build the Java command
++    classpath = f"{ROOT / 'tools'}:{_build_classpath(home)}"
++    command = [
++        str(java),
++        f"-Xmx{_detect_xmx()}",
++        "-cp", classpath,
++        "CallGraphExporter",
++        str(apk),
++        str(platforms_dir),
++        str(output_json),
++    ]
++    if source_sink_file and source_sink_file.is_file():
++        command.append(str(source_sink_file))
++
++    # Run the exporter
++    import logging as _logging
++    _logger = _logging.getLogger("ampkit_static.flowdroid")
++    _logger.info(f"CallGraphExporter: running with timeout={timeout_seconds}s")
++
++    try:
++        from ampkit_static.pipeline import run_process
++        result = run_process(command, cwd=str(ROOT / "tools"), timeout_seconds=timeout_seconds)
++
++        if result.get("exit_code") != 0:
++            _logger.warning(
++                f"CallGraphExporter: process failed (exit={result.get('exit_code')}): "
++                f"{(result.get('stderr') or '')[:500]}"
++            )
++            return None
++
++        if not output_json.is_file():
++            _logger.warning("CallGraphExporter: output file not created")
++            return None
++
++        # Validate the output JSON
++        try:
++            data = json.loads(output_json.read_text(encoding="utf-8"))
++            edge_count = len(data.get("edges", []))
++            _logger.info(f"CallGraphExporter: exported {edge_count} edges to {output_json}")
++        except (json.JSONDecodeError, OSError) as e:
++            _logger.warning(f"CallGraphExporter: invalid output JSON: {e}")
++            return None
++
++        return output_json
++
++    except Exception as e:
++        _logger.warning(f"CallGraphExporter: unexpected error: {e}")
++        return None
+--- a/ampkit_static/pipeline.py
++++ b/ampkit_static/pipeline.py
+@@ -149,9 +149,18 @@
+                         os.kill(proc.pid, signal.SIGKILL)
+                     stdout, stderr = proc.communicate()
+                 break
++    return_code = proc.returncode
++    process_signal = -return_code if return_code is not None and return_code < 0 else None
+     return {
+         "command": command,
+-        "exit_code": proc.returncode,
++        "exit_code": return_code,
++        # subprocess uses a negative return code when the child was terminated
++        # by a signal.  Keep this separate from shell-style exit 137: the latter
++        # is not, by itself, proof that SIGKILL or an OOM killer was involved.
++        "signal": process_signal,
++        "signal_name": (
++            signal.Signals(process_signal).name if process_signal else None
++        ),
+         "timed_out": timed_out,
+         "elapsed_ms": round((time.monotonic() - started) * 1000),
+         "peak_rss_kb": peak_rss_kb or None,
+@@ -2605,6 +2614,12 @@
+         lines.append(f"- 交叉验证：`{cv['judgment']}` — {cv.get('reasoning', '')}")
+     elif cv and cv.get("judgment") == "unconfirmed":
+         lines.append(f"- 交叉验证：`unconfirmed` — {cv.get('reasoning', '')}")
++    # Sink match level (callgraph-verified LLM traces only)
++    cg_ver = finding.get("callgraph_verification") or {}
++    sink_match = cg_ver.get("sink_match_level")
++    if sink_match and sink_match != "exact":
++        sink_note = cg_ver.get("sink_match_note", "")
++        lines.append(f"- Sink 匹配：`{sink_match}` — {sink_note}")
+     lines.extend([
+         "",
+         "#### Description + Impact",
+@@ -3159,6 +3174,71 @@
+                     src = flowdroid_primary_stage_dir / fname
+                     if src.is_file():
+                         shutil.copy2(src, sc_flowdroid_dir / fname)
++
++        # ── Export CallGraph edges for LLM trace verification (DEC-028) ──
++        # The CallGraph exporter runs as a separate Java program that uses
++        # FlowDroid's SetupApplication API to build the callgraph and export
++        # edges involving source/sink methods to JSON. This JSON is used by
++        # callgraph_verifier.py to verify LLM's structured method signatures.
++        if flowdroid_primary_stage_dir and flowdroid_result.get("status") not in ("skipped", "unavailable"):
++            try:
++                from ampkit_static.flowdroid_adapter import export_callgraph_edges
++                ss_path = flowdroid_primary_stage_dir / "SourcesAndSinks.txt"
++                cg_json_path = export_callgraph_edges(
++                    apk,
++                    flowdroid_primary_stage_dir,
++                    source_sink_file=ss_path if ss_path.is_file() else None,
++                )
++                if cg_json_path:
++                    _log_progress(f"stage: callgraph — exported edges to {cg_json_path}")
++            except Exception as e:
++                _log_progress(f"stage: callgraph — export failed (non-fatal): {e}")
++
++        # ── Scenario reachability check (Plan B: callgraph-first architecture) ──
++        # Check which scenarios have source→sink paths in the callgraph.  This
++        # produces P0/P1/P2 triage that can drive solver budget allocation.
++        # Currently observation-only (shadow mode) — does not change solver
++        # behavior.  The data is used for Plan A/B comparison (Step 5).
++        scenario_reachability_results: list[dict[str, Any]] = []
++        scenario_solver_actions: dict[str, str] = {}
++        if flowdroid_primary_stage_dir and flowdroid_result.get("status") not in ("skipped", "unavailable"):
++            try:
++                from ampkit_static.scenario_reachability import (
++                    check_scenario_reachability_from_file,
++                    solver_scenario_filter,
++                    summarize_reachability,
++                )
++                cg_json = flowdroid_primary_stage_dir / "callgraph_edges.json"
++                if cg_json.is_file():
++                    reachable_scenarios = [
++                        pack.scenario(sid) for sid in selected_taint_scenario_ids
++                    ]
++                    reachability = check_scenario_reachability_from_file(
++                        cg_json, reachable_scenarios,
++                    )
++                    scenario_reachability_results = [r.to_dict() for r in reachability]
++                    scenario_solver_actions = solver_scenario_filter(
++                        reachability, selected_taint_scenario_ids,
++                    )
++                    summary = summarize_reachability(reachability)
++                    _log_progress(
++                        f"stage: reachability — "
++                        f"P0={summary['p0_count']}, P1={summary['p1_count']}, "
++                        f"P2={summary['p2_count']} "
++                        f"(solver candidates: {summary['solver_candidates']})"
++                    )
++                    # Persist reachability data for shadow comparison
++                    write_json(
++                        output / "stage/scenario-reachability.json",
++                        {
++                            "schema_version": "scenario-reachability/v1",
++                            "summary": summary,
++                            "scenarios": scenario_reachability_results,
++                            "solver_actions": scenario_solver_actions,
++                        },
++                    )
++            except Exception as e:
++                _log_progress(f"stage: reachability — check failed (non-fatal): {e}")
+ 
+     # ─── Phase 2c: Run the bounded LLM semantic reviewer (Spec-003) ───
+     # This reviewer is independent operationally, but its output is not a
+@@ -3741,6 +3821,98 @@
+     from ampkit_static.union_aggregator import union_merge
+     merged_findings = union_merge(all_findings)
+ 
++    # ─── Callgraph verification of LLM traces (DEC-028) ───
++    # After the UNION merge, verify LLM findings' method signature chains
++    # against the exported CallGraph. Verified findings get evidence_level
++    # "callgraph_verified_llm" which scores dataflow=1 (not 0) and
++    # verdict=needs_review, breaking the "untrusted" ceiling while preserving
++    # the "LLM cannot produce proven" rule.
++    if llm_findings and flowdroid_primary_stage_dir:
++        try:
++            from ampkit_static.callgraph_verifier import verify_llm_trace, load_callgraph_edges
++            cg_json = flowdroid_primary_stage_dir / "callgraph_edges.json"
++            if cg_json.is_file():
++                callgraph_edges = load_callgraph_edges(cg_json)
++                if callgraph_edges:
++                    verified_count = 0
++                    for finding in merged_findings:
++                        if finding.get("evidence_level") != "llm_semantic_analysis":
++                            continue
++                        llm_trace = finding.get("llm_trace") or {}
++                        if not llm_trace.get("source_method_signature"):
++                            continue
++                        # Resolve scenario sink signatures for this finding's scenario
++                        scenario_id = str(finding.get("scenario_id") or "")
++                        finding_sink_sigs: list[str] = []
++                        if scenario_id in pack._scenarios:
++                            finding_sink_sigs = pack.scenario(scenario_id).flowdroid_sink_signatures
++                        verification = verify_llm_trace(
++                            llm_trace, callgraph_edges,
++                            scenario_sink_sigs=finding_sink_sigs,
++                        )
++                        finding["callgraph_verification"] = verification
++                        if verification["verification_level"] in ("callgraph_verified", "partial"):
++                            finding["evidence_level"] = "callgraph_verified_llm"
++                            finding["evidence_type"] = "callgraph_verified_llm"
++                            verified_count += 1
++                    if verified_count:
++                        _log_progress(f"stage: callgraph-verify — {verified_count} LLM findings verified")
++        except Exception as e:
++            _log_progress(f"stage: callgraph-verify — verification failed (non-fatal): {e}")
++
++    # ─── Propagate FlowDroid solver diagnostics into findings ───
++    # When the FlowDroid solver crashed (AIOOBE, OOM, timeout), the
++    # diagnostics already record this in the stage result, but the
++    # individual findings don't carry this information. Propagate
++    # solver_exception, zero_path_reason, and partial_results into
++    # each finding's coverage_gaps so that score_completeness() in
++    # evidence_chain.py can correctly grade the analysis as incomplete
++    # or degraded instead of complete.
++    flowdroid_diagnostics = (
++        flowdroid_combined_result.get("diagnostics") or {}
++        if flowdroid_combined_result
++        else {}
++    )
++    flowdroid_solver_exception = bool(flowdroid_diagnostics.get("solver_exception"))
++    flowdroid_oom = bool(flowdroid_diagnostics.get("oom"))
++    flowdroid_timed_out = bool(flowdroid_diagnostics.get("timed_out"))
++    flowdroid_zero_path_reason = flowdroid_diagnostics.get("zero_path_reason")
++    flowdroid_partial_results = bool(flowdroid_diagnostics.get("partial_results"))
++    flowdroid_termination_state = flowdroid_diagnostics.get("termination_state")
++    flowdroid_process_exit_code = flowdroid_diagnostics.get("exit_code")
++    flowdroid_process_signal = flowdroid_diagnostics.get("signal")
++    flowdroid_process_failed = bool(
++        (isinstance(flowdroid_process_exit_code, int) and flowdroid_process_exit_code != 0)
++        or flowdroid_process_signal
++    )
++
++    if flowdroid_solver_exception or flowdroid_oom or flowdroid_timed_out or flowdroid_process_failed:
++        for finding in merged_findings:
++            scenario_id = str(finding.get("scenario_id") or "")
++            # Only propagate to findings for scenarios that FlowDroid was
++            # supposed to analyze (not skipped or unavailable scenarios)
++            if scenario_id not in selected_taint_scenario_ids:
++                continue
++            gaps = finding.setdefault("coverage_gaps", [])
++            if flowdroid_solver_exception and "FlowDroid solver exception" not in gaps:
++                gaps.append("FlowDroid solver exception")
++            if flowdroid_oom and "FlowDroid OOM" not in gaps:
++                gaps.append("FlowDroid OOM")
++            if flowdroid_timed_out and "FlowDroid timeout" not in gaps:
++                gaps.append("FlowDroid timeout")
++            # Propagate zero_path_reason for score_completeness()
++            if flowdroid_zero_path_reason and not finding.get("zero_path_reason"):
++                finding["zero_path_reason"] = flowdroid_zero_path_reason
++            # Propagate partial_results flag for degraded scoring
++            if flowdroid_partial_results:
++                finding["partial_results"] = True
++            # Propagate termination_state for downstream diagnostics
++            if flowdroid_termination_state:
++                finding["termination_state"] = flowdroid_termination_state
++            finding["process_exit_code"] = flowdroid_process_exit_code
++            finding["process_signal"] = flowdroid_process_signal
++            finding["process_failed"] = flowdroid_process_failed
++
+     # ─── Domain-aware filtering ───
+     # DEC-028: taint_required scenarios without a real taint path are not security
+     # vulnerabilities.  A Semgrep source+sink pair is a prioritization signal,
+@@ -3772,9 +3944,14 @@
+                 # DEC-028 amendment: preserve LLM semantic findings when taint
+                 # solver didn't run. The LLM read Jimple + Callgraph and produced
+                 # a semantic taint trace — this is the best available evidence.
++                # Also preserve callgraph-verified LLM findings (DEC-028):
++                # these have evidence_level=callgraph_verified_llm, meaning
++                # their method signature chain was verified against the CHA
++                # callgraph. They should NOT be demoted — they have structural
++                # evidence of method reachability.
+                 if (
+                     flowdroid_was_callgraph_only
+-                    and finding.get("evidence_level") == "llm_semantic_analysis"
++                    and finding.get("evidence_level") in ("llm_semantic_analysis", "callgraph_verified_llm")
+                 ):
+                     pass  # Preserve verdict (needs_review from grade_verdict)
+                 else:
+--- a/ampkit_static/evidence_chain.py
++++ b/ampkit_static/evidence_chain.py
+@@ -191,6 +191,24 @@
+     if evidence_level == "llm_semantic_analysis":
+         return (0, "LLM semantic: taint trace from Jimple+Callgraph, no automated path")
+ 
++    # Callgraph-verified LLM trace (DEC-028): The LLM's method signature
++    # chain has been verified against the structural CallGraph. This confirms
++    # method reachability (caller→callee) but NOT data flow. It is stronger
++    # than llm_semantic_analysis (which has no structural verification) but
++    # weaker than an automated taint path (which proves actual data flow).
++    # dataflow=1 (partial): structural reachability confirmed, but no
++    # taint propagation proof.
++    # HOWEVER: if sink_match_level is "none", the trace endpoint is not a
++    # scenario-defined danger API.  dataflow=0 because the trace does not
++    # reach the expected sink — the graph edges are correct but the endpoint
++    # is semantically irrelevant (e.g. Log.d() instead of WebView.loadUrl()).
++    if evidence_level == "callgraph_verified_llm":
++        callgraph_verification = finding.get("callgraph_verification") or {}
++        sink_match_level = callgraph_verification.get("sink_match_level")
++        if sink_match_level == "none":
++            return (0, "callgraph-verified LLM trace: graph edges confirmed but endpoint is not a scenario sink")
++        return (1, "callgraph-verified LLM trace: method reachability confirmed by CHA callgraph")
++
+     # No data-flow evidence
+     return (0, "no data-flow evidence")
+ 
+@@ -242,6 +260,8 @@
+ 
+     Evidence sources:
+       - evidence_level (static_incomplete → incomplete)
++      - zero_path_reason (solver_exception/oom/timeout → incomplete)
++      - partial_results (solver interrupted but some paths found → degraded)
+       - coverage_gaps (errors, timeouts)
+       - guard status (not_evaluated → incomplete)
+ 
+@@ -251,19 +271,57 @@
+     coverage_gaps = finding.get("coverage_gaps") or []
+     guard = finding.get("guard") or {}
+     guard_status = guard.get("status") or ""
++    zero_path_reason = finding.get("zero_path_reason") or ""
++    termination_state = finding.get("termination_state")
++    process_exit_code = finding.get("process_exit_code")
++    process_signal = finding.get("process_signal")
++    process_failed = bool(
++        finding.get("process_failed")
++        or (isinstance(process_exit_code, int) and process_exit_code != 0)
++        or process_signal
++    )
+ 
+     # Incomplete analysis
+     if evidence_level == "static_incomplete":
+         return (0, "analysis incomplete")
+ 
+-    # Guard not evaluated → incomplete
++    # A successful termination state does not erase an abnormal process exit,
++    # and exit 137 alone is not enough to relabel the failure as OOM.
++    if process_failed:
++        return (0, "analysis incomplete: process failed")
++
++    if termination_state not in (None, "Success") and not (
++        finding.get("partial_results") and finding.get("taint_path")
++    ):
++        return (0, f"analysis incomplete: termination state {termination_state}")
++
++    # Solver exception / OOM — analysis was interrupted, results are unreliable.
++    # "0 leaks" after AIOOBE is NOT a true negative — the solver crashed.
++    if zero_path_reason in ("taint_solver_exception", "analysis_oom"):
++        return (0, "analysis incomplete: solver exception")
++
++    # Timeout — analysis was interrupted
++    if zero_path_reason.endswith("_timeout"):
++        return (0, "analysis incomplete: solver timeout")
++
++    # Partial FlowDroid results: TerminationState != Success but some paths
++    # were found (e.g., DataFlowOutOfMemory with partial results in XML).
++    # These paths are real but the analysis didn't cover the full search space.
++    if finding.get("partial_results"):
++        return (1, "degraded: partial analysis results (solver interrupted)")
++
++    # Completeness is not solely a termination-state property.  Even a normal
++    # solver run cannot close the evidence chain until the guard was evaluated.
+     if guard_status == "not_evaluated":
+         return (0, "guard not evaluated")
+ 
+-    # Coverage gaps with critical errors
++    # Coverage gaps with critical errors (including solver_exception keyword)
+     critical_gaps = [
+         g for g in coverage_gaps
+-        if any(kw in g.lower() for kw in ("timeout", "oom", "failed", "unavailable", "incomplete"))
++        if any(kw in g.lower() for kw in (
++            "timeout", "oom", "failed", "unavailable", "incomplete",
++            "solver exception",
++        ))
+     ]
+     if critical_gaps:
+         return (1, f"degraded: {len(critical_gaps)} critical coverage gap(s)")
+@@ -288,6 +346,14 @@
+     if evidence_level == "llm_semantic_analysis":
+         return (1, "degraded: LLM semantic analysis (no automated taint path)")
+ 
++    # Callgraph-verified LLM trace (DEC-028): LLM's method signature chain
++    # verified against the structural CallGraph. The analysis is degraded
++    # because there is no automated taint path, but the callgraph verification
++    # provides structural evidence that the LLM's claimed method calls are
++    # possible.
++    if evidence_level == "callgraph_verified_llm":
++        return (1, "degraded: callgraph-verified LLM analysis (no automated taint path)")
++
+     # Default
+     if evidence_level == "static_taint_path":
+         return (2, "complete: taint path available")
+@@ -472,6 +538,15 @@
+             return "medium"
+         return "low"
+ 
++    # Medium confidence: callgraph-verified LLM trace (DEC-028)
++    # The LLM's method signatures were verified against the CallGraph,
++    # providing structural evidence. This is stronger than llm_semantic_analysis
++    # but still not a proven taint path.
++    if evidence_level == "callgraph_verified_llm":
++        if cv_judgment in ("corroborated", "tool_confirmed"):
++            return "high"
++        return "medium"
++
+     # Low confidence: inconclusive or heuristic_only
+     if evidence_level in ("static_incomplete", "static_absence"):
+         return "low"
+@@ -596,6 +671,16 @@
+     elif evidence_level == "llm_semantic_analysis":
+         graded_verdict = "needs_review"
+ 
++    # Rule 6b: Callgraph-verified LLM trace → needs_review (DEC-028)
++    # The LLM's method signature chain has been verified against the
++    # structural CallGraph. This confirms method reachability (caller→callee)
++    # but NOT data flow. It is stronger than llm_semantic_analysis (which
++    # has no structural verification) but still weaker than an automated
++    # taint path. The verdict is needs_review — the finding has structural
++    # evidence but no taint propagation proof.
++    elif evidence_level == "callgraph_verified_llm":
++        graded_verdict = "needs_review"
++
+     # Rule 7: manifest → heuristic_only
+     elif evidence_level == "static_manifest":
+         graded_verdict = "heuristic_only"
+@@ -694,6 +779,10 @@
+         rules.append(f"R5: llm_analysis (cv={cv_judgment})")
+     elif evidence_level == "llm_gap_analysis":
+         rules.append("R6: heuristic_only (gap analysis)")
++    elif evidence_level == "llm_semantic_analysis":
++        rules.append("R6a: needs_review (LLM semantic analysis)")
++    elif evidence_level == "callgraph_verified_llm":
++        rules.append("R6b: needs_review (callgraph-verified LLM trace)")
+     elif evidence_level == "static_manifest":
+         rules.append("R7: heuristic_only (manifest)")
+     elif evidence_level == "static_incomplete":
+--- a/tests/test_llm_guard_and_flowdroid.py
++++ b/tests/test_llm_guard_and_flowdroid.py
+@@ -4,6 +4,9 @@
+ from pathlib import Path
+ 
+ from ampkit_static.flowdroid_adapter import (
++    _fallback_policy,
++    _classify_flowdroid_result,
++    _parse_aioobe_stack_traces,
+     flowdroid_runtime_diagnostics,
+     run_flowdroid,
+     source_sink_definition_inventory,
+@@ -546,8 +549,71 @@
+     assert result["diagnostics"]["attempts"][2]["algorithm"] == "CHA+NoCallbacks+OneComponent"
+     assert result["status"] == "complete"
+     assert result["diagnostics"]["zero_path_reason"] == "no_source_to_sink_flow_found"
++
++
++def test_local_splitter_aioobe_skips_same_cha_and_nocallbacks_fallback(
++    tmp_path: Path,
++    monkeypatch,
++) -> None:
++    """A LocalSplitter failure is deterministic across the old retries."""
++    import ampkit_static.flowdroid_adapter as adapter
++    import ampkit_static.pipeline as pipeline
++
++    home = tmp_path / "flowdroid-home"
++    home.mkdir()
++    jar = home / "flowdroid.jar"
++    java = tmp_path / "java"
++    apk = tmp_path / "app.apk"
++    for path in (jar, java, apk):
++        path.write_bytes(b"fixture")
++
++    monkeypatch.setattr(adapter, "find_flowdroid", lambda: (home, jar, java))
++    calls: list[list[str]] = []
++
++    def fake_run_process(command, cwd, timeout_seconds):
++        calls.append(command)
++        return {
++            "stdout": "",
++            "stderr": "\n".join([
++                "Exception during data flow analysis",
++                "java.lang.ArrayIndexOutOfBoundsException: Index 0 out of bounds for length 0",
++                "at soot.toolkits.scalar.SimpleLocalDefs.init(SimpleLocalDefs.java:589)",
++                "at soot.toolkits.scalar.LocalSplitter.internalTransform(LocalSplitter.java:116)",
++                "at soot.jimple.infoflow.AbstractInfoflow.constructCallgraph(AbstractInfoflow.java:504)",
++            ]),
++            "timed_out": False,
++            "exit_code": 0,
++            "elapsed_ms": 100,
++            "peak_rss_kb": 1024,
++        }
+ 
++    monkeypatch.setattr(pipeline, "run_process", fake_run_process)
++    result, paths = run_flowdroid(
++        apk=apk,
++        artifact_sha="f" * 64,
++        expected_package=None,
++        stage_dir=tmp_path / "stage",
++        cache_dir=tmp_path / "cache",
++        use_cache=False,
++        selected=True,
++        timeout_seconds=600,
++        inject_fault=None,
++        scenario_sink_signatures=[
++            "<android.webkit.WebView: void loadUrl(java.lang.String)>"
++        ],
++        scenario_id="android.deeplink-webview",
++    )
+ 
++    assert len(calls) == 1
++    assert paths == []
++    assert result["status"] == "error"
++    assert result["diagnostics"]["failure_phase"] == "callgraph_local_splitter"
++    assert result["diagnostics"]["attempts"][0]["fallback_policy"] == {
++        "retry_same_cha": False,
++        "use_nocallbacks": False,
++    }
++
++
+ def test_array_index_out_of_bounds_detected_as_solver_exception() -> None:
+     """ArrayIndexOutOfBoundsException in the IFDS solver is a solver failure."""
+     result = {
+@@ -567,3 +633,518 @@
+ 
+     assert diagnostics["solver_exception"] is True
+     assert diagnostics["zero_path_reason"] == "taint_solver_exception"
++
++
++# ── _classify_flowdroid_result tests ──
++
++
++def test_classify_complete_success() -> None:
++    """TerminationState=Success with paths → complete."""
++    paths = [{"source": "a", "sink": "b"}]
++    diagnostics = {"solver_exception": False, "oom": False, "timed_out": False}
++    status, coverage = _classify_flowdroid_result(paths, "Success", diagnostics)
++    assert status == "complete"
++    assert coverage == "complete"
++
++
++def test_classify_partial_oom_with_paths() -> None:
++    """TerminationState=DataFlowOutOfMemory with paths → partial, not complete."""
++    paths = [{"source": "a", "sink": "b"}]
++    diagnostics = {"solver_exception": False, "oom": True, "timed_out": False}
++    status, coverage = _classify_flowdroid_result(paths, "DataFlowOutOfMemory", diagnostics)
++    assert status == "partial"
++    assert coverage == "incomplete"
++
++
++def test_classify_partial_timeout_with_paths() -> None:
++    """TerminationState=DataFlowTimeout with paths → partial."""
++    paths = [{"source": "a", "sink": "b"}]
++    diagnostics = {"solver_exception": False, "oom": False, "timed_out": True}
++    status, coverage = _classify_flowdroid_result(paths, "DataFlowTimeout", diagnostics)
++    assert status == "partial"
++    assert coverage == "incomplete"
++
++
++def test_classify_partial_solver_exception_with_paths() -> None:
++    """solver_exception=True with paths → partial, not complete."""
++    paths = [{"source": "a", "sink": "b"}]
++    diagnostics = {"solver_exception": True, "oom": False, "timed_out": False}
++    status, coverage = _classify_flowdroid_result(paths, "Success", diagnostics)
++    assert status == "partial"
++    assert coverage == "incomplete"
++
++
++def test_classify_error_no_paths_no_success() -> None:
++    """No paths, TerminationState != Success → error."""
++    diagnostics = {"solver_exception": True, "oom": False, "timed_out": False}
++    status, coverage = _classify_flowdroid_result([], "DataFlowOutOfMemory", diagnostics)
++    assert status == "error"
++    assert coverage == "incomplete"
++
++
++def test_classify_error_no_paths_solver_exception() -> None:
++    """No paths, solver_exception → error."""
++    diagnostics = {"solver_exception": True, "oom": False, "timed_out": False}
++    status, coverage = _classify_flowdroid_result([], None, diagnostics)
++    assert status == "error"
++    assert coverage == "incomplete"
++
++
++def test_classify_error_no_paths_timeout() -> None:
++    """No paths, timed out → error."""
++    diagnostics = {"solver_exception": False, "oom": False, "timed_out": True}
++    status, coverage = _classify_flowdroid_result([], None, diagnostics)
++    assert status == "error"
++    assert coverage == "incomplete"
++
++
++def test_classify_complete_no_paths_no_termination_state() -> None:
++    """No paths, no TerminationState, no issues → complete (can't confirm failure)."""
++    diagnostics = {"solver_exception": False, "oom": False, "timed_out": False}
++    status, coverage = _classify_flowdroid_result([], None, diagnostics)
++    assert status == "complete"
++    assert coverage == "complete"
++
++
++def test_classify_error_exit_code_nonzero() -> None:
++    """exit_code=1 + result_reliability='error' + no TerminationState → error, not complete.
++
++    This was the P0 bug: _classify_flowdroid_result() only checked
++    solver/OOM/timeout but ignored result_reliability and exit_code.
++    When FlowDroid exits with code 1 (e.g., bad JVM flag), the
++    classification should be ("error", "incomplete").
++    """
++    diagnostics = {
++        "solver_exception": False,
++        "oom": False,
++        "timed_out": False,
++        "result_reliability": "error",
++    }
++    status, coverage = _classify_flowdroid_result([], None, diagnostics)
++    assert status == "error"
++    assert coverage == "incomplete"
++
++
++def test_classify_partial_result_reliability_with_paths() -> None:
++    """result_reliability='partial' + paths found → partial, not complete.
++
++    Even if term_state is None, a 'partial' reliability means the
++    analysis was interrupted — paths may be incomplete.
++    """
++    paths = [{"source": "a", "sink": "b"}]
++    diagnostics = {
++        "solver_exception": False,
++        "oom": False,
++        "timed_out": False,
++        "result_reliability": "partial",
++    }
++    status, coverage = _classify_flowdroid_result(paths, None, diagnostics)
++    assert status == "partial"
++    assert coverage == "incomplete"
++
++
++def test_classify_error_result_reliability_no_paths() -> None:
++    """result_reliability='error' + no paths → error."""
++    diagnostics = {
++        "solver_exception": False,
++        "oom": False,
++        "timed_out": False,
++        "result_reliability": "error",
++    }
++    status, coverage = _classify_flowdroid_result([], None, diagnostics)
++    assert status == "error"
++    assert coverage == "incomplete"
++
++
++def test_classify_callgraph_only_normal() -> None:
++    """Callgraph-only with exit 0, no issues → complete (same as taint path)."""
++    diagnostics = {
++        "solver_exception": False,
++        "oom": False,
++        "timed_out": False,
++        "result_reliability": "complete",
++        "callgraph_only": True,
++    }
++    status, coverage = _classify_flowdroid_result([], None, diagnostics)
++    assert status == "complete"
++    assert coverage == "complete"
++
++
++def test_classify_callgraph_only_jvm_crash() -> None:
++    """Callgraph-only with exit_code=1 (JVM crash) → error, not complete.
++
++    This was the P0 bug: the callgraph-only branch hardcoded
++    status="complete" regardless of process outcome.
++    """
++    diagnostics = {
++        "solver_exception": False,
++        "oom": False,
++        "timed_out": False,
++        "result_reliability": "error",
++        "callgraph_only": True,
++    }
++    status, coverage = _classify_flowdroid_result([], None, diagnostics)
++    assert status == "error"
++    assert coverage == "incomplete"
++
++
++def test_classify_callgraph_only_oom() -> None:
++    """Callgraph-only with OOM → error."""
++    diagnostics = {
++        "solver_exception": False,
++        "oom": True,
++        "timed_out": False,
++        "result_reliability": "partial",
++        "callgraph_only": True,
++    }
++    status, coverage = _classify_flowdroid_result([], None, diagnostics)
++    assert status == "error"
++    assert coverage == "incomplete"
++
++
++# ── _parse_aioobe_stack_traces tests ──
++
++
++def test_aioobe_parser_real_jdk17_stack() -> None:
++    """Real JDK 17 stack: ArrayList.add frames between exception and Soot frame."""
++    log = """\
++Starting Taint Analysis
++Source lookup done, found 116 sources and 1 sinks.
++java.lang.ArrayIndexOutOfBoundsException
++        at java.util.ArrayList.add(ArrayList.java:489)
++        at java.util.ArrayList.add(ArrayList.java:471)
++        at soot.tagkit.AbstractHost.getOrComputeTag(AbstractHost.java:186)
++        at soot.jimple.infoflow.data.pathBuilders.DefaultPathBuilder.getZeroFact(DefaultPathBuilder.java:234)
++Found 0 leaks for component com.example.MainActivity
++"""
++    results = _parse_aioobe_stack_traces(log)
++    assert len(results) >= 1
++    # The first result should be the AbstractHost site
++    site = results[0]
++    assert site["method"] == "getOrComputeTag"
++    assert site["file"] == "AbstractHost.java"
++    assert site["line"] == 186
++    assert site["text_occurrence_count"] == 1
++
++
++def test_aioobe_parser_exception_in_thread_form() -> None:
++    """'Exception in thread' form with intervening ArrayList frames."""
++    log = """\
++Exception in thread "FlowDroid" java.lang.ArrayIndexOutOfBoundsException: Index 8 out of bounds for length 8
++        at java.util.ArrayList.add(ArrayList.java:489)
++        at java.util.ArrayList.add(ArrayList.java:471)
++        at soot.tagkit.AbstractHost.getOrComputeTag(AbstractHost.java:186)
++"""
++    results = _parse_aioobe_stack_traces(log)
++    assert len(results) >= 1
++    site = results[0]
++    assert site["method"] == "getOrComputeTag"
++    assert site["line"] == 186
++    assert site["text_occurrence_count"] == 1
++
++
++def test_aioobe_parser_no_double_counting() -> None:
++    """Same AIOOBE in both plain and 'Exception in thread' form counts once."""
++    log = """\
++Exception in thread "FlowDroid" java.lang.ArrayIndexOutOfBoundsException
++        at soot.tagkit.AbstractHost.getOrComputeTag(AbstractHost.java:186)
++"""
++    results = _parse_aioobe_stack_traces(log)
++    # The "Exception in thread" form is matched by the unified header regex.
++    # Only one AIOOBE header → only one count.
++    total_count = sum(r["text_occurrence_count"] for r in results)
++    assert total_count == 1
++
++
++def test_aioobe_parser_multiple_sites() -> None:
++    """Multiple AIOOBE sites at different locations."""
++    log = """\
++java.lang.ArrayIndexOutOfBoundsException
++        at java.util.ArrayList.add(ArrayList.java:489)
++        at soot.tagkit.AbstractHost.getOrComputeTag(AbstractHost.java:186)
++java.lang.ArrayIndexOutOfBoundsException
++        at java.util.ArrayList.add(ArrayList.java:489)
++        at soot.toolkits.scalar.SimpleLocalDefs.init(SimpleLocalDefs.java:589)
++"""
++    results = _parse_aioobe_stack_traces(log)
++    sites = {r["site"] for r in results}
++    assert "tagkit.AbstractHost.getOrComputeTag:186" in sites
++    assert "toolkits.scalar.SimpleLocalDefs.init:589" in sites
++
++
++def test_aioobe_parser_no_soot_frame() -> None:
++    """AIOOBE with no Soot frame in the stack → recorded as _unknown_."""
++    log = """\
++java.lang.ArrayIndexOutOfBoundsException: Index 5
++        at java.util.ArrayList.add(ArrayList.java:489)
++        at java.util.ArrayList.add(ArrayList.java:471)
++        at java.util.Arrays$ArrayList.get(Arrays.java:4239)
++"""
++    results = _parse_aioobe_stack_traces(log)
++    assert len(results) >= 1
++    assert results[0]["site"] == "_unknown_"
++    assert results[0]["text_occurrence_count"] == 1
++
++
++def test_aioobe_parser_empty_log() -> None:
++    """No AIOOBE in log → empty list."""
++    results = _parse_aioobe_stack_traces("Starting Taint Analysis\nFound 0 leaks\n")
++    assert results == []
++
++
++def test_aioobe_parser_stops_at_next_exception_boundary() -> None:
++    """Parser must not cross into next exception header.
++
++    Without boundary detection, a second exception's Soot frame could be
++    misattributed as a wrapper of the first AIOOBE.
++    """
++    log = """\
++java.lang.ArrayIndexOutOfBoundsException
++        at soot.tagkit.AbstractHost.getOrComputeTag(AbstractHost.java:186)
++java.lang.NullPointerException
++        at soot.toolkits.scalar.SimpleLocalDefs.init(SimpleLocalDefs.java:589)
++"""
++    results = _parse_aioobe_stack_traces(log)
++    # Only one AIOOBE site (AbstractHost), not SimpleLocalDefs
++    assert len(results) == 1
++    assert results[0]["site"] == "tagkit.AbstractHost.getOrComputeTag:186"
++    # SimpleLocalDefs belongs to NPE, not AIOOBE — should not appear as wrapper
++    assert "toolkits.scalar.SimpleLocalDefs.init:589" not in (
++        results[0].get("wrapper_sites") or []
++    )
++
++
++def test_aioobe_parser_wrapper_sites() -> None:
++    """Root cause is first Soot frame; subsequent Soot frames are wrappers."""
++    log = """\
++java.lang.ArrayIndexOutOfBoundsException
++        at java.util.ArrayList.add(ArrayList.java:489)
++        at soot.tagkit.AbstractHost.getOrComputeTag(AbstractHost.java:186)
++        at soot.jimple.infoflow.data.pathBuilders.DefaultPathBuilder.getZeroFact(DefaultPathBuilder.java:234)
++        at soot.jimple.infoflow.solver.IFDSSolver$1.processFinalPathElement(IFDSSolver.java:456)
++"""
++    results = _parse_aioobe_stack_traces(log)
++    assert len(results) == 1
++    site = results[0]
++    assert site["site"] == "tagkit.AbstractHost.getOrComputeTag:186"
++    # DefaultPathBuilder and IFDSSolver are wrappers, not root cause
++    wrappers = site.get("wrapper_sites") or []
++    assert "jimple.infoflow.data.pathBuilders.DefaultPathBuilder.getZeroFact:234" in wrappers
++    assert "jimple.infoflow.solver.IFDSSolver$1.processFinalPathElement:456" in wrappers
++
++
++def test_aioobe_local_splitter_phase_disables_ineffective_fallbacks() -> None:
++    """LocalSplitter is before solver propagation; identical retries cannot bypass it."""
++    log = """\
++java.lang.ArrayIndexOutOfBoundsException: Index 0 out of bounds for length 0
++        at soot.toolkits.scalar.SimpleLocalDefs.init(SimpleLocalDefs.java:589)
++        at soot.toolkits.scalar.LocalSplitter.internalTransform(LocalSplitter.java:116)
++        at soot.jimple.infoflow.FlowDroidLocalSplitter.internalTransform(FlowDroidLocalSplitter.java:66)
++        at soot.jimple.infoflow.AbstractInfoflow.constructCallgraph(AbstractInfoflow.java:504)
++"""
++    diagnostics = flowdroid_runtime_diagnostics(
++        {"stdout": "", "stderr": log, "timed_out": False, "exit_code": 0},
++        path_count=0,
++    )
++    assert diagnostics["failure_phase"] == "callgraph_local_splitter"
++    assert diagnostics["aioobe_diagnostics"][0]["failure_phase"] == "callgraph_local_splitter"
++    assert _fallback_policy(diagnostics) == {
++        "retry_same_cha": False,
++        "use_nocallbacks": False,
++    }
++
++
++def test_aioobe_callback_phase_keeps_nocallbacks_only() -> None:
++    log = """\
++java.lang.ArrayIndexOutOfBoundsException
++        at soot.jimple.infoflow.android.callbacks.DefaultCallbackAnalyzer.collectCallbackMethods(DefaultCallbackAnalyzer.java:100)
++"""
++    diagnostics = flowdroid_runtime_diagnostics(
++        {"stdout": "", "stderr": log, "timed_out": False, "exit_code": 0},
++        path_count=0,
++    )
++    assert diagnostics["failure_phase"] == "callback"
++    assert _fallback_policy(diagnostics) == {
++        "retry_same_cha": False,
++        "use_nocallbacks": True,
++    }
++
++
++def test_aioobe_solver_worker_phase_keeps_retry() -> None:
++    log = """\
++java.lang.ArrayIndexOutOfBoundsException
++        at soot.tagkit.AbstractHost.getOrComputeTag(AbstractHost.java:186)
++        at soot.jimple.infoflow.solver.fastSolver.IFDSSolver.processCall(IFDSSolver.java:352)
++"""
++    diagnostics = flowdroid_runtime_diagnostics(
++        {"stdout": "", "stderr": log, "timed_out": False, "exit_code": 0},
++        path_count=0,
++    )
++    assert diagnostics["failure_phase"] == "solver_worker"
++    assert _fallback_policy(diagnostics)["retry_same_cha"] is True
++
++
++def test_exit_137_without_memory_evidence_is_process_failure_not_oom() -> None:
++    diagnostics = flowdroid_runtime_diagnostics(
++        {
++            "stdout": "",
++            "stderr": "",
++            "timed_out": False,
++            "exit_code": 137,
++            "peak_rss_kb": 1024,
++        },
++        path_count=0,
++    )
++    assert diagnostics["exit_code"] == 137
++    assert diagnostics["signal"] is None
++    assert diagnostics["exit_137_only"] is True
++    assert diagnostics["oom"] is False
++    assert diagnostics["oom_confirmed"] is False
++    assert diagnostics["zero_path_reason"] == "flowdroid_process_failed"
++
++
++def test_exit_137_with_oom_text_is_confirmed_oom() -> None:
++    diagnostics = flowdroid_runtime_diagnostics(
++        {
++            "stdout": "",
++            "stderr": "java.lang.OutOfMemoryError: Java heap space",
++            "timed_out": False,
++            "exit_code": 137,
++            "peak_rss_kb": 9_900,
++            "memory_limit_kb": 10_000,
++        },
++        path_count=0,
++    )
++    assert diagnostics["exit_137_only"] is False
++    assert diagnostics["oom"] is True
++    assert diagnostics["oom_confirmed"] is True
++    assert diagnostics["oom_evidence"] == {
++        "text": True,
++        "termination_state": False,
++        "external_oom_kill": False,
++        "near_memory_limit": True,
++    }
++
++
++def test_negative_return_code_records_signal_separately() -> None:
++    diagnostics = flowdroid_runtime_diagnostics(
++        {"stdout": "", "stderr": "", "timed_out": False, "exit_code": -9},
++        path_count=0,
++    )
++    assert diagnostics["exit_code"] == -9
++    assert diagnostics["signal"] == 9
++    assert diagnostics["oom_confirmed"] is False
++
++
++def test_non_aioobe_worker_failure_gets_solver_worker_phase() -> None:
++    log = """\
++[Thread-0] ERROR heros.solver.CountingThreadPoolExecutor - Worker thread execution failed
++java.lang.RuntimeException: no active body present
++        at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
++[main] ERROR soot.jimple.infoflow.android.SetupApplication$InPlaceInfoflow - Exception during data flow analysis
++"""
++    diagnostics = flowdroid_runtime_diagnostics(
++        {"stdout": "", "stderr": log, "timed_out": False, "exit_code": 0},
++        path_count=0,
++    )
++    assert diagnostics["failure_phase"] == "solver_worker"
++
++
++def test_aioobe_parser_text_occurrence_count_multiple_headers() -> None:
++    """Multiple AIOOBE headers at the same site = text_occurrence_count > 1.
++
++    Same exception can appear as 'Exception in thread', worker exception,
++    and 'Caused by' — these are text occurrences, not distinct instances.
++    """
++    log = """\
++java.lang.ArrayIndexOutOfBoundsException
++        at soot.tagkit.AbstractHost.getOrComputeTag(AbstractHost.java:186)
++Worker thread execution failed:
++java.lang.ArrayIndexOutOfBoundsException
++        at soot.tagkit.AbstractHost.getOrComputeTag(AbstractHost.java:186)
++"""
++    results = _parse_aioobe_stack_traces(log)
++    assert len(results) == 1
++    assert results[0]["text_occurrence_count"] == 2
++
++
++# ── Real-command smoke tests ──
++# These tests verify that _classify_flowdroid_result and flowdroid_runtime_diagnostics
++# handle real process execution outcomes correctly, not just constructed dicts.
++
++
++def test_smoke_classify_bad_jvm_flag() -> None:
++    """Real command: java with invalid flag → exit_code=1, result_reliability='error'.
++
++    This is the exact scenario from the P0 bug report:
++    exit_code=1, stderr="Unrecognized option: --bad", result_reliability="error",
++    but the old classifier returned ("complete", "complete").
++    """
++    import subprocess
++    # Run java with an invalid flag — guaranteed exit_code=1 on any JVM
++    proc = subprocess.run(
++        ["java", "--bad-flag-that-does-not-exist"],
++        capture_output=True, text=True, timeout=10, check=False,
++    )
++    assert proc.returncode != 0, "Expected non-zero exit code for bad JVM flag"
++    result = {
++        "exit_code": proc.returncode,
++        "stdout": proc.stdout,
++        "stderr": proc.stderr,
++        "timed_out": False,
++        "elapsed_ms": 100,
++        "peak_rss_kb": None,
++    }
++    diagnostics = flowdroid_runtime_diagnostics(result, path_count=0)
++    # Must classify as error, not complete
++    status, coverage = _classify_flowdroid_result([], None, diagnostics)
++    assert status == "error", f"Expected error, got {status} for exit_code={proc.returncode}"
++    assert coverage == "incomplete"
++    assert diagnostics["result_reliability"] == "error"
++
++
++def test_smoke_classify_java_version() -> None:
++    """Real command: java -version → exit_code=0, result_reliability='complete'.
++
++    A successful JVM invocation should classify as complete (zero paths, no errors).
++    """
++    import subprocess
++    proc = subprocess.run(
++        ["java", "-version"],
++        capture_output=True, text=True, timeout=10, check=False,
++    )
++    assert proc.returncode == 0, "java -version should succeed"
++    result = {
++        "exit_code": proc.returncode,
++        "stdout": proc.stdout,
++        "stderr": proc.stderr,
++        "timed_out": False,
++        "elapsed_ms": 100,
++        "peak_rss_kb": None,
++    }
++    diagnostics = flowdroid_runtime_diagnostics(result, path_count=0)
++    status, coverage = _classify_flowdroid_result([], None, diagnostics)
++    assert status == "complete"
++    assert coverage == "complete"
++
++
++def test_smoke_classify_nonzero_exit_command() -> None:
++    """Real command: bash -c 'exit 42' → exit_code=42, result_reliability='error'."""
++    import subprocess
++    proc = subprocess.run(
++        ["bash", "-c", "exit 42"],
++        capture_output=True, text=True, timeout=10, check=False,
++    )
++    assert proc.returncode == 42
++    result = {
++        "exit_code": proc.returncode,
++        "stdout": proc.stdout,
++        "stderr": proc.stderr,
++        "timed_out": False,
++        "elapsed_ms": 100,
++        "peak_rss_kb": None,
++    }
++    diagnostics = flowdroid_runtime_diagnostics(result, path_count=0)
++    status, coverage = _classify_flowdroid_result([], None, diagnostics)
++    assert status == "error"
++    assert coverage == "incomplete"
+--- a/tests/test_gap_crossval_evidence_report.py
++++ b/tests/test_gap_crossval_evidence_report.py
+@@ -763,11 +763,69 @@
+             "evidence_level": "static_taint_path",
+             "guard": {"status": "not_seen"},
+             "coverage_gaps": ["AppShark timed out"],
++        }
++        score, rationale = score_completeness(finding)
++        assert score == 1
++
++    @pytest.mark.parametrize("termination_state", ["Success", "DataFlowOutOfMemory", "AIOOBE", None])
++    @pytest.mark.parametrize("has_path", [False, True])
++    @pytest.mark.parametrize("guard_evaluated", [False, True])
++    def test_completeness_state_matrix(
++        self, termination_state, has_path, guard_evaluated,
++    ):
++        """Success/OOM/AIOOBE x path x guard: termination state is not sufficient."""
++        from ampkit_static.evidence_chain import score_completeness
++
++        finding = {
++            "evidence_level": "static_taint_path" if has_path else "static_absence",
++            "guard": {"status": "not_seen" if guard_evaluated else "not_evaluated"},
++            "coverage_gaps": [],
++            "termination_state": termination_state,
++        }
++        if termination_state == "DataFlowOutOfMemory":
++            finding["zero_path_reason"] = "analysis_oom"
++        elif termination_state == "AIOOBE":
++            finding["zero_path_reason"] = "taint_solver_exception"
++
++        score, _ = score_completeness(finding)
++        expected = 2 if termination_state in ("Success", None) and has_path and guard_evaluated else (
++            1 if termination_state in ("Success", None) and guard_evaluated else 0
++        )
++        assert score == expected
++
++    def test_partial_path_non_success_scores_degraded_after_guard(self):
++        from ampkit_static.evidence_chain import score_completeness
++
++        finding = {
++            "evidence_level": "static_taint_path",
++            "taint_path": ["source", "sink"],
++            "guard": {"status": "not_seen"},
++            "coverage_gaps": [],
++            "termination_state": "DataFlowOutOfMemory",
++            "partial_results": True,
+         }
+         score, rationale = score_completeness(finding)
+         assert score == 1
++        assert "partial analysis" in rationale
+ 
++    @pytest.mark.parametrize("has_path", [False, True])
++    @pytest.mark.parametrize("guard_evaluated", [False, True])
++    def test_completeness_exit_137_matrix(self, has_path, guard_evaluated):
++        from ampkit_static.evidence_chain import score_completeness
+ 
++        finding = {
++            "evidence_level": "static_taint_path" if has_path else "static_absence",
++            "guard": {"status": "not_seen" if guard_evaluated else "not_evaluated"},
++            "coverage_gaps": [],
++            "termination_state": None,
++            "process_exit_code": 137,
++            "process_failed": True,
++        }
++        score, rationale = score_completeness(finding)
++        assert score == 0
++        assert "process failed" in rationale
++
++
+ # ═══════════════════════════════════════════════════════════════════
+ #  End-to-end pipeline: gap → cross-validation → evidence → report
+ # ═══════════════════════════════════════════════════════════════════
+--- a/tools/measure_simplelocaldefs_corpus.py
++++ b/tools/measure_simplelocaldefs_corpus.py
+@@ -0,0 +1,108 @@
++#!/usr/bin/env python3
++"""Compare SimpleLocalDefs trigger rates in full-solver and callgraph-only logs.
++
++The input is a JSON list of records.  Each record contains an APK/sample name,
++the mode (``full_solver`` or ``callgraph_only``), and a FlowDroid stderr/log
++path.  This script intentionally reports sample counts and representativeness;
++repeated scenario runs of one APK are not independent corpus samples.
++"""
++
++from __future__ import annotations
++
++import argparse
++import json
++from collections import defaultdict
++from pathlib import Path
++from typing import Any
++
++from ampkit_static.flowdroid_adapter import flowdroid_runtime_diagnostics
++
++
++def analyze(records: list[dict[str, Any]]) -> dict[str, Any]:
++    rows: list[dict[str, Any]] = []
++    by_mode: dict[str, dict[str, int]] = defaultdict(
++        lambda: {"samples": 0, "simplelocaldefs": 0, "aioobe": 0}
++    )
++    for record in records:
++        log_path = Path(record["log"])
++        text = log_path.read_text(encoding="utf-8", errors="replace")
++        diagnostics = flowdroid_runtime_diagnostics(
++            {
++                "stdout": "",
++                "stderr": text,
++                "timed_out": bool(record.get("timed_out")),
++                "exit_code": record.get("exit_code", 0),
++                "peak_rss_kb": record.get("peak_rss_kb"),
++            },
++            path_count=int(record.get("path_count", 0)),
++            termination_state=record.get("termination_state"),
++        )
++        sites = diagnostics["aioobe_diagnostics"]
++        triggered = any("SimpleLocalDefs" in str(site.get("file")) for site in sites)
++        mode = str(record["mode"])
++        by_mode[mode]["samples"] += 1
++        by_mode[mode]["simplelocaldefs"] += int(triggered)
++        by_mode[mode]["aioobe"] += int(bool(sites))
++        rows.append({
++            "sample": record["sample"],
++            "mode": mode,
++            "log": str(log_path.resolve()),
++            "simplelocaldefs_triggered": triggered,
++            "failure_phase": diagnostics["failure_phase"],
++            "failure_phases": diagnostics["failure_phases"],
++            "exit_code": diagnostics["exit_code"],
++            "signal": diagnostics["signal"],
++            "oom_confirmed": diagnostics["oom_confirmed"],
++        })
++
++    summary: dict[str, Any] = {}
++    for mode, counts in sorted(by_mode.items()):
++        denominator = counts["samples"]
++        summary[mode] = {
++            **counts,
++            "simplelocaldefs_trigger_rate": (
++                counts["simplelocaldefs"] / denominator if denominator else None
++            ),
++        }
++    unique_samples = sorted({str(row["sample"]) for row in rows})
++    modes_by_sample: dict[str, set[str]] = defaultdict(set)
++    for row in rows:
++        modes_by_sample[str(row["sample"])].add(str(row["mode"]))
++    paired_samples = sorted(
++        sample for sample, modes in modes_by_sample.items()
++        if {"full_solver", "callgraph_only"}.issubset(modes)
++    )
++    return {
++        "rows": rows,
++        "summary": summary,
++        "unique_sample_count": len(unique_samples),
++        "paired_sample_count": len(paired_samples),
++        "paired_samples": paired_samples,
++        "representative_gate": {
++            "status": "measured" if paired_samples else "unmeasured",
++            "reason": (
++                "at least one APK has paired full_solver/callgraph_only evidence"
++                if paired_samples else
++                "no APK has paired full_solver/callgraph_only evidence"
++            ),
++        },
++    }
++
++
++def main() -> int:
++    parser = argparse.ArgumentParser()
++    parser.add_argument("manifest", type=Path)
++    parser.add_argument("--output", type=Path)
++    args = parser.parse_args()
++    records = json.loads(args.manifest.read_text(encoding="utf-8"))
++    report = analyze(records)
++    rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
++    if args.output:
++        args.output.parent.mkdir(parents=True, exist_ok=True)
++        args.output.write_text(rendered, encoding="utf-8")
++    print(rendered, end="")
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())

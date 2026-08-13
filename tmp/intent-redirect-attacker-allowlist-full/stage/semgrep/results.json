@@ -1,0 +1,246 @@
+{
+  "engine_requested": "OSS",
+  "errors": [],
+  "paths": {
+    "scanned": [
+      "/Users/zcy/Documents/AIPK/.ampkit-cache/jadx/5ee3d70cb64452039d04/sources/defpackage/R.java",
+      "/Users/zcy/Documents/AIPK/.ampkit-cache/jadx/5ee3d70cb64452039d04/sources/dev/ampkit/fixture/attackerallowlist/AttackerAllowlistActivity.java"
+    ]
+  },
+  "profiling_results": [],
+  "results": [
+    {
+      "check_id": "rules.semgrep.ampkit.android.intent-redirect.source",
+      "end": {
+        "col": 36,
+        "line": 12,
+        "offset": 384
+      },
+      "extra": {
+        "engine_kind": "OSS",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "message": "getIntent() returns external Intent on exported Activity",
+        "metadata": {},
+        "severity": "INFO",
+        "validation_state": "NO_VALIDATOR"
+      },
+      "path": "/Users/zcy/Documents/AIPK/.ampkit-cache/jadx/5ee3d70cb64452039d04/sources/dev/ampkit/fixture/attackerallowlist/AttackerAllowlistActivity.java",
+      "start": {
+        "col": 25,
+        "line": 12,
+        "offset": 373
+      }
+    },
+    {
+      "check_id": "rules.semgrep.ampkit.android.implicit-intent.guard-package",
+      "end": {
+        "col": 56,
+        "line": 13,
+        "offset": 441
+      },
+      "extra": {
+        "engine_kind": "OSS",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "message": "setPackage limits broadcast to specific app",
+        "metadata": {},
+        "severity": "INFO",
+        "validation_state": "NO_VALIDATOR"
+      },
+      "path": "/Users/zcy/Documents/AIPK/.ampkit-cache/jadx/5ee3d70cb64452039d04/sources/dev/ampkit/fixture/attackerallowlist/AttackerAllowlistActivity.java",
+      "start": {
+        "col": 9,
+        "line": 13,
+        "offset": 394
+      }
+    },
+    {
+      "check_id": "rules.semgrep.ampkit.android.intent-parse-uri.guard",
+      "end": {
+        "col": 56,
+        "line": 13,
+        "offset": 441
+      },
+      "extra": {
+        "engine_kind": "OSS",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "message": "setPackage or component filter constrains parsed Intent target",
+        "metadata": {},
+        "severity": "INFO",
+        "validation_state": "NO_VALIDATOR"
+      },
+      "path": "/Users/zcy/Documents/AIPK/.ampkit-cache/jadx/5ee3d70cb64452039d04/sources/dev/ampkit/fixture/attackerallowlist/AttackerAllowlistActivity.java",
+      "start": {
+        "col": 9,
+        "line": 13,
+        "offset": 394
+      }
+    },
+    {
+      "check_id": "rules.semgrep.ampkit.android.intent-redirect.guard-set-package",
+      "end": {
+        "col": 56,
+        "line": 13,
+        "offset": 441
+      },
+      "extra": {
+        "engine_kind": "OSS",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "message": "setPackage constrains Intent target package",
+        "metadata": {},
+        "severity": "INFO",
+        "validation_state": "NO_VALIDATOR"
+      },
+      "path": "/Users/zcy/Documents/AIPK/.ampkit-cache/jadx/5ee3d70cb64452039d04/sources/dev/ampkit/fixture/attackerallowlist/AttackerAllowlistActivity.java",
+      "start": {
+        "col": 9,
+        "line": 13,
+        "offset": 394
+      }
+    },
+    {
+      "check_id": "rules.semgrep.ampkit.android.injection-sql.source",
+      "end": {
+        "col": 55,
+        "line": 13,
+        "offset": 440
+      },
+      "extra": {
+        "engine_kind": "OSS",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "message": "External data may influence a SQL statement",
+        "metadata": {},
+        "severity": "INFO",
+        "validation_state": "NO_VALIDATOR"
+      },
+      "path": "/Users/zcy/Documents/AIPK/.ampkit-cache/jadx/5ee3d70cb64452039d04/sources/dev/ampkit/fixture/attackerallowlist/AttackerAllowlistActivity.java",
+      "start": {
+        "col": 27,
+        "line": 13,
+        "offset": 412
+      }
+    },
+    {
+      "check_id": "rules.semgrep.ampkit.android.intent-parse-uri.sink",
+      "end": {
+        "col": 30,
+        "line": 14,
+        "offset": 472
+      },
+      "extra": {
+        "engine_kind": "OSS",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "message": "Parsed Intent forwarded to startActivity — may redirect to arbitrary component",
+        "metadata": {},
+        "severity": "WARNING",
+        "validation_state": "NO_VALIDATOR"
+      },
+      "path": "/Users/zcy/Documents/AIPK/.ampkit-cache/jadx/5ee3d70cb64452039d04/sources/dev/ampkit/fixture/attackerallowlist/AttackerAllowlistActivity.java",
+      "start": {
+        "col": 9,
+        "line": 14,
+        "offset": 451
+      }
+    },
+    {
+      "check_id": "rules.semgrep.ampkit.android.intent-redirect.sink",
+      "end": {
+        "col": 30,
+        "line": 14,
+        "offset": 472
+      },
+      "extra": {
+        "engine_kind": "OSS",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "message": "startActivity forwards Intent to target component",
+        "metadata": {},
+        "severity": "WARNING",
+        "validation_state": "NO_VALIDATOR"
+      },
+      "path": "/Users/zcy/Documents/AIPK/.ampkit-cache/jadx/5ee3d70cb64452039d04/sources/dev/ampkit/fixture/attackerallowlist/AttackerAllowlistActivity.java",
+      "start": {
+        "col": 9,
+        "line": 14,
+        "offset": 451
+      }
+    }
+  ],
+  "skipped_rules": [],
+  "time": {
+    "fixpoint_timeouts": [],
+    "matching_time": {
+      "per_file_and_rule_time": {
+        "mean": 0.0,
+        "std_dev": 0.0
+      },
+      "total_time": 0.0,
+      "very_slow_rules_on_files": [],
+      "very_slow_stats": {
+        "count_ratio": 0.0,
+        "time_ratio": 0.0
+      }
+    },
+    "max_memory_bytes": 124728448,
+    "parsing_time": {
+      "per_file_time": {
+        "mean": 0.0,
+        "std_dev": 0.0
+      },
+      "total_time": 0.0,
+      "very_slow_files": [],
+      "very_slow_stats": {
+        "count_ratio": 0.0,
+        "time_ratio": 0.0
+      }
+    },
+    "prefiltering": {
+      "file_level_time": 0.0,
+      "project_level_time": 0.0,
+      "rules_matched_ratio": 0.07291666666666667,
+      "rules_selected_ratio": 0.07291666666666667,
+      "rules_with_file_prefilters_ratio": 0.9791666666666666,
+      "rules_with_project_prefilters_ratio": 0.0
+    },
+    "profiling_times": {
+      "config_time": 0.2748548984527588,
+      "core_time": 1.1218249797821045,
+      "ignores_time": 0.00011897087097167969,
+      "total_time": 1.4044249057769775
+    },
+    "rules": [],
+    "rules_parse_time": 0.013445854187011719,
+    "scanning_time": {
+      "per_file_time": {
+        "mean": 0.005344390869140625,
+        "std_dev": 3.784953150898218e-08
+      },
+      "total_time": 0.01068878173828125,
+      "very_slow_files": [],
+      "very_slow_stats": {
+        "count_ratio": 0.0,
+        "time_ratio": 0.0
+      }
+    },
+    "tainting_time": {
+      "per_def_and_rule_time": {
+        "mean": 0.0,
+        "std_dev": 0.0
+      },
+      "total_time": 0.0,
+      "very_slow_rules_on_defs": [],
+      "very_slow_stats": {
+        "count_ratio": 0.0,
+        "time_ratio": 0.0
+      }
+    },
+    "targets": [],
+    "total_bytes": 0
+  },
+  "version": "1.171.0"
+}

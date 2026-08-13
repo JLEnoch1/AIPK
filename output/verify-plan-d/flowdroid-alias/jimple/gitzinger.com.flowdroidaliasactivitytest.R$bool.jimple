@@ -1,0 +1,34 @@
+public final class gitzinger.com.flowdroidaliasactivitytest.R$bool extends java.lang.Object
+{
+    public static final 'int' abc_action_bar_embed_tabs;
+    public static final 'int' abc_allow_stacked_button_bar;
+    public static final 'int' abc_config_actionMenuItemAllCaps;
+
+    public 'void' <init>()
+    {
+        gitzinger.com.flowdroidaliasactivitytest.R$bool this;
+
+        this := @this: gitzinger.com.flowdroidaliasactivitytest.R$bool;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        return;
+    }
+
+    public static 'void' <clinit>()
+    {
+        <gitzinger.com.flowdroidaliasactivitytest.R$bool: 'int' abc_config_actionMenuItemAllCaps> = 2130903042;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$bool: 'int' abc_allow_stacked_button_bar> = 2130903041;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$bool: 'int' abc_action_bar_embed_tabs> = 2130903040;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$bool: 'int' abc_config_actionMenuItemAllCaps> = 2130903042;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$bool: 'int' abc_allow_stacked_button_bar> = 2130903041;
+
+        <gitzinger.com.flowdroidaliasactivitytest.R$bool: 'int' abc_action_bar_embed_tabs> = 2130903040;
+
+        return;
+    }
+}

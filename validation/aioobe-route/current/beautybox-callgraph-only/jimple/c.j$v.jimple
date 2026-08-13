@@ -1,0 +1,101 @@
+public final enum class c.j$v extends java.lang.Enum
+{
+    public static final enum c.j$v a;
+    private static final c.j$v[] b;
+
+    static 'void' <clinit>()
+    {
+        c.j$v[] $r1;
+        c.j$v $r2, $r0, $r0, $r0, $r0, $r0;
+
+        $r2 = new c.j$v;
+
+        $r1 = newarray (c.j$v)[6];
+
+        $r1[0] = $r2;
+
+        specialinvoke $r2.<c.j$v: 'void' <init>(java.lang.String,'int')>("FULL", 0);
+
+        <c.j$v: c.j$v a> = $r2;
+
+        $r0 = new c.j$v;
+
+        $r1[1] = $r0;
+
+        specialinvoke $r0.<c.j$v: 'void' <init>(java.lang.String,'int')>("FULL_STANDALONE", 1);
+
+        $r0 = new c.j$v;
+
+        $r1[2] = $r0;
+
+        specialinvoke $r0.<c.j$v: 'void' <init>(java.lang.String,'int')>("SHORT", 2);
+
+        $r0 = new c.j$v;
+
+        $r1[3] = $r0;
+
+        specialinvoke $r0.<c.j$v: 'void' <init>(java.lang.String,'int')>("SHORT_STANDALONE", 3);
+
+        $r0 = new c.j$v;
+
+        $r1[4] = $r0;
+
+        specialinvoke $r0.<c.j$v: 'void' <init>(java.lang.String,'int')>("NARROW", 4);
+
+        $r0 = new c.j$v;
+
+        $r1[5] = $r0;
+
+        specialinvoke $r0.<c.j$v: 'void' <init>(java.lang.String,'int')>("NARROW_STANDALONE", 5);
+
+        <c.j$v: c.j$v[] b> = $r1;
+
+        return;
+    }
+
+    private 'void' <init>(java.lang.String, 'int')
+    {
+        c.j$v this;
+        'int' $i0;
+        java.lang.String $r0;
+
+        this := @this: c.j$v;
+
+        $r0 := @parameter0: java.lang.String;
+
+        $i0 := @parameter1: 'int';
+
+        specialinvoke this.<java.lang.Enum: 'void' <init>(java.lang.String,'int')>($r0, $i0);
+
+        return;
+    }
+
+    public static c.j$v valueOf(java.lang.String)
+    {
+        c.j$v $r2;
+        java.lang.String $r1;
+        java.lang.Enum $r0;
+
+        $r1 := @parameter0: java.lang.String;
+
+        $r0 = staticinvoke <java.lang.Enum: java.lang.Enum valueOf(java.lang.Class,java.lang.String)>(class "Lc/j$v;", $r1);
+
+        $r2 = (c.j$v) $r0;
+
+        return $r2;
+    }
+
+    public static c.j$v[] values()
+    {
+        java.lang.Object $r0;
+        c.j$v[] $r1, $r1;
+
+        $r1 = <c.j$v: c.j$v[] b>;
+
+        $r0 = virtualinvoke $r1.<java.lang.Object: java.lang.Object clone()>();
+
+        $r1 = (c.j$v[]) $r0;
+
+        return $r1;
+    }
+}

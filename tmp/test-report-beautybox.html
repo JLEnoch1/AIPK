@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>业务 APK 安全测试报告 · BeautyBox_5.1.5.apk</title>
+  <style>
+    :root {
+      --ink: #17212b;
+      --muted: #66727d;
+      --paper: #f5f6f8;
+      --surface: #fff;
+      --line: #e1e5e9;
+      --navy: #15293a;
+      --navy-2: #213e52;
+      --red: #c83838;
+      --red-soft: #fff0f0;
+      --amber: #c47712;
+      --amber-soft: #fff5e5;
+      --blue: #326f9e;
+      --blue-soft: #edf5fb;
+      --green: #2e7653;
+      --green-soft: #ecf7f1;
+      --shadow: 0 12px 30px rgba(22, 41, 55, .07);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 15px/1.72 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    a { color: inherit; }
+    code {
+      color: #31546b;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: .88em;
+      overflow-wrap: anywhere;
+    }
+    button, input, select { font: inherit; }
+    .shell { width: min(1260px, calc(100% - 40px)); margin: 0 auto; }
+    .cover {
+      position: relative;
+      overflow: hidden;
+      min-height: 420px;
+      display: flex;
+      align-items: center;
+      padding: 74px 0;
+      color: white;
+      background:
+        linear-gradient(120deg, rgba(17,37,51,.98), rgba(25,62,78,.94)),
+        radial-gradient(circle at 80% 20%, #406f80, transparent 40%);
+    }
+    .cover::after {
+      content: "";
+      position: absolute;
+      width: 560px;
+      height: 560px;
+      right: -180px;
+      top: -260px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 50%;
+      box-shadow: 0 0 0 70px rgba(255,255,255,.035), 0 0 0 140px rgba(255,255,255,.025);
+    }
+    .cover-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, .65fr);
+      gap: 64px;
+      align-items: end;
+    }
+    .kicker {
+      margin: 0 0 18px;
+      color: #9ed5dc;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .16em;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(38px, 5.2vw, 64px);
+      line-height: 1.08;
+      letter-spacing: -.04em;
+    }
+    .cover-summary {
+      max-width: 800px;
+      margin: 24px 0 0;
+      color: #d1e0e4;
+      font-size: 17px;
+    }
+    .artifact {
+      padding: 24px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 16px;
+      background: rgba(255,255,255,.07);
+    }
+    .artifact > span { color: #9cb4bc; font-size: 12px; }
+    .artifact h2 { margin: 5px 0 18px; font-size: 17px; overflow-wrap: anywhere; }
+    .artifact dl { display: grid; grid-template-columns: 62px 1fr; gap: 8px 10px; margin: 0; }
+    .artifact dt { color: #9cb4bc; }
+    .artifact dd { margin: 0; overflow-wrap: anywhere; }
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,.95);
+      backdrop-filter: blur(12px);
+    }
+    .nav-inner { min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .nav-links { display: flex; gap: 4px; overflow-x: auto; }
+    .nav a, .nav button {
+      padding: 8px 11px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #41525f;
+      font-weight: 750;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .nav a:hover, .nav button:hover { background: var(--blue-soft); color: var(--blue); }
+    main { padding: 38px 0 72px; }
+    .section { margin-top: 56px; scroll-margin-top: 78px; }
+    .section:first-child { margin-top: 0; }
+    .section-title { margin-bottom: 20px; }
+    .section-title h2 { margin: 0; font-size: 28px; letter-spacing: -.025em; }
+    .section-title p { max-width: 850px; margin: 5px 0 0; color: var(--muted); }
+    .summary-copy {
+      padding: 24px 28px;
+      border-left: 5px solid var(--blue);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      font-size: 17px;
+    }
+    .summary-copy p { margin: 0; }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 16px; }
+    .metric {
+      position: relative;
+      overflow: hidden;
+      padding: 23px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .metric::after {
+      content: "";
+      position: absolute;
+      right: -20px; bottom: -28px;
+      width: 90px; height: 90px;
+      border-radius: 50%;
+      background: #eef2f5;
+    }
+    .metric.high::after { background: var(--red-soft); }
+    .metric.medium::after { background: var(--amber-soft); }
+    .metric.low::after { background: var(--blue-soft); }
+    .metric span { position: relative; z-index: 1; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .metric strong { position: relative; z-index: 1; display: block; font-size: 36px; line-height: 1.25; }
+    .metric small { position: relative; z-index: 1; color: var(--muted); }
+    .risk-bar {
+      display: flex;
+      overflow: hidden;
+      height: 12px;
+      margin-top: 15px;
+      border-radius: 999px;
+      background: #e8ecef;
+    }
+    .risk-bar .high { width: 75.0%; background: var(--red); }
+    .risk-bar .medium { width: 25.0%; background: var(--amber); }
+    .risk-bar .low { width: 0.0%; background: var(--blue); }
+    .scope-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(360px, .8fr);
+      gap: 18px;
+      margin-top: 18px;
+    }
+    .scope-panel, .info-panel {
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .scope-panel h3, .info-panel h3 { margin: 0 0 16px; font-size: 17px; }
+    .scope-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .scope-list li { display: flex; align-items: center; gap: 9px; color: #3f505b; }
+    .scope-list span {
+      display: grid;
+      place-items: center;
+      width: 27px; height: 27px;
+      border-radius: 7px;
+      background: var(--navy);
+      color: white;
+      font-size: 11px;
+      font-weight: 850;
+      flex: 0 0 auto;
+    }
+    .info-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .info-list div { padding-bottom: 9px; border-bottom: 1px solid var(--line); }
+    .info-list span { display: block; color: var(--muted); font-size: 11px; }
+    .info-list strong, .info-list code { display: block; margin-top: 3px; }
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(260px, 1fr) 190px;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 11px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .toolbar input, .toolbar select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      outline: none;
+      background: white;
+    }
+    .toolbar input:focus, .toolbar select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(50,111,158,.1); }
+    .result-count { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    table { width: 100%; min-width: 1050px; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 12px 13px; border-bottom: 1px solid #eceff1; text-align: left; vertical-align: top; }
+    th { background: #f7f8f9; color: var(--muted); font-size: 11px; letter-spacing: .04em; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #fafcfd; }
+    td:first-child a {
+      display: grid; place-items: center;
+      width: 30px; height: 26px;
+      border-radius: 6px;
+      background: var(--navy);
+      color: white;
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 850;
+    }
+    .issue-link { color: #1d445b; font-weight: 750; text-decoration: none; }
+    .issue-link:hover { color: var(--blue); text-decoration: underline; }
+    .severity {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+    .severity.high { color: var(--red); background: var(--red-soft); }
+    .severity.medium { color: var(--amber); background: var(--amber-soft); }
+    .severity.low { color: var(--blue); background: var(--blue-soft); }
+    .severity.large { min-width: 60px; padding: 6px 12px; font-size: 13px; }
+    .issue-card .issue-head .severity.large { font-size: 14px; font-weight: 850; }
+    .issue-list { display: grid; gap: 20px; }
+    .issue-card {
+      scroll-margin-top: 78px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-top: 5px solid var(--blue);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .issue-card.high { border-top-color: var(--red); }
+    .issue-card.medium { border-top-color: var(--amber); }
+    .issue-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 22px 24px 18px;
+    }
+    .issue-number { display: flex; align-items: flex-start; gap: 14px; }
+    .issue-number > span {
+      display: grid;
+      place-items: center;
+      width: 42px; height: 38px;
+      border-radius: 9px;
+      background: var(--navy);
+      color: white;
+      font-weight: 850;
+      flex: 0 0 auto;
+    }
+    .issue-number p { margin: 0; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .issue-number h3 { margin: 2px 0 0; font-size: 21px; line-height: 1.35; }
+    .issue-meta {
+      display: grid;
+      grid-template-columns: 1.5fr 1.2fr .5fr;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: #f8f9fa;
+    }
+    .issue-meta div { min-width: 0; padding: 12px 24px; border-right: 1px solid var(--line); }
+    .issue-meta div:last-child { border-right: 0; }
+    .issue-meta span { display: block; color: var(--muted); font-size: 11px; }
+    .issue-meta strong, .issue-meta code { display: block; margin-top: 2px; overflow-wrap: anywhere; }
+    .issue-section { padding: 20px 24px 0; }
+    .issue-section h4 {
+      margin: 0 0 9px;
+      color: var(--navy);
+      font-size: 15px;
+      letter-spacing: .01em;
+    }
+    .issue-section p { margin: 0; color: #394853; }
+    .section-note { margin-bottom: 12px !important; color: var(--muted) !important; font-size: 12px; }
+    .code-grid { display: grid; gap: 12px; }
+    .code-block {
+      overflow: hidden;
+      border: 1px solid #263d4b;
+      border-radius: 10px;
+      background: #101d25;
+    }
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 11px 14px;
+      border-bottom: 1px solid #2a424f;
+      background: #182a35;
+    }
+    .code-head > div { min-width: 0; }
+    .code-head span { display: block; color: #8fa8b5; font-size: 10px; font-weight: 750; }
+    .code-head strong { display: block; color: #ecf5f7; font-size: 12px; }
+    .code-head code { color: #9ec6d6; text-align: right; }
+    pre { margin: 0; padding: 10px 0; overflow-x: auto; color: #d8e5e8; font: 12px/1.65 "SFMono-Regular", Consolas, monospace; }
+    .code-line { display: grid; grid-template-columns: 52px minmax(max-content, 1fr); min-width: max-content; padding-right: 16px; }
+    .code-line i { padding: 0 13px 0 8px; color: #58717d; font-style: normal; text-align: right; user-select: none; }
+    .code-line code { color: #d8e5e8; font: inherit; white-space: pre; }
+    .code-line.focus { background: rgba(255,190,80,.14); box-shadow: inset 3px 0 0 #f0ad3d; }
+    .code-line.focus i { color: #f0bd67; }
+    .code-line.focus code { color: #fff4dc; }
+    .code-block.unavailable { padding-bottom: 13px; background: #f8f9fa; border-color: var(--line); }
+    .code-block.unavailable .code-head { border-color: var(--line); background: #eef1f3; }
+    .code-block.unavailable .code-head span, .code-block.unavailable .code-head code { color: var(--muted); }
+    .code-block.unavailable p { margin: 12px 14px 0; color: var(--muted); }
+    .remediation { margin-top: 20px; padding: 18px 24px; border-top: 1px solid #bcdaca; background: var(--green-soft); }
+    .remediation h4 { color: var(--green); }
+    .back-link { display: block; padding: 11px 24px; color: var(--blue); font-size: 11px; text-align: right; text-decoration: none; }
+    .back-link:hover { text-decoration: underline; }
+    .method-note {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border: 1px solid #e5d2a9;
+      border-radius: 10px;
+      background: #fffaf0;
+      color: #69532e;
+      font-size: 12px;
+    }
+    .trace {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      overflow: hidden;
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--line);
+    }
+    .trace div { min-width: 0; padding: 14px; background: var(--surface); }
+    .trace span { display: block; color: var(--muted); font-size: 10px; }
+    .trace code, .trace strong { display: block; margin-top: 3px; overflow-wrap: anywhere; }
+    footer { padding: 28px 0 46px; color: var(--muted); font-size: 12px; text-align: center; }
+    [hidden] { display: none !important; }
+    @media (max-width: 980px) {
+      .cover-grid, .scope-grid { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 680px) {
+      .shell { width: min(100% - 24px, 1260px); }
+      .cover { padding: 52px 0; }
+      .metrics, .scope-list, .info-list, .trace { grid-template-columns: 1fr; }
+      .toolbar { grid-template-columns: 1fr; }
+      .issue-head { flex-direction: column; }
+      .issue-meta { grid-template-columns: 1fr; }
+      .issue-meta div { border-right: 0; border-bottom: 1px solid var(--line); }
+      .issue-meta div:last-child { border-bottom: 0; }
+      .code-head { align-items: flex-start; flex-direction: column; }
+      .code-head code { text-align: left; }
+      .nav-links a:nth-child(n+4) { display: none; }
+    }
+    @media print {
+      :root { --paper: #fff; --shadow: none; }
+      body { font-size: 11px; }
+      .nav, .toolbar, .back-link { display: none !important; }
+      .cover { min-height: auto; padding: 34px 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .shell { width: 100%; max-width: none; }
+      main { padding: 20px 0; }
+      .section { margin-top: 30px; }
+      .issue-card { break-before: page; break-inside: avoid; box-shadow: none; }
+      .code-block { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .table-wrap, .scope-panel, .info-panel, .metric { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="cover">
+    <div class="shell cover-grid">
+      <div>
+        <p class="kicker">ANDROID APPLICATION SECURITY ASSESSMENT</p>
+        <h1>业务 APK<br>安全测试报告</h1>
+        <p class="cover-summary">面向研发整改的安全问题清单，按严重性给出漏洞描述、漏洞定位、漏洞代码与修复建议。</p>
+      </div>
+      <aside class="artifact">
+        <span>测试对象</span>
+        <h2>BeautyBox_5.1.5.apk</h2>
+        <dl>
+          <dt>扫描 ID</dt><dd><code>scan-20260729T142159+0800</code></dd>
+          <dt>配置</dt><dd>static-m2</dd>
+          <dt>时间</dt><dd>2026-07-29T14:21:59+08:00</dd>
+          <dt>SHA-256</dt><dd><code title="39161ffa49cb22d334e8899a2727467de7cee94af74c953fcd9a1746f22dbcac">39161ffa49cb…1746f22dbcac</code></dd>
+        </dl>
+      </aside>
+    </div>
+  </header>
+
+  <div class="nav">
+    <div class="shell nav-inner">
+      <div class="nav-links">
+        <a href="#overview">报告总览</a>
+        <a href="#issue-list">问题清单</a>
+        <a href="#details">漏洞详情</a>
+        <a href="#traceability">报告信息</a>
+      </div>
+      <button type="button" onclick="window.print()">打印 / 导出 PDF</button>
+    </div>
+  </div>
+
+  <main class="shell">
+    <section class="section" id="overview">
+      <div class="section-title">
+        <h2>报告总览</h2>
+        <p>风险数量用于安排整改优先级；Critical 统一计入高危。</p>
+      </div>
+      <div class="summary-copy">
+        <p>经过本次业务 APK 安全测试，测试范围覆盖 Android Manifest 与组件暴露、Intent 与进程间通信、Content Provider、WebView、密码学、网络通信、本地数据存储、注入风险、运行时保护、第三方 SDK 与隐私合规，共形成 <strong>70 项检测结论</strong>，识别 <strong>16 项安全问题</strong>。其中<strong>🔴 高风险 12 项、🟠 中风险 4 项、🔵 低风险 0 项</strong>。</p>
+      </div>
+      <div class="metrics">
+        <article class="metric"><span>安全问题总数</span><strong>16</strong><small>按严重性顺序排列</small></article>
+        <article class="metric high"><span>高风险</span><strong>12</strong><small>🔴 优先修复与复核</small></article>
+        <article class="metric medium"><span>中风险</span><strong>4</strong><small>🟠 纳入近期整改</small></article>
+        <article class="metric low"><span>低风险</span><strong>0</strong><small>🔵 结合业务计划处理</small></article>
+      </div>
+      <div class="risk-bar" aria-label="风险分布">
+        <span class="high"></span><span class="medium"></span><span class="low"></span>
+      </div>
+
+      <div class="scope-grid">
+        <article class="scope-panel">
+          <h3>扫描覆盖范围 · 11 个安全域</h3>
+          <ul class="scope-list"><li><span>A</span>Android Manifest 与组件暴露</li><li><span>B</span>Intent 与进程间通信</li><li><span>C</span>Content Provider</li><li><span>D</span>WebView</li><li><span>E</span>密码学</li><li><span>F</span>网络通信</li><li><span>G</span>本地数据存储</li><li><span>H</span>注入风险</li><li><span>I</span>运行时保护</li><li><span>J</span>第三方 SDK</li><li><span>K</span>隐私合规</li></ul>
+        </article>
+        <article class="info-panel">
+          <h3>分析对象规模</h3>
+          <div class="info-list">
+            <div><span>APK 大小</span><strong>4.5 MB</strong></div>
+            <div><span>DEX 数量</span><strong>2</strong></div>
+            <div><span>方法 ID</span><strong>44,926</strong></div>
+            <div><span>Native 库</span><strong>2</strong></div>
+            <div><span>覆盖结论</span><strong>70 / 70</strong></div>
+            <div><span>代码证据</span><strong>已嵌入反编译片段</strong></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="issue-list">
+      <div class="section-title">
+        <h2>安全问题清单</h2>
+        <p>先看严重性、问题名称和扫描命中位置；点击问题名称可直接跳转至详细说明。</p>
+      </div>
+      <div class="toolbar">
+        <input id="issue-search" type="search" placeholder="搜索漏洞名称、类型、代码位置…" aria-label="搜索安全问题">
+        <select id="severity-filter" aria-label="按严重性筛选">
+          <option value="">全部严重性</option>
+          <option value="high">高危（12）</option>
+          <option value="medium">中危（4）</option>
+          <option value="low">低危（0）</option>
+        </select>
+      </div>
+      <p class="result-count" id="list-count">显示 16 / 16 项</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>序号</th><th>严重性</th><th>安全问题</th><th>问题类型</th><th>扫描命中位置</th></tr></thead>
+          <tbody><tr data-severity="high" data-search="content provider openfile() — 可能允许路径穿越 android.provider-path-traversal androidx/core/content/fileprovider.java:266 androidx/core/content/fileprovider.java:266 androidx/core/content/fileprovider.java:266 路径穿越 high 🔴 高危 (high)"><td><a href="#issue-01">01</a></td><td><span class="severity high">高危</span></td><td><a class="issue-link" href="#issue-01">Content Provider openFile() — 可能允许路径穿越</a></td><td>路径穿越</td><td><code>androidx/core/content/FileProvider.java:266</code></td></tr><tr data-severity="high" data-search="objectinputstream.readobject — 可能允许反序列化攻击 android.injection-deserialization com/google/common/collect/i0.java:170 com/google/common/collect/i0.java:170 com/google/common/collect/i0.java:170 不安全反序列化 high 🔴 高危 (high)"><td><a href="#issue-02">02</a></td><td><span class="severity high">高危</span></td><td><a class="issue-link" href="#issue-02">ObjectInputStream.readObject — 可能允许反序列化攻击</a></td><td>不安全反序列化</td><td><code>com/google/common/collect/i0.java:170</code></td></tr><tr data-severity="high" data-search="pendingintent 传递给外部组件 — 可能被伪造 android.pending-intent androidx/recyclerview/widget/staggeredgridlayoutmanager.java:1234 androidx/recyclerview/widget/staggeredgridlayoutmanager.java:1234 androidx/recyclerview/widget/staggeredgridlayoutmanager.java:1234 pendingintent high 🔴 高危 (high)"><td><a href="#issue-03">03</a></td><td><span class="severity high">高危</span></td><td><a class="issue-link" href="#issue-03">PendingIntent 传递给外部组件 — 可能被伪造</a></td><td>PendingIntent</td><td><code>androidx/recyclerview/widget/StaggeredGridLayoutManager.java:1234</code></td></tr><tr data-severity="high" data-search="pendingintent 使用空/隐式 intent — 可被恶意应用篡改 android.pending-intent androidx/appcompat/widget/searchview.java:755 androidx/appcompat/widget/searchview.java:755 androidx/appcompat/widget/searchview.java:755 pendingintent high 🔴 高危 (high)"><td><a href="#issue-04">04</a></td><td><span class="severity high">高危</span></td><td><a class="issue-link" href="#issue-04">PendingIntent 使用空/隐式 Intent — 可被恶意应用篡改</a></td><td>PendingIntent</td><td><code>androidx/appcompat/widget/SearchView.java:755</code></td></tr><tr data-severity="high" data-search="runtime.exec / processbuilder — 可能允许命令注入 android.injection-command p0/b.java:60 p0/b.java:60 p0/b.java:60 命令注入 high 🔴 高危 (high)"><td><a href="#issue-05">05</a></td><td><span class="severity high">高危</span></td><td><a class="issue-link" href="#issue-05">Runtime.exec / ProcessBuilder — 可能允许命令注入</a></td><td>命令注入</td><td><code>p0/b.java:60</code></td></tr><tr data-severity="high" data-search="zip 条目名用于文件路径 — 可能允许路径穿越 android.injection-zipslip a/j$d.java:44 a/j$d.java:44 a/j$d.java:44 zip slip high 🔴 高危 (high)"><td><a href="#issue-06">06</a></td><td><span class="severity high">高危</span></td><td><a class="issue-link" href="#issue-06">ZIP 条目名用于文件路径 — 可能允许路径穿越</a></td><td>Zip Slip</td><td><code>a/j$d.java:44</code></td></tr><tr data-severity="high" data-search="反射使用不可信输入 — 可能调用任意方法 android.injection-reflection a0/b.java:31 a0/b.java:31 a0/b.java:31 反射注入 high 🔴 高危 (high)"><td><a href="#issue-07">07</a></td><td><span class="severity high">高危</span></td><td><a class="issue-link" href="#issue-07">反射使用不可信输入 — 可能调用任意方法</a></td><td>反射注入</td><td><code>a0/b.java:31</code></td></tr><tr data-severity="high" data-search="外部 intent 对象通过 startactivity 传递到非预期组件 android.intent-redirect androidx/core/app/jobintentservice.java:62 androidx/core/app/jobintentservice.java:62 androidx/appcompat/view/menu/g.java:433 intent 重定向 high 🔴 高危 (high)"><td><a href="#issue-08">08</a></td><td><span class="severity high">高危</span></td><td><a class="issue-link" href="#issue-08">外部 Intent 对象通过 startActivity 传递到非预期组件</a></td><td>Intent 重定向</td><td><code>androidx/core/app/JobIntentService.java:62</code></td></tr><tr data-severity="high" data-search="外部 intent 对象通过 startactivity 传递到非预期组件 android.intent-redirect androidx/core/app/jobintentservice.java:62 androidx/core/app/jobintentservice.java:62 com/secret/prettyhezi/ekhbsoqg.java:155 intent 重定向 high 🔴 高危 (high)"><td><a href="#issue-09">09</a></td><td><span class="severity high">高危</span></td><td><a class="issue-link" href="#issue-09">外部 Intent 对象通过 startActivity 传递到非预期组件</a></td><td>Intent 重定向</td><td><code>androidx/core/app/JobIntentService.java:62</code></td></tr><tr data-severity="high" data-search="外部数据用于命令执行 — 可能允许命令注入 android.injection-command androidx/core/content/fileprovider.java:275 androidx/core/content/fileprovider.java:275 androidx/core/content/fileprovider.java:275 命令注入 high 🔴 高危 (high)"><td><a href="#issue-10">10</a></td><td><span class="severity high">高危</span></td><td><a class="issue-link" href="#issue-10">外部数据用于命令执行 — 可能允许命令注入</a></td><td>命令注入</td><td><code>androidx/core/content/FileProvider.java:275</code></td></tr><tr data-severity="high" data-search="文件路径从 uri 直接构造 — 可能穿越目录 android.provider-path-traversal androidx/core/content/fileprovider.java:68 androidx/core/content/fileprovider.java:68 androidx/core/content/fileprovider.java:68 路径穿越 high 🔴 高危 (high)"><td><a href="#issue-11">11</a></td><td><span class="severity high">高危</span></td><td><a class="issue-link" href="#issue-11">文件路径从 URI 直接构造 — 可能穿越目录</a></td><td>路径穿越</td><td><code>androidx/core/content/FileProvider.java:68</code></td></tr><tr data-severity="high" data-search="硬编码密钥 — 密钥材料不应出现在源代码中 android.code-security com/google/android/exoplayer2/source/hls/a.java:42 com/google/android/exoplayer2/source/hls/a.java:42 com/google/android/exoplayer2/source/hls/a.java:42 代码安全 high 🔴 高危 (high)"><td><a href="#issue-12">12</a></td><td><span class="severity high">高危</span></td><td><a class="issue-link" href="#issue-12">硬编码密钥 — 密钥材料不应出现在源代码中</a></td><td>代码安全</td><td><code>com/google/android/exoplayer2/source/hls/a.java:42</code></td></tr><tr data-severity="medium" data-search="webview 启用了 javascript android.config-risk com/secret/prettyhezi/t02fxv.java:46 com/secret/prettyhezi/t02fxv.java:46 com/secret/prettyhezi/t02fxv.java:46 webview / 安全配置 medium 🟠 中危 (medium)"><td><a href="#issue-13">13</a></td><td><span class="severity medium">中危</span></td><td><a class="issue-link" href="#issue-13">WebView 启用了 JavaScript</a></td><td>WebView / 安全配置</td><td><code>com/secret/prettyhezi/T02FXV.java:46</code></td></tr><tr data-severity="medium" data-search="潜在敏感数据被日志打印 android.code-security android/support/v4/media/mediabrowsercompat.java:151 android/support/v4/media/mediabrowsercompat.java:151 android/support/v4/media/mediabrowsercompat.java:151 代码安全 medium 🟠 中危 (medium)"><td><a href="#issue-14">14</a></td><td><span class="severity medium">中危</span></td><td><a class="issue-link" href="#issue-14">潜在敏感数据被日志打印</a></td><td>代码安全</td><td><code>android/support/v4/media/MediaBrowserCompat.java:151</code></td></tr><tr data-severity="medium" data-search="隐式 intent 包含敏感数据 — 可能被其他应用截获 android.implicit-intent androidx/appcompat/widget/searchview.java:701 androidx/appcompat/widget/searchview.java:701 androidx/appcompat/widget/searchview.java:701 隐式 intent medium 🟠 中危 (medium)"><td><a href="#issue-15">15</a></td><td><span class="severity medium">中危</span></td><td><a class="issue-link" href="#issue-15">隐式 Intent 包含敏感数据 — 可能被其他应用截获</a></td><td>隐式 Intent</td><td><code>androidx/appcompat/widget/SearchView.java:701</code></td></tr><tr data-severity="medium" data-search="隐式 intent 发送广播 — 其他应用可截获 android.implicit-intent com/secret/prettyhezi/yclh4j3zf.java:295 com/secret/prettyhezi/yclh4j3zf.java:295 com/secret/prettyhezi/yclh4j3zf.java:295 隐式 intent medium 🟠 中危 (medium)"><td><a href="#issue-16">16</a></td><td><span class="severity medium">中危</span></td><td><a class="issue-link" href="#issue-16">隐式 Intent 发送广播 — 其他应用可截获</a></td><td>隐式 Intent</td><td><code>com/secret/prettyhezi/Yclh4J3zF.java:295</code></td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="details">
+      <div class="section-title">
+        <h2>漏洞详情</h2>
+        <p>以下问题按高危、中危、低危顺序排列。每项均提供漏洞描述、漏洞定位、漏洞代码和修复建议。</p>
+      </div>
+      <p class="result-count" id="detail-count">显示 16 / 16 项</p>
+      <div class="issue-list"><article class="issue-card high" id="issue-01" data-severity="high" data-search="content provider openfile() — 可能允许路径穿越 android.provider-path-traversal androidx/core/content/fileprovider.java:266 androidx/core/content/fileprovider.java:266 androidx/core/content/fileprovider.java:266 路径穿越 high 🔴 高危 (high)"><header class="issue-head"><div class="issue-number"><span>01</span><div><h3>Content Provider openFile() — 可能允许路径穿越</h3></div></div><span class="severity large high">🔴 高危 (High)</span></header><div class="issue-meta"><div><span>文件</span><code>androidx/core/content/FileProvider.java</code></div><div><span>方法</span><strong>FileProvider.onCreate</strong></div><div><span>行号</span><strong>Line 266</strong></div></div><section class="issue-section"><h4>漏洞描述</h4><p>外部 URI 或文件名参与本地路径构造，未见可靠的 canonical path 边界检查。包含 ../ 或编码变体的输入可能逃逸预期目录。</p></section><section class="issue-section"><h4>漏洞代码</h4><div class="code-grid"><div class="code-block"><div class="code-head"><div><span>扫描命中位置</span><strong>FileProvider.onCreate</strong></div><code>androidx/core/content/FileProvider.java:266</code></div><pre><span class="code-line"><i>262</i><code>    public boolean onCreate() {</code></span><span class="code-line"><i>263</i><code>        return true;</code></span><span class="code-line"><i>264</i><code>    }</code></span><span class="code-line"><i>265</i><code> </code></span><span class="code-line focus"><i>266</i><code>    @Override // android.content.ContentProvider</code></span><span class="code-line"><i>267</i><code>    public ParcelFileDescriptor openFile(Uri uri, String str) {</code></span><span class="code-line"><i>268</i><code>        return ParcelFileDescriptor.open(this.f1595b.a(uri), f(str));</code></span><span class="code-line"><i>269</i><code>    }</code></span><span class="code-line"><i>270</i><code> </code></span></pre></div></div></section><section class="issue-section remediation"><h4>修复建议</h4><p>在 openFile() 中验证 URI 路径不包含 &#x27;..&#x27;；使用 getCanonicalPath() 检查。</p></section><a class="back-link" href="#issue-list">返回问题清单 ↑</a></article><article class="issue-card high" id="issue-02" data-severity="high" data-search="objectinputstream.readobject — 可能允许反序列化攻击 android.injection-deserialization com/google/common/collect/i0.java:170 com/google/common/collect/i0.java:170 com/google/common/collect/i0.java:170 不安全反序列化 high 🔴 高危 (high)"><header class="issue-head"><div class="issue-number"><span>02</span><div><h3>ObjectInputStream.readObject — 可能允许反序列化攻击</h3></div></div><span class="severity large high">🔴 高危 (High)</span></header><div class="issue-meta"><div><span>文件</span><code>com/google/common/collect/i0.java</code></div><div><span>方法</span><strong>i0.readObject</strong></div><div><span>行号</span><strong>Line 170</strong></div></div><section class="issue-section"><h4>漏洞描述</h4><p>应用对潜在不可信数据执行 Java 对象反序列化。恶意对象图可能触发危险回调、资源消耗或非预期业务对象实例化。</p></section><section class="issue-section"><h4>漏洞代码</h4><div class="code-grid"><div class="code-block"><div class="code-head"><div><span>扫描命中位置</span><strong>i0.readObject</strong></div><code>com/google/common/collect/i0.java:170</code></div><pre><span class="code-line"><i>166</i><code>    }</code></span><span class="code-line"><i>167</i><code> </code></span><span class="code-line"><i>168</i><code>    private void readObject(ObjectInputStream objectInputStream) throws ClassNotFoundException, IOException {</code></span><span class="code-line"><i>169</i><code>        objectInputStream.defaultReadObject();</code></span><span class="code-line focus"><i>170</i><code>        Comparator comparator = (Comparator) objectInputStream.readObject();</code></span><span class="code-line"><i>171</i><code>        int i6 = objectInputStream.readInt();</code></span><span class="code-line"><i>172</i><code>        if (i6 &lt; 0) {</code></span><span class="code-line"><i>173</i><code>            throw new InvalidObjectException("Invalid key count " + i6);</code></span><span class="code-line"><i>174</i><code>        }</code></span></pre></div></div></section><section class="issue-section remediation"><h4>修复建议</h4><p>使用白名单验证反序列化类型；或使用 JSON 序列化替代 Java 序列化。</p></section><a class="back-link" href="#issue-list">返回问题清单 ↑</a></article><article class="issue-card high" id="issue-03" data-severity="high" data-search="pendingintent 传递给外部组件 — 可能被伪造 android.pending-intent androidx/recyclerview/widget/staggeredgridlayoutmanager.java:1234 androidx/recyclerview/widget/staggeredgridlayoutmanager.java:1234 androidx/recyclerview/widget/staggeredgridlayoutmanager.java:1234 pendingintent high 🔴 高危 (high)"><header class="issue-head"><div class="issue-number"><span>03</span><div><h3>PendingIntent 传递给外部组件 — 可能被伪造</h3></div></div><span class="severity large high">🔴 高危 (High)</span></header><div class="issue-meta"><div><span>文件</span><code>androidx/recyclerview/widget/StaggeredGridLayoutManager.java</code></div><div><span>方法</span><strong>StaggeredGridLayoutManager.b2</strong></div><div><span>行号</span><strong>Line 1234</strong></div></div><section class="issue-section"><h4>漏洞描述</h4><p>PendingIntent 使用空 Intent、隐式 Intent 或可变参数。获得该对象的外部应用可能补充或篡改 Intent 字段，并以当前应用身份执行操作。</p></section><section class="issue-section"><h4>漏洞代码</h4><div class="code-grid"><div class="code-block"><div class="code-head"><div><span>扫描命中位置</span><strong>StaggeredGridLayoutManager.b2</strong></div><code>androidx/recyclerview/widget/StaggeredGridLayoutManager.java:1234</code></div><pre><span class="code-line"><i>1230</i><code>        View view;</code></span><span class="code-line"><i>1231</i><code>        int i8;</code></span><span class="code-line"><i>1232</i><code>        int i9;</code></span><span class="code-line"><i>1233</i><code>        ?? r9 = 0;</code></span><span class="code-line focus"><i>1234</i><code>        this.B.set(0, this.f2331s, true);</code></span><span class="code-line"><i>1235</i><code>        if (this.f2337y.f2493i) {</code></span><span class="code-line"><i>1236</i><code>            i6 = fVar.f2489e == 1 ? Integer.MAX_VALUE : Integer.MIN_VALUE;</code></span><span class="code-line"><i>1237</i><code>        } else {</code></span><span class="code-line"><i>1238</i><code>            i6 = fVar.f2489e == 1 ? fVar.f2491g + fVar.f2486b : fVar.f2490f - fVar.f2486b;</code></span></pre></div></div></section><section class="issue-section remediation"><h4>修复建议</h4><p>确保 PendingIntent 使用 FLAG_IMMUTABLE；使用显式 Intent 限定目标。</p></section><a class="back-link" href="#issue-list">返回问题清单 ↑</a></article><article class="issue-card high" id="issue-04" data-severity="high" data-search="pendingintent 使用空/隐式 intent — 可被恶意应用篡改 android.pending-intent androidx/appcompat/widget/searchview.java:755 androidx/appcompat/widget/searchview.java:755 androidx/appcompat/widget/searchview.java:755 pendingintent high 🔴 高危 (high)"><header class="issue-head"><div class="issue-number"><span>04</span><div><h3>PendingIntent 使用空/隐式 Intent — 可被恶意应用篡改</h3></div></div><span class="severity large high">🔴 高危 (High)</span></header><div class="issue-meta"><div><span>文件</span><code>androidx/appcompat/widget/SearchView.java</code></div><div><span>方法</span><strong>SearchView.E</strong></div><div><span>行号</span><strong>Line 755</strong></div></div><section class="issue-section"><h4>漏洞描述</h4><p>PendingIntent 使用空 Intent、隐式 Intent 或可变参数。获得该对象的外部应用可能补充或篡改 Intent 字段，并以当前应用身份执行操作。</p></section><section class="issue-section"><h4>漏洞代码</h4><div class="code-grid"><div class="code-block"><div class="code-head"><div><span>扫描命中位置</span><strong>SearchView.E</strong></div><code>androidx/appcompat/widget/SearchView.java:755</code></div><pre><span class="code-line"><i>751</i><code>    private Intent E(Intent intent, SearchableInfo searchableInfo) {</code></span><span class="code-line"><i>752</i><code>        ComponentName searchActivity = searchableInfo.getSearchActivity();</code></span><span class="code-line"><i>753</i><code>        Intent intent2 = new Intent("android.intent.action.SEARCH");</code></span><span class="code-line"><i>754</i><code>        intent2.setComponent(searchActivity);</code></span><span class="code-line focus"><i>755</i><code>        PendingIntent activity = PendingIntent.getActivity(getContext(), 0, intent2, 1073741824);</code></span><span class="code-line"><i>756</i><code>        Bundle bundle = new Bundle();</code></span><span class="code-line"><i>757</i><code>        Bundle bundle2 = this.f733e0;</code></span><span class="code-line"><i>758</i><code>        if (bundle2 != null) {</code></span><span class="code-line"><i>759</i><code>            bundle.putParcelable("app_data", bundle2);</code></span></pre></div></div></section><section class="issue-section remediation"><h4>修复建议</h4><p>使用显式 Intent（setPackage/setComponent）+ FLAG_IMMUTABLE 创建 PendingIntent。</p></section><a class="back-link" href="#issue-list">返回问题清单 ↑</a></article><article class="issue-card high" id="issue-05" data-severity="high" data-search="runtime.exec / processbuilder — 可能允许命令注入 android.injection-command p0/b.java:60 p0/b.java:60 p0/b.java:60 命令注入 high 🔴 高危 (high)"><header class="issue-head"><div class="issue-number"><span>05</span><div><h3>Runtime.exec / ProcessBuilder — 可能允许命令注入</h3></div></div><span class="severity large high">🔴 高危 (High)</span></header><div class="issue-meta"><div><span>文件</span><code>p0/b.java</code></div><div><span>方法</span><strong>b.a</strong></div><div><span>行号</span><strong>Line 60</strong></div></div><section class="issue-section"><h4>漏洞描述</h4><p>外部可控数据与 Runtime.exec 或 ProcessBuilder 等命令执行点之间存在潜在路径。若未经参数白名单和结构化传参，攻击者可能执行额外系统命令。</p></section><section class="issue-section"><h4>漏洞代码</h4><div class="code-grid"><div class="code-block"><div class="code-head"><div><span>扫描命中位置</span><strong>b.a</strong></div><code>p0/b.java:60</code></div><pre><span class="code-line"><i>56</i><code>        BufferedInputStream bufferedInputStream2;</code></span><span class="code-line"><i>57</i><code>        BufferedInputStream bufferedInputStream3;</code></span><span class="code-line"><i>58</i><code>        BufferedOutputStream bufferedOutputStream2 = null;</code></span><span class="code-line"><i>59</i><code>        try {</code></span><span class="code-line focus"><i>60</i><code>            processExec = Runtime.getRuntime().exec("sh");</code></span><span class="code-line"><i>61</i><code>            try {</code></span><span class="code-line"><i>62</i><code>                bufferedOutputStream = new BufferedOutputStream(processExec.getOutputStream());</code></span><span class="code-line"><i>63</i><code>                try {</code></span><span class="code-line"><i>64</i><code>                    bufferedInputStream3 = new BufferedInputStream(processExec.getInputStream());</code></span></pre></div></div></section><section class="issue-section remediation"><h4>修复建议</h4><p>使用白名单验证命令参数；避免使用 shell 命令；使用 ProcessBuilder 构建命令。</p></section><a class="back-link" href="#issue-list">返回问题清单 ↑</a></article><article class="issue-card high" id="issue-06" data-severity="high" data-search="zip 条目名用于文件路径 — 可能允许路径穿越 android.injection-zipslip a/j$d.java:44 a/j$d.java:44 a/j$d.java:44 zip slip high 🔴 高危 (high)"><header class="issue-head"><div class="issue-number"><span>06</span><div><h3>ZIP 条目名用于文件路径 — 可能允许路径穿越</h3></div></div><span class="severity large high">🔴 高危 (High)</span></header><div class="issue-meta"><div><span>文件</span><code>a/j$d.java</code></div><div><span>方法</span><strong>j$d.h</strong></div><div><span>行号</span><strong>Line 44</strong></div></div><section class="issue-section"><h4>漏洞描述</h4><p>压缩条目名称直接参与目标路径构造，未能证明已通过 canonical path 校验目标边界。恶意压缩包可向解压目录之外写入文件。</p></section><section class="issue-section"><h4>漏洞代码</h4><div class="code-grid"><div class="code-block"><div class="code-head"><div><span>扫描命中位置</span><strong>j$d.h</strong></div><code>a/j$d.java:44</code></div><pre><span class="code-line"><i>40</i><code>        j$d j_d = (j$d) j_k.c(d.j$j.e());</code></span><span class="code-line"><i>41</i><code>        if (j_d != null) {</code></span><span class="code-line"><i>42</i><code>            return j_d;</code></span><span class="code-line"><i>43</i><code>        }</code></span><span class="code-line focus"><i>44</i><code>        throw new j$b("Unable to obtain LocalDate from TemporalAccessor: " + j_k + " of type " + j_k.getClass().getName());</code></span><span class="code-line"><i>45</i><code>    }</code></span><span class="code-line"><i>46</i><code> </code></span><span class="code-line"><i>47</i><code>    private int i(j$l j_l) {</code></span><span class="code-line"><i>48</i><code>        int iK;</code></span></pre></div></div></section><section class="issue-section remediation"><h4>修复建议</h4><p>验证解压路径不包含 &#x27;..&#x27;；使用 getCanonicalPath() 检查。</p></section><a class="back-link" href="#issue-list">返回问题清单 ↑</a></article><article class="issue-card high" id="issue-07" data-severity="high" data-search="反射使用不可信输入 — 可能调用任意方法 android.injection-reflection a0/b.java:31 a0/b.java:31 a0/b.java:31 反射注入 high 🔴 高危 (high)"><header class="issue-head"><div class="issue-number"><span>07</span><div><h3>反射使用不可信输入 — 可能调用任意方法</h3></div></div><span class="severity large high">🔴 高危 (High)</span></header><div class="issue-meta"><div><span>文件</span><code>a0/b.java</code></div><div><span>方法</span><strong>b</strong></div><div><span>行号</span><strong>Line 31</strong></div></div><section class="issue-section"><h4>漏洞描述</h4><p>可控类名、方法名或参数进入反射调用。若缺少固定映射和允许列表，攻击者可能加载非预期类或调用危险方法。</p></section><section class="issue-section"><h4>漏洞代码</h4><div class="code-grid"><div class="code-block"><div class="code-head"><div><span>扫描命中位置</span><strong>b</strong></div><code>a0/b.java:31</code></div><pre><span class="code-line"><i>27</i><code>        if (Build.VERSION.SDK_INT &lt; 29) {</code></span><span class="code-line"><i>28</i><code>            try {</code></span><span class="code-line"><i>29</i><code>                f36a = Trace.class.getField("TRACE_TAG_APP").getLong(null);</code></span><span class="code-line"><i>30</i><code>                Class cls = Long.TYPE;</code></span><span class="code-line focus"><i>31</i><code>                f37b = Trace.class.getMethod("isTagEnabled", cls);</code></span><span class="code-line"><i>32</i><code>                Class cls2 = Integer.TYPE;</code></span><span class="code-line"><i>33</i><code>                f38c = Trace.class.getMethod("asyncTraceBegin", cls, String.class, cls2);</code></span><span class="code-line"><i>34</i><code>                f39d = Trace.class.getMethod("asyncTraceEnd", cls, String.class, cls2);</code></span><span class="code-line"><i>35</i><code>                f40e = Trace.class.getMethod("traceCounter", cls, String.class, cls2);</code></span></pre></div></div></section><section class="issue-section remediation"><h4>修复建议</h4><p>使用白名单验证类名和方法名；避免反射处理用户输入。</p></section><a class="back-link" href="#issue-list">返回问题清单 ↑</a></article><article class="issue-card high" id="issue-08" data-severity="high" data-search="外部 intent 对象通过 startactivity 传递到非预期组件 android.intent-redirect androidx/core/app/jobintentservice.java:62 androidx/core/app/jobintentservice.java:62 androidx/appcompat/view/menu/g.java:433 intent 重定向 high 🔴 高危 (high)"><header class="issue-head"><div class="issue-number"><span>08</span><div><h3>外部 Intent 对象通过 startActivity 传递到非预期组件</h3></div></div><span class="severity large high">🔴 高危 (High)</span></header><div class="issue-meta"><div><span>文件</span><code>androidx/core/app/JobIntentService.java</code></div><div><span>方法</span><strong>&lt;g4.g: java.lang.String b(android.content.Context,android.net.Uri)&gt;</strong></div><div><span>行号</span><strong>Line 62</strong></div></div><section class="issue-section"><h4>漏洞描述</h4><p>外部可控 Intent 可能被应用再次转发，目标包名或组件未被可靠固定。恶意应用可借此引导应用启动非预期组件或绕过原有入口限制。</p></section><section class="issue-section"><h4>漏洞代码</h4><div class="code-grid"><div class="code-block"><div class="code-head"><div><span>扫描命中位置</span><strong>JobIntentService.doInBackground</strong></div><code>androidx/core/app/JobIntentService.java:62</code></div><pre><span class="code-line"><i>58</i><code>                e eVarA = JobIntentService.this.a();</code></span><span class="code-line"><i>59</i><code>                if (eVarA == null) {</code></span><span class="code-line"><i>60</i><code>                    return null;</code></span><span class="code-line"><i>61</i><code>                }</code></span><span class="code-line focus"><i>62</i><code>                JobIntentService.this.e(eVarA.getIntent());</code></span><span class="code-line"><i>63</i><code>                eVarA.a();</code></span><span class="code-line"><i>64</i><code>            }</code></span><span class="code-line"><i>65</i><code>        }</code></span><span class="code-line"><i>66</i><code> </code></span></pre></div><div class="code-block"><div class="code-head"><div><span>危险调用</span><strong>g.k</strong></div><code>androidx/appcompat/view/menu/g.java:433</code></div><pre><span class="code-line"><i>429</i><code>            return true;</code></span><span class="code-line"><i>430</i><code>        }</code></span><span class="code-line"><i>431</i><code>        if (this.f588g != null) {</code></span><span class="code-line"><i>432</i><code>            try {</code></span><span class="code-line focus"><i>433</i><code>                this.f595n.u().startActivity(this.f588g);</code></span><span class="code-line"><i>434</i><code>                return true;</code></span><span class="code-line"><i>435</i><code>            } catch (ActivityNotFoundException e6) {</code></span><span class="code-line"><i>436</i><code>                Log.e("MenuItemImpl", "Can't find activity to handle intent; ignoring", e6);</code></span><span class="code-line"><i>437</i><code>            }</code></span></pre></div></div></section><section class="issue-section remediation"><h4>修复建议</h4><p>使用 setPackage/setComponent 限定目标组件，或添加签名级 permission 保护入口。</p></section><a class="back-link" href="#issue-list">返回问题清单 ↑</a></article><article class="issue-card high" id="issue-09" data-severity="high" data-search="外部 intent 对象通过 startactivity 传递到非预期组件 android.intent-redirect androidx/core/app/jobintentservice.java:62 androidx/core/app/jobintentservice.java:62 com/secret/prettyhezi/ekhbsoqg.java:155 intent 重定向 high 🔴 高危 (high)"><header class="issue-head"><div class="issue-number"><span>09</span><div><h3>外部 Intent 对象通过 startActivity 传递到非预期组件</h3></div></div><span class="severity large high">🔴 高危 (High)</span></header><div class="issue-meta"><div><span>文件</span><code>androidx/core/app/JobIntentService.java</code></div><div><span>方法</span><strong>&lt;com.secret.prettyhezi.EkHbSOqG: void onCreate(android.os.Bundle)&gt;</strong></div><div><span>行号</span><strong>Line 62</strong></div></div><section class="issue-section"><h4>漏洞描述</h4><p>外部可控 Intent 可能被应用再次转发，目标包名或组件未被可靠固定。恶意应用可借此引导应用启动非预期组件或绕过原有入口限制。</p></section><section class="issue-section"><h4>漏洞代码</h4><div class="code-grid"><div class="code-block"><div class="code-head"><div><span>扫描命中位置</span><strong>JobIntentService.doInBackground</strong></div><code>androidx/core/app/JobIntentService.java:62</code></div><pre><span class="code-line"><i>58</i><code>                e eVarA = JobIntentService.this.a();</code></span><span class="code-line"><i>59</i><code>                if (eVarA == null) {</code></span><span class="code-line"><i>60</i><code>                    return null;</code></span><span class="code-line"><i>61</i><code>                }</code></span><span class="code-line focus"><i>62</i><code>                JobIntentService.this.e(eVarA.getIntent());</code></span><span class="code-line"><i>63</i><code>                eVarA.a();</code></span><span class="code-line"><i>64</i><code>            }</code></span><span class="code-line"><i>65</i><code>        }</code></span><span class="code-line"><i>66</i><code> </code></span></pre></div><div class="code-block"><div class="code-head"><div><span>危险调用</span><strong>EkHbSOqG.a</strong></div><code>com/secret/prettyhezi/EkHbSOqG.java:155</code></div><pre><span class="code-line"><i>151</i><code>            bundle.putInt("type", EkHbSOqG.this.f6263r);</code></span><span class="code-line"><i>152</i><code>            bundle.putLong("id", EkHbSOqG.this.f6264s);</code></span><span class="code-line"><i>153</i><code>            bundle.putLong("extra", EkHbSOqG.this.f6265t.ct);</code></span><span class="code-line"><i>154</i><code>            intent.putExtras(bundle);</code></span><span class="code-line focus"><i>155</i><code>            EkHbSOqG.this.startActivity(intent);</code></span><span class="code-line"><i>156</i><code>        }</code></span><span class="code-line"><i>157</i><code>    }</code></span><span class="code-line"><i>158</i><code> </code></span><span class="code-line"><i>159</i><code>    class g extends g4.e {</code></span></pre></div></div></section><section class="issue-section remediation"><h4>修复建议</h4><p>使用 setPackage/setComponent 限定目标组件，或添加签名级 permission 保护入口。</p></section><a class="back-link" href="#issue-list">返回问题清单 ↑</a></article><article class="issue-card high" id="issue-10" data-severity="high" data-search="外部数据用于命令执行 — 可能允许命令注入 android.injection-command androidx/core/content/fileprovider.java:275 androidx/core/content/fileprovider.java:275 androidx/core/content/fileprovider.java:275 命令注入 high 🔴 高危 (high)"><header class="issue-head"><div class="issue-number"><span>10</span><div><h3>外部数据用于命令执行 — 可能允许命令注入</h3></div></div><span class="severity large high">🔴 高危 (High)</span></header><div class="issue-meta"><div><span>文件</span><code>androidx/core/content/FileProvider.java</code></div><div><span>方法</span><strong>FileProvider.query</strong></div><div><span>行号</span><strong>Line 275</strong></div></div><section class="issue-section"><h4>漏洞描述</h4><p>外部可控数据与 Runtime.exec 或 ProcessBuilder 等命令执行点之间存在潜在路径。若未经参数白名单和结构化传参，攻击者可能执行额外系统命令。</p></section><section class="issue-section"><h4>漏洞代码</h4><div class="code-grid"><div class="code-block"><div class="code-head"><div><span>扫描命中位置</span><strong>FileProvider.query</strong></div><code>androidx/core/content/FileProvider.java:275</code></div><pre><span class="code-line"><i>271</i><code>    @Override // android.content.ContentProvider</code></span><span class="code-line"><i>272</i><code>    public Cursor query(Uri uri, String[] strArr, String str, String[] strArr2, String str2) {</code></span><span class="code-line"><i>273</i><code>        int i6;</code></span><span class="code-line"><i>274</i><code>        File fileA = this.f1595b.a(uri);</code></span><span class="code-line focus"><i>275</i><code>        String queryParameter = uri.getQueryParameter("displayName");</code></span><span class="code-line"><i>276</i><code>        if (strArr == null) {</code></span><span class="code-line"><i>277</i><code>            strArr = f1592c;</code></span><span class="code-line"><i>278</i><code>        }</code></span><span class="code-line"><i>279</i><code>        String[] strArr3 = new String[strArr.length];</code></span></pre></div></div></section><section class="issue-section remediation"><h4>修复建议</h4><p>对命令输入进行白名单验证；避免使用 shell 命令执行。</p></section><a class="back-link" href="#issue-list">返回问题清单 ↑</a></article><article class="issue-card high" id="issue-11" data-severity="high" data-search="文件路径从 uri 直接构造 — 可能穿越目录 android.provider-path-traversal androidx/core/content/fileprovider.java:68 androidx/core/content/fileprovider.java:68 androidx/core/content/fileprovider.java:68 路径穿越 high 🔴 高危 (high)"><header class="issue-head"><div class="issue-number"><span>11</span><div><h3>文件路径从 URI 直接构造 — 可能穿越目录</h3></div></div><span class="severity large high">🔴 高危 (High)</span></header><div class="issue-meta"><div><span>文件</span><code>androidx/core/content/FileProvider.java</code></div><div><span>方法</span><strong>FileProvider.a</strong></div><div><span>行号</span><strong>Line 68</strong></div></div><section class="issue-section"><h4>漏洞描述</h4><p>外部 URI 或文件名参与本地路径构造，未见可靠的 canonical path 边界检查。包含 ../ 或编码变体的输入可能逃逸预期目录。</p></section><section class="issue-section"><h4>漏洞代码</h4><div class="code-grid"><div class="code-block"><div class="code-head"><div><span>扫描命中位置</span><strong>FileProvider.a</strong></div><code>androidx/core/content/FileProvider.java:68</code></div><pre><span class="code-line"><i>64</i><code>            }</code></span><span class="code-line"><i>65</i><code>            File file2 = new File(file, strDecode2);</code></span><span class="code-line"><i>66</i><code>            try {</code></span><span class="code-line"><i>67</i><code>                File canonicalFile = file2.getCanonicalFile();</code></span><span class="code-line focus"><i>68</i><code>                if (canonicalFile.getPath().startsWith(file.getPath())) {</code></span><span class="code-line"><i>69</i><code>                    return canonicalFile;</code></span><span class="code-line"><i>70</i><code>                }</code></span><span class="code-line"><i>71</i><code>                throw new SecurityException("Resolved path jumped beyond configured root");</code></span><span class="code-line"><i>72</i><code>            } catch (IOException unused) {</code></span></pre></div></div></section><section class="issue-section remediation"><h4>修复建议</h4><p>验证 URI 路径不包含 &#x27;..&#x27;；使用 getCanonicalPath() 检查路径在安全目录内。</p></section><a class="back-link" href="#issue-list">返回问题清单 ↑</a></article><article class="issue-card high" id="issue-12" data-severity="high" data-search="硬编码密钥 — 密钥材料不应出现在源代码中 android.code-security com/google/android/exoplayer2/source/hls/a.java:42 com/google/android/exoplayer2/source/hls/a.java:42 com/google/android/exoplayer2/source/hls/a.java:42 代码安全 high 🔴 高危 (high)"><header class="issue-head"><div class="issue-number"><span>12</span><div><h3>硬编码密钥 — 密钥材料不应出现在源代码中</h3></div></div><span class="severity large high">🔴 高危 (High)</span></header><div class="issue-meta"><div><span>文件</span><code>com/google/android/exoplayer2/source/hls/a.java</code></div><div><span>方法</span><strong>a.b</strong></div><div><span>行号</span><strong>Line 42</strong></div></div><section class="issue-section"><h4>漏洞描述</h4><p>加密密钥材料直接存在于反编译代码中，任何获得 APK 的人员都可恢复该密钥。这会使依赖该密钥的加密、签名或鉴权数据失去保密性。</p></section><section class="issue-section"><h4>漏洞代码</h4><div class="code-grid"><div class="code-block"><div class="code-head"><div><span>扫描命中位置</span><strong>a.b</strong></div><code>com/google/android/exoplayer2/source/hls/a.java:42</code></div><pre><span class="code-line"><i>38</i><code>    public final long b(q2.o oVar) {</code></span><span class="code-line"><i>39</i><code>        try {</code></span><span class="code-line"><i>40</i><code>            Cipher cipherQ = q();</code></span><span class="code-line"><i>41</i><code>            try {</code></span><span class="code-line focus"><i>42</i><code>                cipherQ.init(2, new SecretKeySpec(this.f4381b, "AES"), new IvParameterSpec(this.f4382c));</code></span><span class="code-line"><i>43</i><code>                q2.n nVar = new q2.n(this.f4380a, oVar);</code></span><span class="code-line"><i>44</i><code>                this.f4383d = new CipherInputStream(nVar, cipherQ);</code></span><span class="code-line"><i>45</i><code>                nVar.b();</code></span><span class="code-line"><i>46</i><code>                return -1L;</code></span></pre></div></div></section><section class="issue-section remediation"><h4>修复建议</h4><p>使用 Android Keystore 或安全的密钥管理方案替代硬编码密钥；删除源码中的密钥字符串。</p></section><a class="back-link" href="#issue-list">返回问题清单 ↑</a></article><article class="issue-card medium" id="issue-13" data-severity="medium" data-search="webview 启用了 javascript android.config-risk com/secret/prettyhezi/t02fxv.java:46 com/secret/prettyhezi/t02fxv.java:46 com/secret/prettyhezi/t02fxv.java:46 webview / 安全配置 medium 🟠 中危 (medium)"><header class="issue-head"><div class="issue-number"><span>13</span><div><h3>WebView 启用了 JavaScript</h3></div></div><span class="severity large medium">🟠 中危 (Medium)</span></header><div class="issue-meta"><div><span>文件</span><code>com/secret/prettyhezi/T02FXV.java</code></div><div><span>方法</span><strong>T02FXV.onCreate</strong></div><div><span>行号</span><strong>Line 46</strong></div></div><section class="issue-section"><h4>漏洞描述</h4><p>WebView 全局启用 JavaScript。该配置本身不必然构成漏洞，但当加载地址或页面内容可被外部控制时，会显著扩大脚本执行、页面欺骗及本地桥接接口滥用风险。</p></section><section class="issue-section"><h4>漏洞代码</h4><div class="code-grid"><div class="code-block"><div class="code-head"><div><span>扫描命中位置</span><strong>T02FXV.onCreate</strong></div><code>com/secret/prettyhezi/T02FXV.java:46</code></div><pre><span class="code-line"><i>42</i><code>        } else {</code></span><span class="code-line"><i>43</i><code>            str = "file:///android_asset/html/" + f7341t;</code></span><span class="code-line"><i>44</i><code>        }</code></span><span class="code-line"><i>45</i><code>        webView.loadUrl(str);</code></span><span class="code-line focus"><i>46</i><code>        webView.getSettings().setJavaScriptEnabled(true);</code></span><span class="code-line"><i>47</i><code>        webView.getSettings().setAppCacheEnabled(false);</code></span><span class="code-line"><i>48</i><code>        webView.getSettings().setCacheMode(2);</code></span><span class="code-line"><i>49</i><code>        this.f7342r.addView(webView, new LinearLayout.LayoutParams(-1, 0, 1.0f));</code></span><span class="code-line"><i>50</i><code>    }</code></span></pre></div></div></section><section class="issue-section remediation"><h4>修复建议</h4><p>仅在必要时启用 JS；对外部加载的 WebView 内容考虑禁用 JS 或使用安全沙箱。</p></section><a class="back-link" href="#issue-list">返回问题清单 ↑</a></article><article class="issue-card medium" id="issue-14" data-severity="medium" data-search="潜在敏感数据被日志打印 android.code-security android/support/v4/media/mediabrowsercompat.java:151 android/support/v4/media/mediabrowsercompat.java:151 android/support/v4/media/mediabrowsercompat.java:151 代码安全 medium 🟠 中危 (medium)"><header class="issue-head"><div class="issue-number"><span>14</span><div><h3>潜在敏感数据被日志打印</h3></div></div><span class="severity large medium">🟠 中危 (Medium)</span></header><div class="issue-meta"><div><span>文件</span><code>android/support/v4/media/MediaBrowserCompat.java</code></div><div><span>方法</span><strong>MediaBrowserCompat.handleMessage</strong></div><div><span>行号</span><strong>Line 151</strong></div></div><section class="issue-section"><h4>漏洞描述</h4><p>代码将拼接后的数据写入系统日志。若参数包含账号、令牌、身份信息或业务数据，日志读取方、调试工具或日志采集 SDK 可能获得这些内容。</p></section><section class="issue-section"><h4>漏洞代码</h4><div class="code-grid"><div class="code-block"><div class="code-head"><div><span>扫描命中位置</span><strong>MediaBrowserCompat.handleMessage</strong></div><code>android/support/v4/media/MediaBrowserCompat.java:151</code></div><pre><span class="code-line"><i>147</i><code>                    gVar.c(messenger, data.getString("data_media_item_id"), (MediaSessionCompat.Token) data.getParcelable("data_media_session_token"), bundle);</code></span><span class="code-line"><i>148</i><code>                } else if (i6 == 2) {</code></span><span class="code-line"><i>149</i><code>                    gVar.a(messenger);</code></span><span class="code-line"><i>150</i><code>                } else if (i6 != 3) {</code></span><span class="code-line focus"><i>151</i><code>                    Log.w("MediaBrowserCompat", "Unhandled message: " + message + "\n  Client version: 1\n  Service version: " + message.arg1);</code></span><span class="code-line"><i>152</i><code>                } else {</code></span><span class="code-line"><i>153</i><code>                    Bundle bundle2 = data.getBundle("data_options");</code></span><span class="code-line"><i>154</i><code>                    MediaSessionCompat.a(bundle2);</code></span><span class="code-line"><i>155</i><code>                    Bundle bundle3 = data.getBundle("data_notify_children_changed_options");</code></span></pre></div></div></section><section class="issue-section remediation"><h4>修复建议</h4><p>移除生产版本中的敏感日志输出；使用 ProGuard/R8 strip Log.d/Log.v；对日志参数做脱敏处理。</p></section><a class="back-link" href="#issue-list">返回问题清单 ↑</a></article><article class="issue-card medium" id="issue-15" data-severity="medium" data-search="隐式 intent 包含敏感数据 — 可能被其他应用截获 android.implicit-intent androidx/appcompat/widget/searchview.java:701 androidx/appcompat/widget/searchview.java:701 androidx/appcompat/widget/searchview.java:701 隐式 intent medium 🟠 中危 (medium)"><header class="issue-head"><div class="issue-number"><span>15</span><div><h3>隐式 Intent 包含敏感数据 — 可能被其他应用截获</h3></div></div><span class="severity large medium">🟠 中危 (Medium)</span></header><div class="issue-meta"><div><span>文件</span><code>androidx/appcompat/widget/SearchView.java</code></div><div><span>方法</span><strong>SearchView.C</strong></div><div><span>行号</span><strong>Line 701</strong></div></div><section class="issue-section"><h4>漏洞描述</h4><p>敏感数据通过未限定包名或组件的隐式 Intent 发送，系统中的其他应用可能注册匹配组件并截获数据，或伪造响应影响业务流程。</p></section><section class="issue-section"><h4>漏洞代码</h4><div class="code-grid"><div class="code-block"><div class="code-head"><div><span>扫描命中位置</span><strong>SearchView.C</strong></div><code>androidx/appcompat/widget/SearchView.java:701</code></div><pre><span class="code-line"><i>697</i><code>        intent.addFlags(268435456);</code></span><span class="code-line"><i>698</i><code>        if (uri != null) {</code></span><span class="code-line"><i>699</i><code>            intent.setData(uri);</code></span><span class="code-line"><i>700</i><code>        }</code></span><span class="code-line focus"><i>701</i><code>        intent.putExtra("user_query", this.f729a0);</code></span><span class="code-line"><i>702</i><code>        if (str3 != null) {</code></span><span class="code-line"><i>703</i><code>            intent.putExtra("query", str3);</code></span><span class="code-line"><i>704</i><code>        }</code></span><span class="code-line"><i>705</i><code>        if (str2 != null) {</code></span></pre></div></div></section><section class="issue-section remediation"><h4>修复建议</h4><p>使用显式 Intent（setPackage/setComponent）限定目标组件；或使用 LocalBroadcastManager。</p></section><a class="back-link" href="#issue-list">返回问题清单 ↑</a></article><article class="issue-card medium" id="issue-16" data-severity="medium" data-search="隐式 intent 发送广播 — 其他应用可截获 android.implicit-intent com/secret/prettyhezi/yclh4j3zf.java:295 com/secret/prettyhezi/yclh4j3zf.java:295 com/secret/prettyhezi/yclh4j3zf.java:295 隐式 intent medium 🟠 中危 (medium)"><header class="issue-head"><div class="issue-number"><span>16</span><div><h3>隐式 Intent 发送广播 — 其他应用可截获</h3></div></div><span class="severity large medium">🟠 中危 (Medium)</span></header><div class="issue-meta"><div><span>文件</span><code>com/secret/prettyhezi/Yclh4J3zF.java</code></div><div><span>方法</span><strong>Yclh4J3zF.run</strong></div><div><span>行号</span><strong>Line 295</strong></div></div><section class="issue-section"><h4>漏洞描述</h4><p>敏感数据通过未限定包名或组件的隐式 Intent 发送，系统中的其他应用可能注册匹配组件并截获数据，或伪造响应影响业务流程。</p></section><section class="issue-section"><h4>漏洞代码</h4><div class="code-grid"><div class="code-block"><div class="code-head"><div><span>扫描命中位置</span><strong>Yclh4J3zF.run</strong></div><code>com/secret/prettyhezi/Yclh4J3zF.java:295</code></div><pre><span class="code-line"><i>291</i><code>                if (fileOutputStream != null) {</code></span><span class="code-line"><i>292</i><code>                    this.f8240a.compress(Bitmap.CompressFormat.JPEG, 100, fileOutputStream);</code></span><span class="code-line"><i>293</i><code>                    fileOutputStream.close();</code></span><span class="code-line"><i>294</i><code>                    if (i6 &lt; 29) {</code></span><span class="code-line focus"><i>295</i><code>                        Yclh4J3zF.this.sendBroadcast(new Intent("android.intent.action.MEDIA_SCANNER_SCAN_FILE", Uri.parse("file://" + str4)));</code></span><span class="code-line"><i>296</i><code>                    }</code></span><span class="code-line"><i>297</i><code>                }</code></span><span class="code-line"><i>298</i><code>            } catch (Exception e6) {</code></span><span class="code-line"><i>299</i><code>                e6.printStackTrace();</code></span></pre></div></div></section><section class="issue-section remediation"><h4>修复建议</h4><p>使用 setPackage 限定广播目标；或使用 LocalBroadcastManager 替代全局广播。</p></section><a class="back-link" href="#issue-list">返回问题清单 ↑</a></article></div>
+    </section>
+
+    <section class="section" id="traceability">
+      <div class="section-title">
+        <h2>报告信息</h2>
+        <p>报告为离线自包含 HTML，反编译代码片段已嵌入，可直接发送给研发团队。</p>
+      </div>
+      <div class="trace">
+        <div><span>APK SHA-256</span><code>39161ffa49cb22d334e8899a2727467de7cee94af74c953fcd9a1746f22dbcac</code></div>
+        <div><span>证据包</span><code>/Users/zcy/Documents/AIPK/evidence/e2e/spec-019-full-20260729/beautybox</code></div>
+        <div><span>代码片段缺失问题数</span><strong>0</strong></div>
+      </div>
+      <div class="method-note">
+        <strong>结论使用说明：</strong>本报告中的漏洞定位依据静态入口与危险调用锚点，严重性用于研发整改排序。
+        在关闭问题前，应结合真实业务入口、调用关系、运行时权限和输入可控性完成复核。矩阵中的 Critical 已合并到高危统计，共 2 项。
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell">AMPKIT · Spec-019 全量验证 · 业务 APK 安全测试报告</footer>
+
+  <script>
+    (() => {
+      const search = document.getElementById("issue-search");
+      const severity = document.getElementById("severity-filter");
+      const rows = Array.from(document.querySelectorAll("#issue-list tbody tr"));
+      const cards = Array.from(document.querySelectorAll(".issue-card"));
+      const listCount = document.getElementById("list-count");
+      const detailCount = document.getElementById("detail-count");
+
+      function filterIssues() {
+        const query = (search.value || "").trim().toLowerCase();
+        const level = severity.value;
+        let visibleRows = 0;
+        rows.forEach(row => {
+          const show = (!query || row.dataset.search.includes(query))
+            && (!level || row.dataset.severity === level);
+          row.hidden = !show;
+          if (show) visibleRows += 1;
+        });
+        let visibleCards = 0;
+        cards.forEach(card => {
+          const show = (!query || card.dataset.search.includes(query))
+            && (!level || card.dataset.severity === level);
+          card.hidden = !show;
+          if (show) visibleCards += 1;
+        });
+        listCount.textContent = `显示 ${visibleRows} / ${rows.length} 项`;
+        detailCount.textContent = `显示 ${visibleCards} / ${cards.length} 项`;
+      }
+
+      search.addEventListener("input", filterIssues);
+      severity.addEventListener("change", filterIssues);
+    })();
+  </script>
+</body>
+</html>

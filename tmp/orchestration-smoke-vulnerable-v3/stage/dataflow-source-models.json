@@ -1,0 +1,19 @@
+{
+  "scenarios": {
+    "android.deeplink-webview": [
+      {
+        "anchor": {
+          "line": 19,
+          "path": "dev/ampkit/fixture/vulnerable/MainActivity.java"
+        },
+        "declaration_line": 14,
+        "discovery": "semgrep_anchor_enclosing_method",
+        "fact_id": "fact_479503c9a4231d37c992",
+        "method_name": "onCreate",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source",
+        "signature": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>"
+      }
+    ]
+  },
+  "schema_version": "dataflow-source-models/v1"
+}

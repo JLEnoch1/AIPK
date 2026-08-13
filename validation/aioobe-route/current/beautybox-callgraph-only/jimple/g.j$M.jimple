@@ -1,0 +1,101 @@
+final class g.j$m extends g.j$X1
+{
+    'boolean' b;
+    java.lang.Object c;
+
+    'void' <init>(g.j$b2)
+    {
+        g.j$m this;
+        g.j$b2 $r0;
+
+        this := @this: g.j$m;
+
+        $r0 := @parameter0: g.j$b2;
+
+        specialinvoke this.<g.j$X1: 'void' <init>(g.j$b2)>($r0);
+
+        return;
+    }
+
+    public final 'void' h()
+    {
+        g.j$m this;
+        g.j$b2 $r0;
+
+        this := @this: g.j$m;
+
+        this.<g.j$m: 'boolean' b> = false;
+
+        this.<g.j$m: java.lang.Object c> = null;
+
+        $r0 = this.<g.j$X1: g.j$b2 a>;
+
+        interfaceinvoke $r0.<g.j$b2: 'void' h()>();
+
+        return;
+    }
+
+    public final 'void' i('long')
+    {
+        'long' $l0;
+        g.j$m this;
+        g.j$b2 $r0;
+
+        this := @this: g.j$m;
+
+        $l0 := @parameter0: 'long';
+
+        this.<g.j$m: 'boolean' b> = false;
+
+        this.<g.j$m: java.lang.Object c> = null;
+
+        $r0 = this.<g.j$X1: g.j$b2 a>;
+
+        interfaceinvoke $r0.<g.j$b2: 'void' i('long')>(-1L);
+
+        return;
+    }
+
+    public final 'void' j(java.lang.Object)
+    {
+        java.lang.Object $r1, $r2;
+        g.j$m this;
+        g.j$b2 $r0;
+        'boolean' $z0, $z0;
+
+        this := @this: g.j$m;
+
+        $r2 := @parameter0: java.lang.Object;
+
+        $r0 = this.<g.j$X1: g.j$b2 a>;
+
+        if $r2 != null goto label1;
+
+        $z0 = this.<g.j$m: 'boolean' b>;
+
+        if $z0 != 0 goto label3;
+
+        this.<g.j$m: 'boolean' b> = true;
+
+        $r2 = null;
+
+        goto label2;
+
+     label1:
+        $r1 = this.<g.j$m: java.lang.Object c>;
+
+        if $r1 == null goto label2;
+
+        $z0 = virtualinvoke $r2.<java.lang.Object: 'boolean' equals(java.lang.Object)>($r1);
+
+        if $z0 != 0 goto label3;
+
+     label2:
+        this.<g.j$m: java.lang.Object c> = $r2;
+
+        interfaceinvoke $r0.<f.j$e: 'void' j(java.lang.Object)>($r2);
+
+     label3:
+        return;
+    }
+}

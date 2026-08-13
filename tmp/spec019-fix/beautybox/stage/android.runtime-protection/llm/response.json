@@ -1,0 +1,11 @@
+{
+  "scenario_id": "android.runtime-protection",
+  "model": "glm-4.5-air",
+  "api": "anthropic",
+  "raw_response": "```json\n{\n  \"findings\": [\n    {\n      \"vulnerability_type\": \"Missing Screenshot Protection\",\n      \"severity\": \"medium\",\n      \"confidence\": \"high\",\n      \"description\": \"Application does not use FLAG_SECURE to prevent screenshots of sensitive activities\",\n      \"source_location\": {\"file\": \"N/A\", \"line\": 0, \"method\": \"N/A\"},\n      \"sink_location\": {\"file\": \"N/A\", \"line\": 0, \"method\": \"N/A\"},\n      \"guard_found\": false,\n      \"guard_description\": \"N/A\",\n      \"taint_flow_description\": \"N/A - No screenshot protection mechanism found in the provided code\",\n      \"remediation\": \"Add FLAG_SECURE flag to window parameters in sensitive activities using getWindow().setFlags(LayoutParams.FLAG_SECURE, LayoutParams.FLAG_SECURE)\"\n    },\n    {\n      \"vulnerability_type\": \"Missing Biometric Bypass Protection\",\n      \"severity\": \"high\",\n      \"confidence\": \"medium\",\n      \"description\": \"Application may allow fallback to device credentials when using biometric authentication\",\n      \"source_location\": {\"file\": \"N/A\", \"line\": 0, \"method\": \"N/A\"},\n      \"sink_location\": {\"file\": \"N/A\", \"line\": 0, \"method\": \"N/A\"},\n      \"guard_found\": false,\n      \"guard_description\": \"N/A\",\n      \"taint_flow_description\": \"N/A - No biometric authentication implementation found in the provided code\",\n      \"remediation\": \"When using BiometricPrompt, set setDeviceCredentialAllowed(false) to disable fallback to device credentials\"\n    }\n  ]\n}\n```",
+  "usage": {
+    "input_tokens": 104215,
+    "output_tokens": 5951
+  },
+  "findings_parsed": 2
+}

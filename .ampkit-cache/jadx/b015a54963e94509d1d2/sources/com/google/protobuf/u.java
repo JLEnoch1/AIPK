@@ -154,7 +154,7 @@ final class u extends c<Float> implements x.f, RandomAccess, s0 {
 
     @Override // com.google.protobuf.x.j
     /* JADX INFO: renamed from: n, reason: merged with bridge method [inline-methods] */
-    public x.f b2(int i) {
+    public x.f b(int i) {
         if (i >= this.f11769c) {
             return new u(Arrays.copyOf(this.f11768b, i), this.f11769c);
         }

@@ -1,0 +1,12 @@
+{
+  "scenario_id": "android.intent-redirect",
+  "model": "glm-4.5-air",
+  "analysis_type": "gap",
+  "raw_response": "```json\n{\n  \"findings\": [\n    {\n      \"vulnerability_type\": \"Intent Redirection\",\n      \"severity\": \"high\",\n      \"confidence\": \"high\",\n      \"description\": \"The isTargetAllowed() method only checks if the intent's package is not null, not if it's the trusted package. This creates a bypass where the security check is ineffective even after the package is supposedly set to 'com.trusted.app'.\",\n      \"gap_reason\": \"Pattern-based tools likely missed this because they didn't analyze the logic of the security guard itself, only its presence. They didn't trace that the guard's condition (intent.getPackage() != null) doesn't verify it's the TRUSTED_PACKAGE value, creating a logical flaw that allows bypass.\",\n      \"source_location\": {\"file\": \"dev/ampkit/fixture/safe/SafeJumpActivity.java\", \"line\": 14, \"method\": \"onCreate\"},\n      \"sink_location\": {\"file\": \"dev/ampkit/fixture/safe/SafeJumpActivity.java\", \"line\": 19, \"method\": \"onCreate\"},\n      \"guard_found\": true,\n      \"guard_description\": \"The guard checks if intent.getPackage() != null, which is insufficient as it only verifies the package exists, not that it's the trusted package.\",\n      \"taint_flow_description\": \"The intent is received from the system (line 14), modified by setting the package to 'com.trusted.app' (line 15), then checked with an insufficient guard (line 23) that only verifies the package is not null, and finally passed to startActivity() (line 19).\",\n      \"remediation\": \"Change the isTargetAllowed() method to verify the package is specifically the trusted package: private boolean isTargetAllowed(Intent intent) { return TRUSTED_PACKAGE.equals(intent.getPackage()); }\"\n    }\n  ]\n}\n```",
+  "usage": {
+    "input_tokens": 1565,
+    "output_tokens": 10824
+  },
+  "findings_parsed": 1,
+  "existing_findings_count": 1
+}

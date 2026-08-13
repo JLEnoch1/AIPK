@@ -1,0 +1,11 @@
+{
+  "scenario_id": "android.injection-command",
+  "model": "glm-5.1",
+  "api": "anthropic",
+  "raw_response": "```json\n{\n  \"findings\": []\n}\n```!",
+  "usage": {
+    "input_tokens": 270429,
+    "output_tokens": 1243
+  },
+  "findings_parsed": 0
+}

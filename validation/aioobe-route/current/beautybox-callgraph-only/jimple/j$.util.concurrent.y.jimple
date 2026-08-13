@@ -1,0 +1,322 @@
+final class j$.util.concurrent.y extends java.lang.Object implements e.j$D
+{
+    'long' a;
+    final 'long' b;
+    final 'int' c;
+    final 'int' d;
+
+    'void' <init>('long', 'long', 'int', 'int')
+    {
+        j$.util.concurrent.y this;
+        'int' $i2, $i3;
+        'long' $l0, $l1;
+
+        this := @this: j$.util.concurrent.y;
+
+        $l0 := @parameter0: 'long';
+
+        $l1 := @parameter1: 'long';
+
+        $i2 := @parameter2: 'int';
+
+        $i3 := @parameter3: 'int';
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        this.<j$.util.concurrent.y: 'long' a> = $l0;
+
+        this.<j$.util.concurrent.y: 'long' b> = $l1;
+
+        this.<j$.util.concurrent.y: 'int' c> = $i2;
+
+        this.<j$.util.concurrent.y: 'int' d> = $i3;
+
+        return;
+    }
+
+    public final j$.util.concurrent.y a()
+    {
+        'long' $l0, $l3, $l3, $l3;
+        j$.util.concurrent.y this, $r0;
+        'int' $i2, $i1, $i1;
+
+        this := @this: j$.util.concurrent.y;
+
+        $l0 = this.<j$.util.concurrent.y: 'long' a>;
+
+        $l3 = this.<j$.util.concurrent.y: 'long' b>;
+
+        $l3 = $l3 + $l0;
+
+        $l3 = $l3 >>> 1;
+
+        $i1 = $l3 cmp $l0;
+
+        if $i1 > 0 goto label1;
+
+        return null;
+
+     label1:
+        $r0 = new j$.util.concurrent.y;
+
+        this.<j$.util.concurrent.y: 'long' a> = $l3;
+
+        $i1 = this.<j$.util.concurrent.y: 'int' c>;
+
+        $i2 = this.<j$.util.concurrent.y: 'int' d>;
+
+        specialinvoke $r0.<j$.util.concurrent.y: 'void' <init>('long','long','int','int')>($l0, $l3, $i1, $i2);
+
+        return $r0;
+    }
+
+    public final 'void' b(f.j$e)
+    {
+        j$.util.concurrent.y this;
+        f.j$e $r0;
+
+        this := @this: j$.util.concurrent.y;
+
+        $r0 := @parameter0: f.j$e;
+
+        staticinvoke <e.j$a: 'void' e(e.j$D,f.j$e)>(this, $r0);
+
+        return;
+    }
+
+    public final 'int' characteristics()
+    {
+        j$.util.concurrent.y this;
+
+        this := @this: j$.util.concurrent.y;
+
+        return 17728;
+    }
+
+    public final 'long' estimateSize()
+    {
+        j$.util.concurrent.y this;
+        'long' $l1, $l0, $l0;
+
+        this := @this: j$.util.concurrent.y;
+
+        $l1 = this.<j$.util.concurrent.y: 'long' b>;
+
+        $l0 = this.<j$.util.concurrent.y: 'long' a>;
+
+        $l0 = $l1 - $l0;
+
+        return $l0;
+    }
+
+    public final volatile 'void' forEachRemaining(java.lang.Object)
+    {
+        j$.util.concurrent.y this;
+        f.j$t $r1;
+        java.lang.Object $r0;
+
+        this := @this: j$.util.concurrent.y;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        $r1 = (f.j$t) $r0;
+
+        virtualinvoke this.<j$.util.concurrent.y: 'void' l(f.j$t)>($r1);
+
+        return;
+    }
+
+    public final 'boolean' g(f.j$t)
+    {
+        j$.util.concurrent.A $r1;
+        f.j$t $r0;
+        'long' $l2, $l1, $l1;
+        j$.util.concurrent.y this;
+        'int' $i3, $i0, $i0, $i0;
+
+        this := @this: j$.util.concurrent.y;
+
+        $r0 := @parameter0: f.j$t;
+
+        virtualinvoke $r0.<java.lang.Object: java.lang.Class getClass()>();
+
+        $l1 = this.<j$.util.concurrent.y: 'long' a>;
+
+        $l2 = this.<j$.util.concurrent.y: 'long' b>;
+
+        $i0 = $l1 cmp $l2;
+
+        if $i0 >= 0 goto label1;
+
+        $r1 = staticinvoke <j$.util.concurrent.A: j$.util.concurrent.A b()>();
+
+        $i0 = this.<j$.util.concurrent.y: 'int' c>;
+
+        $i3 = this.<j$.util.concurrent.y: 'int' d>;
+
+        $i0 = virtualinvoke $r1.<j$.util.concurrent.A: 'int' e('int','int')>($i0, $i3);
+
+        interfaceinvoke $r0.<f.j$t: 'void' e('int')>($i0);
+
+        $l1 = $l1 + 1L;
+
+        this.<j$.util.concurrent.y: 'long' a> = $l1;
+
+        return 1;
+
+     label1:
+        return 0;
+    }
+
+    public final java.util.Comparator getComparator()
+    {
+        j$.util.concurrent.y this;
+        java.lang.IllegalStateException $r0;
+
+        this := @this: j$.util.concurrent.y;
+
+        $r0 = new java.lang.IllegalStateException;
+
+        specialinvoke $r0.<java.lang.IllegalStateException: 'void' <init>()>();
+
+        throw $r0;
+    }
+
+    public final 'long' getExactSizeIfKnown()
+    {
+        j$.util.concurrent.y this;
+        'long' $l0;
+
+        this := @this: j$.util.concurrent.y;
+
+        $l0 = staticinvoke <e.j$a: 'long' h(e.j$J)>(this);
+
+        return $l0;
+    }
+
+    public final 'boolean' hasCharacteristics('int')
+    {
+        j$.util.concurrent.y this;
+        'int' $i0;
+        'boolean' $z0;
+
+        this := @this: j$.util.concurrent.y;
+
+        $i0 := @parameter0: 'int';
+
+        $z0 = staticinvoke <e.j$a: 'boolean' i(e.j$J,'int')>(this, $i0);
+
+        return $z0;
+    }
+
+    public final 'void' l(f.j$t)
+    {
+        j$.util.concurrent.A $r1;
+        f.j$t $r0;
+        'long' $l0, $l3;
+        j$.util.concurrent.y this;
+        'int' $i2, $i1, $i1, $i1, $i1;
+
+        this := @this: j$.util.concurrent.y;
+
+        $r0 := @parameter0: f.j$t;
+
+        virtualinvoke $r0.<java.lang.Object: java.lang.Class getClass()>();
+
+        $l3 = this.<j$.util.concurrent.y: 'long' a>;
+
+        $l0 = this.<j$.util.concurrent.y: 'long' b>;
+
+        $i1 = $l3 cmp $l0;
+
+        if $i1 >= 0 goto label2;
+
+        this.<j$.util.concurrent.y: 'long' a> = $l0;
+
+        $r1 = staticinvoke <j$.util.concurrent.A: j$.util.concurrent.A b()>();
+
+     label1:
+        $i2 = this.<j$.util.concurrent.y: 'int' c>;
+
+        $i1 = this.<j$.util.concurrent.y: 'int' d>;
+
+        $i1 = virtualinvoke $r1.<j$.util.concurrent.A: 'int' e('int','int')>($i2, $i1);
+
+        interfaceinvoke $r0.<f.j$t: 'void' e('int')>($i1);
+
+        $l3 = $l3 + 1L;
+
+        $i1 = $l3 cmp $l0;
+
+        if $i1 < 0 goto label1;
+
+     label2:
+        return;
+    }
+
+    public final 'boolean' r(f.j$e)
+    {
+        j$.util.concurrent.y this;
+        f.j$e $r0;
+        'boolean' $z0;
+
+        this := @this: j$.util.concurrent.y;
+
+        $r0 := @parameter0: f.j$e;
+
+        $z0 = staticinvoke <e.j$a: 'boolean' q(e.j$D,f.j$e)>(this, $r0);
+
+        return $z0;
+    }
+
+    public final volatile 'boolean' tryAdvance(java.lang.Object)
+    {
+        f.j$t $r1;
+        j$.util.concurrent.y this;
+        java.lang.Object $r0;
+        'boolean' $z0;
+
+        this := @this: j$.util.concurrent.y;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        $r1 = (f.j$t) $r0;
+
+        $z0 = virtualinvoke this.<j$.util.concurrent.y: 'boolean' g(f.j$t)>($r1);
+
+        return $z0;
+    }
+
+    public final volatile e.j$D trySplit()
+    {
+        j$.util.concurrent.y this, this;
+
+        this := @this: j$.util.concurrent.y;
+
+        this = virtualinvoke this.<j$.util.concurrent.y: j$.util.concurrent.y a()>();
+
+        return this;
+    }
+
+    public final volatile e.j$H trySplit()
+    {
+        j$.util.concurrent.y this, this;
+
+        this := @this: j$.util.concurrent.y;
+
+        this = virtualinvoke this.<j$.util.concurrent.y: j$.util.concurrent.y a()>();
+
+        return this;
+    }
+
+    public final volatile e.j$J trySplit()
+    {
+        j$.util.concurrent.y this, this;
+
+        this := @this: j$.util.concurrent.y;
+
+        this = virtualinvoke this.<j$.util.concurrent.y: j$.util.concurrent.y a()>();
+
+        return this;
+    }
+}

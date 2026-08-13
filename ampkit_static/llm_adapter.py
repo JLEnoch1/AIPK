@@ -1114,6 +1114,15 @@ def parse_llm_response(
                     "model_used": "",  # filled by run_llm_analysis
                 }
             },
+            # DEC-028: LLM trace for callgraph verification
+            # Structured method signatures from the LLM's taint trace.
+            # Used by callgraph_verifier.py to verify the LLM's claimed
+            # method reachability against the exported CallGraph.
+            "llm_trace": {
+                "source_method_signature": item.get("source_method_signature", ""),
+                "sink_method_signature": item.get("sink_method_signature", ""),
+                "intermediate_method_signatures": item.get("intermediate_method_signatures") or [],
+            },
         }
         result.append(finding)
 
@@ -1298,6 +1307,9 @@ You MUST respond with valid JSON in this exact format:
       "description": "...",
       "source_location": {"file": "...", "line": N, "method": "..."},
       "sink_location": {"file": "...", "line": N, "method": "..."},
+      "source_method_signature": "<package.Class: ReturnType method(Args)>",
+      "sink_method_signature": "<package.Class: ReturnType method(Args)>",
+      "intermediate_method_signatures": ["<package.Class: ReturnType method(Args)>", "..."],
       "guard_analysis": {
         "guard_seen": true/false,
         "description": "...",
@@ -1321,6 +1333,24 @@ You MUST respond with valid JSON in this exact format:
   ]
 }
 ```
+
+Method signature fields (DEC-028 — callgraph verification):
+  - source_method_signature: The Jimple method signature where attacker-controlled
+    data enters (e.g., <com.example.A: void onCreate(android.os.Bundle)>).
+    Use the exact Jimple signature format from the Jimple IR section.
+  - sink_method_signature: The Jimple method signature where the dangerous API
+    is called (e.g., <com.example.A: void loadUrl(android.webkit.WebView,java.lang.String)>).
+  - intermediate_method_signatures: The Jimple method signatures of intermediate
+    methods in the call chain from source to sink, in order. For example, if
+    source_method A calls B which calls C which calls sink D, this would be
+    ["<...B>", "<...C>"]. If the source and sink are in the same method, this
+    can be an empty array.
+
+These signatures are used to verify the taint trace against the structural
+callgraph. If you provide them, the callgraph can confirm whether the claimed
+method calls are structurally possible. If you are uncertain about the exact
+signature, omit the field rather than guessing — an omitted field is treated
+as unverified, while a wrong signature is a false claim.
 
 If there is no reviewable deterministic candidate, return: {"findings": []}
 If you found no new source/sink methods, omit the discovered_sources/discovered_sinks arrays.

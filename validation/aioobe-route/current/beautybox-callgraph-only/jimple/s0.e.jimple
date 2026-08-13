@@ -1,0 +1,14 @@
+public abstract class s0.e extends java.lang.Object
+{
+    public static final 'int' a;
+    public static final 'int' b;
+
+    public static 'void' <clinit>()
+    {
+        <s0.e: 'int' b> = 2131362044;
+
+        <s0.e: 'int' a> = 2131361909;
+
+        return;
+    }
+}

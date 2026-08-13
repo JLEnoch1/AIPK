@@ -1,0 +1,18 @@
+{
+  "scenarios": {
+    "android.deeplink-webview": [],
+    "android.implicit-intent": [],
+    "android.injection-command": [],
+    "android.injection-deserialization": [],
+    "android.injection-reflection": [],
+    "android.injection-sql": [],
+    "android.injection-xxe": [],
+    "android.injection-zipslip": [],
+    "android.intent-parse-uri": [],
+    "android.intent-redirect": [],
+    "android.provider-path-traversal": [],
+    "android.provider-risk": [],
+    "android.provider-sql": []
+  },
+  "schema_version": "dataflow-source-models/v1"
+}

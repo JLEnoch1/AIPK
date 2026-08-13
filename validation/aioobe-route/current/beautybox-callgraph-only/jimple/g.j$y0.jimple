@@ -1,0 +1,351 @@
+final class g.j$Y0 extends g.j$F2 implements g.j$y0, g.j$u0
+{
+
+    'void' <init>()
+    {
+        g.j$Y0 this;
+
+        this := @this: g.j$Y0;
+
+        specialinvoke this.<g.j$F2: 'void' <init>()>();
+
+        return;
+    }
+
+    public final e.j$D C()
+    {
+        g.j$Y0 this;
+        e.j$D $r0;
+
+        this := @this: g.j$Y0;
+
+        $r0 = specialinvoke this.<g.j$F2: e.j$D C()>();
+
+        return $r0;
+    }
+
+    public final 'void' D(java.lang.Integer[], 'int')
+    {
+        'int' $i0;
+        g.j$Y0 this;
+        java.lang.Integer[] $r0;
+
+        this := @this: g.j$Y0;
+
+        $r0 := @parameter0: java.lang.Integer[];
+
+        $i0 := @parameter1: 'int';
+
+        staticinvoke <g.j$s0: 'void' w(g.j$y0,java.lang.Integer[],'int')>(this, $r0, $i0);
+
+        return;
+    }
+
+    public final g.j$B0 a()
+    {
+        g.j$Y0 this;
+
+        this := @this: g.j$Y0;
+
+        return this;
+    }
+
+    public final g.j$y0 a()
+    {
+        g.j$Y0 this;
+
+        this := @this: g.j$Y0;
+
+        return this;
+    }
+
+    public final g.j$A0 c('int')
+    {
+        'int' $i0;
+        java.lang.IndexOutOfBoundsException $r0;
+        g.j$Y0 this;
+
+        this := @this: g.j$Y0;
+
+        $i0 := @parameter0: 'int';
+
+        $r0 = new java.lang.IndexOutOfBoundsException;
+
+        specialinvoke $r0.<java.lang.IndexOutOfBoundsException: 'void' <init>()>();
+
+        throw $r0;
+    }
+
+    public final volatile g.j$B0 c('int')
+    {
+        'int' $i0;
+        g.j$Y0 this;
+        java.lang.NullPointerException $r0;
+
+        this := @this: g.j$Y0;
+
+        $i0 := @parameter0: 'int';
+
+        virtualinvoke this.<g.j$Y0: g.j$A0 c('int')>($i0);
+
+        $r0 = new java.lang.NullPointerException;
+
+        specialinvoke $r0.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r0;
+    }
+
+    public final 'void' d('double')
+    {
+        g.j$Y0 this;
+        java.lang.NullPointerException $r0;
+        'double' $d0;
+
+        this := @this: g.j$Y0;
+
+        $d0 := @parameter0: 'double';
+
+        staticinvoke <g.j$s0: 'void' j()>();
+
+        $r0 = new java.lang.NullPointerException;
+
+        specialinvoke $r0.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r0;
+    }
+
+    public final 'void' e('int')
+    {
+        'int' $i0;
+        g.j$Y0 this;
+
+        this := @this: g.j$Y0;
+
+        $i0 := @parameter0: 'int';
+
+        specialinvoke this.<g.j$F2: 'void' e('int')>($i0);
+
+        return;
+    }
+
+    public final 'void' f('long')
+    {
+        'long' $l0;
+        g.j$Y0 this;
+        java.lang.NullPointerException $r0;
+
+        this := @this: g.j$Y0;
+
+        $l0 := @parameter0: 'long';
+
+        staticinvoke <g.j$s0: 'void' t()>();
+
+        $r0 = new java.lang.NullPointerException;
+
+        specialinvoke $r0.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r0;
+    }
+
+    public final 'void' h()
+    {
+        g.j$Y0 this;
+
+        this := @this: g.j$Y0;
+
+        return;
+    }
+
+    public final 'void' i('long')
+    {
+        'long' $l0;
+        g.j$Y0 this;
+
+        this := @this: g.j$Y0;
+
+        $l0 := @parameter0: 'long';
+
+        virtualinvoke this.<g.j$J2: 'void' clear()>();
+
+        virtualinvoke this.<g.j$J2: 'void' z('long')>($l0);
+
+        return;
+    }
+
+    public final volatile 'void' j(java.lang.Object)
+    {
+        java.lang.Object $r0;
+        g.j$Y0 this;
+
+        this := @this: g.j$Y0;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        staticinvoke <g.j$s0: 'void' p(g.j$Z1,java.lang.Object)>(this, $r0);
+
+        return;
+    }
+
+    public final java.lang.Object k()
+    {
+        java.lang.Object $r0;
+        g.j$Y0 this;
+        'int'[] $r1;
+
+        this := @this: g.j$Y0;
+
+        $r0 = specialinvoke this.<g.j$J2: java.lang.Object k()>();
+
+        $r1 = ('int'[]) $r0;
+
+        return $r1;
+    }
+
+    public final 'void' l(java.lang.Object)
+    {
+        f.j$t $r1;
+        java.lang.Object $r0;
+        g.j$Y0 this;
+
+        this := @this: g.j$Y0;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        $r1 = (f.j$t) $r0;
+
+        specialinvoke this.<g.j$J2: 'void' l(java.lang.Object)>($r1);
+
+        return;
+    }
+
+    public final 'void' m(java.lang.Integer)
+    {
+        g.j$Y0 this;
+        java.lang.Integer $r0;
+
+        this := @this: g.j$Y0;
+
+        $r0 := @parameter0: java.lang.Integer;
+
+        staticinvoke <g.j$s0: 'void' o(g.j$Z1,java.lang.Integer)>(this, $r0);
+
+        return;
+    }
+
+    public final java.lang.Object[] n(f.j$v)
+    {
+        java.lang.Object[] $r0;
+        g.j$Y0 this;
+        f.j$v $r1;
+
+        this := @this: g.j$Y0;
+
+        $r1 := @parameter0: f.j$v;
+
+        $r0 = staticinvoke <g.j$s0: java.lang.Object[] u(g.j$A0,f.j$v)>(this, $r1);
+
+        return $r0;
+    }
+
+    public final 'boolean' o()
+    {
+        g.j$Y0 this;
+
+        this := @this: g.j$Y0;
+
+        return 0;
+    }
+
+    public final volatile 'void' p(java.lang.Object[], 'int')
+    {
+        java.lang.Object[] $r0;
+        g.j$Y0 this;
+        'int' $i0;
+        java.lang.Integer[] $r1;
+
+        this := @this: g.j$Y0;
+
+        $r0 := @parameter0: java.lang.Object[];
+
+        $i0 := @parameter1: 'int';
+
+        $r1 = (java.lang.Integer[]) $r0;
+
+        virtualinvoke this.<g.j$Y0: 'void' D(java.lang.Integer[],'int')>($r1, $i0);
+
+        return;
+    }
+
+    public final g.j$B0 r('long', 'long', f.j$v)
+    {
+        g.j$Y0 this;
+        g.j$y0 $r1;
+        f.j$v $r0;
+        'long' $l0, $l1;
+
+        this := @this: g.j$Y0;
+
+        $l1 := @parameter0: 'long';
+
+        $l0 := @parameter1: 'long';
+
+        $r0 := @parameter2: f.j$v;
+
+        $r1 = staticinvoke <g.j$s0: g.j$y0 C(g.j$y0,'long','long')>(this, $l1, $l0);
+
+        return $r1;
+    }
+
+    public final e.j$H spliterator()
+    {
+        g.j$Y0 this;
+        e.j$D $r0;
+
+        this := @this: g.j$Y0;
+
+        $r0 = specialinvoke this.<g.j$F2: e.j$D C()>();
+
+        return $r0;
+    }
+
+    public final e.j$J spliterator()
+    {
+        g.j$Y0 this;
+        e.j$D $r0;
+
+        this := @this: g.j$Y0;
+
+        $r0 = specialinvoke this.<g.j$F2: e.j$D C()>();
+
+        return $r0;
+    }
+
+    public final 'int' t()
+    {
+        g.j$Y0 this;
+
+        this := @this: g.j$Y0;
+
+        return 0;
+    }
+
+    public final 'void' u('int', java.lang.Object)
+    {
+        g.j$Y0 this;
+        'int'[] $r1;
+        'int' $i0;
+        java.lang.Object $r0;
+
+        this := @this: g.j$Y0;
+
+        $i0 := @parameter0: 'int';
+
+        $r0 := @parameter1: java.lang.Object;
+
+        $r1 = ('int'[]) $r0;
+
+        specialinvoke this.<g.j$J2: 'void' u('int',java.lang.Object)>($i0, $r1);
+
+        return;
+    }
+}

@@ -1,0 +1,11 @@
+{
+  "scenario_id": "android.network-risk",
+  "model": "glm-5.1",
+  "api": "anthropic",
+  "raw_response": "```json\n{\n  \"findings\": []\n}\n```!",
+  "usage": {
+    "input_tokens": 271133,
+    "output_tokens": 743
+  },
+  "findings_parsed": 0
+}

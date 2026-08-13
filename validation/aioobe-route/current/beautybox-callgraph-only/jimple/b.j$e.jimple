@@ -1,0 +1,60 @@
+public final class b.j$e extends b.j$a implements java.io.Serializable
+{
+    public static final b.j$e a;
+
+    static 'void' <clinit>()
+    {
+        b.j$e $r0;
+
+        $r0 = new b.j$e;
+
+        specialinvoke $r0.<b.j$e: 'void' <init>()>();
+
+        <b.j$e: b.j$e a> = $r0;
+
+        return;
+    }
+
+    private 'void' <init>()
+    {
+        b.j$e this;
+
+        this := @this: b.j$e;
+
+        specialinvoke this.<b.j$a: 'void' <init>()>();
+
+        return;
+    }
+
+    public static 'boolean' a('long')
+    {
+        'int' $i2, $i2, $i2;
+        'long' $l0, $l1, $l1, $l0;
+
+        $l0 := @parameter0: 'long';
+
+        $l1 = 3L & $l0;
+
+        $i2 = $l1 cmp 0L;
+
+        if $i2 != 0 goto label2;
+
+        $l1 = $l0 % 100L;
+
+        $i2 = $l1 cmp 0L;
+
+        if $i2 != 0 goto label1;
+
+        $l0 = $l0 % 400L;
+
+        $i2 = $l0 cmp 0L;
+
+        if $i2 != 0 goto label2;
+
+     label1:
+        return 1;
+
+     label2:
+        return 0;
+    }
+}

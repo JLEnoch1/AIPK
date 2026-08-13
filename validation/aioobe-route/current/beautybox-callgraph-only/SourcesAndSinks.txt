@@ -1,0 +1,2 @@
+<android.content.Intent: android.net.Uri getData()> -> _SOURCE_
+<android.webkit.WebView: void loadUrl(java.lang.String)> -> _SINK_

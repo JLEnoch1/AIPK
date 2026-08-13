@@ -1,0 +1,162 @@
+final class c.j$s extends java.lang.Object
+{
+    private final java.util.Map a;
+
+    'void' <init>(java.util.Map)
+    {
+        java.util.HashMap $r0, $r15;
+        java.util.ArrayList $r1, $r16;
+        java.lang.Long $r11;
+        java.util.Map $r2, $r2;
+        'int' $i0;
+        java.lang.String $r9, $r10;
+        'boolean' $z0, $z0;
+        java.util.Map$Entry $r6, $r8;
+        java.util.Iterator $r4, $r7;
+        c.j$s this;
+        java.util.Collection $r12;
+        java.util.Set $r3, $r3;
+        java.util.AbstractMap$SimpleImmutableEntry $r17;
+        c.j$v $r14;
+        java.lang.Object $r5, $r5, $r5, $r5, $r5, $r5, $r5;
+        java.util.Comparator $r13, $r13;
+
+        this := @this: c.j$s;
+
+        $r2 := @parameter0: java.util.Map;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        this.<c.j$s: java.util.Map a> = $r2;
+
+        $r15 = new java.util.HashMap;
+
+        specialinvoke $r15.<java.util.HashMap: 'void' <init>()>();
+
+        $r16 = new java.util.ArrayList;
+
+        specialinvoke $r16.<java.util.ArrayList: 'void' <init>()>();
+
+        $r3 = interfaceinvoke $r2.<java.util.Map: java.util.Set entrySet()>();
+
+        $r4 = interfaceinvoke $r3.<java.util.Set: java.util.Iterator iterator()>();
+
+     label1:
+        $z0 = interfaceinvoke $r4.<java.util.Iterator: 'boolean' hasNext()>();
+
+        if $z0 == 0 goto label4;
+
+        $r5 = interfaceinvoke $r4.<java.util.Iterator: java.lang.Object next()>();
+
+        $r6 = (java.util.Map$Entry) $r5;
+
+        $r0 = new java.util.HashMap;
+
+        specialinvoke $r0.<java.util.HashMap: 'void' <init>()>();
+
+        $r5 = interfaceinvoke $r6.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        $r2 = (java.util.Map) $r5;
+
+        $r3 = interfaceinvoke $r2.<java.util.Map: java.util.Set entrySet()>();
+
+        $r7 = interfaceinvoke $r3.<java.util.Set: java.util.Iterator iterator()>();
+
+     label2:
+        $z0 = interfaceinvoke $r7.<java.util.Iterator: 'boolean' hasNext()>();
+
+        if $z0 == 0 goto label3;
+
+        $r5 = interfaceinvoke $r7.<java.util.Iterator: java.lang.Object next()>();
+
+        $r8 = (java.util.Map$Entry) $r5;
+
+        $r5 = interfaceinvoke $r8.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        $r9 = (java.lang.String) $r5;
+
+        $r5 = interfaceinvoke $r8.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        $r10 = (java.lang.String) $r5;
+
+        $r5 = interfaceinvoke $r8.<java.util.Map$Entry: java.lang.Object getKey()>();
+
+        $r11 = (java.lang.Long) $r5;
+
+        $i0 = <c.j$c: 'int' c>;
+
+        $r17 = new java.util.AbstractMap$SimpleImmutableEntry;
+
+        specialinvoke $r17.<java.util.AbstractMap$SimpleImmutableEntry: 'void' <init>(java.lang.Object,java.lang.Object)>($r10, $r11);
+
+        virtualinvoke $r0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>($r9, $r17);
+
+        goto label2;
+
+     label3:
+        $r1 = new java.util.ArrayList;
+
+        $r12 = virtualinvoke $r0.<java.util.HashMap: java.util.Collection values()>();
+
+        specialinvoke $r1.<java.util.ArrayList: 'void' <init>(java.util.Collection)>($r12);
+
+        $r13 = staticinvoke <c.j$c: java.util.Comparator a()>();
+
+        staticinvoke <java.util.Collections: 'void' sort(java.util.List,java.util.Comparator)>($r1, $r13);
+
+        $r5 = interfaceinvoke $r6.<java.util.Map$Entry: java.lang.Object getKey()>();
+
+        $r14 = (c.j$v) $r5;
+
+        virtualinvoke $r15.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>($r14, $r1);
+
+        virtualinvoke $r16.<java.util.ArrayList: 'boolean' addAll(java.util.Collection)>($r1);
+
+        virtualinvoke $r15.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>(null, $r16);
+
+        goto label1;
+
+     label4:
+        $r13 = staticinvoke <c.j$c: java.util.Comparator a()>();
+
+        staticinvoke <java.util.Collections: 'void' sort(java.util.List,java.util.Comparator)>($r16, $r13);
+
+        return;
+    }
+
+    final java.lang.String a('long')
+    {
+        c.j$s this;
+        'long' $l0;
+        java.lang.Long $r3;
+        java.util.Map $r0, $r0;
+        c.j$v $r1;
+        java.lang.Object $r2, $r2;
+        java.lang.String $r4;
+
+        this := @this: c.j$s;
+
+        $l0 := @parameter0: 'long';
+
+        $r1 = <c.j$v: c.j$v a>;
+
+        $r0 = this.<c.j$s: java.util.Map a>;
+
+        $r2 = interfaceinvoke $r0.<java.util.Map: java.lang.Object get(java.lang.Object)>($r1);
+
+        $r0 = (java.util.Map) $r2;
+
+        if $r0 == null goto label1;
+
+        $r3 = staticinvoke <java.lang.Long: java.lang.Long valueOf('long')>($l0);
+
+        $r2 = interfaceinvoke $r0.<java.util.Map: java.lang.Object get(java.lang.Object)>($r3);
+
+        $r4 = (java.lang.String) $r2;
+
+        return $r4;
+
+     label1:
+        return null;
+    }
+}

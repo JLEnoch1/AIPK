@@ -1,0 +1,2162 @@
+public final class okhttp3.internal.ws.RealWebSocket extends java.lang.Object implements okhttp3.WebSocket, okhttp3.internal.ws.WebSocketReader$FrameCallback
+{
+    private static final 'long' CANCEL_AFTER_CLOSE_MILLIS;
+    public static final okhttp3.internal.ws.RealWebSocket$Companion Companion;
+    public static final 'long' DEFAULT_MINIMUM_DEFLATE_SIZE;
+    private static final 'long' MAX_QUEUE_SIZE;
+    private static final java.util.List ONLY_HTTP1;
+    private 'boolean' awaitingPong;
+    private okhttp3.Call call;
+    private 'boolean' enqueuedClose;
+    private okhttp3.internal.ws.WebSocketExtensions extensions;
+    private 'boolean' failed;
+    private final java.lang.String key;
+    private final okhttp3.WebSocketListener listener;
+    private final java.util.ArrayDeque messageAndCloseQueue;
+    private 'long' minimumDeflateSize;
+    private java.lang.String name;
+    private final okhttp3.Request originalRequest;
+    private final 'long' pingIntervalMillis;
+    private final java.util.ArrayDeque pongQueue;
+    private 'long' queueSize;
+    private final java.util.Random random;
+    private okhttp3.internal.ws.WebSocketReader reader;
+    private 'int' receivedCloseCode;
+    private java.lang.String receivedCloseReason;
+    private 'int' receivedPingCount;
+    private 'int' receivedPongCount;
+    private 'int' sentPingCount;
+    private okhttp3.internal.ws.RealWebSocket$Streams streams;
+    private okhttp3.internal.concurrent.TaskQueue taskQueue;
+    private okhttp3.internal.ws.WebSocketWriter writer;
+    private okhttp3.internal.concurrent.Task writerTask;
+
+    static 'void' <clinit>()
+    {
+        okhttp3.internal.ws.RealWebSocket$Companion $r2;
+        java.util.List $r0;
+        okhttp3.Protocol $r1;
+
+        <okhttp3.internal.ws.RealWebSocket: 'long' MAX_QUEUE_SIZE> = 16777216L;
+
+        <okhttp3.internal.ws.RealWebSocket: 'long' DEFAULT_MINIMUM_DEFLATE_SIZE> = 1024L;
+
+        <okhttp3.internal.ws.RealWebSocket: 'long' CANCEL_AFTER_CLOSE_MILLIS> = 60000L;
+
+        $r2 = new okhttp3.internal.ws.RealWebSocket$Companion;
+
+        specialinvoke $r2.<okhttp3.internal.ws.RealWebSocket$Companion: 'void' <init>(kotlin.jvm.internal.g)>(null);
+
+        <okhttp3.internal.ws.RealWebSocket: okhttp3.internal.ws.RealWebSocket$Companion Companion> = $r2;
+
+        $r1 = <okhttp3.Protocol: okhttp3.Protocol HTTP_1_1>;
+
+        $r0 = staticinvoke <kotlin.collections.l: java.util.List b(java.lang.Object)>($r1);
+
+        <okhttp3.internal.ws.RealWebSocket: java.util.List ONLY_HTTP1> = $r0;
+
+        return;
+    }
+
+    public 'void' <init>(okhttp3.internal.concurrent.TaskRunner, okhttp3.Request, okhttp3.WebSocketListener, java.util.Random, 'long', okhttp3.internal.ws.WebSocketExtensions, 'long')
+    {
+        'byte'[] $r8;
+        okhttp3.internal.concurrent.TaskQueue $r5;
+        'long' $l0, $l1;
+        okhttp3.WebSocketListener $r2;
+        java.util.Random $r3;
+        okhttp3.internal.ws.WebSocketExtensions $r4;
+        okio.ByteString $r10;
+        okhttp3.internal.ws.RealWebSocket this;
+        java.lang.String $r6, $r6, $r6, $r6, $r6;
+        'boolean' $z0;
+        okhttp3.Request $r1;
+        okio.ByteString$Companion $r7;
+        java.lang.IllegalArgumentException $r12;
+        okhttp3.internal.concurrent.TaskRunner $r0;
+        java.util.ArrayDeque $r11, $r11;
+        h4.q $r9;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+        $r0 := @parameter0: okhttp3.internal.concurrent.TaskRunner;
+
+        $r1 := @parameter1: okhttp3.Request;
+
+        $r2 := @parameter2: okhttp3.WebSocketListener;
+
+        $r3 := @parameter3: java.util.Random;
+
+        $l1 := @parameter4: 'long';
+
+        $r4 := @parameter5: okhttp3.internal.ws.WebSocketExtensions;
+
+        $l0 := @parameter6: 'long';
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "taskRunner");
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r1, "originalRequest");
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r2, "listener");
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r3, "random");
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        this.<okhttp3.internal.ws.RealWebSocket: okhttp3.Request originalRequest> = $r1;
+
+        this.<okhttp3.internal.ws.RealWebSocket: okhttp3.WebSocketListener listener> = $r2;
+
+        this.<okhttp3.internal.ws.RealWebSocket: java.util.Random random> = $r3;
+
+        this.<okhttp3.internal.ws.RealWebSocket: 'long' pingIntervalMillis> = $l1;
+
+        this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.ws.WebSocketExtensions extensions> = $r4;
+
+        this.<okhttp3.internal.ws.RealWebSocket: 'long' minimumDeflateSize> = $l0;
+
+        $r5 = virtualinvoke $r0.<okhttp3.internal.concurrent.TaskRunner: okhttp3.internal.concurrent.TaskQueue newQueue()>();
+
+        this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.concurrent.TaskQueue taskQueue> = $r5;
+
+        $r11 = new java.util.ArrayDeque;
+
+        specialinvoke $r11.<java.util.ArrayDeque: 'void' <init>()>();
+
+        this.<okhttp3.internal.ws.RealWebSocket: java.util.ArrayDeque pongQueue> = $r11;
+
+        $r11 = new java.util.ArrayDeque;
+
+        specialinvoke $r11.<java.util.ArrayDeque: 'void' <init>()>();
+
+        this.<okhttp3.internal.ws.RealWebSocket: java.util.ArrayDeque messageAndCloseQueue> = $r11;
+
+        this.<okhttp3.internal.ws.RealWebSocket: 'int' receivedCloseCode> = -1;
+
+        $r6 = virtualinvoke $r1.<okhttp3.Request: java.lang.String method()>();
+
+        $z0 = staticinvoke <kotlin.jvm.internal.l: 'boolean' a(java.lang.Object,java.lang.Object)>("GET", $r6);
+
+        if $z0 == 0 goto label1;
+
+        $r7 = <okio.ByteString: okio.ByteString$Companion Companion>;
+
+        $r8 = newarray ('byte')[16];
+
+        virtualinvoke $r3.<java.util.Random: 'void' nextBytes('byte'[])>($r8);
+
+        $r9 = <h4.q: h4.q a>;
+
+        $r10 = staticinvoke <okio.ByteString$Companion: okio.ByteString of$default(okio.ByteString$Companion,'byte'[],'int','int','int',java.lang.Object)>($r7, $r8, 0, 0, 3, null);
+
+        $r6 = virtualinvoke $r10.<okio.ByteString: java.lang.String base64()>();
+
+        this.<okhttp3.internal.ws.RealWebSocket: java.lang.String key> = $r6;
+
+        return;
+
+     label1:
+        $r6 = virtualinvoke $r1.<okhttp3.Request: java.lang.String method()>();
+
+        $r6 = staticinvoke <kotlin.jvm.internal.l: java.lang.String i(java.lang.String,java.lang.Object)>("Request must be GET: ", $r6);
+
+        $r12 = new java.lang.IllegalArgumentException;
+
+        $r6 = virtualinvoke $r6.<java.lang.Object: java.lang.String toString()>();
+
+        specialinvoke $r12.<java.lang.IllegalArgumentException: 'void' <init>(java.lang.String)>($r6);
+
+        throw $r12;
+    }
+
+    public static final java.util.ArrayDeque access$getMessageAndCloseQueue$p(okhttp3.internal.ws.RealWebSocket)
+    {
+        okhttp3.internal.ws.RealWebSocket $r0;
+        java.util.ArrayDeque r1;
+
+        $r0 := @parameter0: okhttp3.internal.ws.RealWebSocket;
+
+        r1 = $r0.<okhttp3.internal.ws.RealWebSocket: java.util.ArrayDeque messageAndCloseQueue>;
+
+        return r1;
+    }
+
+    public static final java.lang.String access$getName$p(okhttp3.internal.ws.RealWebSocket)
+    {
+        okhttp3.internal.ws.RealWebSocket $r0;
+        java.lang.String r1;
+
+        $r0 := @parameter0: okhttp3.internal.ws.RealWebSocket;
+
+        r1 = $r0.<okhttp3.internal.ws.RealWebSocket: java.lang.String name>;
+
+        return r1;
+    }
+
+    public static final 'boolean' access$isValid(okhttp3.internal.ws.RealWebSocket, okhttp3.internal.ws.WebSocketExtensions)
+    {
+        okhttp3.internal.ws.RealWebSocket $r1;
+        okhttp3.internal.ws.WebSocketExtensions $r0;
+        'boolean' $z0;
+
+        $r1 := @parameter0: okhttp3.internal.ws.RealWebSocket;
+
+        $r0 := @parameter1: okhttp3.internal.ws.WebSocketExtensions;
+
+        $z0 = specialinvoke $r1.<okhttp3.internal.ws.RealWebSocket: 'boolean' isValid(okhttp3.internal.ws.WebSocketExtensions)>($r0);
+
+        return $z0;
+    }
+
+    public static final 'void' access$setExtensions$p(okhttp3.internal.ws.RealWebSocket, okhttp3.internal.ws.WebSocketExtensions)
+    {
+        okhttp3.internal.ws.RealWebSocket $r0;
+        okhttp3.internal.ws.WebSocketExtensions $r1;
+
+        $r0 := @parameter0: okhttp3.internal.ws.RealWebSocket;
+
+        $r1 := @parameter1: okhttp3.internal.ws.WebSocketExtensions;
+
+        $r0.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.ws.WebSocketExtensions extensions> = $r1;
+
+        return;
+    }
+
+    private final 'boolean' isValid(okhttp3.internal.ws.WebSocketExtensions)
+    {
+        r4.c $r2;
+        okhttp3.internal.ws.WebSocketExtensions $r0;
+        java.lang.Integer $r1, $r1, $r1;
+        'int' $i0;
+        okhttp3.internal.ws.RealWebSocket this;
+        'boolean' $z0, $z0;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+        $r0 := @parameter0: okhttp3.internal.ws.WebSocketExtensions;
+
+        $z0 = $r0.<okhttp3.internal.ws.WebSocketExtensions: 'boolean' unknownValues>;
+
+        if $z0 == 0 goto label1;
+
+        return 0;
+
+     label1:
+        $r1 = $r0.<okhttp3.internal.ws.WebSocketExtensions: java.lang.Integer clientMaxWindowBits>;
+
+        if $r1 == null goto label2;
+
+        return 0;
+
+     label2:
+        $r1 = $r0.<okhttp3.internal.ws.WebSocketExtensions: java.lang.Integer serverMaxWindowBits>;
+
+        if $r1 == null goto label3;
+
+        $r2 = new r4.c;
+
+        specialinvoke $r2.<r4.c: 'void' <init>('int','int')>(8, 15);
+
+        $r1 = $r0.<okhttp3.internal.ws.WebSocketExtensions: java.lang.Integer serverMaxWindowBits>;
+
+        $i0 = virtualinvoke $r1.<java.lang.Integer: 'int' intValue()>();
+
+        $z0 = virtualinvoke $r2.<r4.c: 'boolean' f('int')>($i0);
+
+        if $z0 != 0 goto label3;
+
+        return 0;
+
+     label3:
+        return 1;
+    }
+
+    private final 'void' runWriter()
+    {
+        okhttp3.internal.concurrent.Task $r0;
+        okhttp3.internal.concurrent.TaskQueue $r3;
+        java.lang.AssertionError $r5;
+        java.lang.Thread $r1;
+        okhttp3.internal.ws.RealWebSocket this;
+        java.lang.StringBuilder $r4;
+        java.lang.String $r2, $r2;
+        'boolean' $z0, $z0;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+        $z0 = <okhttp3.internal.Util: 'boolean' assertionsEnabled>;
+
+        if $z0 == 0 goto label1;
+
+        $z0 = staticinvoke <java.lang.Thread: 'boolean' holdsLock(java.lang.Object)>(this);
+
+        if $z0 != 0 goto label1;
+
+        $r5 = new java.lang.AssertionError;
+
+        $r4 = new java.lang.StringBuilder;
+
+        specialinvoke $r4.<java.lang.StringBuilder: 'void' <init>()>();
+
+        virtualinvoke $r4.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("Thread ");
+
+        $r1 = staticinvoke <java.lang.Thread: java.lang.Thread currentThread()>();
+
+        $r2 = virtualinvoke $r1.<java.lang.Thread: java.lang.String getName()>();
+
+        virtualinvoke $r4.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.Object)>($r2);
+
+        virtualinvoke $r4.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" MUST hold lock on ");
+
+        virtualinvoke $r4.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.Object)>(this);
+
+        $r2 = virtualinvoke $r4.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        specialinvoke $r5.<java.lang.AssertionError: 'void' <init>(java.lang.Object)>($r2);
+
+        throw $r5;
+
+     label1:
+        $r0 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.concurrent.Task writerTask>;
+
+        if $r0 == null goto label2;
+
+        $r3 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.concurrent.TaskQueue taskQueue>;
+
+        staticinvoke <okhttp3.internal.concurrent.TaskQueue: 'void' schedule$default(okhttp3.internal.concurrent.TaskQueue,okhttp3.internal.concurrent.Task,'long','int',java.lang.Object)>($r3, $r0, 0L, 2, null);
+
+     label2:
+        return;
+    }
+
+    private final 'boolean' send(okio.ByteString, 'int')
+    {
+        java.lang.Throwable $r2;
+        'long' $l1, $l3, $l1, $l1, $l3, $l1;
+        okhttp3.internal.ws.RealWebSocket$Message $r3;
+        okio.ByteString $r0;
+        'int' $i0, $i2, $i2, $i2;
+        okhttp3.internal.ws.RealWebSocket this;
+        'boolean' $z0, $z0;
+        java.util.ArrayDeque $r1;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+        $r0 := @parameter0: okio.ByteString;
+
+        $i0 := @parameter1: 'int';
+
+        entermonitor this;
+
+     label1:
+        $z0 = this.<okhttp3.internal.ws.RealWebSocket: 'boolean' failed>;
+
+        if $z0 != 0 goto label6;
+
+        $z0 = this.<okhttp3.internal.ws.RealWebSocket: 'boolean' enqueuedClose>;
+
+        if $z0 == 0 goto label2;
+
+        goto label6;
+
+     label2:
+        $l1 = this.<okhttp3.internal.ws.RealWebSocket: 'long' queueSize>;
+
+        $i2 = virtualinvoke $r0.<okio.ByteString: 'int' size()>();
+
+        $l3 = ('long') $i2;
+
+        $l1 = $l1 + $l3;
+
+        $i2 = $l1 cmp 16777216L;
+
+        if $i2 <= 0 goto label4;
+
+        virtualinvoke this.<okhttp3.internal.ws.RealWebSocket: 'boolean' close('int',java.lang.String)>(1001, null);
+
+     label3:
+        exitmonitor this;
+
+        return 0;
+
+     label4:
+        $l1 = this.<okhttp3.internal.ws.RealWebSocket: 'long' queueSize>;
+
+        $i2 = virtualinvoke $r0.<okio.ByteString: 'int' size()>();
+
+        $l3 = ('long') $i2;
+
+        $l1 = $l1 + $l3;
+
+        this.<okhttp3.internal.ws.RealWebSocket: 'long' queueSize> = $l1;
+
+        $r1 = this.<okhttp3.internal.ws.RealWebSocket: java.util.ArrayDeque messageAndCloseQueue>;
+
+        $r3 = new okhttp3.internal.ws.RealWebSocket$Message;
+
+        specialinvoke $r3.<okhttp3.internal.ws.RealWebSocket$Message: 'void' <init>('int',okio.ByteString)>($i0, $r0);
+
+        virtualinvoke $r1.<java.util.ArrayDeque: 'boolean' add(java.lang.Object)>($r3);
+
+        specialinvoke this.<okhttp3.internal.ws.RealWebSocket: 'void' runWriter()>();
+
+     label5:
+        exitmonitor this;
+
+        return 1;
+
+     label6:
+        exitmonitor this;
+
+        return 0;
+
+     label7:
+        $r2 := @caughtexception;
+
+        exitmonitor this;
+
+        throw $r2;
+
+        catch java.lang.Throwable from label1 to label3 with label7;
+        catch java.lang.Throwable from label4 to label5 with label7;
+    }
+
+    public final 'void' awaitTermination('long', java.util.concurrent.TimeUnit)
+    {
+        java.util.concurrent.TimeUnit $r0;
+        java.util.concurrent.CountDownLatch $r1;
+        okhttp3.internal.concurrent.TaskQueue $r2;
+        okhttp3.internal.ws.RealWebSocket this;
+        'long' $l0;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+        $l0 := @parameter0: 'long';
+
+        $r0 := @parameter1: java.util.concurrent.TimeUnit;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "timeUnit");
+
+        $r2 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.concurrent.TaskQueue taskQueue>;
+
+        $r1 = virtualinvoke $r2.<okhttp3.internal.concurrent.TaskQueue: java.util.concurrent.CountDownLatch idleLatch()>();
+
+        virtualinvoke $r1.<java.util.concurrent.CountDownLatch: 'boolean' await('long',java.util.concurrent.TimeUnit)>($l0, $r0);
+
+        return;
+    }
+
+    public 'void' cancel()
+    {
+        okhttp3.internal.ws.RealWebSocket this;
+        okhttp3.Call $r0;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+        $r0 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.Call call>;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' b(java.lang.Object)>($r0);
+
+        interfaceinvoke $r0.<okhttp3.Call: 'void' cancel()>();
+
+        return;
+    }
+
+    public final 'void' checkUpgradeSuccess$okhttp(okhttp3.Response, okhttp3.internal.connection.Exchange)
+    {
+        okhttp3.internal.ws.RealWebSocket this;
+        'boolean' $z0, $z0, $z0;
+        okio.ByteString$Companion $r3;
+        java.lang.StringBuilder $r7, $r7, $r7, $r7;
+        okhttp3.internal.connection.Exchange $r1;
+        okio.ByteString $r5, $r5;
+        'int' $i0, $i0;
+        okhttp3.Response $r0;
+        java.lang.String $r2, $r2, $r2, $r4, $r4, $r4, $r2, $r2, $r2, $r2, $r2;
+        'char' $c1, $c1, $c1, $c1, $c1;
+        java.net.ProtocolException $r6, $r6, $r6, $r6, $r6;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+        $r0 := @parameter0: okhttp3.Response;
+
+        $r1 := @parameter1: okhttp3.internal.connection.Exchange;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "response");
+
+        $i0 = virtualinvoke $r0.<okhttp3.Response: 'int' code()>();
+
+        if $i0 != 101 goto label5;
+
+        $r2 = staticinvoke <okhttp3.Response: java.lang.String header$default(okhttp3.Response,java.lang.String,java.lang.String,'int',java.lang.Object)>($r0, "Connection", null, 2, null);
+
+        $z0 = staticinvoke <kotlin.text.n: 'boolean' l(java.lang.String,java.lang.String,'boolean')>("Upgrade", $r2, true);
+
+        if $z0 == 0 goto label4;
+
+        $r2 = staticinvoke <okhttp3.Response: java.lang.String header$default(okhttp3.Response,java.lang.String,java.lang.String,'int',java.lang.Object)>($r0, "Upgrade", null, 2, null);
+
+        $z0 = staticinvoke <kotlin.text.n: 'boolean' l(java.lang.String,java.lang.String,'boolean')>("websocket", $r2, true);
+
+        if $z0 == 0 goto label3;
+
+        $r2 = staticinvoke <okhttp3.Response: java.lang.String header$default(okhttp3.Response,java.lang.String,java.lang.String,'int',java.lang.Object)>($r0, "Sec-WebSocket-Accept", null, 2, null);
+
+        $r3 = <okio.ByteString: okio.ByteString$Companion Companion>;
+
+        $r4 = this.<okhttp3.internal.ws.RealWebSocket: java.lang.String key>;
+
+        $r4 = staticinvoke <kotlin.jvm.internal.l: java.lang.String i(java.lang.String,java.lang.Object)>($r4, "258EAFA5-E914-47DA-95CA-C5AB0DC85B11");
+
+        $r5 = virtualinvoke $r3.<okio.ByteString$Companion: okio.ByteString encodeUtf8(java.lang.String)>($r4);
+
+        $r5 = virtualinvoke $r5.<okio.ByteString: okio.ByteString sha1()>();
+
+        $r4 = virtualinvoke $r5.<okio.ByteString: java.lang.String base64()>();
+
+        $z0 = staticinvoke <kotlin.jvm.internal.l: 'boolean' a(java.lang.Object,java.lang.Object)>($r4, $r2);
+
+        if $z0 == 0 goto label2;
+
+        if $r1 == null goto label1;
+
+        return;
+
+     label1:
+        $r6 = new java.net.ProtocolException;
+
+        specialinvoke $r6.<java.net.ProtocolException: 'void' <init>(java.lang.String)>("Web Socket exchange missing: bad interceptor?");
+
+        throw $r6;
+
+     label2:
+        $r6 = new java.net.ProtocolException;
+
+        $r7 = new java.lang.StringBuilder;
+
+        specialinvoke $r7.<java.lang.StringBuilder: 'void' <init>()>();
+
+        virtualinvoke $r7.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("Expected \'Sec-WebSocket-Accept\' header value \'");
+
+        virtualinvoke $r7.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($r4);
+
+        virtualinvoke $r7.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\' but was \'");
+
+        virtualinvoke $r7.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.Object)>($r2);
+
+        $c1 = ('char') 39;
+
+        virtualinvoke $r7.<java.lang.StringBuilder: java.lang.StringBuilder append('char')>($c1);
+
+        $r2 = virtualinvoke $r7.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        specialinvoke $r6.<java.net.ProtocolException: 'void' <init>(java.lang.String)>($r2);
+
+        throw $r6;
+
+     label3:
+        $r6 = new java.net.ProtocolException;
+
+        $r7 = new java.lang.StringBuilder;
+
+        specialinvoke $r7.<java.lang.StringBuilder: 'void' <init>()>();
+
+        virtualinvoke $r7.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("Expected \'Upgrade\' header value \'websocket\' but was \'");
+
+        virtualinvoke $r7.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.Object)>($r2);
+
+        $c1 = ('char') 39;
+
+        virtualinvoke $r7.<java.lang.StringBuilder: java.lang.StringBuilder append('char')>($c1);
+
+        $r2 = virtualinvoke $r7.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        specialinvoke $r6.<java.net.ProtocolException: 'void' <init>(java.lang.String)>($r2);
+
+        throw $r6;
+
+     label4:
+        $r6 = new java.net.ProtocolException;
+
+        $r7 = new java.lang.StringBuilder;
+
+        specialinvoke $r7.<java.lang.StringBuilder: 'void' <init>()>();
+
+        virtualinvoke $r7.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("Expected \'Connection\' header value \'Upgrade\' but was \'");
+
+        virtualinvoke $r7.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.Object)>($r2);
+
+        $c1 = ('char') 39;
+
+        virtualinvoke $r7.<java.lang.StringBuilder: java.lang.StringBuilder append('char')>($c1);
+
+        $r2 = virtualinvoke $r7.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        specialinvoke $r6.<java.net.ProtocolException: 'void' <init>(java.lang.String)>($r2);
+
+        throw $r6;
+
+     label5:
+        $r6 = new java.net.ProtocolException;
+
+        $r7 = new java.lang.StringBuilder;
+
+        specialinvoke $r7.<java.lang.StringBuilder: 'void' <init>()>();
+
+        virtualinvoke $r7.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("Expected HTTP 101 response but was \'");
+
+        $i0 = virtualinvoke $r0.<okhttp3.Response: 'int' code()>();
+
+        virtualinvoke $r7.<java.lang.StringBuilder: java.lang.StringBuilder append('int')>($i0);
+
+        $c1 = ('char') 32;
+
+        virtualinvoke $r7.<java.lang.StringBuilder: java.lang.StringBuilder append('char')>($c1);
+
+        $r2 = virtualinvoke $r0.<okhttp3.Response: java.lang.String message()>();
+
+        virtualinvoke $r7.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($r2);
+
+        $c1 = ('char') 39;
+
+        virtualinvoke $r7.<java.lang.StringBuilder: java.lang.StringBuilder append('char')>($c1);
+
+        $r2 = virtualinvoke $r7.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        specialinvoke $r6.<java.net.ProtocolException: 'void' <init>(java.lang.String)>($r2);
+
+        throw $r6;
+    }
+
+    public 'boolean' close('int', java.lang.String)
+    {
+        'int' $i0;
+        okhttp3.internal.ws.RealWebSocket this;
+        java.lang.String $r0;
+        'boolean' $z0;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+        $i0 := @parameter0: 'int';
+
+        $r0 := @parameter1: java.lang.String;
+
+        $z0 = virtualinvoke this.<okhttp3.internal.ws.RealWebSocket: 'boolean' close('int',java.lang.String,'long')>(1010, "unexpected Sec-WebSocket-Extensions in response header", 60000L);
+
+        return $z0;
+    }
+
+    public final 'boolean' close('int', java.lang.String, 'long')
+    {
+        java.lang.Throwable $r5;
+        'long' $l0, $l3;
+        okio.ByteString $r3, $r6;
+        'int' $i2, $i1, $i1, $i1;
+        okhttp3.internal.ws.RealWebSocket this;
+        java.lang.String $r0, $r0, $r0;
+        'boolean' $z0, $z0;
+        okio.ByteString$Companion $r2;
+        okhttp3.internal.ws.WebSocketProtocol $r1;
+        java.lang.IllegalArgumentException $r7;
+        okhttp3.internal.ws.RealWebSocket$Close $r8;
+        java.util.ArrayDeque $r4;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+        $i2 := @parameter0: 'int';
+
+        $r0 := @parameter1: java.lang.String;
+
+        $l0 := @parameter2: 'long';
+
+        entermonitor this;
+
+     label1:
+        $r1 = <okhttp3.internal.ws.WebSocketProtocol: okhttp3.internal.ws.WebSocketProtocol INSTANCE>;
+
+        virtualinvoke $r1.<okhttp3.internal.ws.WebSocketProtocol: 'void' validateCloseCode('int')>(1010);
+
+        $r2 = <okio.ByteString: okio.ByteString$Companion Companion>;
+
+        $r3 = virtualinvoke $r2.<okio.ByteString$Companion: okio.ByteString encodeUtf8(java.lang.String)>("unexpected Sec-WebSocket-Extensions in response header");
+
+        $r6 = $r3;
+
+        $i1 = virtualinvoke $r3.<okio.ByteString: 'int' size()>();
+
+        $l3 = ('long') $i1;
+
+        $i1 = $l3 cmp 123L;
+
+        if $i1 > 0 goto label2;
+
+        $i1 = 1;
+
+        goto label3;
+
+     label2:
+        $i1 = 0;
+
+     label3:
+        if $i1 != 0 goto label4;
+
+        $r0 = staticinvoke <kotlin.jvm.internal.l: java.lang.String i(java.lang.String,java.lang.Object)>("reason.size() > 123: ", "unexpected Sec-WebSocket-Extensions in response header");
+
+        $r7 = new java.lang.IllegalArgumentException;
+
+        $r0 = virtualinvoke $r0.<java.lang.Object: java.lang.String toString()>();
+
+        specialinvoke $r7.<java.lang.IllegalArgumentException: 'void' <init>(java.lang.String)>($r0);
+
+        throw $r7;
+
+     label4:
+        $z0 = this.<okhttp3.internal.ws.RealWebSocket: 'boolean' failed>;
+
+        if $z0 != 0 goto label6;
+
+        $z0 = this.<okhttp3.internal.ws.RealWebSocket: 'boolean' enqueuedClose>;
+
+        if $z0 != 0 goto label6;
+
+        this.<okhttp3.internal.ws.RealWebSocket: 'boolean' enqueuedClose> = true;
+
+        $r4 = this.<okhttp3.internal.ws.RealWebSocket: java.util.ArrayDeque messageAndCloseQueue>;
+
+        $r8 = new okhttp3.internal.ws.RealWebSocket$Close;
+
+        specialinvoke $r8.<okhttp3.internal.ws.RealWebSocket$Close: 'void' <init>('int',okio.ByteString,'long')>(1010, $r6, 60000L);
+
+        virtualinvoke $r4.<java.util.ArrayDeque: 'boolean' add(java.lang.Object)>($r8);
+
+        specialinvoke this.<okhttp3.internal.ws.RealWebSocket: 'void' runWriter()>();
+
+     label5:
+        exitmonitor this;
+
+        return 1;
+
+     label6:
+        exitmonitor this;
+
+        return 0;
+
+     label7:
+        $r5 := @caughtexception;
+
+        exitmonitor this;
+
+        throw $r5;
+
+        catch java.lang.Throwable from label1 to label5 with label7;
+    }
+
+    public final 'void' connect(okhttp3.OkHttpClient)
+    {
+        okhttp3.internal.ws.RealWebSocket$connect$1 $r9;
+        okhttp3.Request$Builder $r6, $r6, $r6, $r6, $r6, $r6;
+        okhttp3.EventListener $r4;
+        okhttp3.internal.ws.RealWebSocket this;
+        java.lang.String $r2, $r2;
+        okhttp3.Request $r1, $r1, $r1;
+        okhttp3.internal.connection.RealCall $r8;
+        java.util.List $r5;
+        java.net.ProtocolException $r7;
+        okhttp3.OkHttpClient $r0, $r0;
+        okhttp3.OkHttpClient$Builder $r3, $r3, $r3;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+        $r0 := @parameter0: okhttp3.OkHttpClient;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "client");
+
+        $r1 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.Request originalRequest>;
+
+        $r2 = virtualinvoke $r1.<okhttp3.Request: java.lang.String header(java.lang.String)>("Sec-WebSocket-Extensions");
+
+        if $r2 == null goto label1;
+
+        $r7 = new java.net.ProtocolException;
+
+        specialinvoke $r7.<java.net.ProtocolException: 'void' <init>(java.lang.String)>("Request header not permitted: \'Sec-WebSocket-Extensions\'");
+
+        virtualinvoke this.<okhttp3.internal.ws.RealWebSocket: 'void' failWebSocket(java.lang.Exception,okhttp3.Response)>($r7, null);
+
+        return;
+
+     label1:
+        $r3 = virtualinvoke $r0.<okhttp3.OkHttpClient: okhttp3.OkHttpClient$Builder newBuilder()>();
+
+        $r4 = <okhttp3.EventListener: okhttp3.EventListener NONE>;
+
+        $r3 = virtualinvoke $r3.<okhttp3.OkHttpClient$Builder: okhttp3.OkHttpClient$Builder eventListener(okhttp3.EventListener)>($r4);
+
+        $r5 = <okhttp3.internal.ws.RealWebSocket: java.util.List ONLY_HTTP1>;
+
+        $r3 = virtualinvoke $r3.<okhttp3.OkHttpClient$Builder: okhttp3.OkHttpClient$Builder protocols(java.util.List)>($r5);
+
+        $r0 = virtualinvoke $r3.<okhttp3.OkHttpClient$Builder: okhttp3.OkHttpClient build()>();
+
+        $r1 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.Request originalRequest>;
+
+        $r6 = virtualinvoke $r1.<okhttp3.Request: okhttp3.Request$Builder newBuilder()>();
+
+        $r6 = virtualinvoke $r6.<okhttp3.Request$Builder: okhttp3.Request$Builder header(java.lang.String,java.lang.String)>("Upgrade", "websocket");
+
+        $r6 = virtualinvoke $r6.<okhttp3.Request$Builder: okhttp3.Request$Builder header(java.lang.String,java.lang.String)>("Connection", "Upgrade");
+
+        $r2 = this.<okhttp3.internal.ws.RealWebSocket: java.lang.String key>;
+
+        $r6 = virtualinvoke $r6.<okhttp3.Request$Builder: okhttp3.Request$Builder header(java.lang.String,java.lang.String)>("Sec-WebSocket-Key", $r2);
+
+        $r6 = virtualinvoke $r6.<okhttp3.Request$Builder: okhttp3.Request$Builder header(java.lang.String,java.lang.String)>("Sec-WebSocket-Version", "13");
+
+        $r6 = virtualinvoke $r6.<okhttp3.Request$Builder: okhttp3.Request$Builder header(java.lang.String,java.lang.String)>("Sec-WebSocket-Extensions", "permessage-deflate");
+
+        $r1 = virtualinvoke $r6.<okhttp3.Request$Builder: okhttp3.Request build()>();
+
+        $r8 = new okhttp3.internal.connection.RealCall;
+
+        specialinvoke $r8.<okhttp3.internal.connection.RealCall: 'void' <init>(okhttp3.OkHttpClient,okhttp3.Request,'boolean')>($r0, $r1, true);
+
+        this.<okhttp3.internal.ws.RealWebSocket: okhttp3.Call call> = $r8;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' b(java.lang.Object)>($r8);
+
+        $r9 = new okhttp3.internal.ws.RealWebSocket$connect$1;
+
+        specialinvoke $r9.<okhttp3.internal.ws.RealWebSocket$connect$1: 'void' <init>(okhttp3.internal.ws.RealWebSocket,okhttp3.Request)>(this, $r1);
+
+        interfaceinvoke $r8.<okhttp3.Call: 'void' enqueue(okhttp3.Callback)>($r9);
+
+        return;
+    }
+
+    public final 'void' failWebSocket(java.lang.Exception, okhttp3.Response)
+    {
+        java.lang.Throwable $r8, $r9;
+        okhttp3.internal.concurrent.TaskQueue $r5;
+        okhttp3.internal.ws.WebSocketWriter $r2;
+        okhttp3.WebSocketListener $r7;
+        java.lang.Exception $r3;
+        okhttp3.internal.ws.RealWebSocket this;
+        okhttp3.Response $r0;
+        okhttp3.internal.ws.WebSocketReader $r1;
+        okhttp3.internal.ws.RealWebSocket$Streams $r4;
+        'boolean' $z0;
+        h4.q $r6;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+        $r3 := @parameter0: java.lang.Exception;
+
+        $r0 := @parameter1: okhttp3.Response;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r3, "e");
+
+        entermonitor this;
+
+     label01:
+        $z0 = this.<okhttp3.internal.ws.RealWebSocket: 'boolean' failed>;
+
+     label02:
+        if $z0 == 0 goto label03;
+
+        exitmonitor this;
+
+        return;
+
+     label03:
+        this.<okhttp3.internal.ws.RealWebSocket: 'boolean' failed> = true;
+
+        $r4 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.ws.RealWebSocket$Streams streams>;
+
+        this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.ws.RealWebSocket$Streams streams> = null;
+
+        $r1 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.ws.WebSocketReader reader>;
+
+        this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.ws.WebSocketReader reader> = null;
+
+        $r2 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.ws.WebSocketWriter writer>;
+
+        this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.ws.WebSocketWriter writer> = null;
+
+        $r5 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.concurrent.TaskQueue taskQueue>;
+
+        virtualinvoke $r5.<okhttp3.internal.concurrent.TaskQueue: 'void' shutdown()>();
+
+        $r6 = <h4.q: h4.q a>;
+
+     label04:
+        exitmonitor this;
+
+     label05:
+        $r7 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.WebSocketListener listener>;
+
+        virtualinvoke $r7.<okhttp3.WebSocketListener: 'void' onFailure(okhttp3.WebSocket,java.lang.Throwable,okhttp3.Response)>(this, $r3, $r0);
+
+     label06:
+        if $r4 == null goto label07;
+
+        staticinvoke <okhttp3.internal.Util: 'void' closeQuietly(java.io.Closeable)>($r4);
+
+     label07:
+        if $r1 == null goto label08;
+
+        staticinvoke <okhttp3.internal.Util: 'void' closeQuietly(java.io.Closeable)>($r1);
+
+     label08:
+        if $r2 != null goto label09;
+
+        return;
+
+     label09:
+        staticinvoke <okhttp3.internal.Util: 'void' closeQuietly(java.io.Closeable)>($r2);
+
+        return;
+
+     label10:
+        $r8 := @caughtexception;
+
+        if $r4 == null goto label11;
+
+        staticinvoke <okhttp3.internal.Util: 'void' closeQuietly(java.io.Closeable)>($r4);
+
+     label11:
+        if $r1 == null goto label12;
+
+        staticinvoke <okhttp3.internal.Util: 'void' closeQuietly(java.io.Closeable)>($r1);
+
+     label12:
+        if $r2 == null goto label13;
+
+        staticinvoke <okhttp3.internal.Util: 'void' closeQuietly(java.io.Closeable)>($r2);
+
+     label13:
+        throw $r8;
+
+     label14:
+        $r9 := @caughtexception;
+
+        exitmonitor this;
+
+        throw $r9;
+
+        catch java.lang.Throwable from label01 to label02 with label14;
+        catch java.lang.Throwable from label03 to label04 with label14;
+        catch java.lang.Throwable from label05 to label06 with label10;
+    }
+
+    public final okhttp3.WebSocketListener getListener$okhttp()
+    {
+        okhttp3.internal.ws.RealWebSocket this;
+        okhttp3.WebSocketListener r0;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+        r0 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.WebSocketListener listener>;
+
+        return r0;
+    }
+
+    public final 'void' initReaderAndWriter(java.lang.String, okhttp3.internal.ws.RealWebSocket$Streams)
+    {
+        okhttp3.internal.concurrent.TaskQueue $r6;
+        okhttp3.internal.ws.WebSocketWriter $r11;
+        okhttp3.internal.ws.WebSocketExtensions $r2;
+        java.util.Random $r4;
+        okhttp3.internal.ws.RealWebSocket$WriterTask $r12;
+        okio.BufferedSink $r3;
+        okhttp3.internal.ws.RealWebSocket this;
+        'boolean' $z0, $z1, $z2, $z2, $z0, $z0, $z1, $z2, $z2, $z2;
+        okio.BufferedSource $r9;
+        okhttp3.internal.ws.RealWebSocket$Streams $r1;
+        java.lang.Throwable $r10;
+        okhttp3.internal.ws.RealWebSocket$initReaderAndWriter$lambda-3$$inlined$schedule$1 $r13;
+        'long' $l0, $l0, $l0;
+        'int' $i1, $i1, $i1;
+        java.lang.String $r0, $r0;
+        java.util.concurrent.TimeUnit $r5;
+        okhttp3.internal.ws.WebSocketReader $r14;
+        java.util.ArrayDeque $r7;
+        h4.q $r8;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+        $r0 := @parameter0: java.lang.String;
+
+        $r1 := @parameter1: okhttp3.internal.ws.RealWebSocket$Streams;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "name");
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r1, "streams");
+
+        $r2 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.ws.WebSocketExtensions extensions>;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' b(java.lang.Object)>($r2);
+
+        entermonitor this;
+
+     label1:
+        this.<okhttp3.internal.ws.RealWebSocket: java.lang.String name> = $r0;
+
+        this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.ws.RealWebSocket$Streams streams> = $r1;
+
+        $r11 = new okhttp3.internal.ws.WebSocketWriter;
+
+        $z0 = virtualinvoke $r1.<okhttp3.internal.ws.RealWebSocket$Streams: 'boolean' getClient()>();
+
+        $r3 = virtualinvoke $r1.<okhttp3.internal.ws.RealWebSocket$Streams: okio.BufferedSink getSink()>();
+
+        $r4 = this.<okhttp3.internal.ws.RealWebSocket: java.util.Random random>;
+
+        $z1 = $r2.<okhttp3.internal.ws.WebSocketExtensions: 'boolean' perMessageDeflate>;
+
+        $z2 = virtualinvoke $r1.<okhttp3.internal.ws.RealWebSocket$Streams: 'boolean' getClient()>();
+
+        $z2 = virtualinvoke $r2.<okhttp3.internal.ws.WebSocketExtensions: 'boolean' noContextTakeover('boolean')>($z2);
+
+        $l0 = this.<okhttp3.internal.ws.RealWebSocket: 'long' minimumDeflateSize>;
+
+        specialinvoke $r11.<okhttp3.internal.ws.WebSocketWriter: 'void' <init>('boolean',okio.BufferedSink,java.util.Random,'boolean','boolean','long')>($z0, $r3, $r4, $z1, $z2, $l0);
+
+        this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.ws.WebSocketWriter writer> = $r11;
+
+        $r12 = new okhttp3.internal.ws.RealWebSocket$WriterTask;
+
+        specialinvoke $r12.<okhttp3.internal.ws.RealWebSocket$WriterTask: 'void' <init>(okhttp3.internal.ws.RealWebSocket)>(this);
+
+        this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.concurrent.Task writerTask> = $r12;
+
+        $l0 = this.<okhttp3.internal.ws.RealWebSocket: 'long' pingIntervalMillis>;
+
+        $i1 = $l0 cmp 0L;
+
+        if $i1 == 0 goto label2;
+
+        $r5 = <java.util.concurrent.TimeUnit: java.util.concurrent.TimeUnit MILLISECONDS>;
+
+        $l0 = virtualinvoke $r5.<java.util.concurrent.TimeUnit: 'long' toNanos('long')>($l0);
+
+        $r6 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.concurrent.TaskQueue taskQueue>;
+
+        $r0 = staticinvoke <kotlin.jvm.internal.l: java.lang.String i(java.lang.String,java.lang.Object)>($r0, " ping");
+
+        $r13 = new okhttp3.internal.ws.RealWebSocket$initReaderAndWriter$lambda-3$$inlined$schedule$1;
+
+        specialinvoke $r13.<okhttp3.internal.ws.RealWebSocket$initReaderAndWriter$lambda-3$$inlined$schedule$1: 'void' <init>(java.lang.String,okhttp3.internal.ws.RealWebSocket,'long')>($r0, this, $l0);
+
+        virtualinvoke $r6.<okhttp3.internal.concurrent.TaskQueue: 'void' schedule(okhttp3.internal.concurrent.Task,'long')>($r13, $l0);
+
+     label2:
+        $r7 = this.<okhttp3.internal.ws.RealWebSocket: java.util.ArrayDeque messageAndCloseQueue>;
+
+        $z0 = interfaceinvoke $r7.<java.util.Collection: 'boolean' isEmpty()>();
+
+        $i1 = $z0 ^ 1;
+
+        if $i1 == 0 goto label3;
+
+        specialinvoke this.<okhttp3.internal.ws.RealWebSocket: 'void' runWriter()>();
+
+     label3:
+        $r8 = <h4.q: h4.q a>;
+
+     label4:
+        exitmonitor this;
+
+        $r14 = new okhttp3.internal.ws.WebSocketReader;
+
+        $z0 = virtualinvoke $r1.<okhttp3.internal.ws.RealWebSocket$Streams: 'boolean' getClient()>();
+
+        $r9 = virtualinvoke $r1.<okhttp3.internal.ws.RealWebSocket$Streams: okio.BufferedSource getSource()>();
+
+        $z1 = $r2.<okhttp3.internal.ws.WebSocketExtensions: 'boolean' perMessageDeflate>;
+
+        $z2 = virtualinvoke $r1.<okhttp3.internal.ws.RealWebSocket$Streams: 'boolean' getClient()>();
+
+        $i1 = $z2 ^ 1;
+
+        $z2 = ('boolean') $i1;
+
+        $z2 = virtualinvoke $r2.<okhttp3.internal.ws.WebSocketExtensions: 'boolean' noContextTakeover('boolean')>($z2);
+
+        specialinvoke $r14.<okhttp3.internal.ws.WebSocketReader: 'void' <init>('boolean',okio.BufferedSource,okhttp3.internal.ws.WebSocketReader$FrameCallback,'boolean','boolean')>($z0, $r9, this, $z1, $z2);
+
+        this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.ws.WebSocketReader reader> = $r14;
+
+        return;
+
+     label5:
+        $r10 := @caughtexception;
+
+        exitmonitor this;
+
+        throw $r10;
+
+        catch java.lang.Throwable from label1 to label4 with label5;
+    }
+
+    public final 'void' loopReader()
+    {
+        'int' $i0;
+        okhttp3.internal.ws.RealWebSocket this;
+        okhttp3.internal.ws.WebSocketReader $r0;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+     label1:
+        $i0 = this.<okhttp3.internal.ws.RealWebSocket: 'int' receivedCloseCode>;
+
+        if $i0 != -1 goto label2;
+
+        $r0 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.ws.WebSocketReader reader>;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' b(java.lang.Object)>($r0);
+
+        virtualinvoke $r0.<okhttp3.internal.ws.WebSocketReader: 'void' processNextFrame()>();
+
+        goto label1;
+
+     label2:
+        return;
+    }
+
+    public 'void' onReadClose('int', java.lang.String)
+    {
+        java.lang.Throwable $r6, $r7;
+        java.lang.IllegalStateException $r10;
+        okhttp3.internal.concurrent.TaskQueue $r3;
+        okhttp3.internal.ws.WebSocketWriter $r9;
+        okhttp3.WebSocketListener $r5, $r5;
+        'int' $i0, $i1, $i2, $i1;
+        okhttp3.internal.ws.RealWebSocket this;
+        java.lang.String $r0, $r0, $r0, $r0, $r0;
+        'boolean' $z0, $z0;
+        java.lang.IllegalArgumentException $r11;
+        okhttp3.internal.ws.WebSocketReader $r8;
+        okhttp3.internal.ws.RealWebSocket$Streams $r2;
+        java.util.ArrayDeque $r1;
+        h4.q $r4;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+        $i0 := @parameter0: 'int';
+
+        $r0 := @parameter1: java.lang.String;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "reason");
+
+        $i2 = 1;
+
+        if $i0 == -1 goto label01;
+
+        $i1 = 1;
+
+        goto label02;
+
+     label01:
+        $i1 = 0;
+
+     label02:
+        if $i1 == 0 goto label21;
+
+        entermonitor this;
+
+     label03:
+        $i1 = this.<okhttp3.internal.ws.RealWebSocket: 'int' receivedCloseCode>;
+
+        if $i1 == -1 goto label04;
+
+        $i2 = 0;
+
+     label04:
+        if $i2 == 0 goto label19;
+
+        this.<okhttp3.internal.ws.RealWebSocket: 'int' receivedCloseCode> = $i0;
+
+        this.<okhttp3.internal.ws.RealWebSocket: java.lang.String receivedCloseReason> = $r0;
+
+        $z0 = this.<okhttp3.internal.ws.RealWebSocket: 'boolean' enqueuedClose>;
+
+        $r2 = null;
+
+        if $z0 == 0 goto label05;
+
+        $r1 = this.<okhttp3.internal.ws.RealWebSocket: java.util.ArrayDeque messageAndCloseQueue>;
+
+        $z0 = virtualinvoke $r1.<java.util.ArrayDeque: 'boolean' isEmpty()>();
+
+        if $z0 == 0 goto label05;
+
+        $r2 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.ws.RealWebSocket$Streams streams>;
+
+        this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.ws.RealWebSocket$Streams streams> = null;
+
+        $r8 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.ws.WebSocketReader reader>;
+
+        this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.ws.WebSocketReader reader> = null;
+
+        $r9 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.ws.WebSocketWriter writer>;
+
+        this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.ws.WebSocketWriter writer> = null;
+
+        $r3 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.concurrent.TaskQueue taskQueue>;
+
+        virtualinvoke $r3.<okhttp3.internal.concurrent.TaskQueue: 'void' shutdown()>();
+
+        goto label06;
+
+     label05:
+        $r8 = null;
+
+        $r9 = null;
+
+     label06:
+        $r4 = <h4.q: h4.q a>;
+
+     label07:
+        exitmonitor this;
+
+     label08:
+        $r5 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.WebSocketListener listener>;
+
+        virtualinvoke $r5.<okhttp3.WebSocketListener: 'void' onClosing(okhttp3.WebSocket,'int',java.lang.String)>(this, $i0, $r0);
+
+     label09:
+        if $r2 == null goto label12;
+
+     label10:
+        $r5 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.WebSocketListener listener>;
+
+        virtualinvoke $r5.<okhttp3.WebSocketListener: 'void' onClosed(okhttp3.WebSocket,'int',java.lang.String)>(this, $i0, $r0);
+
+     label11:
+        if $r2 == null goto label12;
+
+        staticinvoke <okhttp3.internal.Util: 'void' closeQuietly(java.io.Closeable)>($r2);
+
+     label12:
+        if $r8 == null goto label13;
+
+        staticinvoke <okhttp3.internal.Util: 'void' closeQuietly(java.io.Closeable)>($r8);
+
+     label13:
+        if $r9 != null goto label14;
+
+        return;
+
+     label14:
+        staticinvoke <okhttp3.internal.Util: 'void' closeQuietly(java.io.Closeable)>($r9);
+
+        return;
+
+     label15:
+        $r6 := @caughtexception;
+
+        if $r2 == null goto label16;
+
+        staticinvoke <okhttp3.internal.Util: 'void' closeQuietly(java.io.Closeable)>($r2);
+
+     label16:
+        if $r8 == null goto label17;
+
+        staticinvoke <okhttp3.internal.Util: 'void' closeQuietly(java.io.Closeable)>($r8);
+
+     label17:
+        if $r9 == null goto label18;
+
+        staticinvoke <okhttp3.internal.Util: 'void' closeQuietly(java.io.Closeable)>($r9);
+
+     label18:
+        throw $r6;
+
+     label19:
+        $r0 = "already closed";
+
+        $r10 = new java.lang.IllegalStateException;
+
+        $r0 = virtualinvoke $r0.<java.lang.Object: java.lang.String toString()>();
+
+        specialinvoke $r10.<java.lang.IllegalStateException: 'void' <init>(java.lang.String)>($r0);
+
+        throw $r10;
+
+     label20:
+        $r7 := @caughtexception;
+
+        exitmonitor this;
+
+        throw $r7;
+
+     label21:
+        $r0 = "Failed requirement.";
+
+        $r11 = new java.lang.IllegalArgumentException;
+
+        $r0 = virtualinvoke $r0.<java.lang.Object: java.lang.String toString()>();
+
+        specialinvoke $r11.<java.lang.IllegalArgumentException: 'void' <init>(java.lang.String)>($r0);
+
+        throw $r11;
+
+        catch java.lang.Throwable from label03 to label07 with label20;
+        catch java.lang.Throwable from label08 to label09 with label15;
+        catch java.lang.Throwable from label10 to label11 with label15;
+        catch java.lang.Throwable from label19 to label20 with label20;
+    }
+
+    public 'void' onReadMessage(java.lang.String)
+    {
+        okhttp3.internal.ws.RealWebSocket this;
+        okhttp3.WebSocketListener $r1;
+        java.lang.String $r0;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+        $r0 := @parameter0: java.lang.String;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "text");
+
+        $r1 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.WebSocketListener listener>;
+
+        virtualinvoke $r1.<okhttp3.WebSocketListener: 'void' onMessage(okhttp3.WebSocket,java.lang.String)>(this, $r0);
+
+        return;
+    }
+
+    public 'void' onReadMessage(okio.ByteString)
+    {
+        okhttp3.internal.ws.RealWebSocket this;
+        okhttp3.WebSocketListener $r1;
+        okio.ByteString $r0;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+        $r0 := @parameter0: okio.ByteString;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "bytes");
+
+        $r1 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.WebSocketListener listener>;
+
+        virtualinvoke $r1.<okhttp3.WebSocketListener: 'void' onMessage(okhttp3.WebSocket,okio.ByteString)>(this, $r0);
+
+        return;
+    }
+
+    public 'void' onReadPing(okio.ByteString)
+    {
+        java.lang.Throwable $r2;
+        okio.ByteString $r0;
+        'int' $i0, $i0;
+        okhttp3.internal.ws.RealWebSocket this;
+        java.util.ArrayDeque $r1, $r1;
+        'boolean' $z0, $z0, $z0;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+        $r0 := @parameter0: okio.ByteString;
+
+        entermonitor this;
+
+     label1:
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "payload");
+
+        $z0 = this.<okhttp3.internal.ws.RealWebSocket: 'boolean' failed>;
+
+        if $z0 != 0 goto label4;
+
+        $z0 = this.<okhttp3.internal.ws.RealWebSocket: 'boolean' enqueuedClose>;
+
+        if $z0 == 0 goto label2;
+
+        $r1 = this.<okhttp3.internal.ws.RealWebSocket: java.util.ArrayDeque messageAndCloseQueue>;
+
+        $z0 = virtualinvoke $r1.<java.util.ArrayDeque: 'boolean' isEmpty()>();
+
+        if $z0 != 0 goto label4;
+
+     label2:
+        $r1 = this.<okhttp3.internal.ws.RealWebSocket: java.util.ArrayDeque pongQueue>;
+
+        virtualinvoke $r1.<java.util.ArrayDeque: 'boolean' add(java.lang.Object)>($r0);
+
+        specialinvoke this.<okhttp3.internal.ws.RealWebSocket: 'void' runWriter()>();
+
+        $i0 = this.<okhttp3.internal.ws.RealWebSocket: 'int' receivedPingCount>;
+
+        $i0 = $i0 + 1;
+
+        this.<okhttp3.internal.ws.RealWebSocket: 'int' receivedPingCount> = $i0;
+
+     label3:
+        exitmonitor this;
+
+        return;
+
+     label4:
+        exitmonitor this;
+
+        return;
+
+     label5:
+        $r2 := @caughtexception;
+
+        exitmonitor this;
+
+        throw $r2;
+
+        catch java.lang.Throwable from label1 to label3 with label5;
+    }
+
+    public 'void' onReadPong(okio.ByteString)
+    {
+        java.lang.Throwable $r1;
+        okio.ByteString $r0;
+        'int' $i0, $i0;
+        okhttp3.internal.ws.RealWebSocket this;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+        $r0 := @parameter0: okio.ByteString;
+
+        entermonitor this;
+
+     label1:
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "payload");
+
+        $i0 = this.<okhttp3.internal.ws.RealWebSocket: 'int' receivedPongCount>;
+
+        $i0 = $i0 + 1;
+
+        this.<okhttp3.internal.ws.RealWebSocket: 'int' receivedPongCount> = $i0;
+
+        this.<okhttp3.internal.ws.RealWebSocket: 'boolean' awaitingPong> = false;
+
+     label2:
+        exitmonitor this;
+
+        return;
+
+     label3:
+        $r1 := @caughtexception;
+
+        exitmonitor this;
+
+        throw $r1;
+
+        catch java.lang.Throwable from label1 to label2 with label3;
+    }
+
+    public final 'boolean' pong(okio.ByteString)
+    {
+        java.lang.Throwable $r2;
+        okio.ByteString $r0;
+        okhttp3.internal.ws.RealWebSocket this;
+        java.util.ArrayDeque $r1, $r1;
+        'boolean' $z0, $z0, $z0;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+        $r0 := @parameter0: okio.ByteString;
+
+        entermonitor this;
+
+     label1:
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "payload");
+
+        $z0 = this.<okhttp3.internal.ws.RealWebSocket: 'boolean' failed>;
+
+        if $z0 != 0 goto label4;
+
+        $z0 = this.<okhttp3.internal.ws.RealWebSocket: 'boolean' enqueuedClose>;
+
+        if $z0 == 0 goto label2;
+
+        $r1 = this.<okhttp3.internal.ws.RealWebSocket: java.util.ArrayDeque messageAndCloseQueue>;
+
+        $z0 = virtualinvoke $r1.<java.util.ArrayDeque: 'boolean' isEmpty()>();
+
+        if $z0 == 0 goto label2;
+
+        goto label4;
+
+     label2:
+        $r1 = this.<okhttp3.internal.ws.RealWebSocket: java.util.ArrayDeque pongQueue>;
+
+        virtualinvoke $r1.<java.util.ArrayDeque: 'boolean' add(java.lang.Object)>($r0);
+
+        specialinvoke this.<okhttp3.internal.ws.RealWebSocket: 'void' runWriter()>();
+
+     label3:
+        exitmonitor this;
+
+        return 1;
+
+     label4:
+        exitmonitor this;
+
+        return 0;
+
+     label5:
+        $r2 := @caughtexception;
+
+        exitmonitor this;
+
+        throw $r2;
+
+        catch java.lang.Throwable from label1 to label3 with label5;
+    }
+
+    public final 'boolean' processNextFrame()
+    {
+        java.lang.Throwable $r1;
+        'int' $i0;
+        okhttp3.internal.ws.RealWebSocket this;
+        okhttp3.internal.ws.WebSocketReader $r0;
+        java.lang.Exception $r2;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+     label1:
+        $r0 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.ws.WebSocketReader reader>;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' b(java.lang.Object)>($r0);
+
+        virtualinvoke $r0.<okhttp3.internal.ws.WebSocketReader: 'void' processNextFrame()>();
+
+        $i0 = this.<okhttp3.internal.ws.RealWebSocket: 'int' receivedCloseCode>;
+
+     label2:
+        if $i0 != -1 goto label4;
+
+        return 1;
+
+     label3:
+        $r1 := @caughtexception;
+
+        $r2 = (java.lang.Exception) $r1;
+
+        virtualinvoke this.<okhttp3.internal.ws.RealWebSocket: 'void' failWebSocket(java.lang.Exception,okhttp3.Response)>($r2, null);
+
+     label4:
+        return 0;
+
+        catch java.lang.Exception from label1 to label2 with label3;
+    }
+
+    public 'long' queueSize()
+    {
+        java.lang.Throwable $r0;
+        okhttp3.internal.ws.RealWebSocket this;
+        'long' l0;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+        entermonitor this;
+
+     label1:
+        l0 = this.<okhttp3.internal.ws.RealWebSocket: 'long' queueSize>;
+
+     label2:
+        exitmonitor this;
+
+        return l0;
+
+     label3:
+        $r0 := @caughtexception;
+
+        exitmonitor this;
+
+        throw $r0;
+
+        catch java.lang.Throwable from label1 to label2 with label3;
+    }
+
+    public final 'int' receivedPingCount()
+    {
+        java.lang.Throwable $r0;
+        'int' i0;
+        okhttp3.internal.ws.RealWebSocket this;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+        entermonitor this;
+
+     label1:
+        i0 = this.<okhttp3.internal.ws.RealWebSocket: 'int' receivedPingCount>;
+
+     label2:
+        exitmonitor this;
+
+        return i0;
+
+     label3:
+        $r0 := @caughtexception;
+
+        exitmonitor this;
+
+        throw $r0;
+
+        catch java.lang.Throwable from label1 to label2 with label3;
+    }
+
+    public final 'int' receivedPongCount()
+    {
+        java.lang.Throwable $r0;
+        'int' i0;
+        okhttp3.internal.ws.RealWebSocket this;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+        entermonitor this;
+
+     label1:
+        i0 = this.<okhttp3.internal.ws.RealWebSocket: 'int' receivedPongCount>;
+
+     label2:
+        exitmonitor this;
+
+        return i0;
+
+     label3:
+        $r0 := @caughtexception;
+
+        exitmonitor this;
+
+        throw $r0;
+
+        catch java.lang.Throwable from label1 to label2 with label3;
+    }
+
+    public okhttp3.Request request()
+    {
+        okhttp3.internal.ws.RealWebSocket this;
+        okhttp3.Request r0;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+        r0 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.Request originalRequest>;
+
+        return r0;
+    }
+
+    public 'boolean' send(java.lang.String)
+    {
+        okio.ByteString$Companion $r1;
+        okio.ByteString $r2;
+        okhttp3.internal.ws.RealWebSocket this;
+        java.lang.String $r0;
+        'boolean' $z0;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+        $r0 := @parameter0: java.lang.String;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "text");
+
+        $r1 = <okio.ByteString: okio.ByteString$Companion Companion>;
+
+        $r2 = virtualinvoke $r1.<okio.ByteString$Companion: okio.ByteString encodeUtf8(java.lang.String)>($r0);
+
+        $z0 = specialinvoke this.<okhttp3.internal.ws.RealWebSocket: 'boolean' send(okio.ByteString,'int')>($r2, 1);
+
+        return $z0;
+    }
+
+    public 'boolean' send(okio.ByteString)
+    {
+        okhttp3.internal.ws.RealWebSocket this;
+        'boolean' $z0;
+        okio.ByteString $r0;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+        $r0 := @parameter0: okio.ByteString;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "bytes");
+
+        $z0 = specialinvoke this.<okhttp3.internal.ws.RealWebSocket: 'boolean' send(okio.ByteString,'int')>($r0, 2);
+
+        return $z0;
+    }
+
+    public final 'int' sentPingCount()
+    {
+        java.lang.Throwable $r0;
+        'int' i0;
+        okhttp3.internal.ws.RealWebSocket this;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+        entermonitor this;
+
+     label1:
+        i0 = this.<okhttp3.internal.ws.RealWebSocket: 'int' sentPingCount>;
+
+     label2:
+        exitmonitor this;
+
+        return i0;
+
+     label3:
+        $r0 := @caughtexception;
+
+        exitmonitor this;
+
+        throw $r0;
+
+        catch java.lang.Throwable from label1 to label2 with label3;
+    }
+
+    public final 'void' tearDown()
+    {
+        java.util.concurrent.TimeUnit $r0;
+        java.util.concurrent.CountDownLatch $r1;
+        okhttp3.internal.concurrent.TaskQueue $r2, $r2;
+        okhttp3.internal.ws.RealWebSocket this;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+        $r2 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.concurrent.TaskQueue taskQueue>;
+
+        virtualinvoke $r2.<okhttp3.internal.concurrent.TaskQueue: 'void' shutdown()>();
+
+        $r2 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.concurrent.TaskQueue taskQueue>;
+
+        $r1 = virtualinvoke $r2.<okhttp3.internal.concurrent.TaskQueue: java.util.concurrent.CountDownLatch idleLatch()>();
+
+        $r0 = <java.util.concurrent.TimeUnit: java.util.concurrent.TimeUnit SECONDS>;
+
+        virtualinvoke $r1.<java.util.concurrent.CountDownLatch: 'boolean' await('long',java.util.concurrent.TimeUnit)>(10L, $r0);
+
+        return;
+    }
+
+    public final 'boolean' writeOneFrame$okhttp()
+    {
+        okhttp3.internal.concurrent.TaskQueue $r4, $r4;
+        okhttp3.internal.ws.WebSocketWriter $r0, $r18;
+        okhttp3.internal.ws.RealWebSocket$writeOneFrame$lambda-8$$inlined$execute$default$1 $r19;
+        okhttp3.internal.ws.RealWebSocket$Message $r10;
+        okhttp3.internal.ws.RealWebSocket this;
+        'boolean' $z0, $z0, $z0, $z0;
+        okhttp3.internal.ws.RealWebSocket$Streams $r16;
+        java.lang.Throwable $r11, $r13, $r14;
+        'long' $l2, $l0, $l0, $l0, $l0;
+        okhttp3.WebSocketListener $r12;
+        java.lang.AssertionError $r20;
+        okio.ByteString $r9, $r9, $r9, $r9;
+        'int' $i1, $i1, $i1, $i3;
+        java.lang.String $r6, $r6, $r15;
+        java.util.concurrent.TimeUnit $r7;
+        okhttp3.internal.ws.RealWebSocket$Close $r5, $r5;
+        java.lang.Object $r2, $r3;
+        okhttp3.internal.ws.WebSocketReader $r17;
+        java.util.ArrayDeque $r1, $r1;
+        h4.q $r8;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+        entermonitor this;
+
+     label01:
+        $z0 = this.<okhttp3.internal.ws.RealWebSocket: 'boolean' failed>;
+
+     label02:
+        if $z0 == 0 goto label03;
+
+        exitmonitor this;
+
+        return 0;
+
+     label03:
+        $r0 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.ws.WebSocketWriter writer>;
+
+        $r1 = this.<okhttp3.internal.ws.RealWebSocket: java.util.ArrayDeque pongQueue>;
+
+        $r2 = virtualinvoke $r1.<java.util.ArrayDeque: java.lang.Object poll()>();
+
+        $r3 = null;
+
+        if $r2 != null goto label08;
+
+        $r1 = this.<okhttp3.internal.ws.RealWebSocket: java.util.ArrayDeque messageAndCloseQueue>;
+
+        $r3 = virtualinvoke $r1.<java.util.ArrayDeque: java.lang.Object poll()>();
+
+        $z0 = $r3 instanceof okhttp3.internal.ws.RealWebSocket$Close;
+
+        if $z0 == 0 goto label06;
+
+        $i3 = this.<okhttp3.internal.ws.RealWebSocket: 'int' receivedCloseCode>;
+
+        $r15 = this.<okhttp3.internal.ws.RealWebSocket: java.lang.String receivedCloseReason>;
+
+        if $i3 == -1 goto label04;
+
+        $r16 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.ws.RealWebSocket$Streams streams>;
+
+        this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.ws.RealWebSocket$Streams streams> = null;
+
+        $r17 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.ws.WebSocketReader reader>;
+
+        this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.ws.WebSocketReader reader> = null;
+
+        $r18 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.ws.WebSocketWriter writer>;
+
+        this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.ws.WebSocketWriter writer> = null;
+
+        $r4 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.concurrent.TaskQueue taskQueue>;
+
+        virtualinvoke $r4.<okhttp3.internal.concurrent.TaskQueue: 'void' shutdown()>();
+
+        goto label10;
+
+     label04:
+        $r5 = (okhttp3.internal.ws.RealWebSocket$Close) $r3;
+
+        $l0 = virtualinvoke $r5.<okhttp3.internal.ws.RealWebSocket$Close: 'long' getCancelAfterCloseMillis()>();
+
+        $r4 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.concurrent.TaskQueue taskQueue>;
+
+        $r6 = this.<okhttp3.internal.ws.RealWebSocket: java.lang.String name>;
+
+        $r6 = staticinvoke <kotlin.jvm.internal.l: java.lang.String i(java.lang.String,java.lang.Object)>($r6, " cancel");
+
+        $r7 = <java.util.concurrent.TimeUnit: java.util.concurrent.TimeUnit MILLISECONDS>;
+
+        $l0 = virtualinvoke $r7.<java.util.concurrent.TimeUnit: 'long' toNanos('long')>($l0);
+
+        $r19 = new okhttp3.internal.ws.RealWebSocket$writeOneFrame$lambda-8$$inlined$execute$default$1;
+
+        specialinvoke $r19.<okhttp3.internal.ws.RealWebSocket$writeOneFrame$lambda-8$$inlined$execute$default$1: 'void' <init>(java.lang.String,'boolean',okhttp3.internal.ws.RealWebSocket)>($r6, true, this);
+
+        virtualinvoke $r4.<okhttp3.internal.concurrent.TaskQueue: 'void' schedule(okhttp3.internal.concurrent.Task,'long')>($r19, $l0);
+
+     label05:
+        $r16 = null;
+
+        $r17 = null;
+
+        $r18 = null;
+
+        goto label10;
+
+     label06:
+        if $r3 != null goto label07;
+
+        exitmonitor this;
+
+        return 0;
+
+     label07:
+        $r16 = null;
+
+        $r15 = null;
+
+        $r17 = null;
+
+        $r18 = null;
+
+        goto label09;
+
+     label08:
+        $r16 = null;
+
+        $r15 = null;
+
+        $r17 = null;
+
+        $r18 = null;
+
+     label09:
+        $i3 = -1;
+
+     label10:
+        $r8 = <h4.q: h4.q a>;
+
+     label11:
+        exitmonitor this;
+
+        if $r2 == null goto label14;
+
+     label12:
+        staticinvoke <kotlin.jvm.internal.l: 'void' b(java.lang.Object)>($r0);
+
+        $r9 = (okio.ByteString) $r2;
+
+        virtualinvoke $r0.<okhttp3.internal.ws.WebSocketWriter: 'void' writePong(okio.ByteString)>($r9);
+
+     label13:
+        goto label26;
+
+     label14:
+        $z0 = $r3 instanceof okhttp3.internal.ws.RealWebSocket$Message;
+
+     label15:
+        if $z0 == 0 goto label21;
+
+     label16:
+        $r10 = (okhttp3.internal.ws.RealWebSocket$Message) $r3;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' b(java.lang.Object)>($r0);
+
+        $i1 = virtualinvoke $r10.<okhttp3.internal.ws.RealWebSocket$Message: 'int' getFormatOpcode()>();
+
+        $r9 = virtualinvoke $r10.<okhttp3.internal.ws.RealWebSocket$Message: okio.ByteString getData()>();
+
+        virtualinvoke $r0.<okhttp3.internal.ws.WebSocketWriter: 'void' writeMessageFrame('int',okio.ByteString)>($i1, $r9);
+
+        entermonitor this;
+
+     label17:
+        $l0 = this.<okhttp3.internal.ws.RealWebSocket: 'long' queueSize>;
+
+        $r9 = virtualinvoke $r10.<okhttp3.internal.ws.RealWebSocket$Message: okio.ByteString getData()>();
+
+        $i1 = virtualinvoke $r9.<okio.ByteString: 'int' size()>();
+
+        $l2 = ('long') $i1;
+
+        $l0 = $l0 - $l2;
+
+        this.<okhttp3.internal.ws.RealWebSocket: 'long' queueSize> = $l0;
+
+     label18:
+        exitmonitor this;
+
+     label19:
+        goto label26;
+
+     label20:
+        $r11 := @caughtexception;
+
+        exitmonitor this;
+
+        throw $r11;
+
+     label21:
+        $z0 = $r3 instanceof okhttp3.internal.ws.RealWebSocket$Close;
+
+     label22:
+        if $z0 == 0 goto label30;
+
+     label23:
+        $r5 = (okhttp3.internal.ws.RealWebSocket$Close) $r3;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' b(java.lang.Object)>($r0);
+
+        $i1 = virtualinvoke $r5.<okhttp3.internal.ws.RealWebSocket$Close: 'int' getCode()>();
+
+        $r9 = virtualinvoke $r5.<okhttp3.internal.ws.RealWebSocket$Close: okio.ByteString getReason()>();
+
+        virtualinvoke $r0.<okhttp3.internal.ws.WebSocketWriter: 'void' writeClose('int',okio.ByteString)>($i1, $r9);
+
+     label24:
+        if $r16 == null goto label27;
+
+     label25:
+        $r12 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.WebSocketListener listener>;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' b(java.lang.Object)>($r15);
+
+        virtualinvoke $r12.<okhttp3.WebSocketListener: 'void' onClosed(okhttp3.WebSocket,'int',java.lang.String)>(this, $i3, $r15);
+
+     label26:
+        if $r16 == null goto label27;
+
+        staticinvoke <okhttp3.internal.Util: 'void' closeQuietly(java.io.Closeable)>($r16);
+
+     label27:
+        if $r17 == null goto label28;
+
+        staticinvoke <okhttp3.internal.Util: 'void' closeQuietly(java.io.Closeable)>($r17);
+
+     label28:
+        if $r18 != null goto label29;
+
+        return 1;
+
+     label29:
+        staticinvoke <okhttp3.internal.Util: 'void' closeQuietly(java.io.Closeable)>($r18);
+
+        return 1;
+
+     label30:
+        $r20 = new java.lang.AssertionError;
+
+     label31:
+        specialinvoke $r20.<java.lang.AssertionError: 'void' <init>()>();
+
+        throw $r20;
+
+     label32:
+        $r13 := @caughtexception;
+
+        if $r16 == null goto label33;
+
+        staticinvoke <okhttp3.internal.Util: 'void' closeQuietly(java.io.Closeable)>($r16);
+
+     label33:
+        if $r17 == null goto label34;
+
+        staticinvoke <okhttp3.internal.Util: 'void' closeQuietly(java.io.Closeable)>($r17);
+
+     label34:
+        if $r18 == null goto label35;
+
+        staticinvoke <okhttp3.internal.Util: 'void' closeQuietly(java.io.Closeable)>($r18);
+
+     label35:
+        throw $r13;
+
+     label36:
+        $r14 := @caughtexception;
+
+        exitmonitor this;
+
+        throw $r14;
+
+        catch java.lang.Throwable from label01 to label02 with label36;
+        catch java.lang.Throwable from label03 to label05 with label36;
+        catch java.lang.Throwable from label10 to label11 with label36;
+        catch java.lang.Throwable from label12 to label13 with label32;
+        catch java.lang.Throwable from label14 to label15 with label32;
+        catch java.lang.Throwable from label16 to label17 with label32;
+        catch java.lang.Throwable from label17 to label18 with label20;
+        catch java.lang.Throwable from label18 to label19 with label32;
+        catch java.lang.Throwable from label20 to label22 with label32;
+        catch java.lang.Throwable from label23 to label24 with label32;
+        catch java.lang.Throwable from label25 to label26 with label32;
+        catch java.lang.Throwable from label30 to label31 with label32;
+        catch java.lang.Throwable from label31 to label32 with label32;
+    }
+
+    public final 'void' writePingFrame$okhttp()
+    {
+        java.lang.Throwable $r4, $r5;
+        okhttp3.internal.ws.WebSocketWriter $r1;
+        'long' $l1;
+        okio.ByteString $r3;
+        java.net.SocketTimeoutException $r7;
+        'int' $i0, $i0, $i2, $i2;
+        okhttp3.internal.ws.RealWebSocket this;
+        java.lang.String $r0;
+        'boolean' $z0, $z0;
+        java.lang.Exception $r8;
+        java.lang.StringBuilder $r6;
+        h4.q $r2;
+
+        this := @this: okhttp3.internal.ws.RealWebSocket;
+
+        entermonitor this;
+
+     label01:
+        $z0 = this.<okhttp3.internal.ws.RealWebSocket: 'boolean' failed>;
+
+     label02:
+        if $z0 == 0 goto label03;
+
+        exitmonitor this;
+
+        return;
+
+     label03:
+        $r1 = this.<okhttp3.internal.ws.RealWebSocket: okhttp3.internal.ws.WebSocketWriter writer>;
+
+     label04:
+        if $r1 != null goto label05;
+
+        exitmonitor this;
+
+        return;
+
+     label05:
+        $z0 = this.<okhttp3.internal.ws.RealWebSocket: 'boolean' awaitingPong>;
+
+        if $z0 == 0 goto label06;
+
+        $i2 = this.<okhttp3.internal.ws.RealWebSocket: 'int' sentPingCount>;
+
+        goto label07;
+
+     label06:
+        $i2 = -1;
+
+     label07:
+        $i0 = this.<okhttp3.internal.ws.RealWebSocket: 'int' sentPingCount>;
+
+        $i0 = $i0 + 1;
+
+        this.<okhttp3.internal.ws.RealWebSocket: 'int' sentPingCount> = $i0;
+
+        this.<okhttp3.internal.ws.RealWebSocket: 'boolean' awaitingPong> = true;
+
+        $r2 = <h4.q: h4.q a>;
+
+     label08:
+        exitmonitor this;
+
+        if $i2 == -1 goto label09;
+
+        $r7 = new java.net.SocketTimeoutException;
+
+        $r6 = new java.lang.StringBuilder;
+
+        specialinvoke $r6.<java.lang.StringBuilder: 'void' <init>()>();
+
+        virtualinvoke $r6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("sent ping but didn\'t receive pong within ");
+
+        $l1 = this.<okhttp3.internal.ws.RealWebSocket: 'long' pingIntervalMillis>;
+
+        virtualinvoke $r6.<java.lang.StringBuilder: java.lang.StringBuilder append('long')>($l1);
+
+        virtualinvoke $r6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("ms (after ");
+
+        $i2 = $i2 - 1;
+
+        virtualinvoke $r6.<java.lang.StringBuilder: java.lang.StringBuilder append('int')>($i2);
+
+        virtualinvoke $r6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" successful ping/pongs)");
+
+        $r0 = virtualinvoke $r6.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        specialinvoke $r7.<java.net.SocketTimeoutException: 'void' <init>(java.lang.String)>($r0);
+
+        virtualinvoke this.<okhttp3.internal.ws.RealWebSocket: 'void' failWebSocket(java.lang.Exception,okhttp3.Response)>($r7, null);
+
+        return;
+
+     label09:
+        $r3 = <okio.ByteString: okio.ByteString EMPTY>;
+
+     label10:
+        virtualinvoke $r1.<okhttp3.internal.ws.WebSocketWriter: 'void' writePing(okio.ByteString)>($r3);
+
+     label11:
+        return;
+
+     label12:
+        $r4 := @caughtexception;
+
+        $r8 = (java.lang.Exception) $r4;
+
+        virtualinvoke this.<okhttp3.internal.ws.RealWebSocket: 'void' failWebSocket(java.lang.Exception,okhttp3.Response)>($r8, null);
+
+        return;
+
+     label13:
+        $r5 := @caughtexception;
+
+        exitmonitor this;
+
+        throw $r5;
+
+        catch java.lang.Throwable from label01 to label02 with label13;
+        catch java.lang.Throwable from label03 to label04 with label13;
+        catch java.lang.Throwable from label05 to label08 with label13;
+        catch java.io.IOException from label10 to label11 with label12;
+    }
+}

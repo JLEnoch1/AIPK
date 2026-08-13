@@ -1,0 +1,26 @@
+[
+  {
+    "finding_id": "fnd_6bba30549ba9f58b6a22",
+    "judgment": "agree",
+    "reasoning": "The code directly extracts URL from deep link and passes it to WebView.loadUrl() without validation, creating an XSS vulnerability.",
+    "confidence": "high"
+  },
+  {
+    "finding_id": "fnd_09720922d866c16d56c3",
+    "judgment": "agree",
+    "reasoning": "AppShark correctly identifies taint flow from deep link URL parameter to WebView.loadUrl() method call.",
+    "confidence": "high"
+  },
+  {
+    "finding_id": "fnd_46ed7b5164c62f78c016",
+    "judgment": "agree",
+    "reasoning": "The code confirms the vulnerability by loading unvalidated URLs from deep link parameters into WebView.",
+    "confidence": "medium"
+  },
+  {
+    "finding_id": "fnd_db7c257c34c75a326243",
+    "judgment": "needs_context",
+    "reasoning": "Logging deep link parameters could expose sensitive information, but we need to understand what data is typically passed in these parameters.",
+    "confidence": "low"
+  }
+]

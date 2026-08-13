@@ -287,7 +287,7 @@ public class s extends com.bytedance.sdk.component.adexpress.up.j implements az,
     public void xt(final int i) {
         com.bytedance.sdk.openadsdk.l.ae.j(new Runnable() { // from class: com.bytedance.sdk.openadsdk.core.nativeexpress.s.3
             @Override // java.lang.Runnable
-            public void run() {
+            public void run() throws JSONException {
                 s.this.cw(i);
                 s.this.r(i);
                 if (i == s.this.ws) {
@@ -300,7 +300,7 @@ public class s extends com.bytedance.sdk.component.adexpress.up.j implements az,
     }
 
     /* JADX INFO: Access modifiers changed from: private */
-    public void cw(int i) {
+    public void cw(int i) throws JSONException {
         com.bytedance.sdk.openadsdk.az.tl tlVar = this.av;
         if (tlVar == null) {
             return;

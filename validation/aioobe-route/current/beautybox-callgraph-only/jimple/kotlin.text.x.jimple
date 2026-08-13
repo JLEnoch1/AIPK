@@ -1,0 +1,2129 @@
+abstract class kotlin.text.x extends kotlin.text.w
+{
+
+    public static final 'boolean' A(java.lang.CharSequence, 'char', 'boolean')
+    {
+        java.lang.CharSequence $r0;
+        'int' $i1;
+        'char' $c0;
+        'boolean' $z0;
+
+        $r0 := @parameter0: java.lang.CharSequence;
+
+        $c0 := @parameter1: 'char';
+
+        $z0 := @parameter2: 'boolean';
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "<this>");
+
+        $i1 = staticinvoke <kotlin.text.n: 'int' N(java.lang.CharSequence,'char','int','boolean','int',java.lang.Object)>($r0, $c0, 0, $z0, 2, null);
+
+        if $i1 < 0 goto label1;
+
+        return 1;
+
+     label1:
+        return 0;
+    }
+
+    public static final 'boolean' B(java.lang.CharSequence, java.lang.CharSequence, 'boolean')
+    {
+        java.lang.CharSequence $r0, $r1;
+        'int' $i0, $i0, $i0;
+        java.lang.String $r2;
+        'boolean' $z0, $z1;
+
+        $r1 := @parameter0: java.lang.CharSequence;
+
+        $r0 := @parameter1: java.lang.CharSequence;
+
+        $z0 := @parameter2: 'boolean';
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r1, "<this>");
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "other");
+
+        $z1 = $r0 instanceof java.lang.String;
+
+        if $z1 == 0 goto label1;
+
+        $r2 = (java.lang.String) $r0;
+
+        $i0 = staticinvoke <kotlin.text.n: 'int' O(java.lang.CharSequence,java.lang.String,'int','boolean','int',java.lang.Object)>($r1, $r2, 0, $z0, 2, null);
+
+        if $i0 < 0 goto label2;
+
+        return 1;
+
+     label1:
+        $i0 = interfaceinvoke $r1.<java.lang.CharSequence: 'int' length()>();
+
+        $i0 = staticinvoke <kotlin.text.x: 'int' M(java.lang.CharSequence,java.lang.CharSequence,'int','int','boolean','boolean','int',java.lang.Object)>($r1, $r0, 0, $i0, $z0, false, 16, null);
+
+        if $i0 < 0 goto label2;
+
+        return 1;
+
+     label2:
+        return 0;
+    }
+
+    public static 'boolean' C(java.lang.CharSequence, 'char', 'boolean', 'int', java.lang.Object)
+    {
+        java.lang.CharSequence $r1;
+        'int' $i1;
+        'char' $c0;
+        java.lang.Object $r0;
+        'boolean' $z0, $z0, $z0;
+
+        $r1 := @parameter0: java.lang.CharSequence;
+
+        $c0 := @parameter1: 'char';
+
+        $z0 := @parameter2: 'boolean';
+
+        $i1 := @parameter3: 'int';
+
+        $r0 := @parameter4: java.lang.Object;
+
+        $z0 = false;
+
+        $z0 = staticinvoke <kotlin.text.x: 'boolean' A(java.lang.CharSequence,'char','boolean')>($r1, $c0, $z0);
+
+        return $z0;
+    }
+
+    public static 'boolean' D(java.lang.CharSequence, java.lang.CharSequence, 'boolean', 'int', java.lang.Object)
+    {
+        java.lang.CharSequence $r0, $r2;
+        'int' $i0;
+        java.lang.Object $r1;
+        'boolean' $z0, $z0, $z0;
+
+        $r2 := @parameter0: java.lang.CharSequence;
+
+        $r0 := @parameter1: java.lang.CharSequence;
+
+        $z0 := @parameter2: 'boolean';
+
+        $i0 := @parameter3: 'int';
+
+        $r1 := @parameter4: java.lang.Object;
+
+        $z0 = false;
+
+        $z0 = staticinvoke <kotlin.text.x: 'boolean' B(java.lang.CharSequence,java.lang.CharSequence,'boolean')>($r2, $r0, $z0);
+
+        return $z0;
+    }
+
+    public static final 'boolean' E(java.lang.CharSequence, java.lang.CharSequence, 'boolean')
+    {
+        java.lang.CharSequence $r0, $r1;
+        'int' $i0, $i1, $i0, $i1;
+        java.lang.String $r2, $r3;
+        'boolean' $z0, $z1, $z1, $z0, $z0;
+
+        $r0 := @parameter0: java.lang.CharSequence;
+
+        $r1 := @parameter1: java.lang.CharSequence;
+
+        $z0 := @parameter2: 'boolean';
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "<this>");
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r1, "suffix");
+
+        if $z0 != 0 goto label1;
+
+        $z1 = $r0 instanceof java.lang.String;
+
+        if $z1 == 0 goto label1;
+
+        $z1 = $r1 instanceof java.lang.String;
+
+        if $z1 == 0 goto label1;
+
+        $r2 = (java.lang.String) $r0;
+
+        $r3 = (java.lang.String) $r1;
+
+        $z0 = staticinvoke <kotlin.text.n: 'boolean' k(java.lang.String,java.lang.String,'boolean','int',java.lang.Object)>($r2, $r3, false, 2, null);
+
+        return $z0;
+
+     label1:
+        $i0 = interfaceinvoke $r0.<java.lang.CharSequence: 'int' length()>();
+
+        $i1 = interfaceinvoke $r1.<java.lang.CharSequence: 'int' length()>();
+
+        $i0 = $i0 - $i1;
+
+        $i1 = interfaceinvoke $r1.<java.lang.CharSequence: 'int' length()>();
+
+        $z0 = staticinvoke <kotlin.text.x: 'boolean' b0(java.lang.CharSequence,'int',java.lang.CharSequence,'int','int','boolean')>($r0, $i0, $r1, 0, $i1, $z0);
+
+        return $z0;
+    }
+
+    public static 'boolean' F(java.lang.CharSequence, java.lang.CharSequence, 'boolean', 'int', java.lang.Object)
+    {
+        java.lang.CharSequence $r0, $r2;
+        'int' $i0;
+        java.lang.Object $r1;
+        'boolean' $z0, $z0, $z0;
+
+        $r2 := @parameter0: java.lang.CharSequence;
+
+        $r0 := @parameter1: java.lang.CharSequence;
+
+        $z0 := @parameter2: 'boolean';
+
+        $i0 := @parameter3: 'int';
+
+        $r1 := @parameter4: java.lang.Object;
+
+        $z0 = false;
+
+        $z0 = staticinvoke <kotlin.text.x: 'boolean' E(java.lang.CharSequence,java.lang.CharSequence,'boolean')>($r2, $r0, $z0);
+
+        return $z0;
+    }
+
+    private static final h4.j G(java.lang.CharSequence, java.util.Collection, 'int', 'boolean', 'boolean')
+    {
+        java.lang.Integer $r4, $r4;
+        'boolean' $z0, $z1, $z1, $z1, $z1, $z1, $z1;
+        java.lang.CharSequence $r0;
+        java.util.Collection $r1;
+        r4.a $r6;
+        r4.c $r10;
+        'int' $i0, $i1, $i0, $i0, $i1, $i2, $i1, $i3, $i2, $i2, $i1, $i3, $i2, $i0;
+        java.lang.String $r8, $r3, $r3, $r3, $r3;
+        java.util.Iterator $r7, $r7;
+        h4.j $r5, $r5;
+        java.lang.Object $r2, $r2, $r2, $r9, $r9;
+
+        $r0 := @parameter0: java.lang.CharSequence;
+
+        $r1 := @parameter1: java.util.Collection;
+
+        $i0 := @parameter2: 'int';
+
+        $z0 := @parameter3: 'boolean';
+
+        $z1 := @parameter4: 'boolean';
+
+        if $z0 != 0 goto label03;
+
+        $i1 = interfaceinvoke $r1.<java.util.Collection: 'int' size()>();
+
+        if $i1 != 1 goto label03;
+
+        $r2 = staticinvoke <kotlin.collections.l: java.lang.Object J(java.lang.Iterable)>($r1);
+
+        $r3 = (java.lang.String) $r2;
+
+        $i0 = staticinvoke <kotlin.text.n: 'int' O(java.lang.CharSequence,java.lang.String,'int','boolean','int',java.lang.Object)>($r0, $r3, $i0, false, 4, null);
+
+        goto label01;
+
+     label01:
+        if $i0 >= 0 goto label02;
+
+        return null;
+
+     label02:
+        $r4 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf('int')>($i0);
+
+        $r5 = staticinvoke <h4.n: h4.j a(java.lang.Object,java.lang.Object)>($r4, $r3);
+
+        return $r5;
+
+     label03:
+        $r10 = new r4.c;
+
+        $i0 = staticinvoke <r4.d: 'int' b('int','int')>($i0, 0);
+
+        $i1 = interfaceinvoke $r0.<java.lang.CharSequence: 'int' length()>();
+
+        specialinvoke $r10.<r4.c: 'void' <init>('int','int')>($i0, $i1);
+
+        $r6 = $r10;
+
+        goto label04;
+
+     label04:
+        $z1 = $r0 instanceof java.lang.String;
+
+        if $z1 == 0 goto label12;
+
+        $i2 = virtualinvoke $r6.<r4.a: 'int' a()>();
+
+        $i0 = $i2;
+
+        $i1 = virtualinvoke $r6.<r4.a: 'int' b()>();
+
+        $i3 = virtualinvoke $r6.<r4.a: 'int' c()>();
+
+        if $i3 <= 0 goto label05;
+
+        if $i2 <= $i1 goto label06;
+
+     label05:
+        if $i3 >= 0 goto label18;
+
+        if $i1 > $i2 goto label18;
+
+     label06:
+        $r7 = interfaceinvoke $r1.<java.lang.Iterable: java.util.Iterator iterator()>();
+
+     label07:
+        $z1 = interfaceinvoke $r7.<java.util.Iterator: 'boolean' hasNext()>();
+
+        if $z1 == 0 goto label08;
+
+        $r2 = interfaceinvoke $r7.<java.util.Iterator: java.lang.Object next()>();
+
+        $r9 = $r2;
+
+        $r3 = (java.lang.String) $r2;
+
+        $r8 = (java.lang.String) $r0;
+
+        $i2 = virtualinvoke $r3.<java.lang.String: 'int' length()>();
+
+        $z1 = staticinvoke <kotlin.text.w: 'boolean' o(java.lang.String,'int',java.lang.String,'int','int','boolean')>($r3, 0, $r8, $i0, $i2, $z0);
+
+        if $z1 == 0 goto label07;
+
+        goto label09;
+
+     label08:
+        $r9 = null;
+
+     label09:
+        $r3 = (java.lang.String) $r9;
+
+        if $r3 == null goto label11;
+
+     label10:
+        $r4 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf('int')>($i0);
+
+        $r5 = staticinvoke <h4.n: h4.j a(java.lang.Object,java.lang.Object)>($r4, $r3);
+
+        return $r5;
+
+     label11:
+        if $i0 == $i1 goto label18;
+
+        $i0 = $i0 + $i3;
+
+        goto label06;
+
+     label12:
+        $i2 = virtualinvoke $r6.<r4.a: 'int' a()>();
+
+        $i0 = $i2;
+
+        $i1 = virtualinvoke $r6.<r4.a: 'int' b()>();
+
+        $i3 = virtualinvoke $r6.<r4.a: 'int' c()>();
+
+        if $i3 <= 0 goto label13;
+
+        if $i2 <= $i1 goto label14;
+
+     label13:
+        if $i3 >= 0 goto label18;
+
+        if $i1 > $i2 goto label18;
+
+     label14:
+        $r7 = interfaceinvoke $r1.<java.lang.Iterable: java.util.Iterator iterator()>();
+
+     label15:
+        $z1 = interfaceinvoke $r7.<java.util.Iterator: 'boolean' hasNext()>();
+
+        if $z1 == 0 goto label16;
+
+        $r2 = interfaceinvoke $r7.<java.util.Iterator: java.lang.Object next()>();
+
+        $r9 = $r2;
+
+        $r3 = (java.lang.String) $r2;
+
+        $i2 = virtualinvoke $r3.<java.lang.String: 'int' length()>();
+
+        $z1 = staticinvoke <kotlin.text.x: 'boolean' b0(java.lang.CharSequence,'int',java.lang.CharSequence,'int','int','boolean')>($r3, 0, $r0, $i0, $i2, $z0);
+
+        if $z1 == 0 goto label15;
+
+        goto label17;
+
+     label16:
+        $r9 = null;
+
+     label17:
+        $r3 = (java.lang.String) $r9;
+
+        if $r3 != null goto label10;
+
+        if $i0 == $i1 goto label18;
+
+        $i0 = $i0 + $i3;
+
+        goto label14;
+
+     label18:
+        return null;
+    }
+
+    public static final r4.c H(java.lang.CharSequence)
+    {
+        r4.c $r1;
+        java.lang.CharSequence $r0;
+        'int' $i0, $i0;
+
+        $r0 := @parameter0: java.lang.CharSequence;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "<this>");
+
+        $r1 = new r4.c;
+
+        $i0 = interfaceinvoke $r0.<java.lang.CharSequence: 'int' length()>();
+
+        $i0 = $i0 + -1;
+
+        specialinvoke $r1.<r4.c: 'void' <init>('int','int')>(0, $i0);
+
+        return $r1;
+    }
+
+    public static final 'int' I(java.lang.CharSequence)
+    {
+        'int' $i0, $i0;
+        java.lang.CharSequence $r0;
+
+        $r0 := @parameter0: java.lang.CharSequence;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "<this>");
+
+        $i0 = interfaceinvoke $r0.<java.lang.CharSequence: 'int' length()>();
+
+        $i0 = $i0 + -1;
+
+        return $i0;
+    }
+
+    public static final 'int' J(java.lang.CharSequence, 'char', 'int', 'boolean')
+    {
+        java.lang.CharSequence $r0;
+        'char' $c0;
+        'int' $i1, $i1, $i1;
+        'char'[] $r2;
+        java.lang.String $r1;
+        'boolean' $z0, $z1;
+
+        $r0 := @parameter0: java.lang.CharSequence;
+
+        $c0 := @parameter1: 'char';
+
+        $i1 := @parameter2: 'int';
+
+        $z0 := @parameter3: 'boolean';
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "<this>");
+
+        if $z0 != 0 goto label1;
+
+        $z1 = $r0 instanceof java.lang.String;
+
+        if $z1 == 0 goto label1;
+
+        $r1 = (java.lang.String) $r0;
+
+        $i1 = virtualinvoke $r1.<java.lang.String: 'int' indexOf('int','int')>($c0, $i1);
+
+        return $i1;
+
+     label1:
+        $r2 = newarray ('char')[1];
+
+        $r2[0] = $c0;
+
+        $i1 = staticinvoke <kotlin.text.x: 'int' P(java.lang.CharSequence,'char'[],'int','boolean')>($r0, $r2, $i1, $z0);
+
+        return $i1;
+    }
+
+    public static final 'int' K(java.lang.CharSequence, java.lang.String, 'int', 'boolean')
+    {
+        java.lang.CharSequence $r1;
+        'int' $i1, $i0, $i0, $i0;
+        java.lang.String $r0, $r2;
+        'boolean' $z0, $z1;
+
+        $r1 := @parameter0: java.lang.CharSequence;
+
+        $r0 := @parameter1: java.lang.String;
+
+        $i0 := @parameter2: 'int';
+
+        $z0 := @parameter3: 'boolean';
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r1, "<this>");
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "string");
+
+        if $z0 != 0 goto label1;
+
+        $z1 = $r1 instanceof java.lang.String;
+
+        if $z1 == 0 goto label1;
+
+        $r2 = (java.lang.String) $r1;
+
+        $i0 = virtualinvoke $r2.<java.lang.String: 'int' indexOf(java.lang.String,'int')>($r0, $i0);
+
+        return $i0;
+
+     label1:
+        $i1 = interfaceinvoke $r1.<java.lang.CharSequence: 'int' length()>();
+
+        $i0 = staticinvoke <kotlin.text.x: 'int' M(java.lang.CharSequence,java.lang.CharSequence,'int','int','boolean','boolean','int',java.lang.Object)>($r1, $r0, $i0, $i1, $z0, false, 16, null);
+
+        return $i0;
+    }
+
+    private static final 'int' L(java.lang.CharSequence, java.lang.CharSequence, 'int', 'int', 'boolean', 'boolean')
+    {
+        r4.a $r2;
+        r4.c $r5;
+        'int' $i0, $i1, $i0, $i2, $i1, $i2, $i0, $i1, $i3, $i0, $i1, $i3, $i3, $i0, $i1, $i3, $i2, $i2;
+        java.lang.String $r3, $r4;
+        'boolean' $z0, $z1, $z1, $z1, $z1, $z1;
+        java.lang.CharSequence $r0, $r1;
+
+        $r1 := @parameter0: java.lang.CharSequence;
+
+        $r0 := @parameter1: java.lang.CharSequence;
+
+        $i0 := @parameter2: 'int';
+
+        $i1 := @parameter3: 'int';
+
+        $z0 := @parameter4: 'boolean';
+
+        $z1 := @parameter5: 'boolean';
+
+        if $z1 != 0 goto label01;
+
+        $r5 = new r4.c;
+
+        $i0 = staticinvoke <r4.d: 'int' b('int','int')>($i0, 0);
+
+        $i2 = interfaceinvoke $r1.<java.lang.CharSequence: 'int' length()>();
+
+        $i1 = staticinvoke <r4.d: 'int' c('int','int')>($i1, $i2);
+
+        specialinvoke $r5.<r4.c: 'void' <init>('int','int')>($i0, $i1);
+
+        $r2 = $r5;
+
+        goto label02;
+
+     label01:
+        $i2 = staticinvoke <kotlin.text.x: 'int' I(java.lang.CharSequence)>($r1);
+
+        $i0 = staticinvoke <r4.d: 'int' c('int','int')>($i0, $i2);
+
+        $i1 = staticinvoke <r4.d: 'int' b('int','int')>($i1, 0);
+
+        $r2 = staticinvoke <r4.d: r4.a e('int','int')>($i0, $i1);
+
+     label02:
+        $z1 = $r1 instanceof java.lang.String;
+
+        if $z1 == 0 goto label06;
+
+        $z1 = $r0 instanceof java.lang.String;
+
+        if $z1 == 0 goto label06;
+
+        $i3 = virtualinvoke $r2.<r4.a: 'int' a()>();
+
+        $i2 = $i3;
+
+        $i0 = virtualinvoke $r2.<r4.a: 'int' b()>();
+
+        $i1 = virtualinvoke $r2.<r4.a: 'int' c()>();
+
+        if $i1 <= 0 goto label03;
+
+        if $i3 <= $i0 goto label04;
+
+     label03:
+        if $i1 >= 0 goto label10;
+
+        if $i0 > $i3 goto label10;
+
+     label04:
+        $r3 = (java.lang.String) $r0;
+
+        $r4 = (java.lang.String) $r1;
+
+        $i3 = interfaceinvoke $r0.<java.lang.CharSequence: 'int' length()>();
+
+        $z1 = staticinvoke <kotlin.text.w: 'boolean' o(java.lang.String,'int',java.lang.String,'int','int','boolean')>($r3, 0, $r4, $i2, $i3, $z0);
+
+        if $z1 == 0 goto label05;
+
+        return $i2;
+
+     label05:
+        if $i2 == $i0 goto label10;
+
+        $i2 = $i2 + $i1;
+
+        goto label04;
+
+     label06:
+        $i3 = virtualinvoke $r2.<r4.a: 'int' a()>();
+
+        $i2 = $i3;
+
+        $i0 = virtualinvoke $r2.<r4.a: 'int' b()>();
+
+        $i1 = virtualinvoke $r2.<r4.a: 'int' c()>();
+
+        if $i1 <= 0 goto label07;
+
+        if $i3 <= $i0 goto label08;
+
+     label07:
+        if $i1 >= 0 goto label10;
+
+        if $i0 > $i3 goto label10;
+
+     label08:
+        $i3 = interfaceinvoke $r0.<java.lang.CharSequence: 'int' length()>();
+
+        $z1 = staticinvoke <kotlin.text.x: 'boolean' b0(java.lang.CharSequence,'int',java.lang.CharSequence,'int','int','boolean')>($r0, 0, $r1, $i2, $i3, $z0);
+
+        if $z1 == 0 goto label09;
+
+        return $i2;
+
+     label09:
+        if $i2 == $i0 goto label10;
+
+        $i2 = $i2 + $i1;
+
+        goto label08;
+
+     label10:
+        return -1;
+    }
+
+    static 'int' M(java.lang.CharSequence, java.lang.CharSequence, 'int', 'int', 'boolean', 'boolean', 'int', java.lang.Object)
+    {
+        java.lang.CharSequence $r0, $r2;
+        'int' $i1, $i0, $i2, $i0;
+        java.lang.Object $r1;
+        'boolean' $z0, $z1, $z1;
+
+        $r2 := @parameter0: java.lang.CharSequence;
+
+        $r0 := @parameter1: java.lang.CharSequence;
+
+        $i0 := @parameter2: 'int';
+
+        $i1 := @parameter3: 'int';
+
+        $z0 := @parameter4: 'boolean';
+
+        $z1 := @parameter5: 'boolean';
+
+        $i2 := @parameter6: 'int';
+
+        $r1 := @parameter7: java.lang.Object;
+
+        $z1 = false;
+
+        $i0 = staticinvoke <kotlin.text.x: 'int' L(java.lang.CharSequence,java.lang.CharSequence,'int','int','boolean','boolean')>($r2, $r0, $i0, $i1, $z0, $z1);
+
+        return $i0;
+    }
+
+    public static 'int' N(java.lang.CharSequence, 'char', 'int', 'boolean', 'int', java.lang.Object)
+    {
+        java.lang.CharSequence $r0;
+        'char' $c0;
+        'int' $i3, $i2, $i2, $i1, $i1;
+        java.lang.Object $r1;
+        'boolean' $z0;
+
+        $r0 := @parameter0: java.lang.CharSequence;
+
+        $c0 := @parameter1: 'char';
+
+        $i1 := @parameter2: 'int';
+
+        $z0 := @parameter3: 'boolean';
+
+        $i2 := @parameter4: 'int';
+
+        $r1 := @parameter5: java.lang.Object;
+
+        $i3 = $i2 & 2;
+
+        if $i3 == 0 goto label1;
+
+        $i1 = 0;
+
+     label1:
+        $i2 = $i2 & 4;
+
+        if $i2 == 0 goto label2;
+
+        $z0 = false;
+
+     label2:
+        $i1 = staticinvoke <kotlin.text.x: 'int' J(java.lang.CharSequence,'char','int','boolean')>($r0, $c0, $i1, $z0);
+
+        return $i1;
+    }
+
+    public static 'int' O(java.lang.CharSequence, java.lang.String, 'int', 'boolean', 'int', java.lang.Object)
+    {
+        java.lang.CharSequence $r1;
+        'int' $i2, $i1, $i1, $i0, $i0;
+        java.lang.Object $r2;
+        java.lang.String $r0;
+        'boolean' $z0;
+
+        $r1 := @parameter0: java.lang.CharSequence;
+
+        $r0 := @parameter1: java.lang.String;
+
+        $i0 := @parameter2: 'int';
+
+        $z0 := @parameter3: 'boolean';
+
+        $i1 := @parameter4: 'int';
+
+        $r2 := @parameter5: java.lang.Object;
+
+        $i2 = $i1 & 2;
+
+        if $i2 == 0 goto label1;
+
+        $i0 = 0;
+
+     label1:
+        $i1 = $i1 & 4;
+
+        if $i1 == 0 goto label2;
+
+        $z0 = false;
+
+     label2:
+        $i0 = staticinvoke <kotlin.text.x: 'int' K(java.lang.CharSequence,java.lang.String,'int','boolean')>($r1, $r0, $i0, $z0);
+
+        return $i0;
+    }
+
+    public static final 'int' P(java.lang.CharSequence, 'char'[], 'int', 'boolean')
+    {
+        'int' $i1, $i2, $i1, $i0, $i1, $i0, $i2, $i5, $i0;
+        java.lang.String $r2;
+        'boolean' $z0, $z1, $z1;
+        java.lang.CharSequence $r0;
+        'char' $c4, $c3, $c3;
+        'char'[] $r1;
+
+        $r0 := @parameter0: java.lang.CharSequence;
+
+        $r1 := @parameter1: 'char'[];
+
+        $i1 := @parameter2: 'int';
+
+        $z0 := @parameter3: 'boolean';
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "<this>");
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r1, "chars");
+
+        if $z0 != 0 goto label1;
+
+        $i2 = lengthof $r1;
+
+        if $i2 != 1 goto label1;
+
+        $z1 = $r0 instanceof java.lang.String;
+
+        if $z1 == 0 goto label1;
+
+        $c3 = staticinvoke <kotlin.collections.f: 'char' t('char'[])>($r1);
+
+        $r2 = (java.lang.String) $r0;
+
+        $i1 = virtualinvoke $r2.<java.lang.String: 'int' indexOf('int','int')>($c3, $i1);
+
+        return $i1;
+
+     label1:
+        $i0 = staticinvoke <r4.d: 'int' b('int','int')>($i1, 0);
+
+        $i2 = $i0;
+
+        $i1 = staticinvoke <kotlin.text.x: 'int' I(java.lang.CharSequence)>($r0);
+
+        if $i0 > $i1 goto label8;
+
+     label2:
+        $c3 = interfaceinvoke $r0.<java.lang.CharSequence: 'char' charAt('int')>($i2);
+
+        $i0 = lengthof $r1;
+
+        $i5 = 0;
+
+     label3:
+        if $i5 >= $i0 goto label5;
+
+        $c4 = $r1[$i5];
+
+        $z1 = staticinvoke <kotlin.text.c: 'boolean' d('char','char','boolean')>($c4, $c3, $z0);
+
+        if $z1 == 0 goto label4;
+
+        $i0 = 1;
+
+        goto label6;
+
+     label4:
+        $i5 = $i5 + 1;
+
+        goto label3;
+
+     label5:
+        $i0 = 0;
+
+     label6:
+        if $i0 == 0 goto label7;
+
+        return $i2;
+
+     label7:
+        if $i2 == $i1 goto label8;
+
+        $i2 = $i2 + 1;
+
+        goto label2;
+
+     label8:
+        return -1;
+    }
+
+    public static final 'int' Q(java.lang.CharSequence, 'char', 'int', 'boolean')
+    {
+        java.lang.CharSequence $r0;
+        'char' $c0;
+        'int' $i1, $i1, $i1;
+        'char'[] $r2;
+        java.lang.String $r1;
+        'boolean' $z0, $z1;
+
+        $r0 := @parameter0: java.lang.CharSequence;
+
+        $c0 := @parameter1: 'char';
+
+        $i1 := @parameter2: 'int';
+
+        $z0 := @parameter3: 'boolean';
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "<this>");
+
+        if $z0 != 0 goto label1;
+
+        $z1 = $r0 instanceof java.lang.String;
+
+        if $z1 == 0 goto label1;
+
+        $r1 = (java.lang.String) $r0;
+
+        $i1 = virtualinvoke $r1.<java.lang.String: 'int' lastIndexOf('int','int')>($c0, $i1);
+
+        return $i1;
+
+     label1:
+        $r2 = newarray ('char')[1];
+
+        $r2[0] = $c0;
+
+        $i1 = staticinvoke <kotlin.text.x: 'int' U(java.lang.CharSequence,'char'[],'int','boolean')>($r0, $r2, $i1, $z0);
+
+        return $i1;
+    }
+
+    public static final 'int' R(java.lang.CharSequence, java.lang.String, 'int', 'boolean')
+    {
+        java.lang.CharSequence $r1;
+        'int' $i0, $i0, $i0;
+        java.lang.String $r0, $r2;
+        'boolean' $z0, $z1;
+
+        $r1 := @parameter0: java.lang.CharSequence;
+
+        $r0 := @parameter1: java.lang.String;
+
+        $i0 := @parameter2: 'int';
+
+        $z0 := @parameter3: 'boolean';
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r1, "<this>");
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "string");
+
+        if $z0 != 0 goto label1;
+
+        $z1 = $r1 instanceof java.lang.String;
+
+        if $z1 == 0 goto label1;
+
+        $r2 = (java.lang.String) $r1;
+
+        $i0 = virtualinvoke $r2.<java.lang.String: 'int' lastIndexOf(java.lang.String,'int')>($r0, $i0);
+
+        return $i0;
+
+     label1:
+        $i0 = staticinvoke <kotlin.text.x: 'int' L(java.lang.CharSequence,java.lang.CharSequence,'int','int','boolean','boolean')>($r1, $r0, $i0, 0, $z0, true);
+
+        return $i0;
+    }
+
+    public static 'int' S(java.lang.CharSequence, 'char', 'int', 'boolean', 'int', java.lang.Object)
+    {
+        java.lang.CharSequence $r0;
+        'char' $c0;
+        'int' $i2, $i1, $i1, $i3, $i3;
+        java.lang.Object $r1;
+        'boolean' $z0;
+
+        $r0 := @parameter0: java.lang.CharSequence;
+
+        $c0 := @parameter1: 'char';
+
+        $i3 := @parameter2: 'int';
+
+        $z0 := @parameter3: 'boolean';
+
+        $i1 := @parameter4: 'int';
+
+        $r1 := @parameter5: java.lang.Object;
+
+        $i2 = $i1 & 2;
+
+        if $i2 == 0 goto label1;
+
+        $i3 = staticinvoke <kotlin.text.x: 'int' I(java.lang.CharSequence)>($r0);
+
+     label1:
+        $i1 = $i1 & 4;
+
+        if $i1 == 0 goto label2;
+
+        $z0 = false;
+
+     label2:
+        $i3 = staticinvoke <kotlin.text.x: 'int' Q(java.lang.CharSequence,'char','int','boolean')>($r0, $c0, $i3, $z0);
+
+        return $i3;
+    }
+
+    public static 'int' T(java.lang.CharSequence, java.lang.String, 'int', 'boolean', 'int', java.lang.Object)
+    {
+        java.lang.CharSequence $r1;
+        'int' $i1, $i0, $i0, $i2, $i2;
+        java.lang.Object $r2;
+        java.lang.String $r0;
+        'boolean' $z0;
+
+        $r1 := @parameter0: java.lang.CharSequence;
+
+        $r0 := @parameter1: java.lang.String;
+
+        $i2 := @parameter2: 'int';
+
+        $z0 := @parameter3: 'boolean';
+
+        $i0 := @parameter4: 'int';
+
+        $r2 := @parameter5: java.lang.Object;
+
+        $i1 = $i0 & 2;
+
+        if $i1 == 0 goto label1;
+
+        $i2 = staticinvoke <kotlin.text.x: 'int' I(java.lang.CharSequence)>($r1);
+
+     label1:
+        $i0 = $i0 & 4;
+
+        if $i0 == 0 goto label2;
+
+        $z0 = false;
+
+     label2:
+        $i2 = staticinvoke <kotlin.text.x: 'int' R(java.lang.CharSequence,java.lang.String,'int','boolean')>($r1, $r0, $i2, $z0);
+
+        return $i2;
+    }
+
+    public static final 'int' U(java.lang.CharSequence, 'char'[], 'int', 'boolean')
+    {
+        'int' $i0, $i1, $i0, $i1, $i0, $i1, $i4, $i5;
+        java.lang.String $r2;
+        'boolean' $z0, $z1, $z1;
+        java.lang.CharSequence $r0;
+        'char' $c3, $c2, $c2;
+        'char'[] $r1;
+
+        $r0 := @parameter0: java.lang.CharSequence;
+
+        $r1 := @parameter1: 'char'[];
+
+        $i0 := @parameter2: 'int';
+
+        $z0 := @parameter3: 'boolean';
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "<this>");
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r1, "chars");
+
+        if $z0 != 0 goto label1;
+
+        $i1 = lengthof $r1;
+
+        if $i1 != 1 goto label1;
+
+        $z1 = $r0 instanceof java.lang.String;
+
+        if $z1 == 0 goto label1;
+
+        $c2 = staticinvoke <kotlin.collections.f: 'char' t('char'[])>($r1);
+
+        $r2 = (java.lang.String) $r0;
+
+        $i0 = virtualinvoke $r2.<java.lang.String: 'int' lastIndexOf('int','int')>($c2, $i0);
+
+        return $i0;
+
+     label1:
+        $i1 = staticinvoke <kotlin.text.x: 'int' I(java.lang.CharSequence)>($r0);
+
+        $i1 = staticinvoke <r4.d: 'int' c('int','int')>($i0, $i1);
+
+     label2:
+        if -1 >= $i1 goto label7;
+
+        $c2 = interfaceinvoke $r0.<java.lang.CharSequence: 'char' charAt('int')>($i1);
+
+        $i0 = lengthof $r1;
+
+        $i4 = 0;
+
+        $i5 = 0;
+
+     label3:
+        if $i5 >= $i0 goto label5;
+
+        $c3 = $r1[$i5];
+
+        $z1 = staticinvoke <kotlin.text.c: 'boolean' d('char','char','boolean')>($c3, $c2, $z0);
+
+        if $z1 == 0 goto label4;
+
+        $i4 = 1;
+
+        goto label5;
+
+     label4:
+        $i5 = $i5 + 1;
+
+        goto label3;
+
+     label5:
+        if $i4 == 0 goto label6;
+
+        return $i1;
+
+     label6:
+        $i1 = $i1 + -1;
+
+        goto label2;
+
+     label7:
+        return -1;
+    }
+
+    public static final t4.d V(java.lang.CharSequence)
+    {
+        java.lang.String[] $r1;
+        t4.d $r2;
+        java.lang.CharSequence $r0;
+
+        $r0 := @parameter0: java.lang.CharSequence;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "<this>");
+
+        $r1 = newarray (java.lang.String)[3];
+
+        $r1[0] = "\r\n";
+
+        $r1[1] = "\n";
+
+        $r1[2] = "\r";
+
+        $r2 = staticinvoke <kotlin.text.x: t4.d l0(java.lang.CharSequence,java.lang.String[],'boolean','int','int',java.lang.Object)>($r0, $r1, false, 0, 6, null);
+
+        return $r2;
+    }
+
+    public static final java.util.List W(java.lang.CharSequence)
+    {
+        java.util.List $r2;
+        t4.d $r1;
+        java.lang.CharSequence $r0;
+
+        $r0 := @parameter0: java.lang.CharSequence;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "<this>");
+
+        $r1 = staticinvoke <kotlin.text.x: t4.d V(java.lang.CharSequence)>($r0);
+
+        $r2 = staticinvoke <t4.g: java.util.List k(t4.d)>($r1);
+
+        return $r2;
+    }
+
+    private static final t4.d X(java.lang.CharSequence, 'char'[], 'int', 'boolean', 'int')
+    {
+        kotlin.text.e $r3;
+        java.lang.CharSequence $r0;
+        kotlin.text.x$a $r2;
+        'int' $i0, $i1;
+        'char'[] $r1;
+        'boolean' $z0;
+
+        $r0 := @parameter0: java.lang.CharSequence;
+
+        $r1 := @parameter1: 'char'[];
+
+        $i0 := @parameter2: 'int';
+
+        $z0 := @parameter3: 'boolean';
+
+        $i1 := @parameter4: 'int';
+
+        staticinvoke <kotlin.text.x: 'void' g0('int')>($i1);
+
+        $r3 = new kotlin.text.e;
+
+        $r2 = new kotlin.text.x$a;
+
+        specialinvoke $r2.<kotlin.text.x$a: 'void' <init>('char'[],'boolean')>($r1, $z0);
+
+        specialinvoke $r3.<kotlin.text.e: 'void' <init>(java.lang.CharSequence,'int','int',p4.p)>($r0, $i0, $i1, $r2);
+
+        return $r3;
+    }
+
+    private static final t4.d Y(java.lang.CharSequence, java.lang.String[], 'int', 'boolean', 'int')
+    {
+        kotlin.text.e $r4;
+        java.lang.CharSequence $r0;
+        java.lang.String[] $r2;
+        java.util.List $r1;
+        kotlin.text.x$b $r3;
+        'int' $i0, $i1;
+        'boolean' $z0;
+
+        $r0 := @parameter0: java.lang.CharSequence;
+
+        $r2 := @parameter1: java.lang.String[];
+
+        $i0 := @parameter2: 'int';
+
+        $z0 := @parameter3: 'boolean';
+
+        $i1 := @parameter4: 'int';
+
+        staticinvoke <kotlin.text.x: 'void' g0('int')>($i1);
+
+        $r1 = staticinvoke <kotlin.collections.f: java.util.List c(java.lang.Object[])>($r2);
+
+        $r4 = new kotlin.text.e;
+
+        $r3 = new kotlin.text.x$b;
+
+        specialinvoke $r3.<kotlin.text.x$b: 'void' <init>(java.util.List,'boolean')>($r1, $z0);
+
+        specialinvoke $r4.<kotlin.text.e: 'void' <init>(java.lang.CharSequence,'int','int',p4.p)>($r0, $i0, $i1, $r3);
+
+        return $r4;
+    }
+
+    static t4.d Z(java.lang.CharSequence, 'char'[], 'int', 'boolean', 'int', 'int', java.lang.Object)
+    {
+        t4.d $r1;
+        java.lang.CharSequence $r2;
+        'int' $i3, $i0, $i2, $i2;
+        'char'[] $r0;
+        java.lang.Object $r3;
+        'boolean' $z0;
+
+        $r2 := @parameter0: java.lang.CharSequence;
+
+        $r0 := @parameter1: 'char'[];
+
+        $i2 := @parameter2: 'int';
+
+        $z0 := @parameter3: 'boolean';
+
+        $i3 := @parameter4: 'int';
+
+        $i0 := @parameter5: 'int';
+
+        $r3 := @parameter6: java.lang.Object;
+
+        $i2 = 0;
+
+        goto label1;
+
+     label1:
+        goto label2;
+
+     label2:
+        $r1 = staticinvoke <kotlin.text.x: t4.d X(java.lang.CharSequence,'char'[],'int','boolean','int')>($r2, $r0, $i2, $z0, $i3);
+
+        return $r1;
+    }
+
+    static t4.d a0(java.lang.CharSequence, java.lang.String[], 'int', 'boolean', 'int', 'int', java.lang.Object)
+    {
+        t4.d $r1;
+        java.lang.CharSequence $r2;
+        java.lang.String[] $r0;
+        'int' $i3, $i0, $i2, $i2;
+        java.lang.Object $r3;
+        'boolean' $z0;
+
+        $r2 := @parameter0: java.lang.CharSequence;
+
+        $r0 := @parameter1: java.lang.String[];
+
+        $i2 := @parameter2: 'int';
+
+        $z0 := @parameter3: 'boolean';
+
+        $i3 := @parameter4: 'int';
+
+        $i0 := @parameter5: 'int';
+
+        $r3 := @parameter6: java.lang.Object;
+
+        $i2 = 0;
+
+        goto label1;
+
+     label1:
+        goto label2;
+
+     label2:
+        $r1 = staticinvoke <kotlin.text.x: t4.d Y(java.lang.CharSequence,java.lang.String[],'int','boolean','int')>($r2, $r0, $i2, $z0, $i3);
+
+        return $r1;
+    }
+
+    public static final 'boolean' b0(java.lang.CharSequence, 'int', java.lang.CharSequence, 'int', 'int', 'boolean')
+    {
+        'int' $i0, $i1, $i2, $i3, $i3, $i3, $i3, $i4, $i4, $i3;
+        'boolean' $z0, $z1;
+        java.lang.CharSequence $r0, $r1;
+        'char' $c5, $c6;
+
+        $r1 := @parameter0: java.lang.CharSequence;
+
+        $i0 := @parameter1: 'int';
+
+        $r0 := @parameter2: java.lang.CharSequence;
+
+        $i1 := @parameter3: 'int';
+
+        $i2 := @parameter4: 'int';
+
+        $z0 := @parameter5: 'boolean';
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r1, "<this>");
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "other");
+
+        if $i1 < 0 goto label5;
+
+        if $i0 < 0 goto label5;
+
+        $i3 = interfaceinvoke $r1.<java.lang.CharSequence: 'int' length()>();
+
+        $i3 = $i3 - $i2;
+
+        if $i0 > $i3 goto label5;
+
+        $i3 = interfaceinvoke $r0.<java.lang.CharSequence: 'int' length()>();
+
+        $i3 = $i3 - $i2;
+
+        if $i1 <= $i3 goto label1;
+
+        return 0;
+
+     label1:
+        $i3 = 0;
+
+     label2:
+        if $i3 >= $i2 goto label4;
+
+        $i4 = $i0 + $i3;
+
+        $c5 = interfaceinvoke $r1.<java.lang.CharSequence: 'char' charAt('int')>($i4);
+
+        $i4 = $i1 + $i3;
+
+        $c6 = interfaceinvoke $r0.<java.lang.CharSequence: 'char' charAt('int')>($i4);
+
+        $z1 = staticinvoke <kotlin.text.c: 'boolean' d('char','char','boolean')>($c5, $c6, $z0);
+
+        if $z1 != 0 goto label3;
+
+        return 0;
+
+     label3:
+        $i3 = $i3 + 1;
+
+        goto label2;
+
+     label4:
+        return 1;
+
+     label5:
+        return 0;
+    }
+
+    public static java.lang.String c0(java.lang.String, java.lang.CharSequence)
+    {
+        java.lang.CharSequence $r1;
+        'int' $i0;
+        java.lang.String $r0;
+        'boolean' $z0;
+
+        $r0 := @parameter0: java.lang.String;
+
+        $r1 := @parameter1: java.lang.CharSequence;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "<this>");
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r1, "prefix");
+
+        $z0 = staticinvoke <kotlin.text.x: 'boolean' n0(java.lang.CharSequence,java.lang.CharSequence,'boolean','int',java.lang.Object)>($r0, $r1, false, 2, null);
+
+        if $z0 == 0 goto label1;
+
+        $i0 = interfaceinvoke $r1.<java.lang.CharSequence: 'int' length()>();
+
+        $r0 = virtualinvoke $r0.<java.lang.String: java.lang.String substring('int')>($i0);
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' c(java.lang.Object,java.lang.String)>($r0, "this as java.lang.String).substring(startIndex)");
+
+     label1:
+        return $r0;
+    }
+
+    public static java.lang.String d0(java.lang.String, java.lang.CharSequence)
+    {
+        java.lang.CharSequence $r1;
+        'int' $i1, $i0, $i0;
+        java.lang.String $r0;
+        'boolean' $z0;
+
+        $r0 := @parameter0: java.lang.String;
+
+        $r1 := @parameter1: java.lang.CharSequence;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "<this>");
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>("Client", "suffix");
+
+        $z0 = staticinvoke <kotlin.text.x: 'boolean' F(java.lang.CharSequence,java.lang.CharSequence,'boolean','int',java.lang.Object)>($r0, "Client", false, 2, null);
+
+        if $z0 == 0 goto label1;
+
+        $i0 = virtualinvoke $r0.<java.lang.String: 'int' length()>();
+
+        $i1 = interfaceinvoke $r1.<java.lang.CharSequence: 'int' length()>();
+
+        $i0 = $i0 - $i1;
+
+        $r0 = virtualinvoke $r0.<java.lang.String: java.lang.String substring('int','int')>(0, $i0);
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' c(java.lang.Object,java.lang.String)>($r0, "this as java.lang.String\u2026ing(startIndex, endIndex)");
+
+     label1:
+        return $r0;
+    }
+
+    public static java.lang.String e0(java.lang.String, java.lang.CharSequence)
+    {
+        java.lang.String $r1, $r1;
+        java.lang.CharSequence $r0;
+
+        $r1 := @parameter0: java.lang.String;
+
+        $r0 := @parameter1: java.lang.CharSequence;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r1, "<this>");
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>("\"", "delimiter");
+
+        $r1 = staticinvoke <kotlin.text.x: java.lang.String f0(java.lang.String,java.lang.CharSequence,java.lang.CharSequence)>($r1, "\"", "\"");
+
+        return $r1;
+    }
+
+    public static final java.lang.String f0(java.lang.String, java.lang.CharSequence, java.lang.CharSequence)
+    {
+        java.lang.CharSequence $r1, $r2;
+        'int' $i0, $i1, $i2, $i1, $i0, $i1, $i2, $i1;
+        java.lang.String $r0;
+        'boolean' $z0, $z0;
+
+        $r0 := @parameter0: java.lang.String;
+
+        $r1 := @parameter1: java.lang.CharSequence;
+
+        $r2 := @parameter2: java.lang.CharSequence;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "<this>");
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>("\"", "prefix");
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>("\"", "suffix");
+
+        $i0 = virtualinvoke $r0.<java.lang.String: 'int' length()>();
+
+        $i1 = interfaceinvoke $r1.<java.lang.CharSequence: 'int' length()>();
+
+        $i2 = interfaceinvoke $r2.<java.lang.CharSequence: 'int' length()>();
+
+        $i1 = $i1 + $i2;
+
+        if $i0 < $i1 goto label1;
+
+        $z0 = staticinvoke <kotlin.text.x: 'boolean' n0(java.lang.CharSequence,java.lang.CharSequence,'boolean','int',java.lang.Object)>($r0, "\"", false, 2, null);
+
+        if $z0 == 0 goto label1;
+
+        $z0 = staticinvoke <kotlin.text.x: 'boolean' F(java.lang.CharSequence,java.lang.CharSequence,'boolean','int',java.lang.Object)>($r0, "\"", false, 2, null);
+
+        if $z0 == 0 goto label1;
+
+        $i0 = interfaceinvoke $r1.<java.lang.CharSequence: 'int' length()>();
+
+        $i1 = virtualinvoke $r0.<java.lang.String: 'int' length()>();
+
+        $i2 = interfaceinvoke $r2.<java.lang.CharSequence: 'int' length()>();
+
+        $i1 = $i1 - $i2;
+
+        $r0 = virtualinvoke $r0.<java.lang.String: java.lang.String substring('int','int')>($i0, $i1);
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' c(java.lang.Object,java.lang.String)>($r0, "this as java.lang.String\u2026ing(startIndex, endIndex)");
+
+     label1:
+        return $r0;
+    }
+
+    public static final 'void' g0('int')
+    {
+        'int' $i0, $i1;
+        java.lang.StringBuilder $r1;
+        java.lang.String $r0, $r0;
+        java.lang.IllegalArgumentException $r2;
+
+        $i0 := @parameter0: 'int';
+
+        if $i0 < 0 goto label1;
+
+        $i1 = 1;
+
+        goto label2;
+
+     label1:
+        $i1 = 0;
+
+     label2:
+        if $i1 == 0 goto label3;
+
+        return;
+
+     label3:
+        $r1 = new java.lang.StringBuilder;
+
+        specialinvoke $r1.<java.lang.StringBuilder: 'void' <init>()>();
+
+        virtualinvoke $r1.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("Limit must be non-negative, but was ");
+
+        virtualinvoke $r1.<java.lang.StringBuilder: java.lang.StringBuilder append('int')>($i0);
+
+        $r0 = virtualinvoke $r1.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $r2 = new java.lang.IllegalArgumentException;
+
+        $r0 = virtualinvoke $r0.<java.lang.Object: java.lang.String toString()>();
+
+        specialinvoke $r2.<java.lang.IllegalArgumentException: 'void' <init>(java.lang.String)>($r0);
+
+        throw $r2;
+    }
+
+    public static final java.util.List h0(java.lang.CharSequence, 'char'[], 'boolean', 'int')
+    {
+        t4.d $r4;
+        r4.c $r8;
+        java.lang.Iterable $r5;
+        java.util.ArrayList $r9;
+        'int' $i1, $i0, $i0;
+        java.lang.String $r2, $r2;
+        'boolean' $z0, $z0;
+        java.lang.CharSequence $r0;
+        java.util.Iterator $r6;
+        'char' $c2;
+        java.util.List $r3;
+        'char'[] $r1;
+        java.lang.Object $r7;
+
+        $r0 := @parameter0: java.lang.CharSequence;
+
+        $r1 := @parameter1: 'char'[];
+
+        $z0 := @parameter2: 'boolean';
+
+        $i0 := @parameter3: 'int';
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "<this>");
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r1, "delimiters");
+
+        $i1 = lengthof $r1;
+
+        if $i1 != 1 goto label1;
+
+        $c2 = $r1[0];
+
+        $r2 = staticinvoke <java.lang.String: java.lang.String valueOf('char')>($c2);
+
+        $r3 = staticinvoke <kotlin.text.x: java.util.List i0(java.lang.CharSequence,java.lang.String,'boolean','int')>($r0, $r2, $z0, $i0);
+
+        return $r3;
+
+     label1:
+        $r4 = staticinvoke <kotlin.text.x: t4.d Z(java.lang.CharSequence,'char'[],'int','boolean','int','int',java.lang.Object)>($r0, $r1, 0, $z0, $i0, 2, null);
+
+        $r5 = staticinvoke <t4.g: java.lang.Iterable d(t4.d)>($r4);
+
+        $r9 = new java.util.ArrayList;
+
+        $i0 = staticinvoke <kotlin.collections.l: 'int' p(java.lang.Iterable,'int')>($r5, 10);
+
+        specialinvoke $r9.<java.util.ArrayList: 'void' <init>('int')>($i0);
+
+        $r6 = interfaceinvoke $r5.<java.lang.Iterable: java.util.Iterator iterator()>();
+
+     label2:
+        $z0 = interfaceinvoke $r6.<java.util.Iterator: 'boolean' hasNext()>();
+
+        if $z0 == 0 goto label3;
+
+        $r7 = interfaceinvoke $r6.<java.util.Iterator: java.lang.Object next()>();
+
+        $r8 = (r4.c) $r7;
+
+        $r2 = staticinvoke <kotlin.text.x: java.lang.String o0(java.lang.CharSequence,r4.c)>($r0, $r8);
+
+        interfaceinvoke $r9.<java.util.Collection: 'boolean' add(java.lang.Object)>($r2);
+
+        goto label2;
+
+     label3:
+        return $r9;
+    }
+
+    private static final java.util.List i0(java.lang.CharSequence, java.lang.String, 'boolean', 'int')
+    {
+        java.util.ArrayList $r5;
+        'int' $i0, $i1, $i3, $i4, $i2, $i2, $i0, $i3, $i4, $i2, $i1, $i5;
+        java.lang.String $r3, $r1, $r1, $r1;
+        'boolean' $z0;
+        java.lang.CharSequence $r2, $r0, $r0;
+        java.util.List $r4;
+
+        $r0 := @parameter0: java.lang.CharSequence;
+
+        $r1 := @parameter1: java.lang.String;
+
+        $z0 := @parameter2: 'boolean';
+
+        $i0 := @parameter3: 'int';
+
+        staticinvoke <kotlin.text.x: 'void' g0('int')>($i0);
+
+        $i3 = 0;
+
+        $i1 = staticinvoke <kotlin.text.x: 'int' K(java.lang.CharSequence,java.lang.String,'int','boolean')>($r0, $r1, 0, $z0);
+
+        $i4 = $i1;
+
+        if $i1 == -1 goto label7;
+
+        if $i0 == 1 goto label7;
+
+        if $i0 <= 0 goto label1;
+
+        $i2 = 1;
+
+        $i1 = 1;
+
+        goto label2;
+
+     label1:
+        $i2 = 0;
+
+        $i1 = 0;
+
+     label2:
+        $r5 = new java.util.ArrayList;
+
+        $i5 = 10;
+
+        if $i2 == 0 goto label3;
+
+        $i5 = staticinvoke <r4.d: 'int' c('int','int')>($i0, 10);
+
+     label3:
+        specialinvoke $r5.<java.util.ArrayList: 'void' <init>('int')>($i5);
+
+     label4:
+        $r2 = interfaceinvoke $r0.<java.lang.CharSequence: java.lang.CharSequence subSequence('int','int')>($i3, $i4);
+
+        $r3 = virtualinvoke $r2.<java.lang.Object: java.lang.String toString()>();
+
+        virtualinvoke $r5.<java.util.ArrayList: 'boolean' add(java.lang.Object)>($r3);
+
+        $i3 = virtualinvoke $r1.<java.lang.String: 'int' length()>();
+
+        $i3 = $i3 + $i4;
+
+        if $i1 == 0 goto label5;
+
+        $i4 = virtualinvoke $r5.<java.util.ArrayList: 'int' size()>();
+
+        $i2 = $i0 + -1;
+
+        if $i4 == $i2 goto label6;
+
+     label5:
+        $i2 = staticinvoke <kotlin.text.x: 'int' K(java.lang.CharSequence,java.lang.String,'int','boolean')>($r0, $r1, $i3, $z0);
+
+        $i4 = $i2;
+
+        if $i2 != -1 goto label4;
+
+     label6:
+        $i0 = interfaceinvoke $r0.<java.lang.CharSequence: 'int' length()>();
+
+        $r0 = interfaceinvoke $r0.<java.lang.CharSequence: java.lang.CharSequence subSequence('int','int')>($i3, $i0);
+
+        $r1 = virtualinvoke $r0.<java.lang.Object: java.lang.String toString()>();
+
+        virtualinvoke $r5.<java.util.ArrayList: 'boolean' add(java.lang.Object)>($r1);
+
+        return $r5;
+
+     label7:
+        $r1 = virtualinvoke $r0.<java.lang.Object: java.lang.String toString()>();
+
+        $r4 = staticinvoke <kotlin.collections.l: java.util.List b(java.lang.Object)>($r1);
+
+        return $r4;
+    }
+
+    public static java.util.List j0(java.lang.CharSequence, 'char'[], 'boolean', 'int', 'int', java.lang.Object)
+    {
+        java.lang.CharSequence $r2;
+        java.util.List $r1;
+        'int' $i0, $i2, $i2;
+        'char'[] $r0;
+        java.lang.Object $r3;
+        'boolean' $z0, $z0;
+
+        $r2 := @parameter0: java.lang.CharSequence;
+
+        $r0 := @parameter1: 'char'[];
+
+        $z0 := @parameter2: 'boolean';
+
+        $i2 := @parameter3: 'int';
+
+        $i0 := @parameter4: 'int';
+
+        $r3 := @parameter5: java.lang.Object;
+
+        $z0 = false;
+
+        $i2 = 0;
+
+        $r1 = staticinvoke <kotlin.text.x: java.util.List h0(java.lang.CharSequence,'char'[],'boolean','int')>($r2, $r0, $z0, $i2);
+
+        return $r1;
+    }
+
+    public static final t4.d k0(java.lang.CharSequence, java.lang.String[], 'boolean', 'int')
+    {
+        t4.d $r2, $r2;
+        java.lang.CharSequence $r0;
+        kotlin.text.x$c $r3;
+        'int' $i0;
+        java.lang.String[] $r1;
+        'boolean' $z0;
+
+        $r0 := @parameter0: java.lang.CharSequence;
+
+        $r1 := @parameter1: java.lang.String[];
+
+        $z0 := @parameter2: 'boolean';
+
+        $i0 := @parameter3: 'int';
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "<this>");
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r1, "delimiters");
+
+        $r2 = staticinvoke <kotlin.text.x: t4.d a0(java.lang.CharSequence,java.lang.String[],'int','boolean','int','int',java.lang.Object)>($r0, $r1, 0, $z0, $i0, 2, null);
+
+        $r3 = new kotlin.text.x$c;
+
+        specialinvoke $r3.<kotlin.text.x$c: 'void' <init>(java.lang.CharSequence)>($r0);
+
+        $r2 = staticinvoke <t4.g: t4.d i(t4.d,p4.l)>($r2, $r3);
+
+        return $r2;
+    }
+
+    public static t4.d l0(java.lang.CharSequence, java.lang.String[], 'boolean', 'int', 'int', java.lang.Object)
+    {
+        t4.d $r1;
+        java.lang.CharSequence $r2;
+        java.lang.String[] $r0;
+        'int' $i0, $i2, $i2;
+        java.lang.Object $r3;
+        'boolean' $z0, $z0;
+
+        $r2 := @parameter0: java.lang.CharSequence;
+
+        $r0 := @parameter1: java.lang.String[];
+
+        $z0 := @parameter2: 'boolean';
+
+        $i2 := @parameter3: 'int';
+
+        $i0 := @parameter4: 'int';
+
+        $r3 := @parameter5: java.lang.Object;
+
+        $z0 = false;
+
+        $i2 = 0;
+
+        $r1 = staticinvoke <kotlin.text.x: t4.d k0(java.lang.CharSequence,java.lang.String[],'boolean','int')>($r2, $r0, $z0, $i2);
+
+        return $r1;
+    }
+
+    public static final 'boolean' m0(java.lang.CharSequence, java.lang.CharSequence, 'boolean')
+    {
+        java.lang.CharSequence $r0, $r1;
+        'int' $i0;
+        java.lang.String $r2, $r3;
+        'boolean' $z0, $z1, $z1, $z0, $z0;
+
+        $r0 := @parameter0: java.lang.CharSequence;
+
+        $r1 := @parameter1: java.lang.CharSequence;
+
+        $z0 := @parameter2: 'boolean';
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "<this>");
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r1, "prefix");
+
+        if $z0 != 0 goto label1;
+
+        $z1 = $r0 instanceof java.lang.String;
+
+        if $z1 == 0 goto label1;
+
+        $z1 = $r1 instanceof java.lang.String;
+
+        if $z1 == 0 goto label1;
+
+        $r2 = (java.lang.String) $r0;
+
+        $r3 = (java.lang.String) $r1;
+
+        $z0 = staticinvoke <kotlin.text.n: 'boolean' y(java.lang.String,java.lang.String,'boolean','int',java.lang.Object)>($r2, $r3, false, 2, null);
+
+        return $z0;
+
+     label1:
+        $i0 = interfaceinvoke $r1.<java.lang.CharSequence: 'int' length()>();
+
+        $z0 = staticinvoke <kotlin.text.x: 'boolean' b0(java.lang.CharSequence,'int',java.lang.CharSequence,'int','int','boolean')>($r0, 0, $r1, 0, $i0, $z0);
+
+        return $z0;
+    }
+
+    public static 'boolean' n0(java.lang.CharSequence, java.lang.CharSequence, 'boolean', 'int', java.lang.Object)
+    {
+        java.lang.CharSequence $r0, $r2;
+        'int' $i0;
+        java.lang.Object $r1;
+        'boolean' $z0, $z0, $z0;
+
+        $r2 := @parameter0: java.lang.CharSequence;
+
+        $r0 := @parameter1: java.lang.CharSequence;
+
+        $z0 := @parameter2: 'boolean';
+
+        $i0 := @parameter3: 'int';
+
+        $r1 := @parameter4: java.lang.Object;
+
+        $z0 = false;
+
+        $z0 = staticinvoke <kotlin.text.x: 'boolean' m0(java.lang.CharSequence,java.lang.CharSequence,'boolean')>($r2, $r0, $z0);
+
+        return $z0;
+    }
+
+    public static final java.lang.String o0(java.lang.CharSequence, r4.c)
+    {
+        r4.c $r1;
+        java.lang.CharSequence $r0, $r0;
+        java.lang.Integer $r2, $r2;
+        'int' $i0, $i1, $i1;
+        java.lang.String $r3;
+
+        $r0 := @parameter0: java.lang.CharSequence;
+
+        $r1 := @parameter1: r4.c;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "<this>");
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r1, "range");
+
+        $r2 = virtualinvoke $r1.<r4.c: java.lang.Integer h()>();
+
+        $i0 = virtualinvoke $r2.<java.lang.Integer: 'int' intValue()>();
+
+        $r2 = virtualinvoke $r1.<r4.c: java.lang.Integer g()>();
+
+        $i1 = virtualinvoke $r2.<java.lang.Integer: 'int' intValue()>();
+
+        $i1 = $i1 + 1;
+
+        $r0 = interfaceinvoke $r0.<java.lang.CharSequence: java.lang.CharSequence subSequence('int','int')>($i0, $i1);
+
+        $r3 = virtualinvoke $r0.<java.lang.Object: java.lang.String toString()>();
+
+        return $r3;
+    }
+
+    public static final java.lang.String p0(java.lang.String, 'char', java.lang.String)
+    {
+        'int' $i2, $i1, $i1;
+        'char' $c0;
+        java.lang.String $r1, $r0, $r0;
+
+        $r0 := @parameter0: java.lang.String;
+
+        $c0 := @parameter1: 'char';
+
+        $r1 := @parameter2: java.lang.String;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "<this>");
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r1, "missingDelimiterValue");
+
+        $i1 = staticinvoke <kotlin.text.n: 'int' N(java.lang.CharSequence,'char','int','boolean','int',java.lang.Object)>($r0, $c0, 0, false, 6, null);
+
+        if $i1 != -1 goto label1;
+
+        return $r1;
+
+     label1:
+        $i1 = $i1 + 1;
+
+        $i2 = virtualinvoke $r0.<java.lang.String: 'int' length()>();
+
+        $r0 = virtualinvoke $r0.<java.lang.String: java.lang.String substring('int','int')>($i1, $i2);
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' c(java.lang.Object,java.lang.String)>($r0, "this as java.lang.String\u2026ing(startIndex, endIndex)");
+
+        return $r0;
+    }
+
+    public static final java.lang.String q0(java.lang.String, java.lang.String, java.lang.String)
+    {
+        'int' $i0, $i1, $i0, $i1;
+        java.lang.String $r1, $r2, $r0, $r0;
+
+        $r0 := @parameter0: java.lang.String;
+
+        $r1 := @parameter1: java.lang.String;
+
+        $r2 := @parameter2: java.lang.String;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "<this>");
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r1, "delimiter");
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r2, "missingDelimiterValue");
+
+        $i0 = staticinvoke <kotlin.text.n: 'int' O(java.lang.CharSequence,java.lang.String,'int','boolean','int',java.lang.Object)>($r0, $r1, 0, false, 6, null);
+
+        if $i0 != -1 goto label1;
+
+        return $r2;
+
+     label1:
+        $i1 = virtualinvoke $r1.<java.lang.String: 'int' length()>();
+
+        $i0 = $i0 + $i1;
+
+        $i1 = virtualinvoke $r0.<java.lang.String: 'int' length()>();
+
+        $r0 = virtualinvoke $r0.<java.lang.String: java.lang.String substring('int','int')>($i0, $i1);
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' c(java.lang.Object,java.lang.String)>($r0, "this as java.lang.String\u2026ing(startIndex, endIndex)");
+
+        return $r0;
+    }
+
+    public static java.lang.String r0(java.lang.String, 'char', java.lang.String, 'int', java.lang.Object)
+    {
+        'int' $i1;
+        'char' $c0;
+        java.lang.Object $r0;
+        java.lang.String $r1, $r1, $r2, $r2;
+
+        $r1 := @parameter0: java.lang.String;
+
+        $c0 := @parameter1: 'char';
+
+        $r2 := @parameter2: java.lang.String;
+
+        $i1 := @parameter3: 'int';
+
+        $r0 := @parameter4: java.lang.Object;
+
+        $r2 = $r1;
+
+        $r1 = staticinvoke <kotlin.text.x: java.lang.String p0(java.lang.String,'char',java.lang.String)>($r1, $c0, $r2);
+
+        return $r1;
+    }
+
+    public static java.lang.String s0(java.lang.String, java.lang.String, java.lang.String, 'int', java.lang.Object)
+    {
+        'int' $i0;
+        java.lang.Object $r1;
+        java.lang.String $r0, $r2, $r2, $r3, $r3;
+
+        $r2 := @parameter0: java.lang.String;
+
+        $r0 := @parameter1: java.lang.String;
+
+        $r3 := @parameter2: java.lang.String;
+
+        $i0 := @parameter3: 'int';
+
+        $r1 := @parameter4: java.lang.Object;
+
+        $r3 = $r2;
+
+        $r2 = staticinvoke <kotlin.text.x: java.lang.String q0(java.lang.String,java.lang.String,java.lang.String)>($r2, $r0, $r3);
+
+        return $r2;
+    }
+
+    public static final java.lang.String t0(java.lang.String, 'char', java.lang.String)
+    {
+        'int' $i2, $i1, $i1;
+        'char' $c0;
+        java.lang.String $r1, $r0, $r0;
+
+        $r0 := @parameter0: java.lang.String;
+
+        $c0 := @parameter1: 'char';
+
+        $r1 := @parameter2: java.lang.String;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "<this>");
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r1, "missingDelimiterValue");
+
+        $i1 = staticinvoke <kotlin.text.n: 'int' S(java.lang.CharSequence,'char','int','boolean','int',java.lang.Object)>($r0, $c0, 0, false, 6, null);
+
+        if $i1 != -1 goto label1;
+
+        return $r1;
+
+     label1:
+        $i1 = $i1 + 1;
+
+        $i2 = virtualinvoke $r0.<java.lang.String: 'int' length()>();
+
+        $r0 = virtualinvoke $r0.<java.lang.String: java.lang.String substring('int','int')>($i1, $i2);
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' c(java.lang.Object,java.lang.String)>($r0, "this as java.lang.String\u2026ing(startIndex, endIndex)");
+
+        return $r0;
+    }
+
+    public static java.lang.String u0(java.lang.String, 'char', java.lang.String, 'int', java.lang.Object)
+    {
+        'int' $i1;
+        'char' $c0;
+        java.lang.Object $r0;
+        java.lang.String $r1, $r1, $r2, $r2;
+
+        $r1 := @parameter0: java.lang.String;
+
+        $c0 := @parameter1: 'char';
+
+        $r2 := @parameter2: java.lang.String;
+
+        $i1 := @parameter3: 'int';
+
+        $r0 := @parameter4: java.lang.Object;
+
+        $r2 = $r1;
+
+        $r1 = staticinvoke <kotlin.text.x: java.lang.String t0(java.lang.String,'char',java.lang.String)>($r1, $c0, $r2);
+
+        return $r1;
+    }
+
+    public static java.lang.CharSequence v0(java.lang.CharSequence)
+    {
+        java.lang.CharSequence $r0, $r0;
+        'char' $c1;
+        'int' $i0, $i2, $i2, $i0, $i3, $i4, $i5;
+        'boolean' $z0;
+
+        $r0 := @parameter0: java.lang.CharSequence;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "<this>");
+
+        $i0 = interfaceinvoke $r0.<java.lang.CharSequence: 'int' length()>();
+
+        $i2 = $i0 - 1;
+
+        $i0 = 0;
+
+        $i3 = 0;
+
+        $i4 = 0;
+
+     label1:
+        if $i0 > $i2 goto label6;
+
+        if $i3 != 0 goto label2;
+
+        $i5 = $i0;
+
+        goto label3;
+
+     label2:
+        $i5 = $i2;
+
+     label3:
+        $c1 = interfaceinvoke $r0.<java.lang.CharSequence: 'char' charAt('int')>($i5);
+
+        $z0 = staticinvoke <kotlin.text.b: 'boolean' c('char')>($c1);
+
+        if $i4 != 0 goto label5;
+
+        if $z0 != 0 goto label4;
+
+        $i3 = 1;
+
+        $i4 = 1;
+
+        goto label1;
+
+     label4:
+        $i0 = $i0 + 1;
+
+        goto label1;
+
+     label5:
+        if $z0 == 0 goto label6;
+
+        $i2 = $i2 + -1;
+
+        goto label1;
+
+     label6:
+        $i2 = $i2 + 1;
+
+        $r0 = interfaceinvoke $r0.<java.lang.CharSequence: java.lang.CharSequence subSequence('int','int')>($i0, $i2);
+
+        return $r0;
+    }
+
+    public static final h4.j z(java.lang.CharSequence, java.util.Collection, 'int', 'boolean', 'boolean')
+    {
+        java.lang.CharSequence $r2;
+        java.util.Collection $r0;
+        'int' $i0;
+        h4.j $r1;
+        'boolean' $z0, $z1;
+
+        $r2 := @parameter0: java.lang.CharSequence;
+
+        $r0 := @parameter1: java.util.Collection;
+
+        $i0 := @parameter2: 'int';
+
+        $z0 := @parameter3: 'boolean';
+
+        $z1 := @parameter4: 'boolean';
+
+        $r1 = staticinvoke <kotlin.text.x: h4.j G(java.lang.CharSequence,java.util.Collection,'int','boolean','boolean')>($r2, $r0, $i0, $z0, false);
+
+        return $r1;
+    }
+}

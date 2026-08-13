@@ -1,0 +1,101 @@
+public final class f.j$Q extends java.lang.Object implements f.j$R
+{
+    public final java.util.function.ObjLongConsumer a;
+
+    private 'void' <init>(java.util.function.ObjLongConsumer)
+    {
+        f.j$Q this;
+        java.util.function.ObjLongConsumer $r0;
+
+        this := @this: f.j$Q;
+
+        $r0 := @parameter0: java.util.function.ObjLongConsumer;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        this.<f.j$Q: java.util.function.ObjLongConsumer a> = $r0;
+
+        return;
+    }
+
+    public static f.j$Q a(java.util.function.ObjLongConsumer)
+    {
+        f.j$Q $r1;
+        java.util.function.ObjLongConsumer $r0;
+
+        $r0 := @parameter0: java.util.function.ObjLongConsumer;
+
+        if $r0 != null goto label1;
+
+        return null;
+
+     label1:
+        $r1 = new f.j$Q;
+
+        specialinvoke $r1.<f.j$Q: 'void' <init>(java.util.function.ObjLongConsumer)>($r0);
+
+        return $r1;
+    }
+
+    public final 'boolean' equals(java.lang.Object)
+    {
+        java.util.function.ObjLongConsumer $r1;
+        java.lang.Object $r2;
+        f.j$Q this, $r0;
+        'boolean' $z0, $z0;
+
+        this := @this: f.j$Q;
+
+        $r2 := @parameter0: java.lang.Object;
+
+        $z0 = $r2 instanceof f.j$Q;
+
+        if $z0 == 0 goto label1;
+
+        $r0 = (f.j$Q) $r2;
+
+        $r2 = $r0.<f.j$Q: java.util.function.ObjLongConsumer a>;
+
+     label1:
+        $r1 = this.<f.j$Q: java.util.function.ObjLongConsumer a>;
+
+        $z0 = virtualinvoke $r1.<java.lang.Object: 'boolean' equals(java.lang.Object)>($r2);
+
+        return $z0;
+    }
+
+    public final 'int' hashCode()
+    {
+        'int' $i0;
+        f.j$Q this;
+        java.util.function.ObjLongConsumer $r0;
+
+        this := @this: f.j$Q;
+
+        $r0 = this.<f.j$Q: java.util.function.ObjLongConsumer a>;
+
+        $i0 = virtualinvoke $r0.<java.lang.Object: 'int' hashCode()>();
+
+        return $i0;
+    }
+
+    public final 'void' l(java.lang.Object, 'long')
+    {
+        java.util.function.ObjLongConsumer $r1;
+        java.lang.Object $r0;
+        'long' $l0;
+        f.j$Q this;
+
+        this := @this: f.j$Q;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        $l0 := @parameter1: 'long';
+
+        $r1 = this.<f.j$Q: java.util.function.ObjLongConsumer a>;
+
+        interfaceinvoke $r1.<java.util.function.ObjLongConsumer: 'void' accept(java.lang.Object,'long')>($r0, $l0);
+
+        return;
+    }
+}

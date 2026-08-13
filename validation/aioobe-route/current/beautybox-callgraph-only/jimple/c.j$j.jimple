@@ -1,0 +1,434 @@
+final class c.j$j extends java.lang.Object implements c.j$g
+{
+    static final 'long'[] f;
+    final d.j$l a;
+    final 'int' b;
+    final 'int' c;
+    private final 'int' d;
+    final 'int' e;
+
+    static 'void' <clinit>()
+    {
+        'long'[] $r0;
+
+        $r0 = newarray ('long')[11];
+
+        $r0[0] = 0L;
+
+        $r0[1] = 10L;
+
+        $r0[2] = 100L;
+
+        $r0[3] = 1000L;
+
+        $r0[4] = 10000L;
+
+        $r0[5] = 100000L;
+
+        $r0[6] = 1000000L;
+
+        $r0[7] = 10000000L;
+
+        $r0[8] = 100000000L;
+
+        $r0[9] = 1000000000L;
+
+        $r0[10] = 10000000000L;
+
+        <c.j$j: 'long'[] f> = $r0;
+
+        return;
+    }
+
+    'void' <init>(d.j$l, 'int', 'int', 'int')
+    {
+        'int' $i0, $i1, $i2;
+        c.j$j this;
+        d.j$l $r0;
+
+        this := @this: c.j$j;
+
+        $r0 := @parameter0: d.j$l;
+
+        $i0 := @parameter1: 'int';
+
+        $i1 := @parameter2: 'int';
+
+        $i2 := @parameter3: 'int';
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        this.<c.j$j: d.j$l a> = $r0;
+
+        this.<c.j$j: 'int' b> = $i0;
+
+        this.<c.j$j: 'int' c> = $i1;
+
+        this.<c.j$j: 'int' d> = $i2;
+
+        this.<c.j$j: 'int' e> = 0;
+
+        return;
+    }
+
+    protected 'void' <init>(d.j$l, 'int', 'int', 'int', 'int')
+    {
+        'int' $i0, $i1, $i2, $i3;
+        c.j$j this;
+        d.j$l $r0;
+
+        this := @this: c.j$j;
+
+        $r0 := @parameter0: d.j$l;
+
+        $i0 := @parameter1: 'int';
+
+        $i1 := @parameter2: 'int';
+
+        $i2 := @parameter3: 'int';
+
+        $i3 := @parameter4: 'int';
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        this.<c.j$j: d.j$l a> = $r0;
+
+        this.<c.j$j: 'int' b> = $i0;
+
+        this.<c.j$j: 'int' c> = $i1;
+
+        this.<c.j$j: 'int' d> = $i2;
+
+        this.<c.j$j: 'int' e> = $i3;
+
+        return;
+    }
+
+    static 'int' b(c.j$j)
+    {
+        'int' i0;
+        c.j$j $r0;
+
+        $r0 := @parameter0: c.j$j;
+
+        i0 = $r0.<c.j$j: 'int' d>;
+
+        return i0;
+    }
+
+    public final 'boolean' a(c.j$r, java.lang.StringBuilder)
+    {
+        java.lang.Long $r3;
+        c.j$r $r0;
+        c.j$t $r4;
+        c.j$j this;
+        java.lang.StringBuilder $r1, $r1, $r1;
+        d.j$l $r2;
+        'long' $l2, $l4, $l4;
+        'long'[] $r6;
+        'int' $i1, $i3, $i3, $i0, $i3, $i0, $i0, $i0, $i0, $i0, $i0, $i5;
+        java.lang.String $r5, $r5, $r5;
+        'char' $c6, $c6, $c6;
+        a.j$b $r7, $r7;
+
+        this := @this: c.j$j;
+
+        $r0 := @parameter0: c.j$r;
+
+        $r1 := @parameter1: java.lang.StringBuilder;
+
+        $r2 = this.<c.j$j: d.j$l a>;
+
+        $r3 = virtualinvoke $r0.<c.j$r: java.lang.Long e(d.j$l)>($r2);
+
+        $i5 = 0;
+
+        if $r3 != null goto label01;
+
+        return 0;
+
+     label01:
+        $l2 = virtualinvoke $r3.<java.lang.Long: 'long' longValue()>();
+
+        $r4 = virtualinvoke $r0.<c.j$r: c.j$t b()>();
+
+        $i3 = $l2 cmp -9223372036854775808L;
+
+        if $i3 != 0 goto label02;
+
+        $r5 = "9223372036854775808";
+
+        goto label03;
+
+     label02:
+        $l4 = staticinvoke <java.lang.Math: 'long' abs('long')>($l2);
+
+        $r5 = staticinvoke <java.lang.Long: java.lang.String toString('long')>($l4);
+
+     label03:
+        $i3 = virtualinvoke $r5.<java.lang.String: 'int' length()>();
+
+        $i0 = this.<c.j$j: 'int' c>;
+
+        if $i3 > $i0 goto label10;
+
+        virtualinvoke $r4.<java.lang.Object: java.lang.Class getClass()>();
+
+        $i3 = this.<c.j$j: 'int' b>;
+
+        $i0 = this.<c.j$j: 'int' d>;
+
+        $i1 = $l2 cmp 0L;
+
+        if $i1 < 0 goto label05;
+
+        $i0 = staticinvoke <c.j$u: 'int' a('int')>($i0);
+
+        if $i0 == 1 goto label04;
+
+        if $i0 != 4 goto label08;
+
+        if $i3 >= 19 goto label08;
+
+        $r6 = <c.j$j: 'long'[] f>;
+
+        $l4 = $r6[$i3];
+
+        $i0 = $l2 cmp $l4;
+
+        if $i0 < 0 goto label08;
+
+     label04:
+        $c6 = ('char') 43;
+
+        virtualinvoke $r1.<java.lang.StringBuilder: java.lang.StringBuilder append('char')>($c6);
+
+        goto label08;
+
+     label05:
+        $i0 = staticinvoke <c.j$u: 'int' a('int')>($i0);
+
+        if $i0 == 0 goto label07;
+
+        if $i0 == 1 goto label07;
+
+        if $i0 == 3 goto label06;
+
+        if $i0 == 4 goto label07;
+
+        goto label08;
+
+     label06:
+        $r7 = new a.j$b;
+
+        $r1 = new java.lang.StringBuilder;
+
+        specialinvoke $r1.<java.lang.StringBuilder: 'void' <init>(java.lang.String)>("Field ");
+
+        virtualinvoke $r1.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.Object)>($r2);
+
+        virtualinvoke $r1.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" cannot be printed as the value ");
+
+        virtualinvoke $r1.<java.lang.StringBuilder: java.lang.StringBuilder append('long')>($l2);
+
+        virtualinvoke $r1.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" cannot be negative according to the SignStyle");
+
+        $r5 = virtualinvoke $r1.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        specialinvoke $r7.<a.j$b: 'void' <init>(java.lang.String)>($r5);
+
+        throw $r7;
+
+     label07:
+        $c6 = ('char') 45;
+
+        virtualinvoke $r1.<java.lang.StringBuilder: java.lang.StringBuilder append('char')>($c6);
+
+     label08:
+        $i0 = virtualinvoke $r5.<java.lang.String: 'int' length()>();
+
+        $i0 = $i3 - $i0;
+
+        if $i5 >= $i0 goto label09;
+
+        $c6 = ('char') 48;
+
+        virtualinvoke $r1.<java.lang.StringBuilder: java.lang.StringBuilder append('char')>($c6);
+
+        $i5 = $i5 + 1;
+
+        goto label08;
+
+     label09:
+        virtualinvoke $r1.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($r5);
+
+        return 1;
+
+     label10:
+        $r7 = new a.j$b;
+
+        $r1 = new java.lang.StringBuilder;
+
+        specialinvoke $r1.<java.lang.StringBuilder: 'void' <init>(java.lang.String)>("Field ");
+
+        virtualinvoke $r1.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.Object)>($r2);
+
+        virtualinvoke $r1.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" cannot be printed as the value ");
+
+        virtualinvoke $r1.<java.lang.StringBuilder: java.lang.StringBuilder append('long')>($l2);
+
+        virtualinvoke $r1.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" exceeds the maximum print width of ");
+
+        virtualinvoke $r1.<java.lang.StringBuilder: java.lang.StringBuilder append('int')>($i0);
+
+        $r5 = virtualinvoke $r1.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        specialinvoke $r7.<a.j$b: 'void' <init>(java.lang.String)>($r5);
+
+        throw $r7;
+    }
+
+    final c.j$j c()
+    {
+        'int' $i1, $i2, $i0, $i0;
+        c.j$j this, $r1;
+        d.j$l $r0;
+
+        this := @this: c.j$j;
+
+        $i0 = this.<c.j$j: 'int' e>;
+
+        if $i0 != -1 goto label1;
+
+        return this;
+
+     label1:
+        $r1 = new c.j$j;
+
+        $r0 = this.<c.j$j: d.j$l a>;
+
+        $i0 = this.<c.j$j: 'int' b>;
+
+        $i1 = this.<c.j$j: 'int' c>;
+
+        $i2 = this.<c.j$j: 'int' d>;
+
+        specialinvoke $r1.<c.j$j: 'void' <init>(d.j$l,'int','int','int','int')>($r0, $i0, $i1, $i2, -1);
+
+        return $r1;
+    }
+
+    final c.j$j d('int')
+    {
+        c.j$j this, $r1;
+        'int' $i1, $i2, $i3, $i4, $i0, $i0;
+        d.j$l $r0;
+
+        this := @this: c.j$j;
+
+        $i0 := @parameter0: 'int';
+
+        $r1 = new c.j$j;
+
+        $r0 = this.<c.j$j: d.j$l a>;
+
+        $i1 = this.<c.j$j: 'int' b>;
+
+        $i2 = this.<c.j$j: 'int' c>;
+
+        $i3 = this.<c.j$j: 'int' d>;
+
+        $i4 = this.<c.j$j: 'int' e>;
+
+        $i0 = $i4 + $i0;
+
+        specialinvoke $r1.<c.j$j: 'void' <init>(d.j$l,'int','int','int','int')>($r0, $i1, $i2, $i3, $i0);
+
+        return $r1;
+    }
+
+    public final java.lang.String toString()
+    {
+        c.j$j this;
+        'int' $i0, $i1, $i2;
+        java.lang.StringBuilder $r2, $r2, $r2;
+        java.lang.String $r1, $r1, $r1, $r1;
+        d.j$l $r0;
+
+        this := @this: c.j$j;
+
+        $i2 = this.<c.j$j: 'int' d>;
+
+        $r0 = this.<c.j$j: d.j$l a>;
+
+        $i0 = this.<c.j$j: 'int' c>;
+
+        $i1 = this.<c.j$j: 'int' b>;
+
+        if $i1 != 1 goto label1;
+
+        if $i0 != 19 goto label1;
+
+        if $i2 != 1 goto label1;
+
+        $r2 = new java.lang.StringBuilder;
+
+        specialinvoke $r2.<java.lang.StringBuilder: 'void' <init>(java.lang.String)>("Value(");
+
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.Object)>($r0);
+
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(")");
+
+        $r1 = virtualinvoke $r2.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        return $r1;
+
+     label1:
+        if $i1 != $i0 goto label2;
+
+        if $i2 != 4 goto label2;
+
+        $r2 = new java.lang.StringBuilder;
+
+        specialinvoke $r2.<java.lang.StringBuilder: 'void' <init>(java.lang.String)>("Value(");
+
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.Object)>($r0);
+
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(",");
+
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append('int')>($i1);
+
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(")");
+
+        $r1 = virtualinvoke $r2.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        return $r1;
+
+     label2:
+        $r2 = new java.lang.StringBuilder;
+
+        specialinvoke $r2.<java.lang.StringBuilder: 'void' <init>(java.lang.String)>("Value(");
+
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.Object)>($r0);
+
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(",");
+
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append('int')>($i1);
+
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(",");
+
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append('int')>($i0);
+
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(",");
+
+        $r1 = staticinvoke <c.j$u: java.lang.String b('int')>($i2);
+
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($r1);
+
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(")");
+
+        $r1 = virtualinvoke $r2.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        return $r1;
+    }
+}

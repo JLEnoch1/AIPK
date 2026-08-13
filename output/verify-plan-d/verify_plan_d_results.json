@@ -1,0 +1,1043 @@
+{
+  "v1": {
+    "status": "complete",
+    "accuracy": 0.8,
+    "strict_accuracy": 0.4,
+    "by_complexity": {
+      "medium": {
+        "correct": 4,
+        "total": 4
+      },
+      "simple": {
+        "correct": 4,
+        "total": 6
+      }
+    },
+    "verdict": "GO",
+    "results": [
+      {
+        "method": "<com.baidu.liantian.LiantianActivity: void onCreate(android.os.Bundle)>",
+        "status": "complete",
+        "llm_analysis": {
+          "taint_entry": "return value of getIntent()",
+          "taint_exit": "argument 0 of Intent copy constructor <init>(android.content.Intent), which creates intent2 that is subsequently passed to startService()",
+          "taint_propagation": "1. Intent intent = getIntent(); assigns the tainted Intent returned by getIntent() to local variable 'intent'. 2. Inside the if-block (when action equals 'teac'), Intent intent2 = new Intent(intent); passes the tainted 'intent' as the argument to the Intent copy constructor, propagating taint to 'intent2'. 3. intent2.setAction('teac') and intent2.setComponent(...) modify intent2 but do not remove taint. 4. startService(intent2) passes the tainted intent2 to startService, completing the taint flow from getIntent() to startService().",
+          "confidence": "high",
+          "method_complexity": "medium"
+        },
+        "ground_truth": {
+          "method": "<com.baidu.liantian.LiantianActivity: void onCreate(android.os.Bundle)>",
+          "entries": [
+            {
+              "statement": "$r3 = virtualinvoke this.<android.app.Activity: android.content.Intent getIntent()>()",
+              "access_path": "",
+              "type": "getintent_return"
+            }
+          ],
+          "exits": [
+            {
+              "statement": "specialinvoke $r8.<android.content.Intent: void <init>(android.content.Intent)>($r3)",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "virtualinvoke this.<android.content.Context: android.content.ComponentName startService(android.content.Intent)>($r8)",
+              "access_path": "",
+              "type": "invoke_argument"
+            }
+          ]
+        },
+        "comparison": {
+          "entry_correct": true,
+          "exit_correct": true,
+          "both_correct": true,
+          "overall_correct": true
+        },
+        "correct": true,
+        "both_correct": true,
+        "complexity": "medium",
+        "method_body_preview": "    @Override // android.app.Activity\n    protected void onCreate(Bundle bundle) {\n        try {\n            final Intent intent = getIntent();\n            if (\"teac\".equals(intent.getAction())) {\n   "
+      },
+      {
+        "method": "<cn.sharesdk.tencent.qzone.ReceiveActivity: void onCreate(android.os.Bundle)>",
+        "status": "complete",
+        "llm_analysis": {
+          "taint_entry": "return value of getIntent().getScheme()",
+          "taint_exit": "argument 0 of startActivity() (intent2)",
+          "taint_propagation": "Taint enters via intent.getScheme() and is assigned to the 'scheme' variable. The 'scheme' variable is then used in a conditional check (if (scheme == null || !scheme.startsWith(f3047a))). If the condition evaluates to false, the method returns early. If the condition evaluates to true, execution continues and eventually reaches the sink startActivity(intent2). There is no explicit data flow from the tainted 'scheme' variable into the 'intent2' object (which is newly created), but the execution of the sink is implicitly dependent on the tainted data via control flow (implicit flow).",
+          "confidence": "high",
+          "method_complexity": "medium"
+        },
+        "ground_truth": {
+          "method": "<cn.sharesdk.tencent.qzone.ReceiveActivity: void onCreate(android.os.Bundle)>",
+          "entries": [
+            {
+              "statement": "$r3 = virtualinvoke this.<android.app.Activity: android.content.Intent getIntent()>()",
+              "access_path": "",
+              "type": "getintent_return"
+            },
+            {
+              "statement": "$r4 = virtualinvoke $r3.<android.content.Intent: java.lang.String getScheme()>()",
+              "access_path": "",
+              "type": "return_value"
+            }
+          ],
+          "exits": [
+            {
+              "statement": "$r4 = virtualinvoke $r3.<android.content.Intent: java.lang.String getScheme()>()",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "virtualinvoke this.<android.content.Context: void startActivity(android.content.Intent)>($r3)",
+              "access_path": "",
+              "type": "startactivity_argument"
+            }
+          ]
+        },
+        "comparison": {
+          "entry_correct": true,
+          "exit_correct": true,
+          "both_correct": true,
+          "overall_correct": true
+        },
+        "correct": true,
+        "both_correct": true,
+        "complexity": "medium",
+        "method_body_preview": "    @Override // android.app.Activity\n    protected void onCreate(Bundle bundle) {\n        SSDKLog.b().a(\"Qzone CallBack Start\", new Object[0]);\n        super.onCreate(bundle);\n        try {\n         "
+      },
+      {
+        "method": "<com.aliyun.ams.emas.push.NotificationActivity: void onCreate(android.os.Bundle)>",
+        "status": "complete",
+        "llm_analysis": {
+          "taint_entry": "return value of getIntent()",
+          "taint_exit": "argument 0 of this.f3632a.a()",
+          "taint_propagation": "The tainted Intent object returned by getIntent() is assigned to the local variable 'intent'. This variable is then passed as the first argument to the method a() on the field this.f3632a.",
+          "confidence": "high",
+          "method_complexity": "simple"
+        },
+        "ground_truth": {
+          "method": "<com.aliyun.ams.emas.push.NotificationActivity: void onCreate(android.os.Bundle)>",
+          "entries": [
+            {
+              "statement": "$r1 = virtualinvoke this.<android.app.Activity: android.content.Intent getIntent()>()",
+              "access_path": "",
+              "type": "getintent_return"
+            },
+            {
+              "statement": "$r1 = virtualinvoke this.<android.app.Activity: android.content.Intent getIntent()>()",
+              "access_path": "",
+              "type": "getintent_return"
+            },
+            {
+              "statement": "if $r1 == null goto virtualinvoke this.<android.app.Activity: void finish()>()",
+              "access_path": "",
+              "type": "return_value"
+            },
+            {
+              "statement": "$r1 = virtualinvoke this.<android.app.Activity: android.content.Intent getIntent()>()",
+              "access_path": "",
+              "type": "getintent_return"
+            },
+            {
+              "statement": "$r1 = virtualinvoke this.<android.app.Activity: android.content.Intent getIntent()>()",
+              "access_path": "",
+              "type": "getintent_return"
+            },
+            {
+              "statement": "$r1 = virtualinvoke this.<android.app.Activity: android.content.Intent getIntent()>()",
+              "access_path": "",
+              "type": "getintent_return"
+            }
+          ],
+          "exits": [
+            {
+              "statement": "virtualinvoke $r5.<com.aliyun.ams.emas.push.notification.f: int a(android.content.Intent,android.content.Context,int)>($r1, $r6, 1)",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "if $r1 == null goto virtualinvoke this.<android.app.Activity: void finish()>()",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "virtualinvoke $r5.<com.aliyun.ams.emas.push.notification.f: int a(android.content.Intent,android.content.Context,int)>($r1, $r6, 1)",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "virtualinvoke $r5.<com.aliyun.ams.emas.push.notification.f: int a(android.content.Intent,android.content.Context,int)>($r1, $r6, 1)",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "virtualinvoke $r5.<com.aliyun.ams.emas.push.notification.f: int a(android.content.Intent,android.content.Context,int)>($r1, $r6, 1)",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "virtualinvoke $r5.<com.aliyun.ams.emas.push.notification.f: int a(android.content.Intent,android.content.Context,int)>($r1, $r6, 1)",
+              "access_path": "",
+              "type": "argument"
+            }
+          ]
+        },
+        "comparison": {
+          "entry_correct": true,
+          "exit_correct": false,
+          "both_correct": false,
+          "overall_correct": true
+        },
+        "correct": true,
+        "both_correct": false,
+        "complexity": "simple",
+        "method_body_preview": "    @Override // android.app.Activity\n    protected void onCreate(@Nullable Bundle bundle) {\n        super.onCreate(bundle);\n        Intent intent = getIntent();\n        if (intent != null) {\n        "
+      },
+      {
+        "method": "<com.aliyun.ams.emas.push.notification.f: int a(android.content.Intent,android.content.Context,int)>",
+        "status": "complete",
+        "llm_analysis": {
+          "taint_entry": "method parameter 0 (Intent intent) - specifically via intent.getExtras().get(AgooConstants.KEY_REAL_INTENT)",
+          "taint_exit": "argument 0 of startActivity() - the extracted Intent (intent3 or intent4 derived from it) is passed to startActivity()",
+          "taint_propagation": "1. Tainted Intent arrives as method parameter 'intent'. 2. In the NOTIFICATION_TYPE_OPEN branch, intent.getExtras() retrieves the Bundle (taint source). 3. .get(AgooConstants.KEY_REAL_INTENT) extracts a nested Intent object from the Bundle, cast to 'intent3'. 4. intent3.setFlags(335544320) modifies the tainted Intent. 5. Various data is extracted from intent3 (msgId, title, summary, etc.) and the original intent. 6. A new Intent 'intent4' is created and populated with data from the tainted intent3. 7. intent4 (or intent3) is passed to context.startActivity(), making it the sink argument.",
+          "confidence": "high",
+          "method_complexity": "medium"
+        },
+        "ground_truth": {
+          "method": "<com.aliyun.ams.emas.push.notification.f: int a(android.content.Intent,android.content.Context,int)>",
+          "entries": [
+            {
+              "statement": "$r5 = virtualinvoke $r0.<android.content.Intent: android.os.Bundle getExtras()>()",
+              "access_path": "",
+              "type": "return_value"
+            },
+            {
+              "statement": "$r6 = virtualinvoke $r5.<android.os.BaseBundle: java.lang.Object get(java.lang.String)>(\"realIntent\")",
+              "access_path": "",
+              "type": "return_value"
+            },
+            {
+              "statement": "$r5 = virtualinvoke $r0.<android.content.Intent: android.os.Bundle getExtras()>()",
+              "access_path": "",
+              "type": "return_value"
+            },
+            {
+              "statement": "$r6 = virtualinvoke $r5.<android.os.BaseBundle: java.lang.Object get(java.lang.String)>(\"realIntent\")",
+              "access_path": "",
+              "type": "return_value"
+            },
+            {
+              "statement": "$i1 = virtualinvoke $r7.<android.content.Intent: int getIntExtra(java.lang.String,int)>(\"notificationOpenType\", 1)",
+              "access_path": "",
+              "type": "return_value"
+            },
+            {
+              "statement": "$i0 = virtualinvoke $r0.<android.content.Intent: int getIntExtra(java.lang.String,int)>(\"notificationOpenType\", 1)",
+              "access_path": "",
+              "type": "return_value"
+            },
+            {
+              "statement": "$r5 = virtualinvoke $r0.<android.content.Intent: android.os.Bundle getExtras()>()",
+              "access_path": "",
+              "type": "return_value"
+            },
+            {
+              "statement": "$r6 = virtualinvoke $r5.<android.os.BaseBundle: java.lang.Object get(java.lang.String)>(\"realIntent\")",
+              "access_path": "",
+              "type": "return_value"
+            }
+          ],
+          "exits": [
+            {
+              "statement": "$r5 = virtualinvoke $r0.<android.content.Intent: android.os.Bundle getExtras()>()",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "$r6 = virtualinvoke $r5.<android.os.BaseBundle: java.lang.Object get(java.lang.String)>(\"realIntent\")",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "virtualinvoke $r25.<android.content.Context: void startActivity(android.content.Intent)>($r7)",
+              "access_path": "",
+              "type": "startactivity_argument"
+            },
+            {
+              "statement": "virtualinvoke $r25.<android.content.Context: void startActivity(android.content.Intent)>($r7)",
+              "access_path": "",
+              "type": "startactivity_argument"
+            },
+            {
+              "statement": "virtualinvoke $r25.<android.content.Context: void startActivity(android.content.Intent)>($r7)",
+              "access_path": "",
+              "type": "startactivity_argument"
+            },
+            {
+              "statement": "virtualinvoke $r25.<android.content.Context: void startActivity(android.content.Intent)>($r7)",
+              "access_path": "",
+              "type": "startactivity_argument"
+            },
+            {
+              "statement": "virtualinvoke $r25.<android.content.Context: void startActivity(android.content.Intent)>($r7)",
+              "access_path": "",
+              "type": "startactivity_argument"
+            },
+            {
+              "statement": "virtualinvoke $r25.<android.content.Context: void startActivity(android.content.Intent)>($r7)",
+              "access_path": "",
+              "type": "startactivity_argument"
+            },
+            {
+              "statement": "virtualinvoke $r25.<android.content.Context: void startActivity(android.content.Intent)>($r7)",
+              "access_path": "",
+              "type": "startactivity_argument"
+            },
+            {
+              "statement": "virtualinvoke $r25.<android.content.Context: void startActivity(android.content.Intent)>($r7)",
+              "access_path": "",
+              "type": "startactivity_argument"
+            },
+            {
+              "statement": "$r5 = virtualinvoke $r0.<android.content.Intent: android.os.Bundle getExtras()>()",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "$r6 = virtualinvoke $r5.<android.os.BaseBundle: java.lang.Object get(java.lang.String)>(\"realIntent\")",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "$i1 = virtualinvoke $r7.<android.content.Intent: int getIntExtra(java.lang.String,int)>(\"notificationOpenType\", 1)",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "virtualinvoke $r25.<android.content.Context: void startActivity(android.content.Intent)>($r7)",
+              "access_path": "",
+              "type": "startactivity_argument"
+            },
+            {
+              "statement": "virtualinvoke $r25.<android.content.Context: void startActivity(android.content.Intent)>($r7)",
+              "access_path": "",
+              "type": "startactivity_argument"
+            },
+            {
+              "statement": "virtualinvoke $r25.<android.content.Context: void startActivity(android.content.Intent)>($r7)",
+              "access_path": "",
+              "type": "startactivity_argument"
+            },
+            {
+              "statement": "virtualinvoke $r25.<android.content.Context: void startActivity(android.content.Intent)>($r7)",
+              "access_path": "",
+              "type": "startactivity_argument"
+            },
+            {
+              "statement": "virtualinvoke $r25.<android.content.Context: void startActivity(android.content.Intent)>($r7)",
+              "access_path": "",
+              "type": "startactivity_argument"
+            },
+            {
+              "statement": "$i0 = virtualinvoke $r0.<android.content.Intent: int getIntExtra(java.lang.String,int)>(\"notificationOpenType\", 1)",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "virtualinvoke $r7.<android.content.Intent: android.content.Intent putExtra(java.lang.String,int)>(\"notificationOpenType\", $i0)",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "staticinvoke <com.taobao.accs.dispatch.IntentDispatch: void dispatchIntent(android.content.Context,android.content.Intent,java.lang.String)>($r1, $r7, $r8)",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "$r5 = virtualinvoke $r0.<android.content.Intent: android.os.Bundle getExtras()>()",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "$r6 = virtualinvoke $r5.<android.os.BaseBundle: java.lang.Object get(java.lang.String)>(\"realIntent\")",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "virtualinvoke $r25.<android.content.Context: void startActivity(android.content.Intent)>($r7)",
+              "access_path": "",
+              "type": "startactivity_argument"
+            }
+          ]
+        },
+        "comparison": {
+          "entry_correct": true,
+          "exit_correct": true,
+          "both_correct": true,
+          "overall_correct": true
+        },
+        "correct": true,
+        "both_correct": true,
+        "complexity": "medium",
+        "method_body_preview": "    public int a(Intent intent, Context context, int i) {\n        String str;\n        ILog iLog;\n        StringBuilder sb;\n        String str2;\n        String str3;\n        String str4;\n        ?? r7;"
+      },
+      {
+        "method": "<com.bytedance.sdk.openadsdk.core.rn.uf: boolean xt(android.content.Context,android.content.Intent,boolean)>",
+        "status": "complete",
+        "llm_analysis": {
+          "taint_entry": "No taint entry visible in this method. The method does not receive or access any tainted data from the described source (Intent.getData()).",
+          "taint_exit": "No taint exit visible in this method. The method only calls jVarJ.j() with string literals and new object instances, none of which relate to the described sink (staticinvoke com.bytedance.sdk.openadsdk.core.rn.s: j).",
+          "taint_propagation": "No taint propagation occurs within this method. The method only creates two new anonymous object instances (xt() and cw()) and passes them along with string literal keys ('desc_popup', 'permission_popup') to jVarJ.j(). There is no interaction with the described taint source (Intent.getData()) or taint sink (staticinvoke to s.j).",
+          "confidence": "high",
+          "method_complexity": "simple"
+        },
+        "ground_truth": {
+          "method": "<com.bytedance.sdk.openadsdk.core.rn.uf: boolean xt(android.content.Context,android.content.Intent,boolean)>",
+          "entries": [
+            {
+              "statement": "$r2 = virtualinvoke $r1.<android.content.Intent: android.net.Uri getData()>()",
+              "access_path": "",
+              "type": "uri_getdata_return"
+            },
+            {
+              "statement": "if $r2 != null goto $r3 = staticinvoke <com.bytedance.sdk.openadsdk.core.rn.s: java.lang.String j(android.net.Uri)>($r2)",
+              "access_path": "",
+              "type": "return_value"
+            },
+            {
+              "statement": "$r2 = virtualinvoke $r1.<android.content.Intent: android.net.Uri getData()>()",
+              "access_path": "",
+              "type": "uri_getdata_return"
+            },
+            {
+              "statement": "if $r2 != null goto $r3 = staticinvoke <com.bytedance.sdk.openadsdk.core.rn.s: java.lang.String j(android.net.Uri)>($r2)",
+              "access_path": "",
+              "type": "return_value"
+            },
+            {
+              "statement": "$r2 = virtualinvoke $r1.<android.content.Intent: android.net.Uri getData()>()",
+              "access_path": "",
+              "type": "uri_getdata_return"
+            },
+            {
+              "statement": "if $r2 != null goto $r3 = staticinvoke <com.bytedance.sdk.openadsdk.core.rn.s: java.lang.String j(android.net.Uri)>($r2)",
+              "access_path": "",
+              "type": "return_value"
+            },
+            {
+              "statement": "$z0 = staticinvoke <com.bytedance.sdk.openadsdk.core.rn.uf: boolean xt(android.content.Context,android.content.Intent)>($r0, $r1)",
+              "access_path": "",
+              "type": "return_value"
+            },
+            {
+              "statement": "$r2 = virtualinvoke $r1.<android.content.Intent: android.net.Uri getData()>()",
+              "access_path": "",
+              "type": "uri_getdata_return"
+            },
+            {
+              "statement": "if $r2 != null goto $r3 = staticinvoke <com.bytedance.sdk.openadsdk.core.rn.s: java.lang.String j(android.net.Uri)>($r2)",
+              "access_path": "",
+              "type": "return_value"
+            }
+          ],
+          "exits": [
+            {
+              "statement": "if $r2 != null goto $r3 = staticinvoke <com.bytedance.sdk.openadsdk.core.rn.s: java.lang.String j(android.net.Uri)>($r2)",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "if $r2 != null goto $r3 = staticinvoke <com.bytedance.sdk.openadsdk.core.rn.s: java.lang.String j(android.net.Uri)>($r2)",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "if $r2 != null goto $r3 = staticinvoke <com.bytedance.sdk.openadsdk.core.rn.s: java.lang.String j(android.net.Uri)>($r2)",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "$z0 = staticinvoke <com.bytedance.sdk.openadsdk.core.rn.uf: boolean xt(android.content.Context,android.content.Intent)>($r0, $r1)",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "if $r2 != null goto $r3 = staticinvoke <com.bytedance.sdk.openadsdk.core.rn.s: java.lang.String j(android.net.Uri)>($r2)",
+              "access_path": "",
+              "type": "argument"
+            }
+          ]
+        },
+        "comparison": {
+          "entry_correct": true,
+          "exit_correct": false,
+          "both_correct": false,
+          "overall_correct": true
+        },
+        "correct": true,
+        "both_correct": false,
+        "complexity": "simple",
+        "method_body_preview": "        jVarJ.j(\"desc_popup\", new com.bytedance.sdk.openadsdk.core.g.j.xt.xt());\n        jVarJ.j(\"permission_popup\", new com.bytedance.sdk.openadsdk.core.g.j.xt.cw());"
+      },
+      {
+        "method": "<com.bytedance.sdk.openadsdk.core.rn.uf: boolean j(android.content.Context,android.content.Intent)>",
+        "status": "complete",
+        "llm_analysis": {
+          "taint_entry": "static field access uf.ws",
+          "taint_exit": "argument 1 of method r() on object returned by com.bytedance.sdk.openadsdk.core.cw.r.j().r()",
+          "taint_propagation": "The tainted value is read from static field uf.ws, then passed as the second argument (argument 1) to the method r() call with key 'sdk_local_web_ua' on the object obtained from the chain com.bytedance.sdk.openadsdk.core.cw.r.j()",
+          "confidence": "medium",
+          "method_complexity": "simple"
+        },
+        "ground_truth": {
+          "method": "<com.bytedance.sdk.openadsdk.core.rn.uf: boolean j(android.content.Context,android.content.Intent)>",
+          "entries": [],
+          "exits": []
+        },
+        "comparison": {
+          "entry_correct": false,
+          "exit_correct": false,
+          "both_correct": false,
+          "overall_correct": false
+        },
+        "correct": false,
+        "both_correct": false,
+        "complexity": "simple",
+        "method_body_preview": "                com.bytedance.sdk.openadsdk.core.cw.r.j().r(\"sdk_local_web_ua\", uf.ws);\n            } catch (Exception unused2) {"
+      },
+      {
+        "method": "<com.bytedance.sdk.openadsdk.core.qv.cw.up: boolean m()>",
+        "status": "complete",
+        "llm_analysis": {
+          "taint_entry": "method parameter nVar",
+          "taint_exit": "return value (boolean)",
+          "taint_propagation": "nVar is passed to static method tj.m(nVar), and the result is compared to 3. This comparison, combined with null checks on nVar, this.r, and this.r.j(), determines the boolean return value. If nVar is tainted, the return value could be influenced by tainted data, though it only propagates as a boolean.",
+          "confidence": "low",
+          "method_complexity": "simple"
+        },
+        "ground_truth": {
+          "method": "<com.bytedance.sdk.openadsdk.core.qv.cw.up: boolean m()>",
+          "entries": [],
+          "exits": [
+            {
+              "statement": "staticinvoke <com.bytedance.sdk.component.utils.xt: void startActivity(android.content.Context,android.content.Intent,boolean)>($r5, $r10, $z0)",
+              "access_path": "",
+              "type": "argument"
+            }
+          ]
+        },
+        "comparison": {
+          "entry_correct": false,
+          "exit_correct": false,
+          "both_correct": false,
+          "overall_correct": false
+        },
+        "correct": false,
+        "both_correct": false,
+        "complexity": "simple",
+        "method_body_preview": "        return (nVar == null || this.r == null || tj.m(nVar) != 3 || this.r.j() == null) ? false : true;\n    }"
+      },
+      {
+        "method": "<com.bytedance.sdk.component.utils.xt: void startActivity(android.content.Context,android.content.Intent,boolean)>",
+        "status": "complete",
+        "llm_analysis": {
+          "taint_entry": "method parameter `intent`",
+          "taint_exit": "argument 1 of startActivity()",
+          "taint_propagation": "The tainted variable `intent` is passed directly as the first argument to the `startActivity` method invoked on the `context` object.",
+          "confidence": "high",
+          "method_complexity": "simple"
+        },
+        "ground_truth": {
+          "method": "<com.bytedance.sdk.component.utils.xt: void startActivity(android.content.Context,android.content.Intent,boolean)>",
+          "entries": [],
+          "exits": [
+            {
+              "statement": "virtualinvoke $r0.<android.content.Context: void startActivity(android.content.Intent)>($r1)",
+              "access_path": "",
+              "type": "startactivity_argument"
+            }
+          ]
+        },
+        "comparison": {
+          "entry_correct": false,
+          "exit_correct": true,
+          "both_correct": false,
+          "overall_correct": true
+        },
+        "correct": true,
+        "both_correct": false,
+        "complexity": "simple",
+        "method_body_preview": "                context.startActivity(intent);\n                if (jVar == null) {\n                    return true;\n                }"
+      },
+      {
+        "method": "<com.huawei.hms.push.j: void e()>",
+        "status": "complete",
+        "llm_analysis": {
+          "taint_entry": "return value of Uri.getQueryParameter()",
+          "taint_exit": "argument 0 of Uri.decode()",
+          "taint_propagation": "The tainted string obtained from the return value of Uri.getQueryParameter() is passed directly as the argument to Uri.decode().",
+          "confidence": "high",
+          "method_complexity": "simple"
+        },
+        "ground_truth": {
+          "method": "<com.huawei.hms.push.j: void e()>",
+          "entries": [
+            {
+              "statement": "$r3 = virtualinvoke $r4.<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)>(\"h_w_hiapp_referrer\")",
+              "access_path": "",
+              "type": "return_value"
+            },
+            {
+              "statement": "$r3 = staticinvoke <android.net.Uri: java.lang.String decode(java.lang.String)>($r3)",
+              "access_path": "",
+              "type": "return_value"
+            },
+            {
+              "statement": "$r5 = virtualinvoke $r4.<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)>(\"h_w_gp_referrer\")",
+              "access_path": "",
+              "type": "return_value"
+            },
+            {
+              "statement": "$r3 = staticinvoke <android.net.Uri: java.lang.String decode(java.lang.String)>($r6)",
+              "access_path": "",
+              "type": "return_value"
+            }
+          ],
+          "exits": [
+            {
+              "statement": "$r3 = staticinvoke <android.net.Uri: java.lang.String decode(java.lang.String)>($r3)",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "staticinvoke <com.huawei.hms.push.q: void e(android.content.Context,java.lang.String)>($r7, $r6)",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "$r3 = staticinvoke <android.net.Uri: java.lang.String decode(java.lang.String)>($r6)",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "staticinvoke <com.huawei.hms.push.q: void e(android.content.Context,java.lang.String)>($r7, $r6)",
+              "access_path": "",
+              "type": "argument"
+            }
+          ]
+        },
+        "comparison": {
+          "entry_correct": true,
+          "exit_correct": false,
+          "both_correct": false,
+          "overall_correct": true
+        },
+        "correct": true,
+        "both_correct": false,
+        "complexity": "simple",
+        "method_body_preview": "            HMSLog.e(\"PushSelfShowLog\", \"launchApp error:\" + e.toString());\n        }"
+      },
+      {
+        "method": "<com.huawei.hms.push.q: void e(android.content.Context,java.lang.String)>",
+        "status": "complete",
+        "llm_analysis": {
+          "taint_entry": "return value of Uri.parse(str) - the tainted Uri object returned from parsing the input string parameter",
+          "taint_exit": "argument 0 of context.startActivity(intent) - the intent containing the tainted data is passed to startActivity",
+          "taint_propagation": "1) The method parameter 'str' (a URL string) is passed to Uri.parse(str), which returns a tainted Uri object (taint source). 2) This tainted Uri is immediately passed as an argument to intent.setData(Uri.parse(str)), which stores the tainted Uri inside the intent object. 3) The intent object now carries the tainted data. 4) Various operations are performed on the intent (setFlags, package resolution), but the tainted data remains in the intent. 5) Finally, context.startActivity(intent) is called with the tainted intent object as the argument (taint sink).",
+          "confidence": "high",
+          "method_complexity": "medium"
+        },
+        "ground_truth": {
+          "method": "<com.huawei.hms.push.q: void e(android.content.Context,java.lang.String)>",
+          "entries": [
+            {
+              "statement": "$r2 = staticinvoke <android.net.Uri: android.net.Uri parse(java.lang.String)>($r1)",
+              "access_path": "",
+              "type": "return_value"
+            },
+            {
+              "statement": "$r2 = staticinvoke <android.net.Uri: android.net.Uri parse(java.lang.String)>($r1)",
+              "access_path": "",
+              "type": "return_value"
+            }
+          ],
+          "exits": [
+            {
+              "statement": "$r2 = staticinvoke <android.net.Uri: android.net.Uri parse(java.lang.String)>($r1)",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "virtualinvoke $r12.<android.content.Intent: android.content.Intent setData(android.net.Uri)>($r2)",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "virtualinvoke $r0.<android.content.Context: void startActivity(android.content.Intent)>($r12)",
+              "access_path": "",
+              "type": "startactivity_argument"
+            },
+            {
+              "statement": "virtualinvoke $r12.<android.content.Intent: android.content.Intent setPackage(java.lang.String)>($r11)",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "virtualinvoke $r0.<android.content.Context: void startActivity(android.content.Intent)>($r12)",
+              "access_path": "",
+              "type": "startactivity_argument"
+            },
+            {
+              "statement": "$r2 = staticinvoke <android.net.Uri: android.net.Uri parse(java.lang.String)>($r1)",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "virtualinvoke $r12.<android.content.Intent: android.content.Intent setData(android.net.Uri)>($r2)",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "virtualinvoke $r0.<android.content.Context: void startActivity(android.content.Intent)>($r12)",
+              "access_path": "",
+              "type": "startactivity_argument"
+            },
+            {
+              "statement": "virtualinvoke $r12.<android.content.Intent: android.content.Intent setPackage(java.lang.String)>($r11)",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "virtualinvoke $r0.<android.content.Context: void startActivity(android.content.Intent)>($r12)",
+              "access_path": "",
+              "type": "startactivity_argument"
+            },
+            {
+              "statement": "virtualinvoke $r12.<android.content.Intent: android.content.Intent setPackage(java.lang.String)>($r11)",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "virtualinvoke $r0.<android.content.Context: void startActivity(android.content.Intent)>($r12)",
+              "access_path": "",
+              "type": "startactivity_argument"
+            },
+            {
+              "statement": "virtualinvoke $r12.<android.content.Intent: android.content.Intent setPackage(java.lang.String)>($r11)",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "virtualinvoke $r0.<android.content.Context: void startActivity(android.content.Intent)>($r12)",
+              "access_path": "",
+              "type": "startactivity_argument"
+            },
+            {
+              "statement": "virtualinvoke $r12.<android.content.Intent: android.content.Intent setPackage(java.lang.String)>($r11)",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "virtualinvoke $r0.<android.content.Context: void startActivity(android.content.Intent)>($r12)",
+              "access_path": "",
+              "type": "startactivity_argument"
+            },
+            {
+              "statement": "virtualinvoke $r12.<android.content.Intent: android.content.Intent setPackage(java.lang.String)>($r11)",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "virtualinvoke $r0.<android.content.Context: void startActivity(android.content.Intent)>($r12)",
+              "access_path": "",
+              "type": "startactivity_argument"
+            },
+            {
+              "statement": "virtualinvoke $r12.<android.content.Intent: android.content.Intent setPackage(java.lang.String)>($r11)",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "virtualinvoke $r0.<android.content.Context: void startActivity(android.content.Intent)>($r12)",
+              "access_path": "",
+              "type": "startactivity_argument"
+            },
+            {
+              "statement": "virtualinvoke $r12.<android.content.Intent: android.content.Intent setPackage(java.lang.String)>($r11)",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "virtualinvoke $r0.<android.content.Context: void startActivity(android.content.Intent)>($r12)",
+              "access_path": "",
+              "type": "startactivity_argument"
+            },
+            {
+              "statement": "virtualinvoke $r12.<android.content.Intent: android.content.Intent setPackage(java.lang.String)>($r11)",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "virtualinvoke $r0.<android.content.Context: void startActivity(android.content.Intent)>($r12)",
+              "access_path": "",
+              "type": "startactivity_argument"
+            },
+            {
+              "statement": "virtualinvoke $r12.<android.content.Intent: android.content.Intent setPackage(java.lang.String)>($r11)",
+              "access_path": "",
+              "type": "argument"
+            },
+            {
+              "statement": "virtualinvoke $r0.<android.content.Context: void startActivity(android.content.Intent)>($r12)",
+              "access_path": "",
+              "type": "startactivity_argument"
+            }
+          ]
+        },
+        "comparison": {
+          "entry_correct": true,
+          "exit_correct": true,
+          "both_correct": true,
+          "overall_correct": true
+        },
+        "correct": true,
+        "both_correct": true,
+        "complexity": "medium",
+        "method_body_preview": "    public static void e(Context context, String str) {\n        String str2;\n        if (TextUtils.isEmpty(str)) {\n            HMSLog.i(\"PushSelfShowLog\", \"url is null.\");\n            return;\n        "
+      },
+      {
+        "method": "<com.bytedance.pangle.activity.GenerateProxyActivity: android.content.Intent getIntent()>",
+        "status": "no_source",
+        "correct": null
+      },
+      {
+        "method": "<cn.gov.zcy.gpcclient.extension.ActivityExtKt$argument$1: java.lang.Object invoke()>",
+        "status": "no_source",
+        "correct": null
+      },
+      {
+        "method": "<kotlin.sequences.SequencesKt__SequencesKt$generateSequence$1: java.lang.Object invoke(java.lang.Object)>",
+        "status": "no_source",
+        "correct": null
+      },
+      {
+        "method": "<e04$a: java.lang.Object next()>",
+        "status": "no_source",
+        "correct": null
+      },
+      {
+        "method": "<com.bytedance.pangle.activity.GenerateProxyAppCompatActivity: android.content.Intent zeusSuperGetIntent()>",
+        "status": "no_source",
+        "correct": null
+      },
+      {
+        "method": "<com.bytedance.pangle.activity.GeneratePluginAppCompatActivity: android.content.Intent getIntent()>",
+        "status": "no_source",
+        "correct": null
+      },
+      {
+        "method": "<com.bytedance.pangle.wrapper.GenerateFragmentActivityWrapper: android.content.Intent getIntent()>",
+        "status": "no_source",
+        "correct": null
+      },
+      {
+        "method": "<com.bytedance.pangle.activity.GenerateProxyAppCompatActivity: android.content.Intent getIntent()>",
+        "status": "no_source",
+        "correct": null
+      },
+      {
+        "method": "<com.huawei.hms.activity.BridgeActivity: android.content.Intent getIntent()>",
+        "status": "no_source",
+        "correct": null
+      },
+      {
+        "method": "<com.bytedance.pangle.activity.GenerateProxyActivity: android.content.Intent zeusSuperGetIntent()>",
+        "status": "no_source",
+        "correct": null
+      }
+    ]
+  },
+  "v2": {
+    "status": "complete",
+    "oneshot_scores": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "stepbystep_scores": [
+      1.0,
+      0.0,
+      0.5
+    ],
+    "avg_oneshot": 1.0,
+    "avg_stepbystep": 0.5,
+    "difference": -0.5,
+    "verdict": "NO-GO"
+  },
+  "v3": {
+    "status": "complete",
+    "llm_errors": 2,
+    "errors_caught": 0,
+    "catch_rate": 0.0,
+    "verdict": "NO-GO",
+    "verification_results": [
+      {
+        "method": "<com.baidu.liantian.LiantianActivity: void onCreate(android.os.Bundle)>",
+        "is_correct": true,
+        "checks": [
+          {
+            "name": "getintent_exists",
+            "llm_claim": "getIntent entry",
+            "source_has": true,
+            "gt_has": true,
+            "passed": true,
+            "caught": false
+          }
+        ],
+        "any_caught": false
+      },
+      {
+        "method": "<cn.sharesdk.tencent.qzone.ReceiveActivity: void onCreate(android.os.Bundle)>",
+        "is_correct": true,
+        "checks": [
+          {
+            "name": "getintent_exists",
+            "llm_claim": "getIntent entry",
+            "source_has": true,
+            "gt_has": true,
+            "passed": true,
+            "caught": false
+          },
+          {
+            "name": "startactivity_exists",
+            "llm_claim": "startActivity exit",
+            "source_has": true,
+            "gt_has": true,
+            "passed": true,
+            "caught": false
+          }
+        ],
+        "any_caught": false
+      },
+      {
+        "method": "<com.aliyun.ams.emas.push.NotificationActivity: void onCreate(android.os.Bundle)>",
+        "is_correct": true,
+        "checks": [
+          {
+            "name": "getintent_exists",
+            "llm_claim": "getIntent entry",
+            "source_has": true,
+            "gt_has": true,
+            "passed": true,
+            "caught": false
+          }
+        ],
+        "any_caught": false
+      },
+      {
+        "method": "<com.aliyun.ams.emas.push.notification.f: int a(android.content.Intent,android.content.Context,int)>",
+        "is_correct": true,
+        "checks": [
+          {
+            "name": "startactivity_exists",
+            "llm_claim": "startActivity exit",
+            "source_has": true,
+            "gt_has": true,
+            "passed": true,
+            "caught": false
+          },
+          {
+            "name": "parameter_exists",
+            "llm_claim": "parameter 0",
+            "source_has": true,
+            "gt_has": false,
+            "passed": true,
+            "caught": false
+          }
+        ],
+        "any_caught": false
+      },
+      {
+        "method": "<com.bytedance.sdk.openadsdk.core.rn.uf: boolean xt(android.content.Context,android.content.Intent,boolean)>",
+        "is_correct": true,
+        "checks": [],
+        "any_caught": false
+      },
+      {
+        "method": "<com.bytedance.sdk.openadsdk.core.rn.uf: boolean j(android.content.Context,android.content.Intent)>",
+        "is_correct": false,
+        "checks": [
+          {
+            "name": "return_statement",
+            "llm_claim": "return value exit",
+            "source_has": false,
+            "gt_has": false,
+            "passed": false,
+            "caught": false
+          },
+          {
+            "name": "field_access",
+            "llm_claim": "field access entry",
+            "source_has": false,
+            "gt_has": false,
+            "passed": false,
+            "caught": false
+          }
+        ],
+        "any_caught": false
+      },
+      {
+        "method": "<com.bytedance.sdk.openadsdk.core.qv.cw.up: boolean m()>",
+        "is_correct": false,
+        "checks": [
+          {
+            "name": "return_statement",
+            "llm_claim": "return value exit",
+            "source_has": true,
+            "gt_has": false,
+            "passed": true,
+            "caught": false
+          }
+        ],
+        "any_caught": false
+      },
+      {
+        "method": "<com.bytedance.sdk.component.utils.xt: void startActivity(android.content.Context,android.content.Intent,boolean)>",
+        "is_correct": true,
+        "checks": [
+          {
+            "name": "startactivity_exists",
+            "llm_claim": "startActivity exit",
+            "source_has": true,
+            "gt_has": true,
+            "passed": true,
+            "caught": false
+          }
+        ],
+        "any_caught": false
+      },
+      {
+        "method": "<com.huawei.hms.push.j: void e()>",
+        "is_correct": true,
+        "checks": [],
+        "any_caught": false
+      },
+      {
+        "method": "<com.huawei.hms.push.q: void e(android.content.Context,java.lang.String)>",
+        "is_correct": true,
+        "checks": [
+          {
+            "name": "startactivity_exists",
+            "llm_claim": "startActivity exit",
+            "source_has": true,
+            "gt_has": true,
+            "passed": true,
+            "caught": false
+          }
+        ],
+        "any_caught": false
+      }
+    ]
+  }
+}

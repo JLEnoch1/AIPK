@@ -1,0 +1,919 @@
+abstract class g.j$c extends g.j$s0 implements g.j$h
+{
+    private final g.j$c h;
+    private final g.j$c i;
+    protected final 'int' j;
+    private g.j$c k;
+    private 'int' l;
+    private 'int' m;
+    private e.j$J n;
+    private 'boolean' o;
+    private 'boolean' p;
+    private java.lang.Runnable q;
+    private 'boolean' r;
+
+    static 'void' <clinit>()
+    {
+        return;
+    }
+
+    'void' <init>(e.j$J, 'int', 'boolean')
+    {
+        e.j$J $r0;
+        g.j$c this;
+        'int' $i0, $i1, $i0, $i0, $i0, $i1, $i0;
+        'boolean' $z0;
+
+        this := @this: g.j$c;
+
+        $r0 := @parameter0: e.j$J;
+
+        $i0 := @parameter1: 'int';
+
+        $z0 := @parameter2: 'boolean';
+
+        specialinvoke this.<g.j$s0: 'void' <init>()>();
+
+        this.<g.j$c: g.j$c i> = null;
+
+        this.<g.j$c: e.j$J n> = $r0;
+
+        this.<g.j$c: g.j$c h> = this;
+
+        $i1 = <g.j$P2: 'int' l>;
+
+        $i0 = $i1 & $i0;
+
+        this.<g.j$c: 'int' j> = $i0;
+
+        $i0 = $i0 << 1;
+
+        $i0 = $i0 ^ -1;
+
+        $i1 = <g.j$P2: 'int' q>;
+
+        $i0 = $i0 & $i1;
+
+        this.<g.j$c: 'int' m> = $i0;
+
+        this.<g.j$c: 'int' l> = 0;
+
+        this.<g.j$c: 'boolean' r> = false;
+
+        return;
+    }
+
+    'void' <init>(g.j$c, 'int')
+    {
+        java.lang.IllegalStateException $r2;
+        g.j$c this, $r0, $r1;
+        'int' $i0, $i1, $i1, $i1, $i0, $i0, $i0;
+        'boolean' $z0, $z0;
+
+        this := @this: g.j$c;
+
+        $r0 := @parameter0: g.j$c;
+
+        $i0 := @parameter1: 'int';
+
+        specialinvoke this.<g.j$s0: 'void' <init>()>();
+
+        $z0 = $r0.<g.j$c: 'boolean' o>;
+
+        if $z0 != 0 goto label2;
+
+        $r0.<g.j$c: 'boolean' o> = true;
+
+        $r0.<g.j$c: g.j$c k> = this;
+
+        this.<g.j$c: g.j$c i> = $r0;
+
+        $i1 = <g.j$P2: 'int' m>;
+
+        $i1 = $i1 & $i0;
+
+        this.<g.j$c: 'int' j> = $i1;
+
+        $i1 = $r0.<g.j$c: 'int' m>;
+
+        $i0 = staticinvoke <g.j$P2: 'int' a('int','int')>($i0, $i1);
+
+        this.<g.j$c: 'int' m> = $i0;
+
+        $r1 = $r0.<g.j$c: g.j$c h>;
+
+        this.<g.j$c: g.j$c h> = $r1;
+
+        $z0 = virtualinvoke this.<g.j$c: 'boolean' G0()>();
+
+        if $z0 == 0 goto label1;
+
+        $r1.<g.j$c: 'boolean' p> = true;
+
+     label1:
+        $i0 = $r0.<g.j$c: 'int' l>;
+
+        $i0 = $i0 + 1;
+
+        this.<g.j$c: 'int' l> = $i0;
+
+        return;
+
+     label2:
+        $r2 = new java.lang.IllegalStateException;
+
+        specialinvoke $r2.<java.lang.IllegalStateException: 'void' <init>(java.lang.String)>("stream has already been operated upon or closed");
+
+        throw $r2;
+    }
+
+    private e.j$J K0('int')
+    {
+        java.lang.IllegalStateException $r5;
+        'int' $i0, $i1, $i1, $i1, $i1, $i1, $i1, $i1, $i2, $i3, $i3, $i0, $i2, $i3, $i3, $i1;
+        'boolean' $z0, $z0, $z0, $z0, $z0;
+        e.j$J $r2, $r3;
+        g.j$c this, $r0, $r4;
+        g.j$P2 $r1;
+
+        this := @this: g.j$c;
+
+        $i0 := @parameter0: 'int';
+
+        $r0 = this.<g.j$c: g.j$c h>;
+
+        $r3 = $r0.<g.j$c: e.j$J n>;
+
+        if $r3 == null goto label7;
+
+        $r0.<g.j$c: e.j$J n> = null;
+
+        $z0 = $r0.<g.j$c: 'boolean' r>;
+
+        if $z0 == 0 goto label6;
+
+        $z0 = $r0.<g.j$c: 'boolean' p>;
+
+        if $z0 == 0 goto label6;
+
+        $r4 = $r0.<g.j$c: g.j$c k>;
+
+        $i2 = 1;
+
+     label1:
+        if $r0 == this goto label6;
+
+        $i3 = $r4.<g.j$c: 'int' j>;
+
+        $z0 = virtualinvoke $r4.<g.j$c: 'boolean' G0()>();
+
+        if $z0 == 0 goto label5;
+
+        $r1 = <g.j$P2: g.j$P2 j>;
+
+        $z0 = virtualinvoke $r1.<g.j$P2: 'boolean' d('int')>($i3);
+
+        if $z0 == 0 goto label2;
+
+        $i1 = <g.j$P2: 'int' z>;
+
+        $i1 = $i1 ^ -1;
+
+        $i3 = $i3 & $i1;
+
+     label2:
+        $r2 = virtualinvoke $r4.<g.j$c: e.j$J F0(g.j$c,e.j$J)>($r0, $r3);
+
+        $r3 = $r2;
+
+        $z0 = interfaceinvoke $r2.<e.j$J: 'boolean' hasCharacteristics('int')>(64);
+
+        if $z0 == 0 goto label3;
+
+        $i1 = <g.j$P2: 'int' y>;
+
+        $i1 = $i1 ^ -1;
+
+        $i3 = $i1 & $i3;
+
+        $i1 = <g.j$P2: 'int' x>;
+
+        goto label4;
+
+     label3:
+        $i1 = <g.j$P2: 'int' x>;
+
+        $i1 = $i1 ^ -1;
+
+        $i3 = $i1 & $i3;
+
+        $i1 = <g.j$P2: 'int' y>;
+
+     label4:
+        $i3 = $i1 | $i3;
+
+        $i2 = 0;
+
+     label5:
+        $i1 = $i2 + 1;
+
+        $r4.<g.j$c: 'int' l> = $i2;
+
+        $i2 = $r0.<g.j$c: 'int' m>;
+
+        $i3 = staticinvoke <g.j$P2: 'int' a('int','int')>($i3, $i2);
+
+        $r4.<g.j$c: 'int' m> = $i3;
+
+        $i2 = $i1;
+
+        $r0 = $r4;
+
+        $r4 = $r4.<g.j$c: g.j$c k>;
+
+        goto label1;
+
+     label6:
+        if $i0 == 0 goto label8;
+
+        $i3 = this.<g.j$c: 'int' m>;
+
+        $i0 = staticinvoke <g.j$P2: 'int' a('int','int')>($i0, $i3);
+
+        this.<g.j$c: 'int' m> = $i0;
+
+        return $r3;
+
+     label7:
+        $r5 = new java.lang.IllegalStateException;
+
+        specialinvoke $r5.<java.lang.IllegalStateException: 'void' <init>(java.lang.String)>("source already consumed or closed");
+
+        throw $r5;
+
+     label8:
+        return $r3;
+    }
+
+    final 'int' A0()
+    {
+        'int' $i0, $i0;
+        g.j$c this;
+
+        this := @this: g.j$c;
+
+     label1:
+        $i0 = this.<g.j$c: 'int' l>;
+
+        if $i0 <= 0 goto label2;
+
+        this = this.<g.j$c: g.j$c i>;
+
+        goto label1;
+
+     label2:
+        $i0 = virtualinvoke this.<g.j$c: 'int' z0()>();
+
+        return $i0;
+    }
+
+    final 'boolean' B0()
+    {
+        g.j$c this;
+        'int' $i0;
+        'boolean' $z0;
+        g.j$P2 $r0;
+
+        this := @this: g.j$c;
+
+        $r0 = <g.j$P2: g.j$P2 h>;
+
+        $i0 = this.<g.j$c: 'int' m>;
+
+        $z0 = virtualinvoke $r0.<g.j$P2: 'boolean' d('int')>($i0);
+
+        return $z0;
+    }
+
+    final e.j$J C0()
+    {
+        e.j$J $r0;
+        g.j$c this;
+
+        this := @this: g.j$c;
+
+        $r0 = specialinvoke this.<g.j$c: e.j$J K0('int')>(0);
+
+        return $r0;
+    }
+
+    public final g.j$h D0(java.lang.Runnable)
+    {
+        g.j$w3 $r3;
+        g.j$c this, $r0;
+        java.lang.Runnable $r1, $r2;
+
+        this := @this: g.j$c;
+
+        $r2 := @parameter0: java.lang.Runnable;
+
+        $r0 = this.<g.j$c: g.j$c h>;
+
+        $r1 = $r0.<g.j$c: java.lang.Runnable q>;
+
+        if $r1 != null goto label1;
+
+        goto label2;
+
+     label1:
+        $r3 = new g.j$w3;
+
+        specialinvoke $r3.<g.j$w3: 'void' <init>(java.lang.Runnable,java.lang.Runnable)>($r1, $r2);
+
+        $r2 = $r3;
+
+     label2:
+        $r0.<g.j$c: java.lang.Runnable q> = $r2;
+
+        return this;
+    }
+
+    g.j$B0 E0(e.j$J, f.j$v, g.j$c)
+    {
+        java.lang.UnsupportedOperationException $r3;
+        e.j$J $r1;
+        g.j$c this, $r0;
+        f.j$v $r2;
+
+        this := @this: g.j$c;
+
+        $r1 := @parameter0: e.j$J;
+
+        $r2 := @parameter1: f.j$v;
+
+        $r0 := @parameter2: g.j$c;
+
+        $r3 = new java.lang.UnsupportedOperationException;
+
+        specialinvoke $r3.<java.lang.UnsupportedOperationException: 'void' <init>(java.lang.String)>("Parallel evaluation is not supported");
+
+        throw $r3;
+    }
+
+    e.j$J F0(g.j$c, e.j$J)
+    {
+        g.j$b $r3;
+        e.j$J $r0, $r0;
+        g.j$c this, $r1;
+        g.j$B0 $r2;
+
+        this := @this: g.j$c;
+
+        $r1 := @parameter0: g.j$c;
+
+        $r0 := @parameter1: e.j$J;
+
+        $r3 = new g.j$b;
+
+        specialinvoke $r3.<g.j$b: 'void' <init>('int')>(0);
+
+        $r2 = virtualinvoke this.<g.j$c: g.j$B0 E0(e.j$J,f.j$v,g.j$c)>($r0, $r3, $r1);
+
+        $r0 = interfaceinvoke $r2.<g.j$B0: e.j$J spliterator()>();
+
+        return $r0;
+    }
+
+    abstract 'boolean' G0();
+
+    abstract g.j$b2 H0('int', g.j$b2);
+
+    public final g.j$h I0()
+    {
+        g.j$c this, $r0;
+
+        this := @this: g.j$c;
+
+        $r0 = this.<g.j$c: g.j$c h>;
+
+        $r0.<g.j$c: 'boolean' r> = true;
+
+        return this;
+    }
+
+    public final g.j$h J0()
+    {
+        g.j$c this, $r0;
+
+        this := @this: g.j$c;
+
+        $r0 = this.<g.j$c: g.j$c h>;
+
+        $r0.<g.j$c: 'boolean' r> = false;
+
+        return this;
+    }
+
+    final e.j$J L0()
+    {
+        java.lang.IllegalStateException $r2, $r2, $r2;
+        e.j$J $r1;
+        g.j$c this, $r0;
+        'boolean' $z0;
+
+        this := @this: g.j$c;
+
+        $r0 = this.<g.j$c: g.j$c h>;
+
+        if this != $r0 goto label3;
+
+        $z0 = this.<g.j$c: 'boolean' o>;
+
+        if $z0 != 0 goto label2;
+
+        this.<g.j$c: 'boolean' o> = true;
+
+        $r1 = $r0.<g.j$c: e.j$J n>;
+
+        if $r1 == null goto label1;
+
+        $r0.<g.j$c: e.j$J n> = null;
+
+        return $r1;
+
+     label1:
+        $r2 = new java.lang.IllegalStateException;
+
+        specialinvoke $r2.<java.lang.IllegalStateException: 'void' <init>(java.lang.String)>("source already consumed or closed");
+
+        throw $r2;
+
+     label2:
+        $r2 = new java.lang.IllegalStateException;
+
+        specialinvoke $r2.<java.lang.IllegalStateException: 'void' <init>(java.lang.String)>("stream has already been operated upon or closed");
+
+        throw $r2;
+
+     label3:
+        $r2 = new java.lang.IllegalStateException;
+
+        specialinvoke $r2.<java.lang.IllegalStateException: 'void' <init>()>();
+
+        throw $r2;
+    }
+
+    abstract e.j$J M0(g.j$s0, g.j$a, 'boolean');
+
+    final e.j$J N0(e.j$J)
+    {
+        g.j$a $r2;
+        e.j$J $r0, $r0;
+        g.j$c this, $r1;
+        'int' $i0;
+        'boolean' $z0;
+
+        this := @this: g.j$c;
+
+        $r0 := @parameter0: e.j$J;
+
+        $i0 = this.<g.j$c: 'int' l>;
+
+        if $i0 != 0 goto label1;
+
+        return $r0;
+
+     label1:
+        $r2 = new g.j$a;
+
+        specialinvoke $r2.<g.j$a: 'void' <init>('int',java.lang.Object)>(0, $r0);
+
+        $r1 = this.<g.j$c: g.j$c h>;
+
+        $z0 = $r1.<g.j$c: 'boolean' r>;
+
+        $r0 = virtualinvoke this.<g.j$c: e.j$J M0(g.j$s0,g.j$a,'boolean')>(this, $r2, $z0);
+
+        return $r0;
+    }
+
+    final 'void' R(e.j$J, g.j$b2)
+    {
+        e.j$J $r0;
+        g.j$c this;
+        'int' $i0;
+        'long' $l1;
+        g.j$b2 $r1;
+        g.j$P2 $r2;
+        'boolean' $z0;
+
+        this := @this: g.j$c;
+
+        $r0 := @parameter0: e.j$J;
+
+        $r1 := @parameter1: g.j$b2;
+
+        virtualinvoke $r1.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r2 = <g.j$P2: g.j$P2 j>;
+
+        $i0 = this.<g.j$c: 'int' m>;
+
+        $z0 = virtualinvoke $r2.<g.j$P2: 'boolean' d('int')>($i0);
+
+        if $z0 != 0 goto label1;
+
+        $l1 = interfaceinvoke $r0.<e.j$J: 'long' getExactSizeIfKnown()>();
+
+        interfaceinvoke $r1.<g.j$b2: 'void' i('long')>($l1);
+
+        interfaceinvoke $r0.<e.j$J: 'void' b(f.j$e)>($r1);
+
+        interfaceinvoke $r1.<g.j$b2: 'void' h()>();
+
+        return;
+
+     label1:
+        virtualinvoke this.<g.j$c: 'void' S(e.j$J,g.j$b2)>($r0, $r1);
+
+        return;
+    }
+
+    final 'void' S(e.j$J, g.j$b2)
+    {
+        e.j$J $r0;
+        g.j$c this;
+        'int' $i1;
+        'long' $l0;
+        g.j$b2 $r1;
+
+        this := @this: g.j$c;
+
+        $r0 := @parameter0: e.j$J;
+
+        $r1 := @parameter1: g.j$b2;
+
+     label1:
+        $i1 = this.<g.j$c: 'int' l>;
+
+        if $i1 <= 0 goto label2;
+
+        this = this.<g.j$c: g.j$c i>;
+
+        goto label1;
+
+     label2:
+        $l0 = interfaceinvoke $r0.<e.j$J: 'long' getExactSizeIfKnown()>();
+
+        interfaceinvoke $r1.<g.j$b2: 'void' i('long')>($l0);
+
+        virtualinvoke this.<g.j$c: 'void' y0(e.j$J,g.j$b2)>($r0, $r1);
+
+        interfaceinvoke $r1.<g.j$b2: 'void' h()>();
+
+        return;
+    }
+
+    final 'long' W(e.j$J)
+    {
+        e.j$J $r0;
+        g.j$c this;
+        'int' $i0;
+        'long' $l1;
+        g.j$P2 $r1;
+        'boolean' $z0;
+
+        this := @this: g.j$c;
+
+        $r0 := @parameter0: e.j$J;
+
+        $r1 = <g.j$P2: g.j$P2 i>;
+
+        $i0 = this.<g.j$c: 'int' m>;
+
+        $z0 = virtualinvoke $r1.<g.j$P2: 'boolean' d('int')>($i0);
+
+        if $z0 == 0 goto label1;
+
+        $l1 = interfaceinvoke $r0.<e.j$J: 'long' getExactSizeIfKnown()>();
+
+        return $l1;
+
+     label1:
+        return -1L;
+    }
+
+    final 'int' c0()
+    {
+        'int' i0;
+        g.j$c this;
+
+        this := @this: g.j$c;
+
+        i0 = this.<g.j$c: 'int' m>;
+
+        return i0;
+    }
+
+    public final 'void' close()
+    {
+        g.j$c this, this;
+        java.lang.Runnable $r0;
+
+        this := @this: g.j$c;
+
+        this.<g.j$c: 'boolean' o> = true;
+
+        this.<g.j$c: e.j$J n> = null;
+
+        this = this.<g.j$c: g.j$c h>;
+
+        $r0 = this.<g.j$c: java.lang.Runnable q>;
+
+        if $r0 == null goto label1;
+
+        this.<g.j$c: java.lang.Runnable q> = null;
+
+        interfaceinvoke $r0.<java.lang.Runnable: 'void' run()>();
+
+     label1:
+        return;
+    }
+
+    public final 'boolean' isParallel()
+    {
+        g.j$c this, this;
+        'boolean' z0;
+
+        this := @this: g.j$c;
+
+        this = this.<g.j$c: g.j$c h>;
+
+        z0 = this.<g.j$c: 'boolean' r>;
+
+        return z0;
+    }
+
+    final g.j$b2 s0(e.j$J, g.j$b2)
+    {
+        e.j$J $r0;
+        g.j$c this;
+        g.j$b2 $r1, $r2;
+
+        this := @this: g.j$c;
+
+        $r0 := @parameter0: e.j$J;
+
+        $r1 := @parameter1: g.j$b2;
+
+        virtualinvoke $r1.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r2 = virtualinvoke this.<g.j$c: g.j$b2 t0(g.j$b2)>($r1);
+
+        virtualinvoke this.<g.j$c: 'void' R(e.j$J,g.j$b2)>($r0, $r2);
+
+        return $r1;
+    }
+
+    public e.j$J spliterator()
+    {
+        g.j$a $r3;
+        java.lang.IllegalStateException $r2, $r2;
+        e.j$J $r0, $r0;
+        g.j$c this, $r1;
+        'boolean' $z0, $z0;
+
+        this := @this: g.j$c;
+
+        $z0 = this.<g.j$c: 'boolean' o>;
+
+        if $z0 != 0 goto label3;
+
+        this.<g.j$c: 'boolean' o> = true;
+
+        $r1 = this.<g.j$c: g.j$c h>;
+
+        if this != $r1 goto label2;
+
+        $r0 = $r1.<g.j$c: e.j$J n>;
+
+        if $r0 == null goto label1;
+
+        $r1.<g.j$c: e.j$J n> = null;
+
+        return $r0;
+
+     label1:
+        $r2 = new java.lang.IllegalStateException;
+
+        specialinvoke $r2.<java.lang.IllegalStateException: 'void' <init>(java.lang.String)>("source already consumed or closed");
+
+        throw $r2;
+
+     label2:
+        $r3 = new g.j$a;
+
+        specialinvoke $r3.<g.j$a: 'void' <init>('int',java.lang.Object)>(1, this);
+
+        $z0 = $r1.<g.j$c: 'boolean' r>;
+
+        $r0 = virtualinvoke this.<g.j$c: e.j$J M0(g.j$s0,g.j$a,'boolean')>(this, $r3, $z0);
+
+        return $r0;
+
+     label3:
+        $r2 = new java.lang.IllegalStateException;
+
+        specialinvoke $r2.<java.lang.IllegalStateException: 'void' <init>(java.lang.String)>("stream has already been operated upon or closed");
+
+        throw $r2;
+    }
+
+    final g.j$b2 t0(g.j$b2)
+    {
+        g.j$c this, this, $r1;
+        'int' $i0, $i0;
+        g.j$b2 $r0;
+
+        this := @this: g.j$c;
+
+        $r0 := @parameter0: g.j$b2;
+
+        virtualinvoke $r0.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r1 = this;
+
+     label1:
+        $i0 = $r1.<g.j$c: 'int' l>;
+
+        if $i0 <= 0 goto label2;
+
+        this = $r1.<g.j$c: g.j$c i>;
+
+        $i0 = this.<g.j$c: 'int' m>;
+
+        $r0 = virtualinvoke $r1.<g.j$c: g.j$b2 H0('int',g.j$b2)>($i0, $r0);
+
+        $r1 = $r1.<g.j$c: g.j$c i>;
+
+        goto label1;
+
+     label2:
+        return $r0;
+    }
+
+    final g.j$B0 u0(e.j$J, 'boolean', f.j$v)
+    {
+        e.j$J $r1;
+        g.j$c this, $r2;
+        g.j$w0 $r4;
+        f.j$v $r0;
+        'long' $l0;
+        g.j$B0 $r3, $r3;
+        'boolean' $z0, $z1;
+
+        this := @this: g.j$c;
+
+        $r1 := @parameter0: e.j$J;
+
+        $z0 := @parameter1: 'boolean';
+
+        $r0 := @parameter2: f.j$v;
+
+        $r2 = this.<g.j$c: g.j$c h>;
+
+        $z1 = $r2.<g.j$c: 'boolean' r>;
+
+        if $z1 == 0 goto label1;
+
+        $r3 = virtualinvoke this.<g.j$c: g.j$B0 x0(g.j$s0,e.j$J,'boolean',f.j$v)>(this, $r1, $z0, $r0);
+
+        return $r3;
+
+     label1:
+        $l0 = virtualinvoke this.<g.j$c: 'long' W(e.j$J)>($r1);
+
+        $r4 = virtualinvoke this.<g.j$s0: g.j$w0 n0('long',f.j$v)>($l0, $r0);
+
+        virtualinvoke this.<g.j$c: g.j$b2 s0(e.j$J,g.j$b2)>($r1, $r4);
+
+        $r3 = interfaceinvoke $r4.<g.j$w0: g.j$B0 a()>();
+
+        return $r3;
+    }
+
+    final java.lang.Object v0(g.j$x3)
+    {
+        g.j$x3 $r0;
+        java.lang.IllegalStateException $r4;
+        e.j$J $r2, $r2;
+        g.j$c this, $r1;
+        'int' $i0, $i0;
+        java.lang.Object $r3, $r3;
+        'boolean' $z0, $z0;
+
+        this := @this: g.j$c;
+
+        $r0 := @parameter0: g.j$x3;
+
+        $z0 = this.<g.j$c: 'boolean' o>;
+
+        if $z0 != 0 goto label2;
+
+        this.<g.j$c: 'boolean' o> = true;
+
+        $r1 = this.<g.j$c: g.j$c h>;
+
+        $z0 = $r1.<g.j$c: 'boolean' r>;
+
+        if $z0 == 0 goto label1;
+
+        $i0 = interfaceinvoke $r0.<g.j$x3: 'int' k()>();
+
+        $r2 = specialinvoke this.<g.j$c: e.j$J K0('int')>($i0);
+
+        $r3 = interfaceinvoke $r0.<g.j$x3: java.lang.Object l(g.j$s0,e.j$J)>(this, $r2);
+
+        return $r3;
+
+     label1:
+        $i0 = interfaceinvoke $r0.<g.j$x3: 'int' k()>();
+
+        $r2 = specialinvoke this.<g.j$c: e.j$J K0('int')>($i0);
+
+        $r3 = interfaceinvoke $r0.<g.j$x3: java.lang.Object g(g.j$s0,e.j$J)>(this, $r2);
+
+        return $r3;
+
+     label2:
+        $r4 = new java.lang.IllegalStateException;
+
+        specialinvoke $r4.<java.lang.IllegalStateException: 'void' <init>(java.lang.String)>("stream has already been operated upon or closed");
+
+        throw $r4;
+    }
+
+    final g.j$B0 w0(f.j$v)
+    {
+        java.lang.IllegalStateException $r4;
+        e.j$J $r2, $r2;
+        g.j$c this, $r1, $r1, $r1;
+        f.j$v $r0;
+        g.j$B0 $r3, $r3;
+        'boolean' $z0, $z0, $z0;
+
+        this := @this: g.j$c;
+
+        $r0 := @parameter0: f.j$v;
+
+        $z0 = this.<g.j$c: 'boolean' o>;
+
+        if $z0 != 0 goto label2;
+
+        this.<g.j$c: 'boolean' o> = true;
+
+        $r1 = this.<g.j$c: g.j$c h>;
+
+        $z0 = $r1.<g.j$c: 'boolean' r>;
+
+        if $z0 == 0 goto label1;
+
+        $r1 = this.<g.j$c: g.j$c i>;
+
+        if $r1 == null goto label1;
+
+        $z0 = virtualinvoke this.<g.j$c: 'boolean' G0()>();
+
+        if $z0 == 0 goto label1;
+
+        this.<g.j$c: 'int' l> = 0;
+
+        $r1 = this.<g.j$c: g.j$c i>;
+
+        $r2 = specialinvoke $r1.<g.j$c: e.j$J K0('int')>(0);
+
+        $r3 = virtualinvoke this.<g.j$c: g.j$B0 E0(e.j$J,f.j$v,g.j$c)>($r2, $r0, $r1);
+
+        return $r3;
+
+     label1:
+        $r2 = specialinvoke this.<g.j$c: e.j$J K0('int')>(0);
+
+        $r3 = virtualinvoke this.<g.j$c: g.j$B0 u0(e.j$J,'boolean',f.j$v)>($r2, true, $r0);
+
+        return $r3;
+
+     label2:
+        $r4 = new java.lang.IllegalStateException;
+
+        specialinvoke $r4.<java.lang.IllegalStateException: 'void' <init>(java.lang.String)>("stream has already been operated upon or closed");
+
+        throw $r4;
+    }
+
+    abstract g.j$B0 x0(g.j$s0, e.j$J, 'boolean', f.j$v);
+
+    abstract 'void' y0(e.j$J, g.j$b2);
+
+    abstract 'int' z0();
+}

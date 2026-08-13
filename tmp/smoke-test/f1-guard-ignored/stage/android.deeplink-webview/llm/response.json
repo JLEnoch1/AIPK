@@ -1,0 +1,11 @@
+{
+  "scenario_id": "android.deeplink-webview",
+  "model": "glm-4.5-air",
+  "api": "anthropic",
+  "raw_response": "```json\n{\n  \"findings\": [\n    {\n      \"vulnerability_type\": \"外部 DeepLink 数据到达 WebView.loadUrl\",\n      \"severity\": \"high\",\n      \"confidence\": \"high\",\n      \"description\": \"Exported Activity with BROWSABLE intent-filter extracts URL from deep link via query parameter and passes it directly to WebView.loadUrl() without using the return value of the isAllowed() guard method.\",\n      \"source_location\": {\"file\": \"dev/ampkit/fixture/guardignored/MainActivity.java\", \"line\": 23, \"method\": \"onCreate\"},\n      \"sink_location\": {\"file\": \"dev/ampkit/fixture/guardignored/MainActivity.java\", \"line\": 30, \"method\": \"onCreate\"},\n      \"guard_found\": true,\n      \"guard_description\": \"isAllowed() method checks if URL has scheme 'https' and host 'allowed.invalid'\",\n      \"taint_flow_description\": \"DeepLink URI containing 'url' query parameter -> extract via getIntent().getData().getQueryParameter('url') -> passed directly to WebView.loadUrl()\",\n      \"remediation\": \"Use the return value of isAllowed() to control whether URL is loaded into WebView, or implement proper validation logic that fails closed.\"\n    }\n  ]\n}\n```",
+  "usage": {
+    "input_tokens": 1955,
+    "output_tokens": 1261
+  },
+  "findings_parsed": 1
+}

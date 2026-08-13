@@ -1,0 +1,342 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_f6d3876eb1feeba4a7fb",
+    "scenario_id": "android.code-security",
+    "verdict": "needs_review",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:sensitive_data_logging",
+      "display": {
+        "path": "android/support/v4/media/MediaBrowserCompat.java",
+        "line": 520,
+        "method_signature": "MediaBrowserImplApi21.sendCustomAction"
+      }
+    },
+    "sink": {
+      "method_signature": "Log.i",
+      "engine_anchor": "llm:sensitive_data_logging",
+      "display": {
+        "path": "android/support/v4/media/MediaBrowserCompat.java",
+        "line": 520,
+        "method_signature": "Log.i"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.code-security",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No DEBUG guard or conditional check precedes the Log.i call in the sendCustomAction RemoteException handler. Unlike the dump() method which is gated by 'if (MediaBrowserCompat.DEBUG)', these log statements execute unconditionally.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.code-security/llm/response.json",
+      "stage/android.code-security/llm/intermediate-context.json"
+    ],
+    "title": "Non-DEBUG-gated Log.i() calls in sendCustomAction() error paths log the full Bundle contents (extras) at INFO level. The initial scan only identified the DEBUG-gated dump() method, missing these always-active log statements that leak sensitive Bundle data including action parameters and extras to system logs.",
+    "remediation": "Remove Bundle contents from log messages or gate behind DEBUG flag. Log only non-sensitive identifiers: Log.i(TAG, \"Remote error sending a custom action: action=\" + str)",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "sensitive_data_logging",
+        "confidence": "high",
+        "severity": "medium",
+        "taint_flow_description": "User-provided Bundle (custom action extras) flows into sendCustomAction(str, bundle, ...) -> on RemoteException, 'Log.i(TAG, \"Remote error sending a custom action: action=\" + str + \", extras=\" + bundle, e)' writes the full Bundle contents to system log at INFO level.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No DEBUG guard or conditional check precedes the Log.i call in the sendCustomAction RemoteException handler. Unlike the dump() method which is gated by 'if (MediaBrowserCompat.DEBUG)', these log statements execute unconditionally.",
+          "limitations": [
+            "Same pattern exists in MediaBrowserImplBase.sendCustomAction()"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_d12a73e0d4510de2e06a",
+    "scenario_id": "android.code-security",
+    "verdict": "needs_review",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:sensitive_data_logging",
+      "display": {
+        "path": "android/support/v4/media/MediaBrowserCompat.java",
+        "line": 470,
+        "method_signature": "MediaBrowserImplApi21.search"
+      }
+    },
+    "sink": {
+      "method_signature": "Log.i",
+      "engine_anchor": "llm:sensitive_data_logging",
+      "display": {
+        "path": "android/support/v4/media/MediaBrowserCompat.java",
+        "line": 470,
+        "method_signature": "Log.i"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.code-security",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No DEBUG guard or conditional check precedes the Log.i call in the search RemoteException handler. The query string is logged unconditionally at INFO level.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.code-security/llm/response.json",
+      "stage/android.code-security/llm/intermediate-context.json"
+    ],
+    "title": "Non-DEBUG-gated Log.i() calls in search() error paths log the user's search query string at INFO level. Search queries can contain personally identifiable information or sensitive content. The initial scan only found the DEBUG-gated dump() method.",
+    "remediation": "Remove the search query from log messages or gate behind DEBUG flag: Log.i(TAG, \"Remote error searching items\")",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "sensitive_data_logging",
+        "confidence": "high",
+        "severity": "medium",
+        "taint_flow_description": "User-provided search query string flows into search(str, bundle, ...) -> on RemoteException, 'Log.i(TAG, \"Remote error searching items with query: \" + str, e)' writes the query to system log at INFO level.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No DEBUG guard or conditional check precedes the Log.i call in the search RemoteException handler. The query string is logged unconditionally at INFO level.",
+          "limitations": [
+            "Same pattern exists in MediaBrowserImplBase.search()"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_0967dae82c62e714881c",
+    "scenario_id": "android.code-security",
+    "verdict": "needs_review",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:sensitive_data_in_exception_message",
+      "display": {
+        "path": "android/support/v4/media/MediaBrowserCompat.java",
+        "line": 860,
+        "method_signature": "MediaBrowserImplBase.sendCustomAction"
+      }
+    },
+    "sink": {
+      "method_signature": "IllegalStateException constructor",
+      "engine_anchor": "llm:sensitive_data_in_exception_message",
+      "display": {
+        "path": "android/support/v4/media/MediaBrowserCompat.java",
+        "line": 860,
+        "method_signature": "IllegalStateException constructor"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.code-security",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No sanitization or redaction of Bundle contents before inclusion in the exception message. The Bundle is directly concatenated into the string.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.code-security/llm/response.json",
+      "stage/android.code-security/llm/intermediate-context.json"
+    ],
+    "title": "IllegalStateException in MediaBrowserImplBase.sendCustomAction() includes the full Bundle contents in the exception message. Exception messages are typically captured by crash reporting SDKs (e.g., Firebase Crashlytics, Sentry) and may be transmitted to remote servers, exposing sensitive data in the Bundle.",
+    "remediation": "Remove Bundle contents from exception messages: throw new IllegalStateException(\"Cannot send a custom action because the browser is not connected to the service.\")",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "sensitive_data_in_exception_message",
+        "confidence": "high",
+        "severity": "medium",
+        "taint_flow_description": "User-provided Bundle (custom action extras) flows into sendCustomAction() -> when not connected, 'throw new IllegalStateException(\"Cannot send a custom action (\" + str + \") with extras \" + bundle + ...)' includes full Bundle.toString() in the exception message, which crash reporters may capture and transmit.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No sanitization or redaction of Bundle contents before inclusion in the exception message. The Bundle is directly concatenated into the string.",
+          "limitations": [
+            "Crash reporting SDK behavior is runtime-dependent; the data exposure occurs only if a crash reporter is installed"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_6f8cbcf92cb093d6b7b8",
+    "scenario_id": "android.code-security",
+    "verdict": "needs_review",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:sensitive_data_logging",
+      "display": {
+        "path": "android/support/v4/media/MediaBrowserCompat.java",
+        "line": 330,
+        "method_signature": "CustomActionResultReceiver.onReceiveResult"
+      }
+    },
+    "sink": {
+      "method_signature": "Log.w",
+      "engine_anchor": "llm:sensitive_data_logging",
+      "display": {
+        "path": "android/support/v4/media/MediaBrowserCompat.java",
+        "line": 330,
+        "method_signature": "Log.w"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.code-security",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No DEBUG guard or conditional check precedes the Log.w call. The extras and result data are logged unconditionally when an unknown result code is received.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.code-security/llm/response.json",
+      "stage/android.code-security/llm/intermediate-context.json"
+    ],
+    "title": "CustomActionResultReceiver.onReceiveResult() logs the full extras Bundle and result data Bundle at WARN level when an unknown result code is received. This is not gated by DEBUG and leaks potentially sensitive data from media custom action results.",
+    "remediation": "Remove Bundle contents from log message or gate behind DEBUG: Log.w(TAG, \"Unknown result code: \" + i)",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "sensitive_data_logging",
+        "confidence": "high",
+        "severity": "low",
+        "taint_flow_description": "Custom action extras (mExtras) and result Bundle flow into CustomActionResultReceiver constructor -> onReceiveResult() with unknown result code -> Log.w(TAG, \"Unknown result code: \" + i + \" (extras=\" + this.mExtras + \", resultData=\" + bundle + \")\") writes full Bundle contents to system log.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No DEBUG guard or conditional check precedes the Log.w call. The extras and result data are logged unconditionally when an unknown result code is received.",
+          "limitations": [
+            "Only triggers on unexpected result codes, which may be rare in practice"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_e9865c99110841f0ddc5",
+    "scenario_id": "android.code-security",
+    "verdict": "needs_review",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:sensitive_data_logging",
+      "display": {
+        "path": "android/support/v4/media/MediaBrowserCompat.java",
+        "line": 410,
+        "method_signature": "MediaBrowserImplApi21.getItem"
+      }
+    },
+    "sink": {
+      "method_signature": "Log.i",
+      "engine_anchor": "llm:sensitive_data_logging",
+      "display": {
+        "path": "android/support/v4/media/MediaBrowserCompat.java",
+        "line": 410,
+        "method_signature": "Log.i"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.code-security",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No DEBUG guard precedes the Log.i call in the getItem RemoteException handler. The media item ID is logged unconditionally.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.code-security/llm/response.json",
+      "stage/android.code-security/llm/intermediate-context.json"
+    ],
+    "title": "Non-DEBUG-gated Log.i() calls in getItem() error paths log the media item ID at INFO level. While media IDs are less sensitive than full Bundle contents, they can still reveal user behavior and content preferences. The initial scan only found the DEBUG-gated dump() method.",
+    "remediation": "Gate behind DEBUG or remove the media ID from the log message: Log.i(TAG, \"Remote error getting media item\")",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "sensitive_data_logging",
+        "confidence": "medium",
+        "severity": "low",
+        "taint_flow_description": "Media item ID string flows into getItem(str, ...) -> on RemoteException, 'Log.i(TAG, \"Remote error getting media item: \" + str)' writes the media ID to system log at INFO level.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No DEBUG guard precedes the Log.i call in the getItem RemoteException handler. The media item ID is logged unconditionally.",
+          "limitations": [
+            "Media IDs are less sensitive than full Bundle contents, but can still reveal user content preferences"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  }
+]

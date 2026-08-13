@@ -1,0 +1,232 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_478df0c4219b1ad0f184",
+    "scenario_id": "android.provider-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:Exported Content Provider SQL injection and data leakage",
+      "display": {
+        "path": "cn/sharesdk/framework/b/a/b.java",
+        "line": 69,
+        "method_signature": "a(String str)"
+      }
+    },
+    "sink": {
+      "method_signature": "a(String str)",
+      "engine_anchor": "llm:Exported Content Provider SQL injection and data leakage",
+      "display": {
+        "path": "cn/sharesdk/framework/b/a/b.java",
+        "line": 69,
+        "method_signature": "a(String str)"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.provider-risk",
+      "proven": false,
+      "proof_obligations": {
+        "same_tainted_value": false,
+        "guard_seen": false,
+        "guard_result_controls_branch": false,
+        "fail_closed": false,
+        "authorization_not_attacker_controlled": false,
+        "guard_dominates_sink": false
+      },
+      "llm_obligation_evidence": {
+        "same_tainted_value": "The str parameter in a(String str) is directly concatenated into rawQuery('select count(*) from ' + str, null) at line 69. No transformation or sanitization occurs between input and sink.",
+        "guard_seen": "No guard (whitelist, validation, parameterized query, or signature permission check) is present before the rawQuery call in method a(String str).",
+        "guard_result_controls_branch": "No conditional branch guards the rawQuery call; it executes unconditionally within the try block.",
+        "fail_closed": "The catch block only logs the exception (SSDKLog.b().w(e)) and returns 0; there is no fail-closed mechanism preventing the SQL injection from executing.",
+        "authorization_not_attacker_controlled": "No authorization check (e.g., signature permission, calling package verification) exists before the rawQuery call. The method is a public singleton accessor.",
+        "guard_dominates_sink": "No guard exists that dominates the rawQuery sink; the call executes unconditionally."
+      },
+      "llm_description": "No input validation, parameterization, or authorization guard is present on the rawQuery call. The str parameter is directly concatenated into the SQL string with no sanitization or whitelist check.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.provider-risk/llm/response.json",
+      "stage/android.provider-risk/llm/intermediate-context.json"
+    ],
+    "title": "A rawQuery call with string concatenation exists in the ShareSDK database helper class. The method a(String str) at line 69 concatenates the str parameter (table name) directly into a rawQuery SQL statement without parameterization or validation. While no direct taint path from an exported ContentProvider's query() method to this sink is visible in the decompiled source, the app has exported providers (has_exported_provider: true), and the ShareSDK framework's internal ContentProvider routing may forward attacker-controlled data to this helper. The FlowDroid analysis was inconclusive due to callgraph type errors and timeout, and AppShark found 0 paths but with rule_processed: false.",
+    "remediation": "1) Replace rawQuery with parameterized query() calls. 2) If table names must be dynamic, validate against a whitelist of known table names before concatenation. 3) Protect any exported ContentProvider with a signature-level permission to prevent unauthorized access. 4) Ensure all ContentProvider query() methods validate and sanitize selection, projection, and sortOrder parameters before passing them to database operations.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "Exported Content Provider SQL injection and data leakage",
+        "confidence": "medium",
+        "severity": "high",
+        "taint_flow_description": "The method a(String str) in cn/sharesdk/framework/b/a/b.java takes a table name parameter 'str' and concatenates it directly into a rawQuery call: rawQuery('select count(*) from ' + str, null). This is a direct SQL injection sink. The class is a singleton database helper accessed via a(). The ShareSDK framework's internal ContentProvider (ShareSDKFileProvider) is detected as a source by semgrep, but its query() method in the decompiled code uses MatrixCursor and does not directly call this helper. However, the framework may route queries through other internal paths not visible in the decompiled code. The lack of a confirmed taint path from an exported ContentProvider to this rawQuery sink reduces confidence, but the SQL injection vulnerability in the sink itself is clear.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {
+            "same_tainted_value": false,
+            "guard_seen": false,
+            "guard_result_controls_branch": false,
+            "fail_closed": false,
+            "authorization_not_attacker_controlled": false,
+            "guard_dominates_sink": false
+          },
+          "obligation_evidence": {
+            "same_tainted_value": "The str parameter in a(String str) is directly concatenated into rawQuery('select count(*) from ' + str, null) at line 69. No transformation or sanitization occurs between input and sink.",
+            "guard_seen": "No guard (whitelist, validation, parameterized query, or signature permission check) is present before the rawQuery call in method a(String str).",
+            "guard_result_controls_branch": "No conditional branch guards the rawQuery call; it executes unconditionally within the try block.",
+            "fail_closed": "The catch block only logs the exception (SSDKLog.b().w(e)) and returns 0; there is no fail-closed mechanism preventing the SQL injection from executing.",
+            "authorization_not_attacker_controlled": "No authorization check (e.g., signature permission, calling package verification) exists before the rawQuery call. The method is a public singleton accessor.",
+            "guard_dominates_sink": "No guard exists that dominates the rawQuery sink; the call executes unconditionally."
+          },
+          "all_obligations_claimed_satisfied": false,
+          "description": "No input validation, parameterization, or authorization guard is present on the rawQuery call. The str parameter is directly concatenated into the SQL string with no sanitization or whitelist check.",
+          "limitations": [
+            "Taint path from exported ContentProvider to this sink is not confirmed in decompiled source; ShareSDK internal routing may bridge the gap. FlowDroid timed out with type errors; AppShark rule was not fully processed. com/baidu/mshield/MyProvider.java (detected as source by semgrep) was not provided in decompiled source."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "cn/sharesdk/framework/b/a/b.java",
+            "provided_line": 69,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/sharesdk/framework/b/a/b.java",
+            "line_text": "cursorRawQuery = this.f2689a.getWritableDatabase().rawQuery(\"select count(*) from \" + str, null);"
+          },
+          "sink": {
+            "provided_path": "cn/sharesdk/framework/b/a/b.java",
+            "provided_line": 69,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/sharesdk/framework/b/a/b.java",
+            "line_text": "cursorRawQuery = this.f2689a.getWritableDatabase().rawQuery(\"select count(*) from \" + str, null);"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_dd7c0e140b38efed37d3",
+    "scenario_id": "android.provider-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:Exported Content Provider SQL injection and data leakage",
+      "display": {
+        "path": "com/alibaba/mtl/log/c/b.java",
+        "line": 258,
+        "method_signature": "a(String str, int i)"
+      }
+    },
+    "sink": {
+      "method_signature": "a(String str, int i)",
+      "engine_anchor": "llm:Exported Content Provider SQL injection and data leakage",
+      "display": {
+        "path": "com/alibaba/mtl/log/c/b.java",
+        "line": 258,
+        "method_signature": "a(String str, int i)"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.provider-risk",
+      "proven": false,
+      "proof_obligations": {
+        "same_tainted_value": false,
+        "guard_seen": false,
+        "guard_result_controls_branch": false,
+        "fail_closed": false,
+        "authorization_not_attacker_controlled": false,
+        "guard_dominates_sink": false
+      },
+      "llm_obligation_evidence": {
+        "same_tainted_value": "The str parameter is directly appended to the SQL query via sb.append(str) in the WHERE clause, then the full string is passed to rawQuery(string, null). No sanitization occurs.",
+        "guard_seen": "No guard (validation, parameterization, or authorization check) is present before the rawQuery call.",
+        "guard_result_controls_branch": "The only conditional check is TextUtils.isEmpty(str), which skips the WHERE clause if str is empty but does not prevent injection when str is non-empty.",
+        "fail_closed": "The catch block logs the error and returns an empty list; the SQL injection still executes before the exception.",
+        "authorization_not_attacker_controlled": "No authorization check exists. The method is synchronized but publicly accessible via the singleton pattern.",
+        "guard_dominates_sink": "No guard dominates the rawQuery sink; the concatenation and execution happen unconditionally."
+      },
+      "llm_description": "No input validation, parameterization, or authorization guard is present. The str parameter is appended to the WHERE clause via StringBuilder and the resulting string is passed to rawQuery with null bind arguments.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.provider-risk/llm/response.json",
+      "stage/android.provider-risk/llm/intermediate-context.json"
+    ],
+    "title": "The com/alibaba/mtl/log/c/b class has a rawQuery call where the 'str' parameter (WHERE clause) is directly appended to the SQL query without parameterization. The method a(String str, int i) builds a SELECT statement by appending str to the WHERE clause, then passes the full string to rawQuery with null bind args. This is a SQL injection vulnerability. While no direct taint path from an exported ContentProvider is visible in the decompiled code, the UT log store is an internal SDK component that could receive data from external inputs.",
+    "remediation": "1) Use parameterized queries with bind arguments instead of string concatenation for the WHERE clause. 2) Pass the selection criteria as parameterized arguments to rawQuery or use the query() method with selectionArgs. 3) Protect any exported ContentProvider with signature-level permissions.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "Exported Content Provider SQL injection and data leakage",
+        "confidence": "medium",
+        "severity": "high",
+        "taint_flow_description": "In com/alibaba/mtl/log/c/b.java, the method a(String str, int i) builds a SQL query by appending the str parameter to the WHERE clause: sb.append('SELECT * FROM log'); if (!TextUtils.isEmpty(str)) { sb.append(' WHERE '); sb.append(str); }. The resulting string is passed to rawQuery(string, null) with null bind arguments. The str parameter is directly controllable and could contain SQL injection payloads like '1=1; DROP TABLE log--'. No taint path from an exported ContentProvider is confirmed in the decompiled source.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {
+            "same_tainted_value": false,
+            "guard_seen": false,
+            "guard_result_controls_branch": false,
+            "fail_closed": false,
+            "authorization_not_attacker_controlled": false,
+            "guard_dominates_sink": false
+          },
+          "obligation_evidence": {
+            "same_tainted_value": "The str parameter is directly appended to the SQL query via sb.append(str) in the WHERE clause, then the full string is passed to rawQuery(string, null). No sanitization occurs.",
+            "guard_seen": "No guard (validation, parameterization, or authorization check) is present before the rawQuery call.",
+            "guard_result_controls_branch": "The only conditional check is TextUtils.isEmpty(str), which skips the WHERE clause if str is empty but does not prevent injection when str is non-empty.",
+            "fail_closed": "The catch block logs the error and returns an empty list; the SQL injection still executes before the exception.",
+            "authorization_not_attacker_controlled": "No authorization check exists. The method is synchronized but publicly accessible via the singleton pattern.",
+            "guard_dominates_sink": "No guard dominates the rawQuery sink; the concatenation and execution happen unconditionally."
+          },
+          "all_obligations_claimed_satisfied": false,
+          "description": "No input validation, parameterization, or authorization guard is present. The str parameter is appended to the WHERE clause via StringBuilder and the resulting string is passed to rawQuery with null bind arguments.",
+          "limitations": [
+            "No confirmed taint path from an exported ContentProvider to this sink. The UT log store is an internal SDK component. FlowDroid analysis was inconclusive due to callgraph type errors."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "com/alibaba/mtl/log/c/b.java",
+            "provided_line": 258,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/alibaba/mtl/log/c/b.java",
+            "line_text": "cursorRawQuery = writableDatabase.rawQuery(string, null);"
+          },
+          "sink": {
+            "provided_path": "com/alibaba/mtl/log/c/b.java",
+            "provided_line": 258,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/alibaba/mtl/log/c/b.java",
+            "line_text": "cursorRawQuery = writableDatabase.rawQuery(string, null);"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  }
+]

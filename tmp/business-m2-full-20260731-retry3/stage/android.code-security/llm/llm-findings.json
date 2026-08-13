@@ -1,0 +1,439 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_2166cc0cf00f62eb8c93",
+    "scenario_id": "android.code-security",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:sensitive-data-logging",
+      "display": {
+        "path": "android/support/v4/media/MediaBrowserCompat.java",
+        "line": 928,
+        "method_signature": "dump"
+      }
+    },
+    "sink": {
+      "method_signature": "dump",
+      "engine_anchor": "llm:sensitive-data-logging",
+      "display": {
+        "path": "android/support/v4/media/MediaBrowserCompat.java",
+        "line": 936,
+        "method_signature": "dump"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.code-security",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "The dump() method is only called when MediaBrowserCompat.DEBUG is true, which is set to Log.isLoggable(TAG, 3). This is a runtime check that defaults to false on production devices but can be enabled via system properties.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.code-security/llm/response.json",
+      "stage/android.code-security/llm/intermediate-context.json"
+    ],
+    "title": "The MediaBrowserImplBase.dump() method logs sensitive internal state to the system log via Log.d, including mServiceComponent, mCallback, mRootHints, mServiceBinderWrapper, mCallbacksMessenger, mRootId, and mMediaSessionToken. The media session token and root hints are particularly sensitive as they could be used to interact with or fingerprint the media session. The dump() method is called during connect() and disconnect() when DEBUG (Log.isLoggable) is enabled, which can be activated at runtime via 'adb shell setprop log.tag.MediaBrowserCompat DEBUG'.",
+    "remediation": "Remove the dump() method or replace Log.d calls with a conditional that is stripped in release builds (e.g., using BuildConfig.DEBUG). Avoid logging media session tokens, root IDs, and binder/messenger references. Use Timber or a similar library that can be configured to strip debug logs in production.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "sensitive-data-logging",
+        "confidence": "high",
+        "severity": "medium",
+        "taint_flow_description": "Internal object fields (mRootId, mMediaSessionToken, mRootHints, mCallback, mServiceComponent, mServiceBinderWrapper, mCallbacksMessenger) are concatenated into string arguments and passed to Log.d() within the dump() method. The dump() method is called from connect() and disconnect() when DEBUG is true.",
+        "guard_analysis": {
+          "status": "seen_not_proven",
+          "guard_seen": true,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "The dump() method is only called when MediaBrowserCompat.DEBUG is true, which is set to Log.isLoggable(TAG, 3). This is a runtime check that defaults to false on production devices but can be enabled via system properties.",
+          "limitations": [
+            "Log.isLoggable can be enabled at runtime",
+            "Other apps with READ_LOGS can read logged data",
+            "Logs persist in system logcat and may be captured by diagnostic tools"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "android/support/v4/media/MediaBrowserCompat.java",
+            "provided_line": 928,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "android/support/v4/media/MediaBrowserCompat.java",
+            "line_text": "Log.d(MediaBrowserCompat.TAG, \"  mServiceComponent=\" + this.mServiceComponent);"
+          },
+          "sink": {
+            "provided_path": "android/support/v4/media/MediaBrowserCompat.java",
+            "provided_line": 936,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "android/support/v4/media/MediaBrowserCompat.java",
+            "line_text": "Log.d(MediaBrowserCompat.TAG, \"  mMediaSessionToken=\" + this.mMediaSessionToken);"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_4bbb423597b32ddad0e8",
+    "scenario_id": "android.code-security",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:sensitive-data-logging",
+      "display": {
+        "path": "androidx/activity/result/ActivityResultRegistry.java",
+        "line": 227,
+        "method_signature": "unregister"
+      }
+    },
+    "sink": {
+      "method_signature": "unregister",
+      "engine_anchor": "llm:sensitive-data-logging",
+      "display": {
+        "path": "androidx/activity/result/ActivityResultRegistry.java",
+        "line": 231,
+        "method_signature": "unregister"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.code-security",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No guard protects the logging. The Log.w calls are unconditional whenever there are pending results to drop during unregistration.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.code-security/llm/response.json",
+      "stage/android.code-security/llm/intermediate-context.json"
+    ],
+    "title": "ActivityResultRegistry.unregister() logs pending activity results via Log.w when dropping them. The mParsedPendingResults and mPendingResults may contain sensitive data such as authentication tokens, personal information, or Intent contents that were being awaited by the application. This data is written to the system log without any redaction.",
+    "remediation": "Remove the actual result values from the log messages. Log only the request key and a generic message like 'Dropping pending result for request key' without including the result data. If debugging is needed, use a conditional debug flag that is stripped in release builds.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "sensitive-data-logging",
+        "confidence": "high",
+        "severity": "medium",
+        "taint_flow_description": "In the unregister() method, mParsedPendingResults.get(str) and mPendingResults.getParcelable(str) are directly concatenated into log messages via Log.w. These may contain sensitive activity result data (e.g., authentication results, personal data passed via Intents).",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No guard protects the logging. The Log.w calls are unconditional whenever there are pending results to drop during unregistration.",
+          "limitations": [
+            "No guard exists; logging occurs unconditionally whenever pending results are dropped"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "androidx/activity/result/ActivityResultRegistry.java",
+            "provided_line": 227,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "androidx/activity/result/ActivityResultRegistry.java",
+            "line_text": "Log.w(LOG_TAG, \"Dropping pending result for request \" + str + \": \" + this.mParsedPendingResults.get(str));"
+          },
+          "sink": {
+            "provided_path": "androidx/activity/result/ActivityResultRegistry.java",
+            "provided_line": 231,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "androidx/activity/result/ActivityResultRegistry.java",
+            "line_text": "Log.w(LOG_TAG, \"Dropping pending result for request \" + str + \": \" + this.mPendingResults.getParcelable(str));"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_09c8805e0df1973abf78",
+    "scenario_id": "android.code-security",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:sensitive-data-logging",
+      "display": {
+        "path": "androidx/appcompat/app/AppLocalesStorageHelper.java",
+        "line": 107,
+        "method_signature": "persistLocales"
+      }
+    },
+    "sink": {
+      "method_signature": "readLocales",
+      "engine_anchor": "llm:sensitive-data-logging",
+      "display": {
+        "path": "androidx/appcompat/app/AppLocalesStorageHelper.java",
+        "line": 176,
+        "method_signature": "readLocales"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.code-security",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No guard protects the logging in persistLocales. The readLocales logging is conditional on the attributeValue being non-empty but is not guarded by a debug flag.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.code-security/llm/response.json",
+      "stage/android.code-security/llm/intermediate-context.json"
+    ],
+    "title": "AppLocalesStorageHelper.persistLocales() and readLocales() log the application locale string via Log.d. While locale information is generally low-sensitivity, it could reveal user language/region preferences that some users may consider private. The locale string is logged unconditionally in persistLocales and conditionally in readLocales.",
+    "remediation": "Remove the locale string from the log message or use a conditional debug flag that is stripped in release builds. Log only that a locale was stored/read, without including the actual value.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "sensitive-data-logging",
+        "confidence": "high",
+        "severity": "low",
+        "taint_flow_description": "The locale string parameter (str) passed to persistLocales() is logged via Log.d at line 107. In readLocales(), the attributeValue (locale string read from file) is logged via Log.d at line 176.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No guard protects the logging in persistLocales. The readLocales logging is conditional on the attributeValue being non-empty but is not guarded by a debug flag.",
+          "limitations": [
+            "No debug-only guard; locale data is logged unconditionally"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "androidx/appcompat/app/AppLocalesStorageHelper.java",
+            "provided_line": 107,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "androidx/appcompat/app/AppLocalesStorageHelper.java",
+            "line_text": "Log.d(TAG, \"Storing App Locales : app-locales: \" + str + \" persisted successfully.\");"
+          },
+          "sink": {
+            "provided_path": "androidx/appcompat/app/AppLocalesStorageHelper.java",
+            "provided_line": 176,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "androidx/appcompat/app/AppLocalesStorageHelper.java",
+            "line_text": "Log.d(TAG, \"Reading app Locales : Locales read from file: androidx.appcompat.app.AppCompatDelegate.application_locales_record_file , appLocales: \" + attributeValue);"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_4b002cf69710e48d91fb",
+    "scenario_id": "android.code-security",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:sensitive-data-logging",
+      "display": {
+        "path": "androidx/camera/core/ImageCapture.java",
+        "line": 1,
+        "method_signature": "lambda$new$0"
+      }
+    },
+    "sink": {
+      "method_signature": "lambda$new$0",
+      "engine_anchor": "llm:sensitive-data-logging",
+      "display": {
+        "path": "androidx/camera/core/ImageCapture.java",
+        "line": 1,
+        "method_signature": "lambda$new$0"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.code-security",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "The Log.d call is unconditional whenever an image is inadvertently acquired and discarded.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.code-security/llm/response.json",
+      "stage/android.code-security/llm/intermediate-context.json"
+    ],
+    "title": "ImageCapture.lambda$new$0 logs the ImageProxy object reference via Log.d when discarding an inadvertently acquired image. While the ImageProxy toString() may not directly expose pixel data, it could reveal image metadata (dimensions, format, timestamp) that could be used to infer user activity related to camera usage.",
+    "remediation": "Remove the ImageProxy reference from the log message. Log only that an image was discarded, without including the proxy object or its metadata.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "sensitive-data-logging",
+        "confidence": "medium",
+        "severity": "low",
+        "taint_flow_description": "The ImageProxy object acquired from imageReaderProxy.acquireLatestImage() is logged via Log.d in the lambda$new$0 method. The ImageProxy's toString() output may include image metadata.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "The Log.d call is unconditional whenever an image is inadvertently acquired and discarded.",
+          "limitations": [
+            "No guard exists; the log statement executes whenever the condition is met"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "androidx/camera/core/ImageCapture.java",
+            "provided_line": 1,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "androidx/camera/core/ImageCapture.java",
+            "line_text": "package androidx.camera.core;"
+          },
+          "sink": {
+            "provided_path": "androidx/camera/core/ImageCapture.java",
+            "provided_line": 1,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "androidx/camera/core/ImageCapture.java",
+            "line_text": "package androidx.camera.core;"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_e320eeab7ea1eb97770e",
+    "scenario_id": "android.code-security",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:sensitive-data-logging",
+      "display": {
+        "path": "androidx/appcompat/widget/SuggestionsAdapter.java",
+        "line": 121,
+        "method_signature": "changeCursor"
+      }
+    },
+    "sink": {
+      "method_signature": "getView",
+      "engine_anchor": "llm:sensitive-data-logging",
+      "display": {
+        "path": "androidx/appcompat/widget/SuggestionsAdapter.java",
+        "line": 178,
+        "method_signature": "getView"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.code-security",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No guard protects the logging. Log statements are unconditional.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.code-security/llm/response.json",
+      "stage/android.code-security/llm/intermediate-context.json"
+    ],
+    "title": "SuggestionsAdapter logs search-related information including cursor column indices, exception messages containing search query data, and error details. The runQueryOnBackgroundThread and changeCursor methods log information that could reveal user search queries.",
+    "remediation": "Use a conditional debug flag that is stripped in release builds. Avoid logging cursor column names, exception messages that may contain search queries, or other user-input data.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "sensitive-data-logging",
+        "confidence": "medium",
+        "severity": "low",
+        "taint_flow_description": "In changeCursor(), cursor column information is logged at line 121. In getView() and getDropDownView(), exception messages containing search suggestion data are logged at lines 175 and 178. In runQueryOnBackgroundThread(), search query exceptions are logged.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No guard protects the logging. Log statements are unconditional.",
+          "limitations": [
+            "No guard exists; logging occurs unconditionally"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "androidx/appcompat/widget/SuggestionsAdapter.java",
+            "provided_line": 121,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "androidx/appcompat/widget/SuggestionsAdapter.java",
+            "line_text": "Log.w(LOG_TAG, \"Invalid icon resource \" + iconResource + \" for \" + componentName.flattenToShortString());"
+          },
+          "sink": {
+            "provided_path": "androidx/appcompat/widget/SuggestionsAdapter.java",
+            "provided_line": 178,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "androidx/appcompat/widget/SuggestionsAdapter.java",
+            "line_text": "Log.w(LOG_TAG, \"Icon not found: \" + uri + \", \" + e2.getMessage());"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  }
+]

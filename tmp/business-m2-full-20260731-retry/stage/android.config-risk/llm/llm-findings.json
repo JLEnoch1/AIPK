@@ -1,0 +1,437 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_498e064dcf859eea5966",
+    "scenario_id": "android.config-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:WebView SSL Bypass (handler.proceed() in onReceivedSslError)",
+      "display": {
+        "path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+        "line": 55,
+        "method_signature": "onReceivedSslError"
+      }
+    },
+    "sink": {
+      "method_signature": "onReceivedSslError",
+      "engine_anchor": "llm:WebView SSL Bypass (handler.proceed() in onReceivedSslError)",
+      "display": {
+        "path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+        "line": 57,
+        "method_signature": "onReceivedSslError"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.config-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No guard exists. The onReceivedSslError method unconditionally calls proceed() on the handler whenever it is non-null, with no validation of the SSL error, no hostname check, and no certificate pinning.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.config-risk/llm/response.json",
+      "stage/android.config-risk/llm/intermediate-context.json"
+    ],
+    "title": "ZcyWebView's inner WebViewClient class unconditionally calls sslErrorHandler.proceed() in onReceivedSslError, ignoring all SSL certificate validation errors. This allows man-in-the-middle attacks where an attacker can intercept and modify traffic between the app and any HTTPS server loaded in this WebView. ZcyWebView is used by H5Activity and ZcyWebViewFragment, which load URLs from external intents (deep links, push notifications, etc.), making this exploitable by any external caller.",
+    "remediation": "Replace sslErrorHandler.proceed() with sslErrorHandler.cancel() in onReceivedSslError. If specific SSL errors must be tolerated for known hosts, implement explicit certificate pinning and hostname validation before calling proceed().",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "WebView SSL Bypass (handler.proceed() in onReceivedSslError)",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "An attacker performs a MITM attack on any HTTPS URL loaded in ZcyWebView (e.g., via H5Activity receiving a URL from a deep link intent). The SSL handshake fails due to the attacker's certificate. The onReceivedSslError callback is invoked, which unconditionally calls sslErrorHandler.proceed(), causing the WebView to accept the attacker's certificate and load the attacker-controlled content.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No guard exists. The onReceivedSslError method unconditionally calls proceed() on the handler whenever it is non-null, with no validation of the SSL error, no hostname check, and no certificate pinning.",
+          "limitations": [
+            "The app's own ZcyWebView is used by H5Activity which loads URLs from intent extras, making this reachable from external deep links and push notifications."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+            "provided_line": 55,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+            "line_text": "sslErrorHandler.proceed();"
+          },
+          "sink": {
+            "provided_path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+            "provided_line": 57,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+            "line_text": "}"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_bd40cd6b645d20b98710",
+    "scenario_id": "android.config-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:WebView Debugging Enabled (setWebContentsDebuggingEnabled(true))",
+      "display": {
+        "path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+        "line": 89,
+        "method_signature": "<init>"
+      }
+    },
+    "sink": {
+      "method_signature": "<init>",
+      "engine_anchor": "llm:WebView Debugging Enabled (setWebContentsDebuggingEnabled(true))",
+      "display": {
+        "path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+        "line": 89,
+        "method_signature": "<init>"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.config-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No conditional guard surrounds the setWebContentsDebuggingEnabled(true) call. It is always executed in the ZcyWebView constructor.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.config-risk/llm/response.json",
+      "stage/android.config-risk/llm/intermediate-context.json"
+    ],
+    "title": "ZcyWebView enables WebView debugging via WebView.setWebContentsDebuggingEnabled(true) in its constructor. This is a static setting that applies to ALL WebViews in the application process, not just ZcyWebView instances. It allows anyone with USB access to the device to inspect and modify WebView content, access cookies, execute JavaScript, and read sensitive data rendered in any WebView — even on non-rooted devices.",
+    "remediation": "Remove WebView.setWebContentsDebuggingEnabled(true) or gate it behind BuildConfig.DEBUG so it is only enabled in debug builds and never in production.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "WebView Debugging Enabled (setWebContentsDebuggingEnabled(true))",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "WebView.setWebContentsDebuggingEnabled(true) is called unconditionally in the ZcyWebView constructor. This enables Chrome DevTools remote debugging for all WebViews in the application process. An attacker with physical USB access can connect via chrome://inspect and access all WebView content, JavaScript execution context, cookies, and localStorage data.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No conditional guard surrounds the setWebContentsDebuggingEnabled(true) call. It is always executed in the ZcyWebView constructor.",
+          "limitations": [
+            "Since this is a static setting, it affects all WebViews in the app, including those from third-party SDKs that may have disabled debugging for their own instances."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+            "provided_line": 89,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+            "line_text": "super(context, attributeSet);"
+          },
+          "sink": {
+            "provided_path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+            "provided_line": 89,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+            "line_text": "super(context, attributeSet);"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_b82d2bb63655ddd9329f",
+    "scenario_id": "android.config-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:WebView File Access from File URLs (setAllowFileAccessFromFileURLs/setAllowUniversalAccessFromFileURLs)",
+      "display": {
+        "path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+        "line": 101,
+        "method_signature": "<init>"
+      }
+    },
+    "sink": {
+      "method_signature": "<init>",
+      "engine_anchor": "llm:WebView File Access from File URLs (setAllowFileAccessFromFileURLs/setAllowUniversalAccessFromFileURLs)",
+      "display": {
+        "path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+        "line": 102,
+        "method_signature": "<init>"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.config-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No guard exists. Both setAllowFileAccessFromFileURLs(true) and setAllowUniversalAccessFromFileURLs(true) are called unconditionally in the constructor.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.config-risk/llm/response.json",
+      "stage/android.config-risk/llm/intermediate-context.json"
+    ],
+    "title": "ZcyWebView enables setAllowFileAccessFromFileURLs(true) and setAllowUniversalAccessFromFileURLs(true) in its constructor. These settings allow JavaScript running in a file:// URL scheme to access arbitrary local files and to send local file contents to any origin. Combined with setJavaScriptEnabled(true), this creates a path for local file exfiltration if a file:// URL can be loaded into the WebView. Since H5Activity loads URLs from intent extras, a malicious deep link could trigger loading of a local file:// URL.",
+    "remediation": "Set setAllowFileAccessFromFileURLs(false) and setAllowUniversalAccessFromFileURLs(false). Additionally, validate URL schemes before loading content into WebViews, rejecting file:// URLs from external intents.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "WebView File Access from File URLs (setAllowFileAccessFromFileURLs/setAllowUniversalAccessFromFileURLs)",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "A malicious intent targeting H5Activity or SchemaActivity can supply a file:// URL in the 'url' extra. This URL is loaded into a ZcyWebView which has JavaScript enabled and universal file access from file URLs enabled. JavaScript in the loaded file can then read arbitrary local files and send them to a remote server.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No guard exists. Both setAllowFileAccessFromFileURLs(true) and setAllowUniversalAccessFromFileURLs(true) are called unconditionally in the constructor.",
+          "limitations": [
+            "The app also sets setAllowFileAccess(true) (line 99), further expanding the attack surface."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+            "provided_line": 101,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+            "line_text": "getSettings().setAllowFileAccessFromFileURLs(true);"
+          },
+          "sink": {
+            "provided_path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+            "provided_line": 102,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+            "line_text": "getSettings().setAllowUniversalAccessFromFileURLs(true);"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_b0f8a1e643bd6b10eda1",
+    "scenario_id": "android.config-risk",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:WebView SSL Bypass (handler.proceed() in onReceivedSslError)",
+      "display": {
+        "path": "cn/sharesdk/framework/g.java",
+        "line": 107,
+        "method_signature": "onReceivedSslError"
+      }
+    },
+    "sink": {
+      "method_signature": "onClick (anonymous class 1)",
+      "engine_anchor": "llm:WebView SSL Bypass (handler.proceed() in onReceivedSslError)",
+      "display": {
+        "path": "cn/sharesdk/framework/g.java",
+        "line": 112,
+        "method_signature": "onClick (anonymous class 1)"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.config-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "A user-facing dialog is shown before calling proceed(). The dialog presents SSL error information and requires user confirmation. However, the negative button calls cancel() while the positive button calls proceed(), making it a user-choice bypass rather than a silent bypass.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.config-risk/llm/response.json",
+      "stage/android.config-risk/llm/intermediate-context.json"
+    ],
+    "title": "The ShareSDK framework's WebViewClient (cn.sharesdk.framework.g) shows a dialog to the user on SSL errors and calls sslErrorHandler.proceed() when the user clicks the positive button. While this involves user interaction, it still allows bypassing SSL certificate validation. The dialog text is generic and does not adequately convey the risk of proceeding. Social engineering or habituation can lead users to accept invalid certificates.",
+    "remediation": "Override the ShareSDK WebViewClient to call handler.cancel() instead of showing a proceed dialog. If the SDK must be used as-is, consider using a custom AuthorizeAdapter that provides a secure WebViewClient implementation.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "WebView SSL Bypass (handler.proceed() in onReceivedSslError)",
+        "confidence": "high",
+        "severity": "medium",
+        "taint_flow_description": "During OAuth authorization via ShareSDK, if a MITM attacker presents an invalid certificate, the onReceivedSslError callback shows a dialog. The user clicks 'Yes'/'继续', which calls sslErrorHandler.proceed(), allowing the WebView to load the attacker's content and potentially capture OAuth credentials.",
+        "guard_analysis": {
+          "status": "seen_not_proven",
+          "guard_seen": true,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "A user-facing dialog is shown before calling proceed(). The dialog presents SSL error information and requires user confirmation. However, the negative button calls cancel() while the positive button calls proceed(), making it a user-choice bypass rather than a silent bypass.",
+          "limitations": [
+            "This is in a third-party SDK (ShareSDK), not the app's own code. The app may not be able to directly modify this behavior."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "cn/sharesdk/framework/g.java",
+            "provided_line": 107,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/sharesdk/framework/g.java",
+            "line_text": "sslErrorHandler.proceed();"
+          },
+          "sink": {
+            "provided_path": "cn/sharesdk/framework/g.java",
+            "provided_line": 112,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/sharesdk/framework/g.java",
+            "line_text": "});"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_d8691582dba777700dd4",
+    "scenario_id": "android.config-risk",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:addJavascriptInterface (JS Injection)",
+      "display": {
+        "path": "com/baidu/location/b/n.java",
+        "line": 344,
+        "method_signature": "a(WebView)"
+      }
+    },
+    "sink": {
+      "method_signature": "a(WebView)",
+      "engine_anchor": "llm:addJavascriptInterface (JS Injection)",
+      "display": {
+        "path": "com/baidu/location/b/n.java",
+        "line": 344,
+        "method_signature": "a(WebView)"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.config-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "The @JavascriptInterface annotation is present on the exposed methods. The SDK checks Build.VERSION.SDK_INT >= 17 before adding the interface. The WebView also removes default interfaces (searchBoxJavaBridge_, accessibility, accessibilityTraversal).",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.config-risk/llm/response.json",
+      "stage/android.config-risk/llm/intermediate-context.json"
+    ],
+    "title": "Baidu Location SDK adds a JavascriptInterface 'BaiduLocAssistant' to a WebView, exposing the inner class 'd' with methods sendMessage() and showLog(). While the methods are annotated with @JavascriptInterface and the SDK checks Build.VERSION.SDK_INT >= 17, the interface exposes location functionality to any JavaScript running in the WebView. On devices below API 17 (already rare), reflection could access additional methods. More importantly, if the WebView loads untrusted content, the JS interface can be invoked to trigger location requests without user consent.",
+    "remediation": "Ensure the WebView with the BaiduLocAssistant interface only loads trusted, first-party content. Consider adding origin validation in the JavaScript interface methods to reject calls from untrusted sources.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "addJavascriptInterface (JS Injection)",
+        "confidence": "high",
+        "severity": "medium",
+        "taint_flow_description": "The BaiduLocAssistant JavascriptInterface is added to a WebView that has JavaScript enabled. If the WebView loads untrusted or compromised content, the JavaScript on that page can call window.BaiduLocAssistant.sendMessage() to trigger location requests, potentially leaking the user's location to the untrusted page.",
+        "guard_analysis": {
+          "status": "seen_not_proven",
+          "guard_seen": true,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "The @JavascriptInterface annotation is present on the exposed methods. The SDK checks Build.VERSION.SDK_INT >= 17 before adding the interface. The WebView also removes default interfaces (searchBoxJavaBridge_, accessibility, accessibilityTraversal).",
+          "limitations": [
+            "This is in a third-party SDK (Baidu Location). The app may not control what content is loaded into the WebView after the interface is added."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "com/baidu/location/b/n.java",
+            "provided_line": 344,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/baidu/location/b/n.java",
+            "line_text": "webView.addJavascriptInterface(new d(), \"BaiduLocAssistant\");"
+          },
+          "sink": {
+            "provided_path": "com/baidu/location/b/n.java",
+            "provided_line": 344,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/baidu/location/b/n.java",
+            "line_text": "webView.addJavascriptInterface(new d(), \"BaiduLocAssistant\");"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  }
+]

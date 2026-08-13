@@ -1,0 +1,115 @@
+{
+  "analysis_requirement": "structural",
+  "appshark": {
+    "coverage": "not_applicable",
+    "errors": [],
+    "ran_for_scenario": false,
+    "rule": null,
+    "rule_processed": false,
+    "scenario_path_count": 0,
+    "status": "not_run"
+  },
+  "flowdroid": {
+    "configured_sink": null,
+    "coverage": "not_applicable",
+    "diagnostics": {},
+    "ran_for_scenario": false,
+    "scenario_path_count": 0,
+    "status": "not_run",
+    "zero_path_reason": "not_run_for_scenario"
+  },
+  "selector": {
+    "coverage_complete": true,
+    "reason": "heuristic_fact_match",
+    "required_manifest_all": [],
+    "required_manifest_any": [
+      "has_exported_provider"
+    ],
+    "required_semgrep_kinds": [
+      "source",
+      "sink"
+    ],
+    "selected": true,
+    "skip_deep": true
+  },
+  "semgrep_facts": [
+    {
+      "anchor": {
+        "column": 20,
+        "engine": "semgrep",
+        "line": 223,
+        "path": "com/bytedance/msdk/core/j/j/xt/j/r/xt.java",
+        "rule_id": "rules.semgrep.ampkit.android.provider-call-abuse.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_050682c1efe0b48ed295",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.provider-call-abuse.source"
+    },
+    {
+      "anchor": {
+        "column": 61,
+        "engine": "semgrep",
+        "line": 213,
+        "path": "com/bytedance/sdk/openadsdk/core/qv/r/av.java",
+        "rule_id": "rules.semgrep.ampkit.android.provider-call-abuse.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_e4c956eef1b6740b216f",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.provider-call-abuse.source"
+    },
+    {
+      "anchor": {
+        "column": 21,
+        "engine": "semgrep",
+        "line": 557,
+        "path": "defpackage/io3.java",
+        "rule_id": "rules.semgrep.ampkit.android.provider-call-abuse.sink"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_8fe23d0aa9c9260b5e3b",
+      "kind": "sink",
+      "rule_id": "rules.semgrep.ampkit.android.provider-call-abuse.sink"
+    },
+    {
+      "anchor": {
+        "column": 16,
+        "engine": "semgrep",
+        "line": 133,
+        "path": "defpackage/ls3.java",
+        "rule_id": "rules.semgrep.ampkit.android.provider-call-abuse.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_7ec18ec85f32e3aa7065",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.provider-call-abuse.source"
+    },
+    {
+      "anchor": {
+        "column": 16,
+        "engine": "semgrep",
+        "line": 300,
+        "path": "defpackage/ls3.java",
+        "rule_id": "rules.semgrep.ampkit.android.provider-call-abuse.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_9dbe46dd195043b81818",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.provider-call-abuse.source"
+    },
+    {
+      "anchor": {
+        "column": 16,
+        "engine": "semgrep",
+        "line": 304,
+        "path": "defpackage/ls3.java",
+        "rule_id": "rules.semgrep.ampkit.android.provider-call-abuse.source"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_369871b37c209e9da0f6",
+      "kind": "source",
+      "rule_id": "rules.semgrep.ampkit.android.provider-call-abuse.source"
+    }
+  ]
+}

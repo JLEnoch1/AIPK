@@ -1,0 +1,256 @@
+public final class dev.ampkit.fixture.safe.MainActivity extends android.app.Activity implements ComponentDataExchangeInterface
+{
+    private static final java.lang.String ALLOWED_HOST;
+    private static final java.lang.String ALLOWED_SCHEME;
+    private static final java.lang.String TAG;
+    public android.content.Intent ipcResultIntent;
+    public android.content.Intent ipcIntent;
+
+    public 'void' <init>()
+    {
+        dev.ampkit.fixture.safe.MainActivity this;
+
+        this := @this: dev.ampkit.fixture.safe.MainActivity;
+
+        specialinvoke this.<android.app.Activity: 'void' <init>()>();
+
+        return;
+    }
+
+    protected 'void' onCreate(android.os.Bundle)
+    {
+        android.os.Bundle $r0;
+        android.content.Intent $r1;
+        dev.ampkit.fixture.safe.MainActivity this;
+        android.webkit.WebView $r8;
+
+        this := @this: dev.ampkit.fixture.safe.MainActivity;
+
+        $r0 := @parameter0: android.os.Bundle;
+
+        specialinvoke this.<android.app.Activity: 'void' onCreate(android.os.Bundle)>($r0);
+
+        $r8 = new android.webkit.WebView;
+
+        specialinvoke $r8.<android.webkit.WebView: 'void' <init>(android.content.Context)>(this);
+
+        virtualinvoke this.<dev.ampkit.fixture.safe.MainActivity: 'void' setContentView(android.view.View)>($r8);
+
+        $r1 = virtualinvoke this.<dev.ampkit.fixture.safe.MainActivity: android.content.Intent getIntent()>();
+
+        $r2 = virtualinvoke $r1.<android.content.Intent: android.net.Uri getData()>();
+
+        $r4 = null;
+
+        if $r2 != null goto label1;
+
+        $r3 = null;
+
+        goto label2;
+
+     label1:
+        $r3 = virtualinvoke $r2.<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)>("marker");
+
+     label2:
+        if $r2 == null goto label3;
+
+        $r4 = virtualinvoke $r2.<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)>("url");
+
+     label3:
+        $r5 = new java.lang.StringBuilder;
+
+        specialinvoke $r5.<java.lang.StringBuilder: 'void' <init>()>();
+
+        $r5 = virtualinvoke $r5.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("event=source fixture=FIX-SAFE-001 marker=");
+
+        $r5 = virtualinvoke $r5.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($r3);
+
+        $r5 = virtualinvoke $r5.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" url=");
+
+        $r5 = virtualinvoke $r5.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($r4);
+
+        $r6 = virtualinvoke $r5.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        staticinvoke <android.util.Log: 'int' i(java.lang.String,java.lang.String)>("AMPKIT_EVIDENCE", $r6);
+
+        if $r4 != null goto label4;
+
+        staticinvoke <android.util.Log: 'int' i(java.lang.String,java.lang.String)>("AMPKIT_EVIDENCE", "event=input_reject fixture=FIX-SAFE-001 reason=missing_url");
+
+        return;
+
+     label4:
+        $r2 = staticinvoke <android.net.Uri: android.net.Uri parse(java.lang.String)>($r4);
+
+        $r6 = "https";
+
+        $r7 = virtualinvoke $r2.<android.net.Uri: java.lang.String getScheme()>();
+
+        $z0 = virtualinvoke $r6.<java.lang.String: 'boolean' equals(java.lang.Object)>($r7);
+
+        if $z0 == 0 goto label5;
+
+        $r6 = virtualinvoke $r2.<android.net.Uri: java.lang.String getHost()>();
+
+        $r7 = "allowed.invalid";
+
+        $z0 = virtualinvoke $r7.<java.lang.String: 'boolean' equals(java.lang.Object)>($r6);
+
+        if $z0 == 0 goto label5;
+
+        $i0 = 1;
+
+        goto label6;
+
+     label5:
+        $i0 = 0;
+
+     label6:
+        if $i0 != 0 goto label7;
+
+        $r5 = new java.lang.StringBuilder;
+
+        specialinvoke $r5.<java.lang.StringBuilder: 'void' <init>()>();
+
+        $r5 = virtualinvoke $r5.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("event=guard_reject fixture=FIX-SAFE-001 marker=");
+
+        $r5 = virtualinvoke $r5.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($r3);
+
+        $r5 = virtualinvoke $r5.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" reason=scheme_or_host_not_allowlisted url=");
+
+        $r5 = virtualinvoke $r5.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($r4);
+
+        $r4 = virtualinvoke $r5.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        staticinvoke <android.util.Log: 'int' i(java.lang.String,java.lang.String)>("AMPKIT_EVIDENCE", $r4);
+
+        return;
+
+     label7:
+        $r5 = new java.lang.StringBuilder;
+
+        specialinvoke $r5.<java.lang.StringBuilder: 'void' <init>()>();
+
+        $r5 = virtualinvoke $r5.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("event=sink fixture=FIX-SAFE-001 marker=");
+
+        $r5 = virtualinvoke $r5.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($r3);
+
+        $r5 = virtualinvoke $r5.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" loadUrl=");
+
+        $r5 = virtualinvoke $r5.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($r4);
+
+        $r3 = virtualinvoke $r5.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        staticinvoke <android.util.Log: 'int' i(java.lang.String,java.lang.String)>("AMPKIT_EVIDENCE", $r3);
+
+        virtualinvoke $r8.<android.webkit.WebView: 'void' loadUrl(java.lang.String)>($r4);
+
+        return;
+    }
+
+    public android.content.Intent getResultIntent()
+    {
+        android.content.Intent 'ret';
+        dev.ampkit.fixture.safe.MainActivity this;
+
+        this := @this: dev.ampkit.fixture.safe.MainActivity;
+
+        'ret' = this.<dev.ampkit.fixture.safe.MainActivity: android.content.Intent ipcResultIntent>;
+
+        return 'ret';
+    }
+
+    public 'void' setResultIntent(android.content.Intent)
+    {
+        android.content.Intent parameter0;
+        dev.ampkit.fixture.safe.MainActivity this;
+
+        this := @this: dev.ampkit.fixture.safe.MainActivity;
+
+        parameter0 := @parameter0: android.content.Intent;
+
+        this.<dev.ampkit.fixture.safe.MainActivity: android.content.Intent ipcResultIntent> = parameter0;
+
+        return;
+    }
+
+    public android.content.Intent getDataIntent()
+    {
+        android.content.Intent retValue;
+        dev.ampkit.fixture.safe.MainActivity this;
+
+        this := @this: dev.ampkit.fixture.safe.MainActivity;
+
+        retValue = this.<dev.ampkit.fixture.safe.MainActivity: android.content.Intent ipcIntent>;
+
+        return retValue;
+    }
+
+    public 'void' setDataIntent(android.content.Intent)
+    {
+        android.content.Intent parameter0;
+        dev.ampkit.fixture.safe.MainActivity this;
+
+        this := @this: dev.ampkit.fixture.safe.MainActivity;
+
+        parameter0 := @parameter0: android.content.Intent;
+
+        this.<dev.ampkit.fixture.safe.MainActivity: android.content.Intent ipcIntent> = parameter0;
+
+        return;
+    }
+
+    public android.content.Intent getIntent()
+    {
+        android.content.Intent $r0;
+        dev.ampkit.fixture.safe.MainActivity this;
+
+        this := @this: dev.ampkit.fixture.safe.MainActivity;
+
+        $r0 = interfaceinvoke this.<ComponentDataExchangeInterface: android.content.Intent getDataIntent()>();
+
+        return $r0;
+    }
+
+    public 'void' setIntent(android.content.Intent)
+    {
+        android.content.Intent parameter0;
+        dev.ampkit.fixture.safe.MainActivity this;
+
+        this := @this: dev.ampkit.fixture.safe.MainActivity;
+
+        parameter0 := @parameter0: android.content.Intent;
+
+        interfaceinvoke this.<ComponentDataExchangeInterface: 'void' setDataIntent(android.content.Intent)>(parameter0);
+
+        return;
+    }
+
+    public 'void' setResult('int', android.content.Intent)
+    {
+        'int' parameter0;
+        android.content.Intent parameter1;
+        dev.ampkit.fixture.safe.MainActivity this;
+
+        this := @this: dev.ampkit.fixture.safe.MainActivity;
+
+        parameter0 := @parameter0: 'int';
+
+        parameter1 := @parameter1: android.content.Intent;
+
+        interfaceinvoke this.<ComponentDataExchangeInterface: 'void' setResultIntent(android.content.Intent)>(parameter1);
+
+        return;
+    }
+
+    public static 'void' <clinit>()
+    {
+        <dev.ampkit.fixture.safe.MainActivity: java.lang.String TAG> = "AMPKIT_EVIDENCE";
+
+        <dev.ampkit.fixture.safe.MainActivity: java.lang.String ALLOWED_SCHEME> = "https";
+
+        <dev.ampkit.fixture.safe.MainActivity: java.lang.String ALLOWED_HOST> = "allowed.invalid";
+
+        return;
+    }
+}

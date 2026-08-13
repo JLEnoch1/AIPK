@@ -1,0 +1,141 @@
+public final class d.j$m extends java.lang.Object implements d.j$n
+{
+    public final 'int' a;
+
+    public 'void' <init>('int')
+    {
+        'int' $i0;
+        d.j$m this;
+
+        this := @this: d.j$m;
+
+        $i0 := @parameter0: 'int';
+
+        this.<d.j$m: 'int' a> = $i0;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        return;
+    }
+
+    public final java.lang.Object a(d.j$k)
+    {
+        d.j$a $r2, $r2, $r2;
+        'long' $l1, $l1;
+        a.j$h $r5, $r5, $r5;
+        a.j$i $r6;
+        'int' $i0, $i0;
+        'boolean' $z0, $z0, $z0;
+        b.j$d $r8;
+        d.j$k $r0;
+        a.j$d $r3;
+        a.j$f $r9;
+        java.lang.Object $r4, $r4, $r4, $r4, $r4;
+        d.j$o $r7;
+        d.j$m $r1, this, this, this, this;
+
+        this := @this: d.j$m;
+
+        $r0 := @parameter0: d.j$k;
+
+        $r1 = <d.j$j: d.j$m a>;
+
+        $i0 = this.<d.j$m: 'int' a>;
+
+        lookupswitch($i0)
+        {
+            case 0: goto label7;
+            case 1: goto label6;
+            case 2: goto label5;
+            case 3: goto label4;
+            case 4: goto label2;
+            case 5: goto label1;
+            default: goto label8;
+        };
+
+     label1:
+        $r2 = <d.j$a: d.j$a t>;
+
+        $z0 = interfaceinvoke $r0.<d.j$k: 'boolean' d(d.j$l)>($r2);
+
+        if $z0 == 0 goto label9;
+
+        $l1 = interfaceinvoke $r0.<d.j$k: 'long' a(d.j$l)>($r2);
+
+        $r3 = staticinvoke <a.j$d: a.j$d o('long')>($l1);
+
+        return $r3;
+
+     label2:
+        $r4 = interfaceinvoke $r0.<d.j$k: java.lang.Object c(d.j$n)>($r1);
+
+        $r5 = (a.j$h) $r4;
+
+        if $r5 == null goto label3;
+
+        return $r5;
+
+     label3:
+        this = <d.j$j: d.j$m d>;
+
+        $r4 = interfaceinvoke $r0.<d.j$k: java.lang.Object c(d.j$n)>(this);
+
+        $r5 = (a.j$h) $r4;
+
+        return $r5;
+
+     label4:
+        $r2 = <d.j$a: d.j$a A>;
+
+        $z0 = interfaceinvoke $r0.<d.j$k: 'boolean' d(d.j$l)>($r2);
+
+        if $z0 == 0 goto label9;
+
+        $i0 = interfaceinvoke $r0.<d.j$k: 'int' e(d.j$a)>($r2);
+
+        $r6 = staticinvoke <a.j$i: a.j$i h('int')>($i0);
+
+        return $r6;
+
+     label5:
+        this = <d.j$j: d.j$m c>;
+
+        $r4 = interfaceinvoke $r0.<d.j$k: java.lang.Object c(d.j$n)>(this);
+
+        $r7 = (d.j$o) $r4;
+
+        return $r7;
+
+     label6:
+        this = <d.j$j: d.j$m b>;
+
+        $r4 = interfaceinvoke $r0.<d.j$k: java.lang.Object c(d.j$n)>(this);
+
+        $r8 = (b.j$d) $r4;
+
+        return $r8;
+
+     label7:
+        $r4 = interfaceinvoke $r0.<d.j$k: java.lang.Object c(d.j$n)>($r1);
+
+        $r5 = (a.j$h) $r4;
+
+        return $r5;
+
+     label8:
+        $r2 = <d.j$a: d.j$a d>;
+
+        $z0 = interfaceinvoke $r0.<d.j$k: 'boolean' d(d.j$l)>($r2);
+
+        if $z0 == 0 goto label9;
+
+        $l1 = interfaceinvoke $r0.<d.j$k: 'long' a(d.j$l)>($r2);
+
+        $r9 = staticinvoke <a.j$f: a.j$f i('long')>($l1);
+
+        return $r9;
+
+     label9:
+        return null;
+    }
+}

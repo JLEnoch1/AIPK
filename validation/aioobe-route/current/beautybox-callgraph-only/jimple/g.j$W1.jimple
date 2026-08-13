@@ -1,0 +1,204 @@
+final class g.j$w1 extends java.lang.Object implements g.j$K1, g.j$Y1
+{
+    private 'boolean' a;
+    private 'double' b;
+    final f.j$g c;
+
+    'void' <init>(f.j$g)
+    {
+        f.j$g $r0;
+        g.j$w1 this;
+
+        this := @this: g.j$w1;
+
+        $r0 := @parameter0: f.j$g;
+
+        this.<g.j$w1: f.j$g c> = $r0;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        return;
+    }
+
+    public final 'void' d('double')
+    {
+        f.j$g $r0;
+        g.j$w1 this;
+        'double' $d0, $d1;
+        'boolean' $z0;
+
+        this := @this: g.j$w1;
+
+        $d1 := @parameter0: 'double';
+
+        $z0 = this.<g.j$w1: 'boolean' a>;
+
+        if $z0 == 0 goto label1;
+
+        this.<g.j$w1: 'boolean' a> = false;
+
+        goto label2;
+
+     label1:
+        $r0 = this.<g.j$w1: f.j$g c>;
+
+        $d0 = this.<g.j$w1: 'double' b>;
+
+        $d1 = interfaceinvoke $r0.<f.j$g: 'double' k('double','double')>($d0, $d1);
+
+     label2:
+        this.<g.j$w1: 'double' b> = $d1;
+
+        return;
+    }
+
+    public final 'void' e('int')
+    {
+        'int' $i0;
+        java.lang.NullPointerException $r0;
+        g.j$w1 this;
+
+        this := @this: g.j$w1;
+
+        $i0 := @parameter0: 'int';
+
+        staticinvoke <g.j$s0: 'void' s()>();
+
+        $r0 = new java.lang.NullPointerException;
+
+        specialinvoke $r0.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r0;
+    }
+
+    public final 'void' f('long')
+    {
+        'long' $l0;
+        java.lang.NullPointerException $r0;
+        g.j$w1 this;
+
+        this := @this: g.j$w1;
+
+        $l0 := @parameter0: 'long';
+
+        staticinvoke <g.j$s0: 'void' t()>();
+
+        $r0 = new java.lang.NullPointerException;
+
+        specialinvoke $r0.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r0;
+    }
+
+    public final java.lang.Object get()
+    {
+        g.j$w1 this;
+        e.j$n $r0, $r0;
+        'boolean' $z0;
+        'double' $d0;
+
+        this := @this: g.j$w1;
+
+        $z0 = this.<g.j$w1: 'boolean' a>;
+
+        if $z0 == 0 goto label1;
+
+        $r0 = staticinvoke <e.j$n: e.j$n a()>();
+
+        return $r0;
+
+     label1:
+        $d0 = this.<g.j$w1: 'double' b>;
+
+        $r0 = staticinvoke <e.j$n: e.j$n d('double')>($d0);
+
+        return $r0;
+    }
+
+    public final 'void' h()
+    {
+        g.j$w1 this;
+
+        this := @this: g.j$w1;
+
+        return;
+    }
+
+    public final 'void' i('long')
+    {
+        'long' $l0;
+        g.j$w1 this;
+
+        this := @this: g.j$w1;
+
+        $l0 := @parameter0: 'long';
+
+        this.<g.j$w1: 'boolean' a> = true;
+
+        this.<g.j$w1: 'double' b> = 0.0;
+
+        return;
+    }
+
+    public final volatile 'void' j(java.lang.Object)
+    {
+        java.lang.Object $r0;
+        g.j$w1 this;
+
+        this := @this: g.j$w1;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        staticinvoke <g.j$s0: 'void' n(g.j$Y1,java.lang.Object)>(this, $r0);
+
+        return;
+    }
+
+    public final 'boolean' o()
+    {
+        g.j$w1 this;
+
+        this := @this: g.j$w1;
+
+        return 0;
+    }
+
+    public final 'void' s(java.lang.Double)
+    {
+        java.lang.Double $r0;
+        g.j$w1 this;
+
+        this := @this: g.j$w1;
+
+        $r0 := @parameter0: java.lang.Double;
+
+        staticinvoke <g.j$s0: 'void' m(g.j$Y1,java.lang.Double)>(this, $r0);
+
+        return;
+    }
+
+    public final 'void' v(g.j$K1)
+    {
+        g.j$w1 this, $r1;
+        g.j$K1 $r0;
+        'boolean' $z0;
+        'double' $d0;
+
+        this := @this: g.j$w1;
+
+        $r0 := @parameter0: g.j$K1;
+
+        $r1 = (g.j$w1) $r0;
+
+        $z0 = $r1.<g.j$w1: 'boolean' a>;
+
+        if $z0 != 0 goto label1;
+
+        $d0 = $r1.<g.j$w1: 'double' b>;
+
+        virtualinvoke this.<g.j$w1: 'void' d('double')>($d0);
+
+     label1:
+        return;
+    }
+}

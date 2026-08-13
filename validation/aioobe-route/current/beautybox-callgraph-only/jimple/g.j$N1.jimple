@@ -1,0 +1,333 @@
+final class g.j$n1 extends g.j$K2 implements g.j$B0, g.j$w0
+{
+
+    'void' <init>()
+    {
+        g.j$n1 this;
+
+        this := @this: g.j$n1;
+
+        specialinvoke this.<g.j$K2: 'void' <init>()>();
+
+        return;
+    }
+
+    public final g.j$B0 a()
+    {
+        g.j$n1 this;
+
+        this := @this: g.j$n1;
+
+        return this;
+    }
+
+    public final 'void' b(f.j$e)
+    {
+        g.j$n1 this;
+        f.j$e $r0;
+
+        this := @this: g.j$n1;
+
+        $r0 := @parameter0: f.j$e;
+
+        specialinvoke this.<g.j$K2: 'void' b(f.j$e)>($r0);
+
+        return;
+    }
+
+    public final g.j$B0 c('int')
+    {
+        g.j$n1 this;
+        'int' $i0;
+        java.lang.IndexOutOfBoundsException $r0;
+
+        this := @this: g.j$n1;
+
+        $i0 := @parameter0: 'int';
+
+        $r0 = new java.lang.IndexOutOfBoundsException;
+
+        specialinvoke $r0.<java.lang.IndexOutOfBoundsException: 'void' <init>()>();
+
+        throw $r0;
+    }
+
+    public final 'void' d('double')
+    {
+        g.j$n1 this;
+        java.lang.NullPointerException $r0;
+        'double' $d0;
+
+        this := @this: g.j$n1;
+
+        $d0 := @parameter0: 'double';
+
+        staticinvoke <g.j$s0: 'void' j()>();
+
+        $r0 = new java.lang.NullPointerException;
+
+        specialinvoke $r0.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r0;
+    }
+
+    public final 'void' e('int')
+    {
+        g.j$n1 this;
+        'int' $i0;
+        java.lang.NullPointerException $r0;
+
+        this := @this: g.j$n1;
+
+        $i0 := @parameter0: 'int';
+
+        staticinvoke <g.j$s0: 'void' s()>();
+
+        $r0 = new java.lang.NullPointerException;
+
+        specialinvoke $r0.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r0;
+    }
+
+    public final 'void' f('long')
+    {
+        g.j$n1 this;
+        'long' $l0;
+        java.lang.NullPointerException $r0;
+
+        this := @this: g.j$n1;
+
+        $l0 := @parameter0: 'long';
+
+        staticinvoke <g.j$s0: 'void' t()>();
+
+        $r0 = new java.lang.NullPointerException;
+
+        specialinvoke $r0.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r0;
+    }
+
+    public final 'void' h()
+    {
+        g.j$n1 this;
+
+        this := @this: g.j$n1;
+
+        return;
+    }
+
+    public final 'void' i('long')
+    {
+        g.j$n1 this;
+        'long' $l0;
+
+        this := @this: g.j$n1;
+
+        $l0 := @parameter0: 'long';
+
+        virtualinvoke this.<g.j$K2: 'void' clear()>();
+
+        virtualinvoke this.<g.j$K2: 'void' w('long')>($l0);
+
+        return;
+    }
+
+    public final 'void' j(java.lang.Object)
+    {
+        g.j$n1 this;
+        java.lang.Object $r0;
+
+        this := @this: g.j$n1;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        specialinvoke this.<g.j$K2: 'void' j(java.lang.Object)>($r0);
+
+        return;
+    }
+
+    public final java.lang.Object[] n(f.j$v)
+    {
+        java.lang.Object[] $r2;
+        f.j$v $r0;
+        'long' $l1;
+        java.lang.IllegalArgumentException $r3;
+        g.j$n1 this;
+        'int' $i0, $i0;
+        java.lang.Object $r1;
+
+        this := @this: g.j$n1;
+
+        $r0 := @parameter0: f.j$v;
+
+        $l1 = virtualinvoke this.<g.j$e: 'long' count()>();
+
+        $i0 = $l1 cmp 2147483639L;
+
+        if $i0 >= 0 goto label1;
+
+        $i0 = ('int') $l1;
+
+        $r1 = interfaceinvoke $r0.<f.j$v: java.lang.Object r('int')>($i0);
+
+        $r2 = (java.lang.Object[]) $r1;
+
+        virtualinvoke this.<g.j$n1: 'void' p(java.lang.Object[],'int')>($r2, 0);
+
+        return $r2;
+
+     label1:
+        $r3 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $r3.<java.lang.IllegalArgumentException: 'void' <init>(java.lang.String)>("Stream size exceeds max array size");
+
+        throw $r3;
+    }
+
+    public final 'boolean' o()
+    {
+        g.j$n1 this;
+
+        this := @this: g.j$n1;
+
+        return 0;
+    }
+
+    public final 'void' p(java.lang.Object[], 'int')
+    {
+        java.lang.IndexOutOfBoundsException $r3;
+        java.lang.Object[] $r0, $r1, $r1, $r1, $r1;
+        'long' $l3, $l4, $l2, $l2;
+        java.lang.Object[][] $r2, $r2;
+        g.j$n1 this;
+        'int' $i1, $i1, $i1, $i1, $i1, $i0, $i0, $i0, $i1, $i5, $i1;
+
+        this := @this: g.j$n1;
+
+        $r0 := @parameter0: java.lang.Object[];
+
+        $i5 := @parameter1: 'int';
+
+        $l3 = ('long') $i5;
+
+        $l2 = virtualinvoke this.<g.j$e: 'long' count()>();
+
+        $l2 = $l2 + $l3;
+
+        $i1 = lengthof $r0;
+
+        $l4 = ('long') $i1;
+
+        $i1 = $l2 cmp $l4;
+
+        if $i1 > 0 goto label4;
+
+        $i1 = $l2 cmp $l3;
+
+        if $i1 < 0 goto label4;
+
+        $i1 = this.<g.j$e: 'int' c>;
+
+        if $i1 != 0 goto label1;
+
+        $r1 = this.<g.j$K2: java.lang.Object[] e>;
+
+        $i1 = this.<g.j$e: 'int' b>;
+
+        staticinvoke <java.lang.System: 'void' arraycopy(java.lang.Object,'int',java.lang.Object,'int','int')>($r1, 0, $r0, $i5, $i1);
+
+        return;
+
+     label1:
+        $i1 = 0;
+
+     label2:
+        $i0 = this.<g.j$e: 'int' c>;
+
+        if $i1 >= $i0 goto label3;
+
+        $r2 = this.<g.j$K2: java.lang.Object[][] f>;
+
+        $r1 = $r2[$i1];
+
+        $i0 = lengthof $r1;
+
+        staticinvoke <java.lang.System: 'void' arraycopy(java.lang.Object,'int',java.lang.Object,'int','int')>($r1, 0, $r0, $i5, $i0);
+
+        $r2 = this.<g.j$K2: java.lang.Object[][] f>;
+
+        $r1 = $r2[$i1];
+
+        $i0 = lengthof $r1;
+
+        $i5 = $i5 + $i0;
+
+        $i1 = $i1 + 1;
+
+        goto label2;
+
+     label3:
+        $i1 = this.<g.j$e: 'int' b>;
+
+        if $i1 <= 0 goto label5;
+
+        $r1 = this.<g.j$K2: java.lang.Object[] e>;
+
+        staticinvoke <java.lang.System: 'void' arraycopy(java.lang.Object,'int',java.lang.Object,'int','int')>($r1, 0, $r0, $i5, $i1);
+
+        return;
+
+     label4:
+        $r3 = new java.lang.IndexOutOfBoundsException;
+
+        specialinvoke $r3.<java.lang.IndexOutOfBoundsException: 'void' <init>(java.lang.String)>("does not fit");
+
+        throw $r3;
+
+     label5:
+        return;
+    }
+
+    public final g.j$B0 r('long', 'long', f.j$v)
+    {
+        g.j$B0 $r1;
+        f.j$v $r0;
+        g.j$n1 this;
+        'long' $l0, $l1;
+
+        this := @this: g.j$n1;
+
+        $l1 := @parameter0: 'long';
+
+        $l0 := @parameter1: 'long';
+
+        $r0 := @parameter2: f.j$v;
+
+        $r1 = staticinvoke <g.j$s0: g.j$B0 E(g.j$B0,'long','long',f.j$v)>(this, $l1, $l0, $r0);
+
+        return $r1;
+    }
+
+    public final e.j$J spliterator()
+    {
+        g.j$n1 this;
+        e.j$J $r0;
+
+        this := @this: g.j$n1;
+
+        $r0 = specialinvoke this.<g.j$K2: e.j$J spliterator()>();
+
+        return $r0;
+    }
+
+    public final 'int' t()
+    {
+        g.j$n1 this;
+
+        this := @this: g.j$n1;
+
+        return 0;
+    }
+}

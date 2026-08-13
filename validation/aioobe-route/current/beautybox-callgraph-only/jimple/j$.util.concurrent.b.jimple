@@ -1,0 +1,468 @@
+abstract class j$.util.concurrent.b extends java.lang.Object implements java.util.Collection, java.io.Serializable
+{
+    final j$.util.concurrent.ConcurrentHashMap a;
+
+    'void' <init>(j$.util.concurrent.ConcurrentHashMap)
+    {
+        j$.util.concurrent.b this;
+        j$.util.concurrent.ConcurrentHashMap $r0;
+
+        this := @this: j$.util.concurrent.b;
+
+        $r0 := @parameter0: j$.util.concurrent.ConcurrentHashMap;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        this.<j$.util.concurrent.b: j$.util.concurrent.ConcurrentHashMap a> = $r0;
+
+        return;
+    }
+
+    public final 'void' clear()
+    {
+        j$.util.concurrent.b this;
+        j$.util.concurrent.ConcurrentHashMap $r0;
+
+        this := @this: j$.util.concurrent.b;
+
+        $r0 = this.<j$.util.concurrent.b: j$.util.concurrent.ConcurrentHashMap a>;
+
+        virtualinvoke $r0.<j$.util.concurrent.ConcurrentHashMap: 'void' clear()>();
+
+        return;
+    }
+
+    public abstract 'boolean' contains(java.lang.Object);
+
+    public final 'boolean' containsAll(java.util.Collection)
+    {
+        j$.util.concurrent.b this;
+        java.util.Iterator $r1;
+        java.util.Collection $r0;
+        java.lang.Object $r2;
+        'boolean' $z0, $z0;
+
+        this := @this: j$.util.concurrent.b;
+
+        $r0 := @parameter0: java.util.Collection;
+
+        if $r0 == this goto label3;
+
+        $r1 = interfaceinvoke $r0.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label1:
+        $z0 = interfaceinvoke $r1.<java.util.Iterator: 'boolean' hasNext()>();
+
+        if $z0 == 0 goto label3;
+
+        $r2 = interfaceinvoke $r1.<java.util.Iterator: java.lang.Object next()>();
+
+        if $r2 == null goto label2;
+
+        $z0 = virtualinvoke this.<j$.util.concurrent.b: 'boolean' contains(java.lang.Object)>($r2);
+
+        if $z0 != 0 goto label1;
+
+     label2:
+        return 0;
+
+     label3:
+        return 1;
+    }
+
+    public final 'boolean' isEmpty()
+    {
+        j$.util.concurrent.b this;
+        'boolean' $z0;
+        j$.util.concurrent.ConcurrentHashMap $r0;
+
+        this := @this: j$.util.concurrent.b;
+
+        $r0 = this.<j$.util.concurrent.b: j$.util.concurrent.ConcurrentHashMap a>;
+
+        $z0 = virtualinvoke $r0.<j$.util.concurrent.ConcurrentHashMap: 'boolean' isEmpty()>();
+
+        return $z0;
+    }
+
+    public abstract java.util.Iterator iterator();
+
+    public final 'boolean' removeAll(java.util.Collection)
+    {
+        j$.util.concurrent.b this;
+        java.util.Iterator $r1;
+        java.util.Collection $r0;
+        'int' $i0;
+        java.lang.Object $r2;
+        'boolean' $z0, $z0, $z0;
+
+        this := @this: j$.util.concurrent.b;
+
+        $r0 := @parameter0: java.util.Collection;
+
+        virtualinvoke $r0.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r1 = virtualinvoke this.<j$.util.concurrent.b: java.util.Iterator iterator()>();
+
+        $i0 = 0;
+
+     label1:
+        $z0 = interfaceinvoke $r1.<java.util.Iterator: 'boolean' hasNext()>();
+
+        if $z0 == 0 goto label2;
+
+        $r2 = interfaceinvoke $r1.<java.util.Iterator: java.lang.Object next()>();
+
+        $z0 = interfaceinvoke $r0.<java.util.Collection: 'boolean' contains(java.lang.Object)>($r2);
+
+        if $z0 == 0 goto label1;
+
+        interfaceinvoke $r1.<java.util.Iterator: 'void' remove()>();
+
+        $i0 = 1;
+
+        goto label1;
+
+     label2:
+        $z0 = ('boolean') $i0;
+
+        return $z0;
+    }
+
+    public final 'boolean' retainAll(java.util.Collection)
+    {
+        j$.util.concurrent.b this;
+        java.util.Iterator $r1;
+        java.util.Collection $r0;
+        'int' $i0;
+        java.lang.Object $r2;
+        'boolean' $z0, $z0, $z0;
+
+        this := @this: j$.util.concurrent.b;
+
+        $r0 := @parameter0: java.util.Collection;
+
+        virtualinvoke $r0.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r1 = virtualinvoke this.<j$.util.concurrent.b: java.util.Iterator iterator()>();
+
+        $i0 = 0;
+
+     label1:
+        $z0 = interfaceinvoke $r1.<java.util.Iterator: 'boolean' hasNext()>();
+
+        if $z0 == 0 goto label2;
+
+        $r2 = interfaceinvoke $r1.<java.util.Iterator: java.lang.Object next()>();
+
+        $z0 = interfaceinvoke $r0.<java.util.Collection: 'boolean' contains(java.lang.Object)>($r2);
+
+        if $z0 != 0 goto label1;
+
+        interfaceinvoke $r1.<java.util.Iterator: 'void' remove()>();
+
+        $i0 = 1;
+
+        goto label1;
+
+     label2:
+        $z0 = ('boolean') $i0;
+
+        return $z0;
+    }
+
+    public final 'int' size()
+    {
+        'int' $i0;
+        j$.util.concurrent.b this;
+        j$.util.concurrent.ConcurrentHashMap $r0;
+
+        this := @this: j$.util.concurrent.b;
+
+        $r0 = this.<j$.util.concurrent.b: j$.util.concurrent.ConcurrentHashMap a>;
+
+        $i0 = virtualinvoke $r0.<j$.util.concurrent.ConcurrentHashMap: 'int' size()>();
+
+        return $i0;
+    }
+
+    public final java.lang.Object[] toArray()
+    {
+        j$.util.concurrent.b this;
+        java.lang.Object[] $r3, $r3;
+        'long' $l0, $l3;
+        'int' $i1, $i1, $i2, $i2, $i1, $i4, $i2;
+        'boolean' $z0;
+        java.util.Iterator $r1;
+        j$.util.concurrent.ConcurrentHashMap $r0;
+        java.lang.Object $r2;
+        java.lang.OutOfMemoryError $r4, $r4;
+
+        this := @this: j$.util.concurrent.b;
+
+        $r0 = this.<j$.util.concurrent.b: j$.util.concurrent.ConcurrentHashMap a>;
+
+        $l0 = virtualinvoke $r0.<j$.util.concurrent.ConcurrentHashMap: 'long' l()>();
+
+        $l3 = $l0;
+
+        $i1 = $l0 cmp 0L;
+
+        if $i1 >= 0 goto label1;
+
+        $l3 = 0L;
+
+     label1:
+        $i1 = $l3 cmp 2147483639L;
+
+        if $i1 > 0 goto label8;
+
+        $i1 = ('int') $l3;
+
+        $r3 = newarray (java.lang.Object)[$i1];
+
+        $r1 = virtualinvoke this.<j$.util.concurrent.b: java.util.Iterator iterator()>();
+
+        $i4 = 0;
+
+     label2:
+        $z0 = interfaceinvoke $r1.<java.util.Iterator: 'boolean' hasNext()>();
+
+        if $z0 == 0 goto label6;
+
+        $r2 = interfaceinvoke $r1.<java.util.Iterator: java.lang.Object next()>();
+
+        if $i4 != $i1 goto label5;
+
+        $i2 = 2147483639;
+
+        if $i1 >= 2147483639 goto label4;
+
+        if $i1 >= 1073741819 goto label3;
+
+        $i2 = $i1 >>> 1;
+
+        $i2 = $i2 + 1;
+
+        $i2 = $i2 + $i1;
+
+     label3:
+        $r3 = staticinvoke <java.util.Arrays: java.lang.Object[] copyOf(java.lang.Object[],'int')>($r3, $i2);
+
+        $i1 = $i2;
+
+        goto label5;
+
+     label4:
+        $r4 = new java.lang.OutOfMemoryError;
+
+        specialinvoke $r4.<java.lang.OutOfMemoryError: 'void' <init>(java.lang.String)>("Required array size too large");
+
+        throw $r4;
+
+     label5:
+        $r3[$i4] = $r2;
+
+        $i4 = $i4 + 1;
+
+        goto label2;
+
+     label6:
+        if $i4 != $i1 goto label7;
+
+        return $r3;
+
+     label7:
+        $r3 = staticinvoke <java.util.Arrays: java.lang.Object[] copyOf(java.lang.Object[],'int')>($r3, $i4);
+
+        return $r3;
+
+     label8:
+        $r4 = new java.lang.OutOfMemoryError;
+
+        specialinvoke $r4.<java.lang.OutOfMemoryError: 'void' <init>(java.lang.String)>("Required array size too large");
+
+        throw $r4;
+    }
+
+    public final java.lang.Object[] toArray(java.lang.Object[])
+    {
+        j$.util.concurrent.b this;
+        java.lang.Object[] $r0, $r0, $r5;
+        'long' $l0, $l4;
+        'int' $i1, $i1, $i1, $i2, $i3, $i3, $i1, $i2, $i3;
+        'boolean' $z0;
+        java.util.Iterator $r4;
+        j$.util.concurrent.ConcurrentHashMap $r1;
+        java.lang.Class $r2, $r2;
+        java.lang.Object $r3, $r3;
+        java.lang.OutOfMemoryError $r6, $r6;
+
+        this := @this: j$.util.concurrent.b;
+
+        $r0 := @parameter0: java.lang.Object[];
+
+        $r1 = this.<j$.util.concurrent.b: j$.util.concurrent.ConcurrentHashMap a>;
+
+        $l0 = virtualinvoke $r1.<j$.util.concurrent.ConcurrentHashMap: 'long' l()>();
+
+        $l4 = $l0;
+
+        $i1 = $l0 cmp 0L;
+
+        if $i1 >= 0 goto label01;
+
+        $l4 = 0L;
+
+     label01:
+        $i1 = $l4 cmp 2147483639L;
+
+        if $i1 > 0 goto label11;
+
+        $i1 = ('int') $l4;
+
+        $i2 = lengthof $r0;
+
+        if $i2 < $i1 goto label02;
+
+        $r5 = $r0;
+
+        goto label03;
+
+     label02:
+        $r2 = virtualinvoke $r0.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r2 = virtualinvoke $r2.<java.lang.Class: java.lang.Class getComponentType()>();
+
+        $r3 = staticinvoke <java.lang.reflect.Array: java.lang.Object newInstance(java.lang.Class,'int')>($r2, $i1);
+
+        $r5 = (java.lang.Object[]) $r3;
+
+     label03:
+        $i1 = lengthof $r5;
+
+        $r4 = virtualinvoke this.<j$.util.concurrent.b: java.util.Iterator iterator()>();
+
+        $i2 = 0;
+
+     label04:
+        $z0 = interfaceinvoke $r4.<java.util.Iterator: 'boolean' hasNext()>();
+
+        if $z0 == 0 goto label08;
+
+        $r3 = interfaceinvoke $r4.<java.util.Iterator: java.lang.Object next()>();
+
+        if $i2 != $i1 goto label07;
+
+        $i3 = 2147483639;
+
+        if $i1 >= 2147483639 goto label06;
+
+        if $i1 >= 1073741819 goto label05;
+
+        $i3 = $i1 >>> 1;
+
+        $i3 = $i3 + 1;
+
+        $i3 = $i3 + $i1;
+
+     label05:
+        $r5 = staticinvoke <java.util.Arrays: java.lang.Object[] copyOf(java.lang.Object[],'int')>($r5, $i3);
+
+        $i1 = $i3;
+
+        goto label07;
+
+     label06:
+        $r6 = new java.lang.OutOfMemoryError;
+
+        specialinvoke $r6.<java.lang.OutOfMemoryError: 'void' <init>(java.lang.String)>("Required array size too large");
+
+        throw $r6;
+
+     label07:
+        $r5[$i2] = $r3;
+
+        $i2 = $i2 + 1;
+
+        goto label04;
+
+     label08:
+        if $r0 != $r5 goto label09;
+
+        if $i2 >= $i1 goto label09;
+
+        $r5[$i2] = null;
+
+        return $r5;
+
+     label09:
+        if $i2 != $i1 goto label10;
+
+        return $r5;
+
+     label10:
+        $r0 = staticinvoke <java.util.Arrays: java.lang.Object[] copyOf(java.lang.Object[],'int')>($r5, $i2);
+
+        return $r0;
+
+     label11:
+        $r6 = new java.lang.OutOfMemoryError;
+
+        specialinvoke $r6.<java.lang.OutOfMemoryError: 'void' <init>(java.lang.String)>("Required array size too large");
+
+        throw $r6;
+    }
+
+    public final java.lang.String toString()
+    {
+        j$.util.concurrent.b this;
+        java.util.Iterator $r0;
+        'char' $c0;
+        java.lang.Object $r1, $r3;
+        java.lang.StringBuilder $r4;
+        java.lang.String $r2;
+        'boolean' $z0, $z0;
+
+        this := @this: j$.util.concurrent.b;
+
+        $r4 = new java.lang.StringBuilder;
+
+        specialinvoke $r4.<java.lang.StringBuilder: 'void' <init>(java.lang.String)>("[");
+
+        $r0 = virtualinvoke this.<j$.util.concurrent.b: java.util.Iterator iterator()>();
+
+        $z0 = interfaceinvoke $r0.<java.util.Iterator: 'boolean' hasNext()>();
+
+        if $z0 == 0 goto label3;
+
+     label1:
+        $r1 = interfaceinvoke $r0.<java.util.Iterator: java.lang.Object next()>();
+
+        $r3 = $r1;
+
+        if $r1 != this goto label2;
+
+        $r3 = "(this Collection)";
+
+     label2:
+        virtualinvoke $r4.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.Object)>($r3);
+
+        $z0 = interfaceinvoke $r0.<java.util.Iterator: 'boolean' hasNext()>();
+
+        if $z0 == 0 goto label3;
+
+        virtualinvoke $r4.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", ");
+
+        goto label1;
+
+     label3:
+        $c0 = ('char') 93;
+
+        virtualinvoke $r4.<java.lang.StringBuilder: java.lang.StringBuilder append('char')>($c0);
+
+        $r2 = virtualinvoke $r4.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        return $r2;
+    }
+}

@@ -1,0 +1,7 @@
+{
+  "scenarios": {
+    "android.deeplink-webview": [],
+    "android.intent-redirect": []
+  },
+  "schema_version": "dataflow-source-models/v1"
+}

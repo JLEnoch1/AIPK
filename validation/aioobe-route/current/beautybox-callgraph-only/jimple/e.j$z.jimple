@@ -1,0 +1,56 @@
+abstract class e.j$Z extends java.lang.Object
+{
+    static final 'boolean' a;
+
+    static 'void' <clinit>()
+    {
+        e.j$Y $r2;
+        java.lang.Boolean $r1;
+        java.lang.Object $r0;
+        'boolean' $z0;
+
+        $r2 = new e.j$Y;
+
+        specialinvoke $r2.<e.j$Y: 'void' <init>()>();
+
+        $r0 = staticinvoke <java.security.AccessController: java.lang.Object doPrivileged(java.security.PrivilegedAction)>($r2);
+
+        $r1 = (java.lang.Boolean) $r0;
+
+        $z0 = virtualinvoke $r1.<java.lang.Boolean: 'boolean' booleanValue()>();
+
+        <e.j$Z: 'boolean' a> = $z0;
+
+        return;
+    }
+
+    static 'void' a(java.lang.Class, java.lang.String)
+    {
+        java.lang.UnsupportedOperationException $r3;
+        java.lang.Class $r1;
+        java.lang.StringBuilder $r2;
+        java.lang.String $r0, $r0;
+
+        $r1 := @parameter0: java.lang.Class;
+
+        $r0 := @parameter1: java.lang.String;
+
+        $r3 = new java.lang.UnsupportedOperationException;
+
+        $r2 = new java.lang.StringBuilder;
+
+        specialinvoke $r2.<java.lang.StringBuilder: 'void' <init>()>();
+
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.Object)>($r1);
+
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" tripwire tripped but logging not supported: ");
+
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($r0);
+
+        $r0 = virtualinvoke $r2.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        specialinvoke $r3.<java.lang.UnsupportedOperationException: 'void' <init>(java.lang.String)>($r0);
+
+        throw $r3;
+    }
+}

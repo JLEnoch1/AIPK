@@ -1,0 +1,135 @@
+final class g.j$q3 extends g.j$r3 implements e.j$F, f.j$E
+{
+    'long' e;
+
+    'void' <init>(e.j$F, 'long', 'long')
+    {
+        e.j$F $r0;
+        'long' $l0, $l1;
+        g.j$q3 this;
+
+        this := @this: g.j$q3;
+
+        $r0 := @parameter0: e.j$F;
+
+        $l0 := @parameter1: 'long';
+
+        $l1 := @parameter2: 'long';
+
+        specialinvoke this.<g.j$r3: 'void' <init>(e.j$H,'long','long')>($r0, $l0, $l1);
+
+        return;
+    }
+
+    'void' <init>(e.j$F, g.j$q3)
+    {
+        e.j$F $r0;
+        g.j$q3 this, $r1;
+
+        this := @this: g.j$q3;
+
+        $r0 := @parameter0: e.j$F;
+
+        $r1 := @parameter1: g.j$q3;
+
+        specialinvoke this.<g.j$r3: 'void' <init>(e.j$H,g.j$r3)>($r0, $r1);
+
+        return;
+    }
+
+    public final 'void' b(f.j$e)
+    {
+        f.j$e $r0;
+        g.j$q3 this;
+
+        this := @this: g.j$q3;
+
+        $r0 := @parameter0: f.j$e;
+
+        staticinvoke <e.j$a: 'void' f(e.j$F,f.j$e)>(this, $r0);
+
+        return;
+    }
+
+    public final 'void' f('long')
+    {
+        'long' $l0;
+        g.j$q3 this;
+
+        this := @this: g.j$q3;
+
+        $l0 := @parameter0: 'long';
+
+        this.<g.j$q3: 'long' e> = $l0;
+
+        return;
+    }
+
+    public final 'boolean' r(f.j$e)
+    {
+        f.j$e $r0;
+        g.j$q3 this;
+        'boolean' $z0;
+
+        this := @this: g.j$q3;
+
+        $r0 := @parameter0: f.j$e;
+
+        $z0 = staticinvoke <e.j$a: 'boolean' s(e.j$F,f.j$e)>(this, $r0);
+
+        return $z0;
+    }
+
+    protected final e.j$J u(e.j$J)
+    {
+        e.j$J $r0;
+        e.j$F $r1;
+        g.j$q3 this, $r2;
+
+        this := @this: g.j$q3;
+
+        $r0 := @parameter0: e.j$J;
+
+        $r1 = (e.j$F) $r0;
+
+        $r2 = new g.j$q3;
+
+        specialinvoke $r2.<g.j$q3: 'void' <init>(e.j$F,g.j$q3)>($r1, this);
+
+        return $r2;
+    }
+
+    protected final 'void' x(java.lang.Object)
+    {
+        f.j$E $r1;
+        'long' $l0;
+        java.lang.Object $r0;
+        g.j$q3 this;
+
+        this := @this: g.j$q3;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        $r1 = (f.j$E) $r0;
+
+        $l0 = this.<g.j$q3: 'long' e>;
+
+        interfaceinvoke $r1.<f.j$E: 'void' f('long')>($l0);
+
+        return;
+    }
+
+    protected final g.j$V2 y()
+    {
+        g.j$U2 $r0;
+        g.j$q3 this;
+
+        this := @this: g.j$q3;
+
+        $r0 = new g.j$U2;
+
+        specialinvoke $r0.<g.j$U2: 'void' <init>()>();
+
+        return $r0;
+    }
+}

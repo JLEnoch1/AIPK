@@ -1,0 +1,29 @@
+public final class g.j$j3 extends java.lang.Object implements f.j$E
+{
+
+    public 'void' <init>('int')
+    {
+        'int' $i0;
+        g.j$j3 this;
+
+        this := @this: g.j$j3;
+
+        $i0 := @parameter0: 'int';
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        return;
+    }
+
+    public final 'void' f('long')
+    {
+        'long' $l0;
+        g.j$j3 this;
+
+        this := @this: g.j$j3;
+
+        $l0 := @parameter0: 'long';
+
+        return;
+    }
+}

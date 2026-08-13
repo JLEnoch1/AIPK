@@ -1,0 +1,1774 @@
+[
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "medium",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "confidence": "medium",
+      "judgment": "agree",
+      "model_used": "glm-4.5-air",
+      "reasoning": "MenuItemWrapperICS.java passes an Intent directly to startActivity() without validation, which could lead to arbitrary activity launches if the Intent comes from an external source."
+    },
+    "engines": [
+      "llm"
+    ],
+    "entry": {},
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['llm'] engine(s)",
+        "engines": [
+          "llm"
+        ],
+        "evidence_level": "static_llm_analysis",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+        "location": {
+          "line": 313,
+          "method_signature": "invoke",
+          "path": "androidx/appcompat/view/menu/MenuItemWrapperICS.java"
+        },
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: invoke",
+        "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+        "location": {
+          "line": 315,
+          "method_signature": "invoke",
+          "path": "androidx/appcompat/view/menu/MenuItemWrapperICS.java"
+        },
+        "method_signature": "invoke",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: not_seen (policy: android.intent-redirect)",
+        "llm_description": "未找到保护措施",
+        "policy": "android.intent-redirect",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "not_seen",
+        "step": "guard"
+      },
+      {
+        "confidence": "medium",
+        "description": "Cross-validation judgment: agree",
+        "judgment": "agree",
+        "reasoning": "MenuItemWrapperICS.java passes an Intent directly to startActivity() without validation, which could lead to arbitrary activity launches if the Intent comes from an external source.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "static_llm_analysis",
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "extensions": {
+      "intent_redirect": {
+        "entry_component_exported": true,
+        "signature_permission": "not_proven",
+        "target_allowlist": "not_proven",
+        "target_intent_control": "tainted"
+      },
+      "llm_analysis": {
+        "confidence": "medium",
+        "model_used": "glm-4.5-air",
+        "severity": "high",
+        "taint_flow_description": "外部数据 -> Intent对象 -> startActivity()",
+        "vulnerability_type": "外部 Intent 对象通过 startActivity 传递到非预期组件"
+      }
+    },
+    "finding_id": "fnd_90f1068cd77748412226",
+    "guard": {
+      "llm_description": "未找到保护措施",
+      "policy": "android.intent-redirect",
+      "status": "not_seen"
+    },
+    "location": {
+      "file": null,
+      "line": null,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "在传递给startActivity()之前设置Intent的组件或包，或验证Intent以确保它指向受信任的组件。",
+    "scenario_id": "android.intent-redirect",
+    "schema_version": "finding/v1",
+    "sink": {
+      "display": {
+        "line": 315,
+        "method_signature": "invoke",
+        "path": "androidx/appcompat/view/menu/MenuItemWrapperICS.java"
+      },
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+      "method_signature": "invoke"
+    },
+    "source": {
+      "display": {
+        "line": 313,
+        "method_signature": "invoke",
+        "path": "androidx/appcompat/view/menu/MenuItemWrapperICS.java"
+      },
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件"
+    },
+    "taint_path": null,
+    "title": "在MenuItemWrapperICS.java中，invoke()方法直接将this.mIntent传递给startActivity()而没有进行任何保护。如果此Intent来自外部源且Activity是导出的，这可能导致任意Activity启动。",
+    "verdict": "actionable_static",
+    "verdict_grading": {
+      "graded_verdict": "needs_review",
+      "grading_rules_applied": [
+        "R5: llm_analysis (cv=agree)"
+      ],
+      "original_verdict": "actionable_static"
+    }
+  },
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "medium",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "confidence": "medium",
+      "judgment": "agree",
+      "model_used": "glm-4.5-air",
+      "reasoning": "MenuItemImpl.java directly passes this.mIntent to startActivity() without protection, potentially allowing arbitrary activity launches from external sources."
+    },
+    "engines": [
+      "llm"
+    ],
+    "entry": {},
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['llm'] engine(s)",
+        "engines": [
+          "llm"
+        ],
+        "evidence_level": "static_llm_analysis",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+        "location": {
+          "line": 404,
+          "method_signature": "invoke",
+          "path": "androidx/appcompat/view/menu/MenuItemImpl.java"
+        },
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: invoke",
+        "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+        "location": {
+          "line": 410,
+          "method_signature": "invoke",
+          "path": "androidx/appcompat/view/menu/MenuItemImpl.java"
+        },
+        "method_signature": "invoke",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: not_seen (policy: android.intent-redirect)",
+        "llm_description": "未找到保护措施",
+        "policy": "android.intent-redirect",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "not_seen",
+        "step": "guard"
+      },
+      {
+        "confidence": "medium",
+        "description": "Cross-validation judgment: agree",
+        "judgment": "agree",
+        "reasoning": "MenuItemImpl.java directly passes this.mIntent to startActivity() without protection, potentially allowing arbitrary activity launches from external sources.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "static_llm_analysis",
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "extensions": {
+      "intent_redirect": {
+        "entry_component_exported": true,
+        "signature_permission": "not_proven",
+        "target_allowlist": "not_proven",
+        "target_intent_control": "tainted"
+      },
+      "llm_analysis": {
+        "confidence": "medium",
+        "model_used": "glm-4.5-air",
+        "severity": "high",
+        "taint_flow_description": "外部数据 -> Intent对象 -> startActivity()",
+        "vulnerability_type": "外部 Intent 对象通过 startActivity 传递到非预期组件"
+      }
+    },
+    "finding_id": "fnd_555ff156eef7131ba46a",
+    "guard": {
+      "llm_description": "未找到保护措施",
+      "policy": "android.intent-redirect",
+      "status": "not_seen"
+    },
+    "location": {
+      "file": null,
+      "line": null,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "在传递给startActivity()之前设置Intent的组件或包，或验证Intent以确保它指向受信任的组件。",
+    "scenario_id": "android.intent-redirect",
+    "schema_version": "finding/v1",
+    "sink": {
+      "display": {
+        "line": 410,
+        "method_signature": "invoke",
+        "path": "androidx/appcompat/view/menu/MenuItemImpl.java"
+      },
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+      "method_signature": "invoke"
+    },
+    "source": {
+      "display": {
+        "line": 404,
+        "method_signature": "invoke",
+        "path": "androidx/appcompat/view/menu/MenuItemImpl.java"
+      },
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件"
+    },
+    "taint_path": null,
+    "title": "在MenuItemImpl.java中，invoke()方法直接将this.mIntent传递给startActivity()而没有进行任何保护。如果此Intent来自外部源且Activity是导出的，这可能导致任意Activity启动。",
+    "verdict": "actionable_static",
+    "verdict_grading": {
+      "graded_verdict": "needs_review",
+      "grading_rules_applied": [
+        "R5: llm_analysis (cv=agree)"
+      ],
+      "original_verdict": "actionable_static"
+    }
+  },
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "medium",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "confidence": "medium",
+      "judgment": "agree",
+      "model_used": "glm-4.5-air",
+      "reasoning": "ActionMenuItem.java invokes startActivity() directly with this.mIntent without validation, creating a potential intent redirection vulnerability."
+    },
+    "engines": [
+      "llm"
+    ],
+    "entry": {},
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['llm'] engine(s)",
+        "engines": [
+          "llm"
+        ],
+        "evidence_level": "static_llm_analysis",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+        "location": {
+          "line": 118,
+          "method_signature": "invoke",
+          "path": "androidx/appcompat/view/menu/ActionMenuItem.java"
+        },
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: invoke",
+        "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+        "location": {
+          "line": 120,
+          "method_signature": "invoke",
+          "path": "androidx/appcompat/view/menu/ActionMenuItem.java"
+        },
+        "method_signature": "invoke",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: not_seen (policy: android.intent-redirect)",
+        "llm_description": "未找到保护措施",
+        "policy": "android.intent-redirect",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "not_seen",
+        "step": "guard"
+      },
+      {
+        "confidence": "medium",
+        "description": "Cross-validation judgment: agree",
+        "judgment": "agree",
+        "reasoning": "ActionMenuItem.java invokes startActivity() directly with this.mIntent without validation, creating a potential intent redirection vulnerability.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "static_llm_analysis",
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "extensions": {
+      "intent_redirect": {
+        "entry_component_exported": true,
+        "signature_permission": "not_proven",
+        "target_allowlist": "not_proven",
+        "target_intent_control": "tainted"
+      },
+      "llm_analysis": {
+        "confidence": "medium",
+        "model_used": "glm-4.5-air",
+        "severity": "high",
+        "taint_flow_description": "外部数据 -> Intent对象 -> startActivity()",
+        "vulnerability_type": "外部 Intent 对象通过 startActivity 传递到非预期组件"
+      }
+    },
+    "finding_id": "fnd_aa1e67afa08ee12d0f07",
+    "guard": {
+      "llm_description": "未找到保护措施",
+      "policy": "android.intent-redirect",
+      "status": "not_seen"
+    },
+    "location": {
+      "file": null,
+      "line": null,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "在传递给startActivity()之前设置Intent的组件或包，或验证Intent以确保它指向受信任的组件。",
+    "scenario_id": "android.intent-redirect",
+    "schema_version": "finding/v1",
+    "sink": {
+      "display": {
+        "line": 120,
+        "method_signature": "invoke",
+        "path": "androidx/appcompat/view/menu/ActionMenuItem.java"
+      },
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+      "method_signature": "invoke"
+    },
+    "source": {
+      "display": {
+        "line": 118,
+        "method_signature": "invoke",
+        "path": "androidx/appcompat/view/menu/ActionMenuItem.java"
+      },
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件"
+    },
+    "taint_path": null,
+    "title": "在ActionMenuItem.java中，invoke()方法直接将this.mIntent传递给startActivity()而没有进行任何保护。如果此Intent来自外部源且Activity是导出的，这可能导致任意Activity启动。",
+    "verdict": "actionable_static",
+    "verdict_grading": {
+      "graded_verdict": "needs_review",
+      "grading_rules_applied": [
+        "R5: llm_analysis (cv=agree)"
+      ],
+      "original_verdict": "actionable_static"
+    }
+  },
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "low",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "confidence": "high",
+      "judgment": "disagree",
+      "model_used": "glm-4.5-air",
+      "reasoning": "ActivityChooserView.java explicitly sets ComponentName in the Intent before passing to startActivity(), which restricts the target component and prevents arbitrary activity launches."
+    },
+    "engines": [
+      "llm"
+    ],
+    "entry": {},
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['llm'] engine(s)",
+        "engines": [
+          "llm"
+        ],
+        "evidence_level": "static_llm_analysis",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+        "location": {
+          "line": 743,
+          "method_signature": "onItemClick",
+          "path": "androidx/appcompat/widget/ActivityChooserView.java"
+        },
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: onItemClick",
+        "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+        "location": {
+          "line": 755,
+          "method_signature": "onItemClick",
+          "path": "androidx/appcompat/widget/ActivityChooserView.java"
+        },
+        "method_signature": "onItemClick",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: seen_not_proven (policy: android.intent-redirect)",
+        "llm_description": "通过设置ComponentName限制目标组件",
+        "policy": "android.intent-redirect",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "seen_not_proven",
+        "step": "guard"
+      },
+      {
+        "confidence": "high",
+        "description": "Cross-validation judgment: disagree",
+        "judgment": "disagree",
+        "reasoning": "ActivityChooserView.java explicitly sets ComponentName in the Intent before passing to startActivity(), which restricts the target component and prevents arbitrary activity launches.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "static_llm_analysis",
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "extensions": {
+      "intent_redirect": {
+        "entry_component_exported": true,
+        "signature_permission": "not_proven",
+        "target_allowlist": "seen_not_proven",
+        "target_intent_control": "unresolved"
+      },
+      "llm_analysis": {
+        "confidence": "medium",
+        "model_used": "glm-4.5-air",
+        "severity": "low",
+        "taint_flow_description": "外部数据 -> Intent对象 -> 设置ComponentName -> startActivity()",
+        "vulnerability_type": "外部 Intent 对象通过 startActivity 传递到非预期组件"
+      }
+    },
+    "finding_id": "fnd_85de3fe6d55fbb4120f1",
+    "guard": {
+      "llm_description": "通过设置ComponentName限制目标组件",
+      "policy": "android.intent-redirect",
+      "status": "seen_not_proven"
+    },
+    "location": {
+      "file": null,
+      "line": null,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "不需要修复，此实现已正确保护。",
+    "scenario_id": "android.intent-redirect",
+    "schema_version": "finding/v1",
+    "sink": {
+      "display": {
+        "line": 755,
+        "method_signature": "onItemClick",
+        "path": "androidx/appcompat/widget/ActivityChooserView.java"
+      },
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+      "method_signature": "onItemClick"
+    },
+    "source": {
+      "display": {
+        "line": 743,
+        "method_signature": "onItemClick",
+        "path": "androidx/appcompat/widget/ActivityChooserView.java"
+      },
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件"
+    },
+    "taint_path": null,
+    "title": "在ActivityChooserView.java中，onItemClick()方法从数据模型获取Intent并将其传递给startActivity()。但是，这是一个安全的实现，因为它明确设置了ComponentName，限制了目标组件。",
+    "verdict": "suppressed",
+    "verdict_grading": {
+      "graded_verdict": "heuristic_only",
+      "grading_rules_applied": [
+        "R5: llm_analysis (cv=disagree)"
+      ],
+      "original_verdict": "suppressed"
+    }
+  },
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "medium",
+    "coverage_gaps": [
+      "AppShark incomplete"
+    ],
+    "cross_validation": {
+      "confidence": "medium",
+      "judgment": "needs_context",
+      "model_used": "glm-4.5-air",
+      "reasoning": "Deep link to WebView path requires manual review as the heuristic analysis couldn't determine the complete flow and potential security implications."
+    },
+    "engines": [
+      "heuristic"
+    ],
+    "entry": {
+      "exported_browsable": true,
+      "package": "cn.gov.zcy.gpcclient"
+    },
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['heuristic'] engine(s)",
+        "engines": [
+          "heuristic"
+        ],
+        "evidence_level": "static_heuristic_no_taint_path",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": null,
+        "location": {},
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches sink location",
+        "engine_anchor": null,
+        "location": {},
+        "method_signature": "",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: heuristic (policy: android.deeplink-webview)",
+        "llm_description": "",
+        "policy": "android.deeplink-webview",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "heuristic",
+        "step": "guard"
+      },
+      {
+        "confidence": "medium",
+        "description": "Cross-validation judgment: needs_context",
+        "judgment": "needs_context",
+        "reasoning": "Deep link to WebView path requires manual review as the heuristic analysis couldn't determine the complete flow and potential security implications.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "static_heuristic_no_taint_path",
+    "evidence_refs": [
+      "stage/semgrep/results.json",
+      "stage/appshark/completion.json"
+    ],
+    "evidence_type": "static_heuristic_no_taint_path",
+    "finding_id": "fnd_5ae4501a380eeb73f084",
+    "guard": {
+      "policy": "android.deeplink-webview",
+      "status": "heuristic"
+    },
+    "location": {
+      "file": "androidx/core/content/FileProvider.java",
+      "line": 315,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "仅允许业务需要的 https host；校验失败立即返回，并复测本场景。",
+    "scenario_id": "android.deeplink-webview",
+    "schema_version": "finding/v2",
+    "sink": {
+      "column": 9,
+      "engine": "semgrep",
+      "line": 141,
+      "path": "cn/gov/zcy/gpcclient/ui/fragments/ZcyWebViewFragment.java",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    "source": {
+      "column": 33,
+      "engine": "semgrep",
+      "line": 315,
+      "path": "androidx/core/content/FileProvider.java",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    "taint_path": null,
+    "title": "DeepLink 到 WebView 路径分析需人工审查",
+    "verdict": "needs_review",
+    "verdict_grading": {
+      "graded_verdict": "needs_review",
+      "grading_rules_applied": [
+        "R4: needs_review (heuristic)"
+      ],
+      "original_verdict": "needs_review"
+    }
+  },
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "medium",
+    "coverage_gaps": [
+      "AppShark incomplete"
+    ],
+    "cross_validation": {
+      "confidence": "medium",
+      "judgment": "needs_context",
+      "model_used": "glm-4.5-air",
+      "reasoning": "Finding requires manual review of intent redirection paths but lacks specific source/sink information."
+    },
+    "engines": [
+      "heuristic"
+    ],
+    "entry": {
+      "exported_browsable": true,
+      "package": "cn.gov.zcy.gpcclient"
+    },
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['heuristic'] engine(s)",
+        "engines": [
+          "heuristic"
+        ],
+        "evidence_level": "static_heuristic_no_taint_path",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": null,
+        "location": {},
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches sink location",
+        "engine_anchor": null,
+        "location": {},
+        "method_signature": "",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: heuristic (policy: android.intent-redirect)",
+        "llm_description": "",
+        "policy": "android.intent-redirect",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "heuristic",
+        "step": "guard"
+      },
+      {
+        "confidence": "medium",
+        "description": "Cross-validation judgment: needs_context",
+        "judgment": "needs_context",
+        "reasoning": "Finding requires manual review of intent redirection paths but lacks specific source/sink information.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "static_heuristic_no_taint_path",
+    "evidence_refs": [
+      "stage/semgrep/results.json",
+      "stage/appshark/completion.json"
+    ],
+    "evidence_type": "static_heuristic_no_taint_path",
+    "extensions": {
+      "intent_redirect": {
+        "entry_component_exported": true,
+        "signature_permission": "not_proven",
+        "target_allowlist": "not_proven",
+        "target_intent_control": "unresolved"
+      }
+    },
+    "finding_id": "fnd_c83d4591c77451a4d14b",
+    "guard": {
+      "policy": "android.intent-redirect",
+      "status": "heuristic"
+    },
+    "location": {
+      "file": "androidx/core/app/ShareCompat.java",
+      "line": 170,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "使用 setPackage/setComponent 限定目标组件，或添加签名级 permission 保护入口。",
+    "scenario_id": "android.intent-redirect",
+    "schema_version": "finding/v2",
+    "sink": {
+      "column": 13,
+      "engine": "semgrep",
+      "line": 286,
+      "path": "androidx/core/app/ShareCompat.java",
+      "rule_id": "rules.semgrep.ampkit.android.intent-redirect.sink"
+    },
+    "source": {
+      "column": 41,
+      "engine": "semgrep",
+      "line": 170,
+      "path": "androidx/core/app/ShareCompat.java",
+      "rule_id": "rules.semgrep.ampkit.android.intent-redirect.source"
+    },
+    "taint_path": null,
+    "title": "Intent 重定向路径分析需人工审查",
+    "verdict": "needs_review",
+    "verdict_grading": {
+      "graded_verdict": "needs_review",
+      "grading_rules_applied": [
+        "R4: needs_review (heuristic)"
+      ],
+      "original_verdict": "needs_review"
+    }
+  },
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "low",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "confidence": "medium",
+      "judgment": "needs_context",
+      "model_used": "glm-4.5-air",
+      "reasoning": "The referenced fromMediaDescription() method is not visible in the provided source snippet, making it impossible to verify the vulnerability."
+    },
+    "engines": [
+      "unknown"
+    ],
+    "entry": {},
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['unknown'] engine(s)",
+        "engines": [
+          "unknown"
+        ],
+        "evidence_level": "llm_gap_analysis",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": "llm:Improper Validation of Uri from DeepLink Before WebView Loading",
+        "location": {
+          "line": 120,
+          "method_signature": "fromMediaDescription",
+          "path": "android/support/v4/media/MediaDescriptionCompat.java"
+        },
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: WebView.loadUrl",
+        "engine_anchor": "llm:Improper Validation of Uri from DeepLink Before WebView Loading",
+        "location": {
+          "line": 0,
+          "method_signature": "WebView.loadUrl",
+          "path": "unknown"
+        },
+        "method_signature": "WebView.loadUrl",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: not_seen (policy: android.deeplink-webview)",
+        "llm_description": "No validation of the extracted Uri before it's used or passed to other components. The method only checks if the Uri is null, not if it contains malicious content.",
+        "policy": "android.deeplink-webview",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "not_seen",
+        "step": "guard"
+      },
+      {
+        "confidence": "medium",
+        "description": "Cross-validation judgment: needs_context",
+        "judgment": "needs_context",
+        "reasoning": "The referenced fromMediaDescription() method is not visible in the provided source snippet, making it impossible to verify the vulnerability.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "llm_gap_analysis",
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "extensions": {
+      "llm_analysis": {
+        "analysis_type": "gap",
+        "confidence": "medium",
+        "model_used": "glm-4.5-air",
+        "severity": "high",
+        "taint_flow_description": "DeepLink data flows through MediaDescriptionCompat.fromMediaDescription() where the Uri is extracted from extras and set using builder.setMediaUri(uri) without validation. This Uri could then be used to load content into a WebView in another part of the application.",
+        "vulnerability_type": "Improper Validation of Uri from DeepLink Before WebView Loading"
+      }
+    },
+    "finding_id": "fnd_579394f3dbd33c1d3778",
+    "guard": {
+      "llm_description": "No validation of the extracted Uri before it's used or passed to other components. The method only checks if the Uri is null, not if it contains malicious content.",
+      "policy": "android.deeplink-webview",
+      "status": "not_seen"
+    },
+    "location": {
+      "file": null,
+      "line": null,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "Add proper validation to the Uri extracted from extras in MediaDescriptionCompat.fromMediaDescription() before using it to load content into a WebView. Implement strict validation to ensure the Uri uses safe schemes and doesn't contain malicious parameters.",
+    "scenario_id": "android.deeplink-webview",
+    "schema_version": "finding/v1",
+    "sink": {
+      "display": {
+        "line": 0,
+        "method_signature": "WebView.loadUrl",
+        "path": "unknown"
+      },
+      "engine_anchor": "llm:Improper Validation of Uri from DeepLink Before WebView Loading",
+      "method_signature": "WebView.loadUrl"
+    },
+    "source": {
+      "display": {
+        "line": 120,
+        "method_signature": "fromMediaDescription",
+        "path": "android/support/v4/media/MediaDescriptionCompat.java"
+      },
+      "engine_anchor": "llm:Improper Validation of Uri from DeepLink Before WebView Loading"
+    },
+    "taint_path": null,
+    "title": "The fromMediaDescription() method in MediaDescriptionCompat extracts a Uri from extras and sets it using builder.setMediaUri(uri) without validation, which could originate from a DeepLink and be used to load content into a WebView.",
+    "verdict": "actionable_static",
+    "verdict_grading": {
+      "graded_verdict": "heuristic_only",
+      "grading_rules_applied": [
+        "R6: heuristic_only (gap analysis)"
+      ],
+      "original_verdict": "actionable_static"
+    }
+  },
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "low",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "confidence": "low",
+      "judgment": "needs_context",
+      "model_used": "glm-4.5-air",
+      "reasoning": "No source code snippet is provided for the getDescription() method in MediaMetadataCompat, preventing verification of the vulnerability."
+    },
+    "engines": [
+      "unknown"
+    ],
+    "entry": {},
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['unknown'] engine(s)",
+        "engines": [
+          "unknown"
+        ],
+        "evidence_level": "llm_gap_analysis",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": "llm:Improper Validation of Uri from DeepLink Before WebView Loading",
+        "location": {
+          "line": 180,
+          "method_signature": "getDescription",
+          "path": "android/support/v4/media/MediaMetadataCompat.java"
+        },
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: WebView.loadUrl",
+        "engine_anchor": "llm:Improper Validation of Uri from DeepLink Before WebView Loading",
+        "location": {
+          "line": 0,
+          "method_signature": "WebView.loadUrl",
+          "path": "unknown"
+        },
+        "method_signature": "WebView.loadUrl",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: not_seen (policy: android.deeplink-webview)",
+        "llm_description": "No validation of the parsed Uri before it's used or passed to other components. The method only checks if the string is empty using TextUtils.isEmpty(), but doesn't validate the actual content of the Uri.",
+        "policy": "android.deeplink-webview",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "not_seen",
+        "step": "guard"
+      },
+      {
+        "confidence": "low",
+        "description": "Cross-validation judgment: needs_context",
+        "judgment": "needs_context",
+        "reasoning": "No source code snippet is provided for the getDescription() method in MediaMetadataCompat, preventing verification of the vulnerability.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "llm_gap_analysis",
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "extensions": {
+      "llm_analysis": {
+        "analysis_type": "gap",
+        "confidence": "medium",
+        "model_used": "glm-4.5-air",
+        "severity": "high",
+        "taint_flow_description": "DeepLink data flows through MediaMetadataCompat.getDescription() where a string is parsed into a Uri using Uri.parse() without validation. This Uri could then be used to load content into a WebView in another part of the application.",
+        "vulnerability_type": "Improper Validation of Uri from DeepLink Before WebView Loading"
+      }
+    },
+    "finding_id": "fnd_aa242fefbd671872c268",
+    "guard": {
+      "llm_description": "No validation of the parsed Uri before it's used or passed to other components. The method only checks if the string is empty using TextUtils.isEmpty(), but doesn't validate the actual content of the Uri.",
+      "policy": "android.deeplink-webview",
+      "status": "not_seen"
+    },
+    "location": {
+      "file": null,
+      "line": null,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "Add proper validation to the Uri parsed from string in MediaMetadataCompat.getDescription() before using it to load content into a WebView. Validate the Uri scheme and parameters to prevent loading of malicious content.",
+    "scenario_id": "android.deeplink-webview",
+    "schema_version": "finding/v1",
+    "sink": {
+      "display": {
+        "line": 0,
+        "method_signature": "WebView.loadUrl",
+        "path": "unknown"
+      },
+      "engine_anchor": "llm:Improper Validation of Uri from DeepLink Before WebView Loading",
+      "method_signature": "WebView.loadUrl"
+    },
+    "source": {
+      "display": {
+        "line": 180,
+        "method_signature": "getDescription",
+        "path": "android/support/v4/media/MediaMetadataCompat.java"
+      },
+      "engine_anchor": "llm:Improper Validation of Uri from DeepLink Before WebView Loading"
+    },
+    "taint_path": null,
+    "title": "The getDescription() method in MediaMetadataCompat parses a string into a Uri using Uri.parse() without proper validation, which could originate from a DeepLink and be used to load content into a WebView.",
+    "verdict": "actionable_static",
+    "verdict_grading": {
+      "graded_verdict": "heuristic_only",
+      "grading_rules_applied": [
+        "R6: heuristic_only (gap analysis)"
+      ],
+      "original_verdict": "actionable_static"
+    }
+  },
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "low",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "confidence": "low",
+      "judgment": "needs_context",
+      "model_used": "glm-4.5-air",
+      "reasoning": "No source code snippet is provided for the playFromUri() method in TransportControlsApi21, making verification impossible."
+    },
+    "engines": [
+      "unknown"
+    ],
+    "entry": {},
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['unknown'] engine(s)",
+        "engines": [
+          "unknown"
+        ],
+        "evidence_level": "llm_gap_analysis",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": "llm:Improper Input Validation in Media Transport Controls",
+        "location": {
+          "line": 350,
+          "method_signature": "playFromUri",
+          "path": "android/support/v4/media/session/MediaControllerCompat.java"
+        },
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: WebView.loadUrl",
+        "engine_anchor": "llm:Improper Input Validation in Media Transport Controls",
+        "location": {
+          "line": 0,
+          "method_signature": "WebView.loadUrl",
+          "path": "unknown"
+        },
+        "method_signature": "WebView.loadUrl",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: not_seen (policy: android.deeplink-webview)",
+        "llm_description": "The method only checks if the Uri is null or empty using Uri.EMPTY.equals(uri), but doesn't validate the content of the Uri or the bundle. The Uri could contain javascript: or other dangerous schemes.",
+        "policy": "android.deeplink-webview",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "not_seen",
+        "step": "guard"
+      },
+      {
+        "confidence": "low",
+        "description": "Cross-validation judgment: needs_context",
+        "judgment": "needs_context",
+        "reasoning": "No source code snippet is provided for the playFromUri() method in TransportControlsApi21, making verification impossible.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "llm_gap_analysis",
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "extensions": {
+      "llm_analysis": {
+        "analysis_type": "gap",
+        "confidence": "medium",
+        "model_used": "glm-4.5-air",
+        "severity": "medium",
+        "taint_flow_description": "External data from DeepLink flows through MediaControllerCompat.TransportControlsApi21.playFromUri() where a Uri is packaged into a Bundle and sent as a custom action. This Uri could eventually be used to load content into a WebView in another part of the application.",
+        "vulnerability_type": "Improper Input Validation in Media Transport Controls"
+      }
+    },
+    "finding_id": "fnd_76c64ed15d4b68c0dd72",
+    "guard": {
+      "llm_description": "The method only checks if the Uri is null or empty using Uri.EMPTY.equals(uri), but doesn't validate the content of the Uri or the bundle. The Uri could contain javascript: or other dangerous schemes.",
+      "policy": "android.deeplink-webview",
+      "status": "not_seen"
+    },
+    "location": {
+      "file": null,
+      "line": null,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "Add proper validation to the Uri and bundle in TransportControlsApi21.playFromUri() before using them to load content into a WebView. Implement scheme validation to ensure only safe schemes like https and http are allowed.",
+    "scenario_id": "android.deeplink-webview",
+    "schema_version": "finding/v1",
+    "sink": {
+      "display": {
+        "line": 0,
+        "method_signature": "WebView.loadUrl",
+        "path": "unknown"
+      },
+      "engine_anchor": "llm:Improper Input Validation in Media Transport Controls",
+      "method_signature": "WebView.loadUrl"
+    },
+    "source": {
+      "display": {
+        "line": 350,
+        "method_signature": "playFromUri",
+        "path": "android/support/v4/media/session/MediaControllerCompat.java"
+      },
+      "engine_anchor": "llm:Improper Input Validation in Media Transport Controls"
+    },
+    "taint_path": null,
+    "title": "The playFromUri() method in TransportControlsApi21 creates a Bundle with the Uri and sends it as a custom action without proper validation of the Uri contents.",
+    "verdict": "needs_review",
+    "verdict_grading": {
+      "graded_verdict": "heuristic_only",
+      "grading_rules_applied": [
+        "R6: heuristic_only (gap analysis)"
+      ],
+      "original_verdict": "needs_review"
+    }
+  },
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "low",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "confidence": "low",
+      "judgment": "needs_context",
+      "model_used": "glm-4.5-air",
+      "reasoning": "No source code snippet is provided for the onPlayFromUri() method in MediaSessionCompat.Callback, preventing verification."
+    },
+    "engines": [
+      "unknown"
+    ],
+    "entry": {},
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['unknown'] engine(s)",
+        "engines": [
+          "unknown"
+        ],
+        "evidence_level": "llm_gap_analysis",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": "llm:Insufficient Validation in Media Session Callbacks",
+        "location": {
+          "line": 650,
+          "method_signature": "onPlayFromUri",
+          "path": "android/support/v4/media/session/MediaSessionCompat.java"
+        },
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: WebView.loadUrl",
+        "engine_anchor": "llm:Insufficient Validation in Media Session Callbacks",
+        "location": {
+          "line": 0,
+          "method_signature": "WebView.loadUrl",
+          "path": "unknown"
+        },
+        "method_signature": "WebView.loadUrl",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: not_seen (policy: android.deeplink-webview)",
+        "llm_description": "No validation of the Uri or bundle parameters before they're used or passed to other components. The method receives potentially tainted data from external sources without any sanitization.",
+        "policy": "android.deeplink-webview",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "not_seen",
+        "step": "guard"
+      },
+      {
+        "confidence": "low",
+        "description": "Cross-validation judgment: needs_context",
+        "judgment": "needs_context",
+        "reasoning": "No source code snippet is provided for the onPlayFromUri() method in MediaSessionCompat.Callback, preventing verification.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "llm_gap_analysis",
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "extensions": {
+      "llm_analysis": {
+        "analysis_type": "gap",
+        "confidence": "medium",
+        "model_used": "glm-4.5-air",
+        "severity": "medium",
+        "taint_flow_description": "External data from DeepLink flows through MediaSessionCompat.Callback.onPlayFromUri() where a Uri and bundle are handled without sanitization. This Uri could eventually be used to load content into a WebView in another part of the application.",
+        "vulnerability_type": "Insufficient Validation in Media Session Callbacks"
+      }
+    },
+    "finding_id": "fnd_c3c2ddcce6a8b1cf20e1",
+    "guard": {
+      "llm_description": "No validation of the Uri or bundle parameters before they're used or passed to other components. The method receives potentially tainted data from external sources without any sanitization.",
+      "policy": "android.deeplink-webview",
+      "status": "not_seen"
+    },
+    "location": {
+      "file": null,
+      "line": null,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "Add proper validation to the Uri and bundle parameters in MediaSessionCompat.Callback.onPlayFromUri() before using them to load content into a WebView. Validate both the Uri scheme and bundle contents for malicious payloads.",
+    "scenario_id": "android.deeplink-webview",
+    "schema_version": "finding/v1",
+    "sink": {
+      "display": {
+        "line": 0,
+        "method_signature": "WebView.loadUrl",
+        "path": "unknown"
+      },
+      "engine_anchor": "llm:Insufficient Validation in Media Session Callbacks",
+      "method_signature": "WebView.loadUrl"
+    },
+    "source": {
+      "display": {
+        "line": 650,
+        "method_signature": "onPlayFromUri",
+        "path": "android/support/v4/media/session/MediaSessionCompat.java"
+      },
+      "engine_anchor": "llm:Insufficient Validation in Media Session Callbacks"
+    },
+    "taint_path": null,
+    "title": "The onPlayFromUri() method in MediaSessionCompat.Callback handles external data without sanitization of the Uri or bundle parameters.",
+    "verdict": "needs_review",
+    "verdict_grading": {
+      "graded_verdict": "heuristic_only",
+      "grading_rules_applied": [
+        "R6: heuristic_only (gap analysis)"
+      ],
+      "original_verdict": "needs_review"
+    }
+  },
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "low",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "confidence": "high",
+      "judgment": "disagree",
+      "model_used": "glm-4.5-air",
+      "reasoning": "The provided code snippet only shows string formatting logic for state names, not any Intent creation or ComponentName handling that could lead to intent redirection."
+    },
+    "engines": [
+      "unknown"
+    ],
+    "entry": {},
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['unknown'] engine(s)",
+        "engines": [
+          "unknown"
+        ],
+        "evidence_level": "llm_gap_analysis",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": "llm:Unsafe ComponentName Handling Leading to Potential Service Hijacking",
+        "location": {
+          "line": 832,
+          "method_signature": "connect",
+          "path": "android/support/v4/media/MediaBrowserCompat.java"
+        },
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: connect",
+        "engine_anchor": "llm:Unsafe ComponentName Handling Leading to Potential Service Hijacking",
+        "location": {
+          "line": 834,
+          "method_signature": "connect",
+          "path": "android/support/v4/media/MediaBrowserCompat.java"
+        },
+        "method_signature": "connect",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: not_seen (policy: android.intent-redirect)",
+        "llm_description": "There is no validation of the ComponentName before using it to create an Intent for binding to a service.",
+        "policy": "android.intent-redirect",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "not_seen",
+        "step": "guard"
+      },
+      {
+        "confidence": "high",
+        "description": "Cross-validation judgment: disagree",
+        "judgment": "disagree",
+        "reasoning": "The provided code snippet only shows string formatting logic for state names, not any Intent creation or ComponentName handling that could lead to intent redirection.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "llm_gap_analysis",
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "extensions": {
+      "intent_redirect": {
+        "entry_component_exported": true,
+        "signature_permission": "not_proven",
+        "target_allowlist": "not_proven",
+        "target_intent_control": "tainted"
+      },
+      "llm_analysis": {
+        "analysis_type": "gap",
+        "confidence": "medium",
+        "model_used": "glm-4.5-air",
+        "severity": "high",
+        "taint_flow_description": "The ComponentName is passed directly from the MediaBrowser constructor to the connect method without any sanitization, then used to create an Intent that is used to bind to a service.",
+        "vulnerability_type": "Unsafe ComponentName Handling Leading to Potential Service Hijacking"
+      }
+    },
+    "finding_id": "fnd_7f88e88317d00b4c8931",
+    "guard": {
+      "llm_description": "There is no validation of the ComponentName before using it to create an Intent for binding to a service.",
+      "policy": "android.intent-redirect",
+      "status": "not_seen"
+    },
+    "location": {
+      "file": null,
+      "line": null,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "Validate the ComponentName before using it to create an Intent. Ensure that the component name corresponds to a legitimate service and not a malicious one.",
+    "scenario_id": "android.intent-redirect",
+    "schema_version": "finding/v1",
+    "sink": {
+      "display": {
+        "line": 834,
+        "method_signature": "connect",
+        "path": "android/support/v4/media/MediaBrowserCompat.java"
+      },
+      "engine_anchor": "llm:Unsafe ComponentName Handling Leading to Potential Service Hijacking",
+      "method_signature": "connect"
+    },
+    "source": {
+      "display": {
+        "line": 832,
+        "method_signature": "connect",
+        "path": "android/support/v4/media/MediaBrowserCompat.java"
+      },
+      "engine_anchor": "llm:Unsafe ComponentName Handling Leading to Potential Service Hijacking"
+    },
+    "taint_path": null,
+    "title": "The MediaBrowserImplBase.connect() method creates an Intent with a ComponentName that is not properly validated, potentially allowing binding to an unexpected service if the component name is manipulated.",
+    "verdict": "actionable_static",
+    "verdict_grading": {
+      "graded_verdict": "heuristic_only",
+      "grading_rules_applied": [
+        "R6: heuristic_only (gap analysis)"
+      ],
+      "original_verdict": "actionable_static"
+    }
+  },
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "low",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "confidence": "medium",
+      "judgment": "needs_context",
+      "model_used": "glm-4.5-air",
+      "reasoning": "Without the actual code snippet (lines 1500-1520), we cannot verify if objects are being extracted from Bundles without proper validation."
+    },
+    "engines": [
+      "unknown"
+    ],
+    "entry": {},
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['unknown'] engine(s)",
+        "engines": [
+          "unknown"
+        ],
+        "evidence_level": "llm_gap_analysis",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": "llm:Unsafe Bundle and Parcelable Handling Leading to Potential Code Injection",
+        "location": {
+          "line": 1500,
+          "method_signature": "onCommand",
+          "path": "android/support/v4/media/session/MediaSessionCompat.java"
+        },
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: onCommand",
+        "engine_anchor": "llm:Unsafe Bundle and Parcelable Handling Leading to Potential Code Injection",
+        "location": {
+          "line": 1520,
+          "method_signature": "onCommand",
+          "path": "android/support/v4/media/session/MediaSessionCompat.java"
+        },
+        "method_signature": "onCommand",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: not_seen (policy: android.intent-redirect)",
+        "llm_description": "There is no validation of the Bundle or Parcelable objects before using them.",
+        "policy": "android.intent-redirect",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "not_seen",
+        "step": "guard"
+      },
+      {
+        "confidence": "medium",
+        "description": "Cross-validation judgment: needs_context",
+        "judgment": "needs_context",
+        "reasoning": "Without the actual code snippet (lines 1500-1520), we cannot verify if objects are being extracted from Bundles without proper validation.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "llm_gap_analysis",
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "extensions": {
+      "intent_redirect": {
+        "entry_component_exported": true,
+        "signature_permission": "not_proven",
+        "target_allowlist": "not_proven",
+        "target_intent_control": "tainted"
+      },
+      "llm_analysis": {
+        "analysis_type": "gap",
+        "confidence": "medium",
+        "model_used": "glm-4.5-air",
+        "severity": "medium",
+        "taint_flow_description": "The Bundle is passed from the MediaController to the Callback onCommand method without sanitization, then used to extract a MediaDescriptionCompat which is passed to the onAddQueueItem method.",
+        "vulnerability_type": "Unsafe Bundle and Parcelable Handling Leading to Potential Code Injection"
+      }
+    },
+    "finding_id": "fnd_35bca4831031c136d09f",
+    "guard": {
+      "llm_description": "There is no validation of the Bundle or Parcelable objects before using them.",
+      "policy": "android.intent-redirect",
+      "status": "not_seen"
+    },
+    "location": {
+      "file": null,
+      "line": null,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "Validate the Bundle and Parcelable objects before using them. Ensure that the data is legitimate and not tampered with.",
+    "scenario_id": "android.intent-redirect",
+    "schema_version": "finding/v1",
+    "sink": {
+      "display": {
+        "line": 1520,
+        "method_signature": "onCommand",
+        "path": "android/support/v4/media/session/MediaSessionCompat.java"
+      },
+      "engine_anchor": "llm:Unsafe Bundle and Parcelable Handling Leading to Potential Code Injection",
+      "method_signature": "onCommand"
+    },
+    "source": {
+      "display": {
+        "line": 1500,
+        "method_signature": "onCommand",
+        "path": "android/support/v4/media/session/MediaSessionCompat.java"
+      },
+      "engine_anchor": "llm:Unsafe Bundle and Parcelable Handling Leading to Potential Code Injection"
+    },
+    "taint_path": null,
+    "title": "The MediaSessionCallbackApi21.onCommand method extracts objects from Bundles without validation, potentially allowing code injection or other security issues if the Bundle contains malicious data.",
+    "verdict": "needs_review",
+    "verdict_grading": {
+      "graded_verdict": "heuristic_only",
+      "grading_rules_applied": [
+        "R6: heuristic_only (gap analysis)"
+      ],
+      "original_verdict": "needs_review"
+    }
+  },
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "low",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "confidence": "medium",
+      "judgment": "needs_context",
+      "model_used": "glm-4.5-air",
+      "reasoning": "Without seeing the actual implementation (lines 1800-1801), we cannot confirm if this is a valid vulnerability or if there are proper safeguards in place."
+    },
+    "engines": [
+      "unknown"
+    ],
+    "entry": {},
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['unknown'] engine(s)",
+        "engines": [
+          "unknown"
+        ],
+        "evidence_level": "llm_gap_analysis",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": "llm:Unsafe PendingIntent Handling Leading to Potential Permission Escalation",
+        "location": {
+          "line": 1800,
+          "method_signature": "getSessionActivity",
+          "path": "android/support/v4/media/session/MediaControllerCompat.java"
+        },
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: getSessionActivity",
+        "engine_anchor": "llm:Unsafe PendingIntent Handling Leading to Potential Permission Escalation",
+        "location": {
+          "line": 1801,
+          "method_signature": "getSessionActivity",
+          "path": "android/support/v4/media/session/MediaControllerCompat.java"
+        },
+        "method_signature": "getSessionActivity",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: not_seen (policy: android.intent-redirect)",
+        "llm_description": "There is no validation or security check on the returned PendingIntent.",
+        "policy": "android.intent-redirect",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "not_seen",
+        "step": "guard"
+      },
+      {
+        "confidence": "medium",
+        "description": "Cross-validation judgment: needs_context",
+        "judgment": "needs_context",
+        "reasoning": "Without seeing the actual implementation (lines 1800-1801), we cannot confirm if this is a valid vulnerability or if there are proper safeguards in place.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "llm_gap_analysis",
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "extensions": {
+      "intent_redirect": {
+        "entry_component_exported": true,
+        "signature_permission": "not_proven",
+        "target_allowlist": "not_proven",
+        "target_intent_control": "tainted"
+      },
+      "llm_analysis": {
+        "analysis_type": "gap",
+        "confidence": "medium",
+        "model_used": "glm-4.5-air",
+        "severity": "high",
+        "taint_flow_description": "The PendingIntent is obtained directly from the underlying MediaController and returned without any sanitization or security checks.",
+        "vulnerability_type": "Unsafe PendingIntent Handling Leading to Potential Permission Escalation"
+      }
+    },
+    "finding_id": "fnd_608382b6fdcbaed5738b",
+    "guard": {
+      "llm_description": "There is no validation or security check on the returned PendingIntent.",
+      "policy": "android.intent-redirect",
+      "status": "not_seen"
+    },
+    "location": {
+      "file": null,
+      "line": null,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "Validate and secure the PendingIntent before returning it. Ensure that it cannot be used for unauthorized activities or permission escalation.",
+    "scenario_id": "android.intent-redirect",
+    "schema_version": "finding/v1",
+    "sink": {
+      "display": {
+        "line": 1801,
+        "method_signature": "getSessionActivity",
+        "path": "android/support/v4/media/session/MediaControllerCompat.java"
+      },
+      "engine_anchor": "llm:Unsafe PendingIntent Handling Leading to Potential Permission Escalation",
+      "method_signature": "getSessionActivity"
+    },
+    "source": {
+      "display": {
+        "line": 1800,
+        "method_signature": "getSessionActivity",
+        "path": "android/support/v4/media/session/MediaControllerCompat.java"
+      },
+      "engine_anchor": "llm:Unsafe PendingIntent Handling Leading to Potential Permission Escalation"
+    },
+    "taint_path": null,
+    "title": "The MediaControllerImplApi21.getSessionActivity() method returns a PendingIntent without proper validation, potentially allowing permission escalation if the PendingIntent is used to launch activities with the permissions of the MediaSession.",
+    "verdict": "actionable_static",
+    "verdict_grading": {
+      "graded_verdict": "heuristic_only",
+      "grading_rules_applied": [
+        "R6: heuristic_only (gap analysis)"
+      ],
+      "original_verdict": "actionable_static"
+    }
+  },
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "low",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "confidence": "medium",
+      "judgment": "needs_context",
+      "model_used": "glm-4.5-air",
+      "reasoning": "Without the actual code (lines 1700-1720), we cannot verify if the KeyEvent extraction from Intent is properly validated."
+    },
+    "engines": [
+      "unknown"
+    ],
+    "entry": {},
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['unknown'] engine(s)",
+        "engines": [
+          "unknown"
+        ],
+        "evidence_level": "llm_gap_analysis",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": "llm:Unsafe Intent Handling in MediaSession Callback",
+        "location": {
+          "line": 1700,
+          "method_signature": "onMediaButtonEvent",
+          "path": "android/support/v4/media/session/MediaSessionCompat.java"
+        },
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: onMediaButtonEvent",
+        "engine_anchor": "llm:Unsafe Intent Handling in MediaSession Callback",
+        "location": {
+          "line": 1720,
+          "method_signature": "onMediaButtonEvent",
+          "path": "android/support/v4/media/session/MediaSessionCompat.java"
+        },
+        "method_signature": "onMediaButtonEvent",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: not_seen (policy: android.intent-redirect)",
+        "llm_description": "There is no validation of the Intent or KeyEvent before using them.",
+        "policy": "android.intent-redirect",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "not_seen",
+        "step": "guard"
+      },
+      {
+        "confidence": "medium",
+        "description": "Cross-validation judgment: needs_context",
+        "judgment": "needs_context",
+        "reasoning": "Without the actual code (lines 1700-1720), we cannot verify if the KeyEvent extraction from Intent is properly validated.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "llm_gap_analysis",
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "extensions": {
+      "intent_redirect": {
+        "entry_component_exported": true,
+        "signature_permission": "not_proven",
+        "target_allowlist": "not_proven",
+        "target_intent_control": "tainted"
+      },
+      "llm_analysis": {
+        "analysis_type": "gap",
+        "confidence": "medium",
+        "model_used": "glm-4.5-air",
+        "severity": "medium",
+        "taint_flow_description": "The Intent is passed from the MediaController to the Callback onMediaButtonEvent method without sanitization, then used to extract a KeyEvent which is used to control media playback.",
+        "vulnerability_type": "Unsafe Intent Handling in MediaSession Callback"
+      }
+    },
+    "finding_id": "fnd_99e007adc32c1d4fcf8b",
+    "guard": {
+      "llm_description": "There is no validation of the Intent or KeyEvent before using them.",
+      "policy": "android.intent-redirect",
+      "status": "not_seen"
+    },
+    "location": {
+      "file": null,
+      "line": null,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "Validate the Intent and KeyEvent before using them. Ensure that the data is legitimate and not tampered with.",
+    "scenario_id": "android.intent-redirect",
+    "schema_version": "finding/v1",
+    "sink": {
+      "display": {
+        "line": 1720,
+        "method_signature": "onMediaButtonEvent",
+        "path": "android/support/v4/media/session/MediaSessionCompat.java"
+      },
+      "engine_anchor": "llm:Unsafe Intent Handling in MediaSession Callback",
+      "method_signature": "onMediaButtonEvent"
+    },
+    "source": {
+      "display": {
+        "line": 1700,
+        "method_signature": "onMediaButtonEvent",
+        "path": "android/support/v4/media/session/MediaSessionCompat.java"
+      },
+      "engine_anchor": "llm:Unsafe Intent Handling in MediaSession Callback"
+    },
+    "taint_path": null,
+    "title": "The MediaSessionCallbackApi21.onMediaButtonEvent method extracts a KeyEvent from an Intent without validation, potentially allowing manipulation of media button events.",
+    "verdict": "needs_review",
+    "verdict_grading": {
+      "graded_verdict": "heuristic_only",
+      "grading_rules_applied": [
+        "R6: heuristic_only (gap analysis)"
+      ],
+      "original_verdict": "needs_review"
+    }
+  }
+]

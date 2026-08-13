@@ -405,11 +405,11 @@ public class SoLoader {
         }
     }
 
-    public static boolean h(String str) {
+    public static boolean h(String str) throws IOException {
         return i(str, 0);
     }
 
-    public static boolean i(String str, int i2) throws UnsatisfiedLinkError {
+    public static boolean i(String str, int i2) throws IOException, UnsatisfiedLinkError {
         boolean z;
         ReentrantReadWriteLock reentrantReadWriteLock = f9130c;
         reentrantReadWriteLock.readLock().lock();
@@ -436,7 +436,7 @@ public class SoLoader {
         }
     }
 
-    static void j(String str, int i2, StrictMode.ThreadPolicy threadPolicy) {
+    static void j(String str, int i2, StrictMode.ThreadPolicy threadPolicy) throws IOException {
         k(str, null, null, i2, threadPolicy);
     }
 
@@ -447,7 +447,7 @@ public class SoLoader {
     /*
         Code decompiled incorrectly, please refer to instructions dump.
     */
-    private static boolean k(String str, @Nullable String str2, @Nullable String str3, int i2, @Nullable StrictMode.ThreadPolicy threadPolicy) {
+    private static boolean k(String str, @Nullable String str2, @Nullable String str3, int i2, @Nullable StrictMode.ThreadPolicy threadPolicy) throws IOException {
         boolean z;
         Object obj;
         boolean z2;

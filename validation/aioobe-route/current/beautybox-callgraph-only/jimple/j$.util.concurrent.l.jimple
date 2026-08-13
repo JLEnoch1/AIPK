@@ -1,0 +1,219 @@
+class j$.util.concurrent.l extends java.lang.Object implements java.util.Map$Entry
+{
+    final 'int' a;
+    final java.lang.Object b;
+    volatile java.lang.Object c;
+    volatile j$.util.concurrent.l d;
+
+    'void' <init>('int', java.lang.Object, java.lang.Object, j$.util.concurrent.l)
+    {
+        'int' $i0;
+        java.lang.Object $r0, $r1;
+        j$.util.concurrent.l this, $r2;
+
+        this := @this: j$.util.concurrent.l;
+
+        $i0 := @parameter0: 'int';
+
+        $r0 := @parameter1: java.lang.Object;
+
+        $r1 := @parameter2: java.lang.Object;
+
+        $r2 := @parameter3: j$.util.concurrent.l;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        this.<j$.util.concurrent.l: 'int' a> = $i0;
+
+        this.<j$.util.concurrent.l: java.lang.Object b> = $r0;
+
+        this.<j$.util.concurrent.l: java.lang.Object c> = $r1;
+
+        this.<j$.util.concurrent.l: j$.util.concurrent.l d> = $r2;
+
+        return;
+    }
+
+    j$.util.concurrent.l a('int', java.lang.Object)
+    {
+        'int' $i0, $i1;
+        java.lang.Object $r0, $r1;
+        'boolean' $z0;
+        j$.util.concurrent.l this;
+
+        this := @this: j$.util.concurrent.l;
+
+        $i0 := @parameter0: 'int';
+
+        $r0 := @parameter1: java.lang.Object;
+
+        if $r0 == null goto label3;
+
+     label1:
+        $i1 = this.<j$.util.concurrent.l: 'int' a>;
+
+        if $i1 != $i0 goto label2;
+
+        $r1 = this.<j$.util.concurrent.l: java.lang.Object b>;
+
+        if $r1 == $r0 goto label4;
+
+        if $r1 == null goto label2;
+
+        $z0 = virtualinvoke $r0.<java.lang.Object: 'boolean' equals(java.lang.Object)>($r1);
+
+        if $z0 == 0 goto label2;
+
+        return this;
+
+     label2:
+        this = this.<j$.util.concurrent.l: j$.util.concurrent.l d>;
+
+        if this != null goto label1;
+
+     label3:
+        return null;
+
+     label4:
+        return this;
+    }
+
+    public final 'boolean' equals(java.lang.Object)
+    {
+        java.util.Map$Entry $r2;
+        j$.util.concurrent.l this;
+        java.lang.Object $r3, $r1, $r1, $r0, $r0;
+        'boolean' $z0, $z0, $z0;
+
+        this := @this: j$.util.concurrent.l;
+
+        $r1 := @parameter0: java.lang.Object;
+
+        $z0 = $r1 instanceof java.util.Map$Entry;
+
+        if $z0 == 0 goto label3;
+
+        $r2 = (java.util.Map$Entry) $r1;
+
+        $r3 = interfaceinvoke $r2.<java.util.Map$Entry: java.lang.Object getKey()>();
+
+        if $r3 == null goto label3;
+
+        $r1 = interfaceinvoke $r2.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        if $r1 == null goto label3;
+
+        $r0 = this.<j$.util.concurrent.l: java.lang.Object b>;
+
+        if $r3 == $r0 goto label1;
+
+        $z0 = virtualinvoke $r3.<java.lang.Object: 'boolean' equals(java.lang.Object)>($r0);
+
+        if $z0 == 0 goto label3;
+
+     label1:
+        $r0 = this.<j$.util.concurrent.l: java.lang.Object c>;
+
+        if $r1 == $r0 goto label2;
+
+        $z0 = virtualinvoke $r1.<java.lang.Object: 'boolean' equals(java.lang.Object)>($r0);
+
+        if $z0 == 0 goto label3;
+
+     label2:
+        return 1;
+
+     label3:
+        return 0;
+    }
+
+    public final java.lang.Object getKey()
+    {
+        java.lang.Object r0;
+        j$.util.concurrent.l this;
+
+        this := @this: j$.util.concurrent.l;
+
+        r0 = this.<j$.util.concurrent.l: java.lang.Object b>;
+
+        return r0;
+    }
+
+    public final java.lang.Object getValue()
+    {
+        java.lang.Object r0;
+        j$.util.concurrent.l this;
+
+        this := @this: j$.util.concurrent.l;
+
+        r0 = this.<j$.util.concurrent.l: java.lang.Object c>;
+
+        return r0;
+    }
+
+    public final 'int' hashCode()
+    {
+        'int' $i1, $i0, $i0;
+        java.lang.Object $r0, $r0;
+        j$.util.concurrent.l this;
+
+        this := @this: j$.util.concurrent.l;
+
+        $r0 = this.<j$.util.concurrent.l: java.lang.Object b>;
+
+        $i0 = virtualinvoke $r0.<java.lang.Object: 'int' hashCode()>();
+
+        $r0 = this.<j$.util.concurrent.l: java.lang.Object c>;
+
+        $i1 = virtualinvoke $r0.<java.lang.Object: 'int' hashCode()>();
+
+        $i0 = $i0 ^ $i1;
+
+        return $i0;
+    }
+
+    public final java.lang.Object setValue(java.lang.Object)
+    {
+        java.lang.UnsupportedOperationException $r1;
+        java.lang.Object $r0;
+        j$.util.concurrent.l this;
+
+        this := @this: j$.util.concurrent.l;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        $r1 = new java.lang.UnsupportedOperationException;
+
+        specialinvoke $r1.<java.lang.UnsupportedOperationException: 'void' <init>()>();
+
+        throw $r1;
+    }
+
+    public final java.lang.String toString()
+    {
+        java.lang.StringBuilder $r2;
+        java.lang.Object $r1, $r1;
+        java.lang.String $r0;
+        j$.util.concurrent.l this;
+
+        this := @this: j$.util.concurrent.l;
+
+        $r2 = new java.lang.StringBuilder;
+
+        specialinvoke $r2.<java.lang.StringBuilder: 'void' <init>()>();
+
+        $r1 = this.<j$.util.concurrent.l: java.lang.Object b>;
+
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.Object)>($r1);
+
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("=");
+
+        $r1 = this.<j$.util.concurrent.l: java.lang.Object c>;
+
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.Object)>($r1);
+
+        $r0 = virtualinvoke $r2.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        return $r0;
+    }
+}

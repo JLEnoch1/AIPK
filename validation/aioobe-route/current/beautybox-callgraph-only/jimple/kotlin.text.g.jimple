@@ -1,0 +1,140 @@
+public final class kotlin.text.g extends java.lang.Object
+{
+    private final java.lang.String a;
+    private final r4.c b;
+
+    public 'void' <init>(java.lang.String, r4.c)
+    {
+        kotlin.text.g this;
+        java.lang.String $r0;
+        r4.c $r1;
+
+        this := @this: kotlin.text.g;
+
+        $r0 := @parameter0: java.lang.String;
+
+        $r1 := @parameter1: r4.c;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "value");
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r1, "range");
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        this.<kotlin.text.g: java.lang.String a> = $r0;
+
+        this.<kotlin.text.g: r4.c b> = $r1;
+
+        return;
+    }
+
+    public 'boolean' equals(java.lang.Object)
+    {
+        kotlin.text.g this, $r2;
+        r4.c $r4, $r5;
+        java.lang.Object $r1;
+        java.lang.String $r0, $r3;
+        'boolean' $z0, $z0, $z0;
+
+        this := @this: kotlin.text.g;
+
+        $r1 := @parameter0: java.lang.Object;
+
+        if this != $r1 goto label1;
+
+        return 1;
+
+     label1:
+        $z0 = $r1 instanceof kotlin.text.g;
+
+        if $z0 != 0 goto label2;
+
+        return 0;
+
+     label2:
+        $r2 = (kotlin.text.g) $r1;
+
+        $r3 = this.<kotlin.text.g: java.lang.String a>;
+
+        $r0 = $r2.<kotlin.text.g: java.lang.String a>;
+
+        $z0 = staticinvoke <kotlin.jvm.internal.l: 'boolean' a(java.lang.Object,java.lang.Object)>($r3, $r0);
+
+        if $z0 != 0 goto label3;
+
+        return 0;
+
+     label3:
+        $r4 = this.<kotlin.text.g: r4.c b>;
+
+        $r5 = $r2.<kotlin.text.g: r4.c b>;
+
+        $z0 = staticinvoke <kotlin.jvm.internal.l: 'boolean' a(java.lang.Object,java.lang.Object)>($r4, $r5);
+
+        if $z0 != 0 goto label4;
+
+        return 0;
+
+     label4:
+        return 1;
+    }
+
+    public 'int' hashCode()
+    {
+        kotlin.text.g this;
+        r4.c $r1;
+        'int' $i1, $i0, $i0, $i0;
+        java.lang.String $r0;
+
+        this := @this: kotlin.text.g;
+
+        $r0 = this.<kotlin.text.g: java.lang.String a>;
+
+        $i0 = virtualinvoke $r0.<java.lang.String: 'int' hashCode()>();
+
+        $i0 = $i0 * 31;
+
+        $r1 = this.<kotlin.text.g: r4.c b>;
+
+        $i1 = virtualinvoke $r1.<r4.c: 'int' hashCode()>();
+
+        $i0 = $i0 + $i1;
+
+        return $i0;
+    }
+
+    public java.lang.String toString()
+    {
+        kotlin.text.g this;
+        r4.c $r1;
+        java.lang.StringBuilder $r2;
+        'char' $c0;
+        java.lang.String $r0, $r0;
+
+        this := @this: kotlin.text.g;
+
+        $r2 = new java.lang.StringBuilder;
+
+        specialinvoke $r2.<java.lang.StringBuilder: 'void' <init>()>();
+
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("MatchGroup(value=");
+
+        $r0 = this.<kotlin.text.g: java.lang.String a>;
+
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($r0);
+
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", range=");
+
+        $r1 = this.<kotlin.text.g: r4.c b>;
+
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.Object)>($r1);
+
+        $c0 = ('char') 41;
+
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append('char')>($c0);
+
+        $r0 = virtualinvoke $r2.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        return $r0;
+    }
+}

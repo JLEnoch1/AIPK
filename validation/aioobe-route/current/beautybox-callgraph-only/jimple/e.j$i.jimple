@@ -1,0 +1,231 @@
+public final class e.j$I extends java.lang.Object implements java.util.Spliterator
+{
+    public final e.j$J a;
+
+    private 'void' <init>(e.j$J)
+    {
+        e.j$J $r0;
+        e.j$I this;
+
+        this := @this: e.j$I;
+
+        $r0 := @parameter0: e.j$J;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        this.<e.j$I: e.j$J a> = $r0;
+
+        return;
+    }
+
+    public static java.util.Spliterator a(e.j$J)
+    {
+        e.j$H $r2;
+        e.j$J $r1;
+        e.j$I $r3;
+        java.util.Spliterator$OfPrimitive $r0;
+        'boolean' $z0;
+
+        $r1 := @parameter0: e.j$J;
+
+        if $r1 != null goto label1;
+
+        return null;
+
+     label1:
+        $z0 = $r1 instanceof e.j$H;
+
+        if $z0 == 0 goto label2;
+
+        $r2 = (e.j$H) $r1;
+
+        $r0 = staticinvoke <e.j$G: java.util.Spliterator$OfPrimitive a(e.j$H)>($r2);
+
+        return $r0;
+
+     label2:
+        $r3 = new e.j$I;
+
+        specialinvoke $r3.<e.j$I: 'void' <init>(e.j$J)>($r1);
+
+        return $r3;
+    }
+
+    public final 'int' characteristics()
+    {
+        'int' $i0;
+        e.j$J $r0;
+        e.j$I this;
+
+        this := @this: e.j$I;
+
+        $r0 = this.<e.j$I: e.j$J a>;
+
+        $i0 = interfaceinvoke $r0.<e.j$J: 'int' characteristics()>();
+
+        return $i0;
+    }
+
+    public final 'boolean' equals(java.lang.Object)
+    {
+        e.j$J $r0;
+        e.j$I this, this;
+        java.lang.Object $r1;
+        'boolean' $z0, $z0;
+
+        this := @this: e.j$I;
+
+        $r1 := @parameter0: java.lang.Object;
+
+        $r0 = this.<e.j$I: e.j$J a>;
+
+        $z0 = $r1 instanceof e.j$I;
+
+        if $z0 == 0 goto label1;
+
+        this = (e.j$I) $r1;
+
+        $r1 = this.<e.j$I: e.j$J a>;
+
+     label1:
+        $z0 = virtualinvoke $r0.<java.lang.Object: 'boolean' equals(java.lang.Object)>($r1);
+
+        return $z0;
+    }
+
+    public final 'long' estimateSize()
+    {
+        'long' $l0;
+        e.j$J $r0;
+        e.j$I this;
+
+        this := @this: e.j$I;
+
+        $r0 = this.<e.j$I: e.j$J a>;
+
+        $l0 = interfaceinvoke $r0.<e.j$J: 'long' estimateSize()>();
+
+        return $l0;
+    }
+
+    public final 'void' forEachRemaining(java.util.function.Consumer)
+    {
+        java.util.function.Consumer $r2;
+        f.j$d $r1;
+        e.j$J $r0;
+        e.j$I this;
+
+        this := @this: e.j$I;
+
+        $r2 := @parameter0: java.util.function.Consumer;
+
+        $r0 = this.<e.j$I: e.j$J a>;
+
+        $r1 = staticinvoke <f.j$d: f.j$d b(java.util.function.Consumer)>($r2);
+
+        interfaceinvoke $r0.<e.j$J: 'void' b(f.j$e)>($r1);
+
+        return;
+    }
+
+    public final java.util.Comparator getComparator()
+    {
+        e.j$J $r1;
+        e.j$I this;
+        java.util.Comparator $r0;
+
+        this := @this: e.j$I;
+
+        $r1 = this.<e.j$I: e.j$J a>;
+
+        $r0 = interfaceinvoke $r1.<e.j$J: java.util.Comparator getComparator()>();
+
+        return $r0;
+    }
+
+    public final 'long' getExactSizeIfKnown()
+    {
+        'long' $l0;
+        e.j$J $r0;
+        e.j$I this;
+
+        this := @this: e.j$I;
+
+        $r0 = this.<e.j$I: e.j$J a>;
+
+        $l0 = interfaceinvoke $r0.<e.j$J: 'long' getExactSizeIfKnown()>();
+
+        return $l0;
+    }
+
+    public final 'boolean' hasCharacteristics('int')
+    {
+        e.j$J $r0;
+        e.j$I this;
+        'int' $i0;
+        'boolean' $z0;
+
+        this := @this: e.j$I;
+
+        $i0 := @parameter0: 'int';
+
+        $r0 = this.<e.j$I: e.j$J a>;
+
+        $z0 = interfaceinvoke $r0.<e.j$J: 'boolean' hasCharacteristics('int')>($i0);
+
+        return $z0;
+    }
+
+    public final 'int' hashCode()
+    {
+        'int' $i0;
+        e.j$J $r0;
+        e.j$I this;
+
+        this := @this: e.j$I;
+
+        $r0 = this.<e.j$I: e.j$J a>;
+
+        $i0 = virtualinvoke $r0.<java.lang.Object: 'int' hashCode()>();
+
+        return $i0;
+    }
+
+    public final 'boolean' tryAdvance(java.util.function.Consumer)
+    {
+        java.util.function.Consumer $r1;
+        f.j$d $r2;
+        e.j$J $r0;
+        e.j$I this;
+        'boolean' $z0;
+
+        this := @this: e.j$I;
+
+        $r1 := @parameter0: java.util.function.Consumer;
+
+        $r0 = this.<e.j$I: e.j$J a>;
+
+        $r2 = staticinvoke <f.j$d: f.j$d b(java.util.function.Consumer)>($r1);
+
+        $z0 = interfaceinvoke $r0.<e.j$J: 'boolean' r(f.j$e)>($r2);
+
+        return $z0;
+    }
+
+    public final java.util.Spliterator trySplit()
+    {
+        e.j$J $r0, $r0;
+        e.j$I this;
+        java.util.Spliterator $r1;
+
+        this := @this: e.j$I;
+
+        $r0 = this.<e.j$I: e.j$J a>;
+
+        $r0 = interfaceinvoke $r0.<e.j$J: e.j$J trySplit()>();
+
+        $r1 = staticinvoke <e.j$I: java.util.Spliterator a(e.j$J)>($r0);
+
+        return $r1;
+    }
+}

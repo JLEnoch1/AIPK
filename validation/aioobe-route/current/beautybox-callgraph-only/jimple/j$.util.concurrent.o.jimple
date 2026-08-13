@@ -1,0 +1,18 @@
+final class j$.util.concurrent.o extends java.lang.Object
+{
+    'int' a;
+    'int' b;
+    j$.util.concurrent.l[] c;
+    j$.util.concurrent.o d;
+
+    'void' <init>()
+    {
+        j$.util.concurrent.o this;
+
+        this := @this: j$.util.concurrent.o;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        return;
+    }
+}

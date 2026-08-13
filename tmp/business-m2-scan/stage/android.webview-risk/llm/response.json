@@ -1,0 +1,11 @@
+{
+  "scenario_id": "android.webview-risk",
+  "model": "glm-5.1",
+  "api": "anthropic",
+  "raw_response": "```json\n{\n  \"findings\": []\n}\n```",
+  "usage": {
+    "input_tokens": 270879,
+    "output_tokens": 1458
+  },
+  "findings_parsed": 0
+}

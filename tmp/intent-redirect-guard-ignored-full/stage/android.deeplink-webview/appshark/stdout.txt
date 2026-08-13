@@ -1,0 +1,20 @@
+this message should only appear in test case
+[0m2026-08-07 17:05:38:91:welcome to appshark 0.1.2
+[0m2026-08-07 17:05:38:101:started...
+[0m2026-08-07 17:05:38:126:loadNecessaryClasses
+[0m2026-08-07 17:05:38:989:loadNecessaryClasses Done classes=6283
+[0m2026-08-07 17:05:38:989:soot init done
+[0m2026-08-07 17:05:38:990:[/Users/zcy/Documents/AIPK/.tools/appshark/config/tools/ApkName.sh, /Users/zcy/Documents/AIPK/prototype/intent-redirect/apks/guard-ignored.apk]
+[0m2026-08-07 17:05:39:38:apk parse done
+[0m2026-08-07 17:05:39:39:Load config file /Users/zcy/Documents/AIPK/rules/appshark/DeepLinkWebView.json
+[0m2026-08-07 17:05:39:58:Load config file /Users/zcy/Documents/AIPK/rules/appshark/IntentRedirect.json
+[0m2026-08-07 17:05:39:60:rules loaded
+[0m2026-08-07 17:05:39:68:Load config file /Users/zcy/Documents/AIPK/.tools/appshark/config/EngineConfig.json5
+[0m2026-08-07 17:05:39:95:processMethods........
+[0m2026-08-07 17:05:39:158:exportActivities=[dev.ampkit.fixture.guardignored.GuardIgnoredActivity]
+[0m2026-08-07 17:05:39:159:entryMethod addMethod <CustomClass: void Main_Entry_dev_ampkit_fixture_guardignored_GuardIgnoredActivity()>
+[0m2026-08-07 17:05:39:165:net.bytedance.security.app.ruleprocessor.SliceModeProcessor process rule IntentRedirect
+[0m2026-08-07 17:05:39:165:net.bytedance.security.app.ruleprocessor.SliceModeProcessor process rule DeepLinkWebView
+[0m2026-08-07 17:05:39:167:DeepLinkWebView collected 0 analyzers
+[0m2026-08-07 17:05:39:168:parseRules: rule IntentRedirect failed due to SignatureParseError: <android.content.Context: void sendOrderedBroadcast(android.content.Intent, java.lang.String)>
+[0m2026-08-07 17:05:39:168:analyzers: 0

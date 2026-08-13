@@ -1,0 +1,12 @@
+{
+  "scenario_id": "android.intent-redirect",
+  "model": "glm-4.5-air",
+  "analysis_type": "gap",
+  "raw_response": "```json\n{\n  \"findings\": []\n}\n```",
+  "usage": {
+    "input_tokens": 1468,
+    "output_tokens": 712
+  },
+  "findings_parsed": 0,
+  "existing_findings_count": 2
+}

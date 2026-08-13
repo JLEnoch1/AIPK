@@ -1,0 +1,485 @@
+{
+  "command": [
+    "./ampkit",
+    "scan",
+    "/Users/zcy/Downloads/BeautyBox_5.1.5.apk",
+    "--profile",
+    "static-m2",
+    "--output",
+    "/Users/zcy/Documents/AIPK/tmp/spec019-rerun/beautybox"
+  ],
+  "exit_code": 0,
+  "files": [
+    {
+      "bytes": 335886,
+      "path": "candidates.jsonl",
+      "sha256": "a256fd20435213c8fb12d0d5ae57f4b5e4494396f98aea6ecbff6a49172cae5f"
+    },
+    {
+      "bytes": 8915,
+      "path": "coverage.json",
+      "sha256": "1cc4a4fd2a104e4b1a5e477169dd6fa94293f17ba06a284b56bf867a39b408f3"
+    },
+    {
+      "bytes": 42554,
+      "path": "detection-matrix.json",
+      "sha256": "993f0a2c500675665d0b67070ddc0636fa40949e4d810a938e87b89f7c3d777a"
+    },
+    {
+      "bytes": 1296568,
+      "path": "facts.jsonl",
+      "sha256": "4d981e7d5a93633dea200794c61c34e3c700be8b51b94e9bc8796e3a5a43986e"
+    },
+    {
+      "bytes": 10743,
+      "path": "findings-raw.json",
+      "sha256": "f24e4f742d1a1e329259eb0289803738dad00ffd19fababf9223605ec5f4784c"
+    },
+    {
+      "bytes": 10743,
+      "path": "findings.json",
+      "sha256": "f24e4f742d1a1e329259eb0289803738dad00ffd19fababf9223605ec5f4784c"
+    },
+    {
+      "bytes": 8381,
+      "path": "report.md",
+      "sha256": "fcf60f102577ce4f6bab46fe4ec3898f08b27527edde9dfd43406caa197f0695"
+    },
+    {
+      "bytes": 270885,
+      "path": "run.json",
+      "sha256": "a77df7dc401fd721e266115a4bacd90bf3f4cffea89594fe9c071bc190771680"
+    },
+    {
+      "bytes": 1633,
+      "path": "stage/android.code-security/judge/heuristic-findings.json",
+      "sha256": "8ebb625e608d9672f4fb5abf85c5339c2b048f5d47523a04f81ac7d89914c97a"
+    },
+    {
+      "bytes": 1547,
+      "path": "stage/android.config-risk/judge/heuristic-findings.json",
+      "sha256": "e792a9b13e87fd5857cc4465e4751d5724cd86ac044f7f37796a4735229e0f90"
+    },
+    {
+      "bytes": 3,
+      "path": "stage/android.crypto-risk/judge/heuristic-findings.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 3,
+      "path": "stage/android.deeplink-webview/judge/guard-traces.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 313,
+      "path": "stage/android.implicit-intent/appshark/completion.json",
+      "sha256": "c2acb84c43e19e9c2208f42cdeeeddc5cac93c273d32de34f8a62e8df791cf01"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/android.implicit-intent/appshark/main.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 25420,
+      "path": "stage/android.implicit-intent/appshark/results.json",
+      "sha256": "15c2fa9c2d1d1710929142d6b5aa5a2bc7db9e4cf751f665f2b6162269e15932"
+    },
+    {
+      "bytes": 806,
+      "path": "stage/android.implicit-intent/appshark/stderr.txt",
+      "sha256": "6694ebb7fb2fdd795821155924a25d98c2092d9e8c1a88810cb2e5e5dcbdb766"
+    },
+    {
+      "bytes": 18456,
+      "path": "stage/android.implicit-intent/appshark/stdout.txt",
+      "sha256": "1eab65f3ed4d8903032f5cd44aab54fa95295da95ff037db83b3f3d40393679a"
+    },
+    {
+      "bytes": 88,
+      "path": "stage/android.implicit-intent/flowdroid/results.json",
+      "sha256": "972fb022d5a1049abeaf26b618606aa1415683acfe993c7a9d05be07e19e370f"
+    },
+    {
+      "bytes": 244593,
+      "path": "stage/android.implicit-intent/flowdroid/stderr.txt",
+      "sha256": "d9083c651f3c4b9d59a72ad25bc92a8fa92f1490d31a566dfffbaa168a020f22"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/android.implicit-intent/flowdroid/stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 3,
+      "path": "stage/android.implicit-intent/judge/heuristic-findings.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 313,
+      "path": "stage/android.injection-command/appshark/completion.json",
+      "sha256": "c2acb84c43e19e9c2208f42cdeeeddc5cac93c273d32de34f8a62e8df791cf01"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/android.injection-command/appshark/main.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 25420,
+      "path": "stage/android.injection-command/appshark/results.json",
+      "sha256": "15c2fa9c2d1d1710929142d6b5aa5a2bc7db9e4cf751f665f2b6162269e15932"
+    },
+    {
+      "bytes": 806,
+      "path": "stage/android.injection-command/appshark/stderr.txt",
+      "sha256": "6694ebb7fb2fdd795821155924a25d98c2092d9e8c1a88810cb2e5e5dcbdb766"
+    },
+    {
+      "bytes": 18456,
+      "path": "stage/android.injection-command/appshark/stdout.txt",
+      "sha256": "1eab65f3ed4d8903032f5cd44aab54fa95295da95ff037db83b3f3d40393679a"
+    },
+    {
+      "bytes": 88,
+      "path": "stage/android.injection-command/flowdroid/results.json",
+      "sha256": "972fb022d5a1049abeaf26b618606aa1415683acfe993c7a9d05be07e19e370f"
+    },
+    {
+      "bytes": 244593,
+      "path": "stage/android.injection-command/flowdroid/stderr.txt",
+      "sha256": "d9083c651f3c4b9d59a72ad25bc92a8fa92f1490d31a566dfffbaa168a020f22"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/android.injection-command/flowdroid/stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 3,
+      "path": "stage/android.injection-command/judge/heuristic-findings.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 3,
+      "path": "stage/android.injection-deserialization/judge/heuristic-findings.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 3,
+      "path": "stage/android.injection-reflection/judge/heuristic-findings.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 3,
+      "path": "stage/android.injection-xxe/judge/heuristic-findings.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 3,
+      "path": "stage/android.injection-zipslip/judge/heuristic-findings.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 3,
+      "path": "stage/android.intent-parse-uri/judge/heuristic-findings.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 313,
+      "path": "stage/android.intent-redirect/appshark/completion.json",
+      "sha256": "c2acb84c43e19e9c2208f42cdeeeddc5cac93c273d32de34f8a62e8df791cf01"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/android.intent-redirect/appshark/main.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 25420,
+      "path": "stage/android.intent-redirect/appshark/results.json",
+      "sha256": "15c2fa9c2d1d1710929142d6b5aa5a2bc7db9e4cf751f665f2b6162269e15932"
+    },
+    {
+      "bytes": 806,
+      "path": "stage/android.intent-redirect/appshark/stderr.txt",
+      "sha256": "6694ebb7fb2fdd795821155924a25d98c2092d9e8c1a88810cb2e5e5dcbdb766"
+    },
+    {
+      "bytes": 18456,
+      "path": "stage/android.intent-redirect/appshark/stdout.txt",
+      "sha256": "1eab65f3ed4d8903032f5cd44aab54fa95295da95ff037db83b3f3d40393679a"
+    },
+    {
+      "bytes": 2486,
+      "path": "stage/android.intent-redirect/flowdroid/SourcesAndSinks.txt",
+      "sha256": "cb44f316f921e82b3a424b5128dd3698b8b15912d0e35446e3c7a6563ec54d54"
+    },
+    {
+      "bytes": 88,
+      "path": "stage/android.intent-redirect/flowdroid/results.json",
+      "sha256": "972fb022d5a1049abeaf26b618606aa1415683acfe993c7a9d05be07e19e370f"
+    },
+    {
+      "bytes": 244593,
+      "path": "stage/android.intent-redirect/flowdroid/stderr.txt",
+      "sha256": "d9083c651f3c4b9d59a72ad25bc92a8fa92f1490d31a566dfffbaa168a020f22"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/android.intent-redirect/flowdroid/stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 3,
+      "path": "stage/android.intent-redirect/judge/guard-traces.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 3,
+      "path": "stage/android.manifest-attack/judge/heuristic-findings.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 3,
+      "path": "stage/android.network-risk/judge/heuristic-findings.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 313,
+      "path": "stage/android.pending-intent/appshark/completion.json",
+      "sha256": "c2acb84c43e19e9c2208f42cdeeeddc5cac93c273d32de34f8a62e8df791cf01"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/android.pending-intent/appshark/main.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 25420,
+      "path": "stage/android.pending-intent/appshark/results.json",
+      "sha256": "15c2fa9c2d1d1710929142d6b5aa5a2bc7db9e4cf751f665f2b6162269e15932"
+    },
+    {
+      "bytes": 806,
+      "path": "stage/android.pending-intent/appshark/stderr.txt",
+      "sha256": "6694ebb7fb2fdd795821155924a25d98c2092d9e8c1a88810cb2e5e5dcbdb766"
+    },
+    {
+      "bytes": 18456,
+      "path": "stage/android.pending-intent/appshark/stdout.txt",
+      "sha256": "1eab65f3ed4d8903032f5cd44aab54fa95295da95ff037db83b3f3d40393679a"
+    },
+    {
+      "bytes": 88,
+      "path": "stage/android.pending-intent/flowdroid/results.json",
+      "sha256": "972fb022d5a1049abeaf26b618606aa1415683acfe993c7a9d05be07e19e370f"
+    },
+    {
+      "bytes": 244593,
+      "path": "stage/android.pending-intent/flowdroid/stderr.txt",
+      "sha256": "d9083c651f3c4b9d59a72ad25bc92a8fa92f1490d31a566dfffbaa168a020f22"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/android.pending-intent/flowdroid/stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 3,
+      "path": "stage/android.pending-intent/judge/heuristic-findings.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 313,
+      "path": "stage/android.permission-risk/appshark/completion.json",
+      "sha256": "c2acb84c43e19e9c2208f42cdeeeddc5cac93c273d32de34f8a62e8df791cf01"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/android.permission-risk/appshark/main.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 25420,
+      "path": "stage/android.permission-risk/appshark/results.json",
+      "sha256": "15c2fa9c2d1d1710929142d6b5aa5a2bc7db9e4cf751f665f2b6162269e15932"
+    },
+    {
+      "bytes": 806,
+      "path": "stage/android.permission-risk/appshark/stderr.txt",
+      "sha256": "6694ebb7fb2fdd795821155924a25d98c2092d9e8c1a88810cb2e5e5dcbdb766"
+    },
+    {
+      "bytes": 18456,
+      "path": "stage/android.permission-risk/appshark/stdout.txt",
+      "sha256": "1eab65f3ed4d8903032f5cd44aab54fa95295da95ff037db83b3f3d40393679a"
+    },
+    {
+      "bytes": 88,
+      "path": "stage/android.permission-risk/flowdroid/results.json",
+      "sha256": "972fb022d5a1049abeaf26b618606aa1415683acfe993c7a9d05be07e19e370f"
+    },
+    {
+      "bytes": 244593,
+      "path": "stage/android.permission-risk/flowdroid/stderr.txt",
+      "sha256": "d9083c651f3c4b9d59a72ad25bc92a8fa92f1490d31a566dfffbaa168a020f22"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/android.permission-risk/flowdroid/stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 3,
+      "path": "stage/android.permission-risk/judge/heuristic-findings.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 3,
+      "path": "stage/android.privacy-risk/judge/heuristic-findings.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 3,
+      "path": "stage/android.provider-call-abuse/judge/heuristic-findings.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 3,
+      "path": "stage/android.provider-grant-uri/judge/heuristic-findings.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 313,
+      "path": "stage/android.provider-path-traversal/appshark/completion.json",
+      "sha256": "c2acb84c43e19e9c2208f42cdeeeddc5cac93c273d32de34f8a62e8df791cf01"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/android.provider-path-traversal/appshark/main.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 25420,
+      "path": "stage/android.provider-path-traversal/appshark/results.json",
+      "sha256": "15c2fa9c2d1d1710929142d6b5aa5a2bc7db9e4cf751f665f2b6162269e15932"
+    },
+    {
+      "bytes": 806,
+      "path": "stage/android.provider-path-traversal/appshark/stderr.txt",
+      "sha256": "6694ebb7fb2fdd795821155924a25d98c2092d9e8c1a88810cb2e5e5dcbdb766"
+    },
+    {
+      "bytes": 18456,
+      "path": "stage/android.provider-path-traversal/appshark/stdout.txt",
+      "sha256": "1eab65f3ed4d8903032f5cd44aab54fa95295da95ff037db83b3f3d40393679a"
+    },
+    {
+      "bytes": 88,
+      "path": "stage/android.provider-path-traversal/flowdroid/results.json",
+      "sha256": "972fb022d5a1049abeaf26b618606aa1415683acfe993c7a9d05be07e19e370f"
+    },
+    {
+      "bytes": 244593,
+      "path": "stage/android.provider-path-traversal/flowdroid/stderr.txt",
+      "sha256": "d9083c651f3c4b9d59a72ad25bc92a8fa92f1490d31a566dfffbaa168a020f22"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/android.provider-path-traversal/flowdroid/stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 3,
+      "path": "stage/android.provider-path-traversal/judge/heuristic-findings.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 3,
+      "path": "stage/android.provider-risk/judge/guard-traces.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 3,
+      "path": "stage/android.provider-sql/judge/heuristic-findings.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 3,
+      "path": "stage/android.runtime-protection/judge/heuristic-findings.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 3,
+      "path": "stage/android.sdk-risk/judge/heuristic-findings.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 3,
+      "path": "stage/android.sticky-broadcast/judge/heuristic-findings.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 3,
+      "path": "stage/android.storage-risk/judge/heuristic-findings.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 3,
+      "path": "stage/android.webview-risk/judge/heuristic-findings.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/jadx/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1594,
+      "path": "stage/jadx/stdout.txt",
+      "sha256": "ca70acefcffc346ebd7bccb5fec013f4535436654abf7d08cc80c1fc59100bc4"
+    },
+    {
+      "bytes": 47040,
+      "path": "stage/manifest/manifest_xmltree.txt",
+      "sha256": "f48d5af161fe73620201cf132cd35185825d1dc0ed15950b7253690a5c86c95d"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/manifest/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 2548202,
+      "path": "stage/semgrep/results.json",
+      "sha256": "6899d6cc85a11c656f25b76916301b4b19eabe71ffbea757b60c2e8892f3fc47"
+    },
+    {
+      "bytes": 691,
+      "path": "stage/semgrep/stderr.txt",
+      "sha256": "8c1ee8c03b241e6be8ae592b4a008c824188b11e4fa5330f66ed739c1a0298dd"
+    },
+    {
+      "bytes": 1885846,
+      "path": "stage/semgrep/stdout.txt",
+      "sha256": "ece551d9cbe621b73075ed5f7c1dbb09f2efc1627ed150f71df23f24fa1e3922"
+    }
+  ],
+  "host": {
+    "cpu_count": 8,
+    "machine": "arm64",
+    "platform": "macOS-14.7.6-arm64-arm-64bit",
+    "python": "3.12.13"
+  },
+  "input_sha256": "39161ffa49cb22d334e8899a2727467de7cee94af74c953fcd9a1746f22dbcac",
+  "observed_at": "2026-07-30T11:18:10+08:00",
+  "purpose": "SCN-STATIC-001 scan evidence bundle",
+  "run_id": "scan-20260730T110932+0800",
+  "schema_version": "evidence-manifest/v1",
+  "tool_lock": {
+    "ampkit": "0.1.0",
+    "appshark_commit": "60ab8911eabd6b93c0967dbcf634468d274402b0",
+    "scenario_pack": "static-m2@2.0.0"
+  }
+}

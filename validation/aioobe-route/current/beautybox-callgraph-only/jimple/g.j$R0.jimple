@@ -1,0 +1,151 @@
+final class g.j$r0 extends g.j$d
+{
+    private final g.j$q0 j;
+
+    'void' <init>(g.j$q0, g.j$s0, e.j$J)
+    {
+        g.j$s0 $r1;
+        e.j$J $r2;
+        g.j$r0 this;
+        g.j$q0 $r0;
+
+        this := @this: g.j$r0;
+
+        $r0 := @parameter0: g.j$q0;
+
+        $r1 := @parameter1: g.j$s0;
+
+        $r2 := @parameter2: e.j$J;
+
+        specialinvoke this.<g.j$d: 'void' <init>(g.j$s0,e.j$J)>($r1, $r2);
+
+        this.<g.j$r0: g.j$q0 j> = $r0;
+
+        return;
+    }
+
+    'void' <init>(g.j$r0, e.j$J)
+    {
+        e.j$J $r0;
+        g.j$r0 this, $r1;
+        g.j$q0 $r2;
+
+        this := @this: g.j$r0;
+
+        $r1 := @parameter0: g.j$r0;
+
+        $r0 := @parameter1: e.j$J;
+
+        specialinvoke this.<g.j$d: 'void' <init>(g.j$d,e.j$J)>($r1, $r0);
+
+        $r2 = $r1.<g.j$r0: g.j$q0 j>;
+
+        this.<g.j$r0: g.j$q0 j> = $r2;
+
+        return;
+    }
+
+    protected final java.lang.Object a()
+    {
+        g.j$s0 $r0;
+        e.j$J $r5;
+        g.j$r0 this;
+        f.j$V $r2;
+        java.util.concurrent.atomic.AtomicReference $r8;
+        java.lang.Boolean $r7;
+        java.lang.Object $r3, $r3;
+        g.j$q0 $r1, $r1;
+        g.j$p0 $r6;
+        g.j$o0 $r4;
+        'boolean' $z1, $z0, $z0;
+
+        this := @this: g.j$r0;
+
+        $r0 = this.<g.j$f: g.j$s0 a>;
+
+        $r1 = this.<g.j$r0: g.j$q0 j>;
+
+        $r2 = $r1.<g.j$q0: f.j$V b>;
+
+        $r3 = interfaceinvoke $r2.<f.j$V: java.lang.Object get()>();
+
+        $r4 = (g.j$o0) $r3;
+
+        $r5 = this.<g.j$f: e.j$J b>;
+
+        virtualinvoke $r0.<g.j$s0: g.j$b2 s0(e.j$J,g.j$b2)>($r5, $r4);
+
+        $z0 = $r4.<g.j$o0: 'boolean' b>;
+
+        $r1 = this.<g.j$r0: g.j$q0 j>;
+
+        $r6 = $r1.<g.j$q0: g.j$p0 a>;
+
+        $z1 = staticinvoke <g.j$p0: 'boolean' b(g.j$p0)>($r6);
+
+        if $z0 != $z1 goto label3;
+
+        $r7 = staticinvoke <java.lang.Boolean: java.lang.Boolean valueOf('boolean')>($z0);
+
+        if $r7 == null goto label3;
+
+        $r8 = this.<g.j$d: java.util.concurrent.atomic.AtomicReference h>;
+
+     label1:
+        $z0 = virtualinvoke $r8.<java.util.concurrent.atomic.AtomicReference: 'boolean' compareAndSet(java.lang.Object,java.lang.Object)>(null, $r7);
+
+        if $z0 == 0 goto label2;
+
+        return null;
+
+     label2:
+        $r3 = virtualinvoke $r8.<java.util.concurrent.atomic.AtomicReference: java.lang.Object get()>();
+
+        if $r3 == null goto label1;
+
+     label3:
+        return null;
+    }
+
+    protected final g.j$f d(e.j$J)
+    {
+        e.j$J $r0;
+        g.j$r0 this, $r1;
+
+        this := @this: g.j$r0;
+
+        $r0 := @parameter0: e.j$J;
+
+        $r1 = new g.j$r0;
+
+        specialinvoke $r1.<g.j$r0: 'void' <init>(g.j$r0,e.j$J)>(this, $r0);
+
+        return $r1;
+    }
+
+    protected final java.lang.Object i()
+    {
+        g.j$r0 this;
+        'int' $i0;
+        java.lang.Boolean $r2;
+        g.j$q0 $r0;
+        g.j$p0 $r1;
+        'boolean' $z0, $z0;
+
+        this := @this: g.j$r0;
+
+        $r0 = this.<g.j$r0: g.j$q0 j>;
+
+        $r1 = $r0.<g.j$q0: g.j$p0 a>;
+
+        $z0 = staticinvoke <g.j$p0: 'boolean' b(g.j$p0)>($r1);
+
+        $i0 = $z0 ^ 1;
+
+        $z0 = ('boolean') $i0;
+
+        $r2 = staticinvoke <java.lang.Boolean: java.lang.Boolean valueOf('boolean')>($z0);
+
+        return $r2;
+    }
+}

@@ -1,0 +1,5 @@
+public interface  g.j$t0 extends java.lang.Object implements g.j$w0, g.j$Y1
+{
+
+    public abstract g.j$x0 a();
+}

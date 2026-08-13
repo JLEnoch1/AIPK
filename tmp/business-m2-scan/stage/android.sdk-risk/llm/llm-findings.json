@@ -1,0 +1,450 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_8c9fe227ab67af8b7f86",
+    "scenario_id": "android.sdk-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:第三方SDK风险：SDK数据采集——Bytedance AppLog SDK收集设备数据",
+      "display": {
+        "path": "com/bytedance/embedapplog/collector/Collector.java",
+        "line": 11,
+        "method_signature": "onReceive"
+      }
+    },
+    "sink": {
+      "method_signature": "f.j",
+      "engine_anchor": "llm:第三方SDK风险：SDK数据采集——Bytedance AppLog SDK收集设备数据",
+      "display": {
+        "path": "com/bytedance/embedapplog/collector/Collector.java",
+        "line": 14,
+        "method_signature": "f.j"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.sdk-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No guards or user consent checks are present before data collection. The Collector BroadcastReceiver unconditionally processes incoming data and forwards it to the SDK's internal pipeline.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.sdk-risk/llm/response.json",
+      "stage/android.sdk-risk/llm/intermediate-context.json"
+    ],
+    "title": "The application integrates the Bytedance AppLog SDK (com.bytedance.embedapplog) which actively collects device and user behavior data. The Collector BroadcastReceiver receives data via the EMBED_K_DATA intent extra and forwards it to the SDK's internal processing pipeline (f.j()). Combined with the app's READ_PHONE_STATE, ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION, and QUERY_ALL_PACKAGES permissions, this SDK can collect device identifiers (IMEI/OAID), location data, and installed app lists, transmitting them to Bytedance servers for user tracking and profiling.",
+    "remediation": "Implement user consent before SDK initialization and data collection. Apply data minimization by only collecting necessary data. Consider replacing the AppLog SDK with a privacy-respecting alternative. Disable automatic device identifier collection in the SDK configuration.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "第三方SDK风险：SDK数据采集——Bytedance AppLog SDK收集设备数据",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "Intent data received in Collector.onReceive() → extracted as string array via getStringArrayExtra('EMBED_K_DATA') → passed to f.j() for SDK internal processing and transmission to Bytedance servers. The SDK also autonomously collects device identifiers (IMEI/OAID via READ_PHONE_STATE), location (via ACCESS_FINE/COARSE_LOCATION), and installed app lists (via QUERY_ALL_PACKAGES).",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No guards or user consent checks are present before data collection. The Collector BroadcastReceiver unconditionally processes incoming data and forwards it to the SDK's internal pipeline.",
+          "limitations": [
+            "No privacy consent gate before data collection",
+            "No data minimization controls",
+            "SDK data transmission occurs automatically without user opt-out in code"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "com/bytedance/embedapplog/collector/Collector.java",
+            "provided_line": 11,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/bytedance/embedapplog/collector/Collector.java",
+            "line_text": "@Override // android.content.BroadcastReceiver"
+          },
+          "sink": {
+            "provided_path": "com/bytedance/embedapplog/collector/Collector.java",
+            "provided_line": 14,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/bytedance/embedapplog/collector/Collector.java",
+            "line_text": "if (stringArrayExtra == null || stringArrayExtra.length <= 0) {"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_c3f15ef61226ff2d24e6",
+    "scenario_id": "android.sdk-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:第三方SDK风险：SDK数据采集——Bytedance穿山甲广告SDK与广告ID收集",
+      "display": {
+        "path": "com/bytedance/sdk/openadsdk/multipro/TTMultiProvider.java",
+        "line": 17,
+        "method_signature": "j"
+      }
+    },
+    "sink": {
+      "method_signature": "query",
+      "engine_anchor": "llm:第三方SDK风险：SDK数据采集——Bytedance穿山甲广告SDK与广告ID收集",
+      "display": {
+        "path": "com/bytedance/sdk/openadsdk/multipro/TTMultiProvider.java",
+        "line": 28,
+        "method_signature": "query"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.sdk-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "TTMultiProvider delegates all CRUD operations to the ITTProvider obtained from TTAdSdk.getAdManager().getExtra() without any access control or permission checks. The null check on j() is the only guard, which simply returns empty/default values rather than denying access.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.sdk-risk/llm/response.json",
+      "stage/android.sdk-risk/llm/intermediate-context.json"
+    ],
+    "title": "The application integrates the Bytedance Pangolin (穿山甲) advertising SDK (com.bytedance.sdk.openadsdk) and requests the com.google.android.gms.permission.AD_ID permission. The TTMultiProvider is an exported ContentProvider that exposes CRUD operations through the ITTProvider interface. The TTDelegateActivity handles multiple ad-related operations including opening URLs, installing apps, and showing download dialogs. The Pangolin SDK is known for aggressive data collection including device fingerprints, advertising IDs, and user behavior tracking. The manifest declares the custom permission 'cn.gov.zcy.gpcclient.openadsdk.permission.TT_PANGOLIN' confirming Pangolin SDK integration.",
+    "remediation": "Restrict TTMultiProvider access with signature-level permissions. Disable advertising ID collection if not essential. Configure the Pangolin SDK to minimize data collection. Review and limit the SDK's device identifier collection capabilities.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "第三方SDK风险：SDK数据采集——Bytedance穿山甲广告SDK与广告ID收集",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "TTMultiProvider is an exported ContentProvider. When external apps or internal SDK components call query/insert/update/delete → j() obtains ITTProvider from TTAdSdk.getAdManager() → delegates all operations to the ITTProvider without access control. The Pangolin SDK also collects advertising ID (via AD_ID permission), device identifiers, and user tracking data.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "TTMultiProvider delegates all CRUD operations to the ITTProvider obtained from TTAdSdk.getAdManager().getExtra() without any access control or permission checks. The null check on j() is the only guard, which simply returns empty/default values rather than denying access.",
+          "limitations": [
+            "No permission enforcement on ContentProvider operations",
+            "ITTProvider interface exposed without access control",
+            "Null check returns default values instead of denying access"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "com/bytedance/sdk/openadsdk/multipro/TTMultiProvider.java",
+            "provided_line": 17,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/bytedance/sdk/openadsdk/multipro/TTMultiProvider.java",
+            "line_text": "return null;"
+          },
+          "sink": {
+            "provided_path": "com/bytedance/sdk/openadsdk/multipro/TTMultiProvider.java",
+            "provided_line": 28,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/bytedance/sdk/openadsdk/multipro/TTMultiProvider.java",
+            "line_text": "}"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_0a3067e8178e3b294beb",
+    "scenario_id": "android.sdk-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:第三方SDK风险：SDK数据采集——BeiZi广告SDK下载安装APK",
+      "display": {
+        "path": "com/beizi/ad/DownloadService.java",
+        "line": 87,
+        "method_signature": "onStartCommand"
+      }
+    },
+    "sink": {
+      "method_signature": "b",
+      "engine_anchor": "llm:第三方SDK风险：SDK数据采集——BeiZi广告SDK下载安装APK",
+      "display": {
+        "path": "com/beizi/ad/DownloadService.java",
+        "line": 148,
+        "method_signature": "b"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.sdk-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "MD5 verification exists but is optional - only checked when apkBean.getFileMD5() is non-empty. The Install permission check on Android 8+ (canRequestPackageInstalls) has all three branches calling the same install method, making the guard ineffective.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.sdk-risk/llm/response.json",
+      "stage/android.sdk-risk/llm/intermediate-context.json"
+    ],
+    "title": "The BeiZi Ad SDK (com.beizi.ad) downloads and installs APK files from the network via DownloadService. The service enqueues download requests via DownloadManager, monitors download progress via ContentObserver, and upon completion, installs APKs using ACTION_VIEW intents with application/vnd.android.package-archive MIME type. The BeiZiNewInterstitialActivity and BeiZiNewRewardVideoActivity display ads that can trigger APK downloads. The DownloadService installs APKs from arbitrary URLs (apkBean.getApkUrl()) without proper verification of the download source or APK integrity (MD5 verification is optional and only checked when fileMD5 is non-empty).",
+    "remediation": "Implement mandatory APK integrity verification (signature verification, not just optional MD5). Validate download URLs against a whitelist. Require explicit user confirmation before APK installation. Add proper install permission handling that actually blocks installation when permission is not granted.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "第三方SDK风险：SDK数据采集——BeiZi广告SDK下载安装APK",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "BeiZiNewInterstitialActivity/BeiZiNewRewardVideoActivity display ads → user clicks ad → BeiZiDownloadDialogActivity.d() creates intent for DownloadService → DownloadService.onStartCommand() extracts ApkBean from intent → DownloadService.b() enqueues DownloadManager.Request with Uri.parse(apkBean.getApkUrl()) → DownloadService.a() installs downloaded APK via ACTION_VIEW intent with application/vnd.android.package-archive MIME type. The APK URL originates from the ad network response and is not validated against a whitelist.",
+        "guard_analysis": {
+          "status": "seen_not_proven",
+          "guard_seen": true,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "MD5 verification exists but is optional - only checked when apkBean.getFileMD5() is non-empty. The Install permission check on Android 8+ (canRequestPackageInstalls) has all three branches calling the same install method, making the guard ineffective.",
+          "limitations": [
+            "MD5 verification is optional and skipped when empty",
+            "No URL whitelist for download sources",
+            "Install permission check has all branches calling the same install method",
+            "No APK signature verification before installation"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "com/beizi/ad/DownloadService.java",
+            "provided_line": 87,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/beizi/ad/DownloadService.java",
+            "line_text": "}"
+          },
+          "sink": {
+            "provided_path": "com/beizi/ad/DownloadService.java",
+            "provided_line": 148,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/beizi/ad/DownloadService.java",
+            "line_text": "c();"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_63320b66e4ec9c476ea6",
+    "scenario_id": "android.sdk-risk",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:第三方SDK风险：SDK数据采集——多SDK联合收集广告ID和设备信息",
+      "display": {
+        "path": "cn/gov/zcy/gpcclient/ui/activity/ZcyMainActivity.java",
+        "line": 87,
+        "method_signature": "A"
+      }
+    },
+    "sink": {
+      "method_signature": "hz1.n().C",
+      "engine_anchor": "llm:第三方SDK风险：SDK数据采集——多SDK联合收集广告ID和设备信息",
+      "display": {
+        "path": "cn/gov/zcy/gpcclient/ui/activity/ZcyMainActivity.java",
+        "line": 102,
+        "method_signature": "hz1.n().C"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.sdk-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "The Privacy consent check in SplashActivity controls whether the app proceeds to the main activity, but the SDKs are initialized before consent is verified in many code paths. The tracking event in A() is called unconditionally after push notification handling.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.sdk-risk/llm/response.json",
+      "stage/android.sdk-risk/llm/intermediate-context.json"
+    ],
+    "title": "The application integrates multiple third-party SDKs that collectively collect extensive user data: (1) Bytedance AppLog (com.bytedance.embedapplog) - analytics and device fingerprinting; (2) Bytedance Pangolin (com.bytedance.sdk.openadsdk) - advertising and tracking; (3) BeiZi Ad SDK (com.beizi.ad) - advertising; (4) UMeng Analytics (com.umeng.analytics) - analytics; (5) Alibaba Cloud Push (com.alibaba.sdk.android.push) - push notifications; (6) AdScope (xyz.adscope.amps) - advertising. The app requests com.google.android.gms.permission.AD_ID for advertising ID collection, com.asus.msa.SupplementaryDID.ACCESS for OAID, com.asus.permission.READ_SDID_PROVIDER for device ID, and QUERY_ALL_PACKAGES for installed app enumeration. The ZcyMainActivity.A() method constructs tracking events with device identifiers (uuid, uid) and sends them via hz1.n().C().",
+    "remediation": "Consolidate and minimize SDK integrations. Implement granular user consent for each data collection purpose. Remove unnecessary permissions (QUERY_ALL_PACKAGES, AD_ID if not required). Initialize SDKs only after obtaining explicit user consent. Audit each SDK's data collection practices and configure them to minimize data sharing.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "第三方SDK风险：SDK数据采集——多SDK联合收集广告ID和设备信息",
+        "confidence": "high",
+        "severity": "medium",
+        "taint_flow_description": "Multiple SDKs (AppLog, Pangolin, BeiZi, UMeng, AdScope) collect data through: (1) AppLog Collector BroadcastReceiver collects EMBED_K_DATA; (2) Pangolin SDK collects advertising ID via AD_ID permission; (3) ZcyMainActivity.A() constructs tracking events with uuid (ii3.m()), uid (ii3.g()), screen coordinates, and event metadata, then sends via hz1.n().C(); (4) OAID accessed via com.asus.msa.SupplementaryDID.ACCESS; (5) All installed apps enumerated via QUERY_ALL_PACKAGES permission.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "The Privacy consent check in SplashActivity controls whether the app proceeds to the main activity, but the SDKs are initialized before consent is verified in many code paths. The tracking event in A() is called unconditionally after push notification handling.",
+          "limitations": [
+            "Multiple SDKs may be initialized before privacy consent",
+            "AD_ID permission is declared unconditionally",
+            "QUERY_ALL_PACKAGES permission enables app enumeration by all SDKs",
+            "No granular consent per SDK data collection"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "cn/gov/zcy/gpcclient/ui/activity/ZcyMainActivity.java",
+            "provided_line": 87,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/gov/zcy/gpcclient/ui/activity/ZcyMainActivity.java",
+            "line_text": "if (intent2 != null && intent2.hasExtra(FlutterShellArgs.ARG_KEY_ENABLE_DART_PROFILING)) {"
+          },
+          "sink": {
+            "provided_path": "cn/gov/zcy/gpcclient/ui/activity/ZcyMainActivity.java",
+            "provided_line": 102,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/gov/zcy/gpcclient/ui/activity/ZcyMainActivity.java",
+            "line_text": "Intent intent2 = new Intent(context, (Class<?>) ZcyMainActivity.class);"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_88b3df0a83cd5d02d27a",
+    "scenario_id": "android.sdk-risk",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:第三方SDK风险：已知漏洞版本——Bytedance穿山甲SDK TTDelegateActivity组件暴露",
+      "display": {
+        "path": "com/ss/android/downloadlib/activity/TTDelegateActivity.java",
+        "line": 133,
+        "method_signature": "n"
+      }
+    },
+    "sink": {
+      "method_signature": "startActivity",
+      "engine_anchor": "llm:第三方SDK风险：已知漏洞版本——Bytedance穿山甲SDK TTDelegateActivity组件暴露",
+      "display": {
+        "path": "com/ss/android/downloadlib/activity/TTDelegateActivity.java",
+        "line": 142,
+        "method_signature": "startActivity"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.sdk-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "The n() method only checks for TextUtils.isEmpty(str) before opening the URL. There is no URL validation, whitelist, or scheme restriction. The startActivity call in the finally block always executes.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.sdk-risk/llm/response.json",
+      "stage/android.sdk-risk/llm/intermediate-context.json"
+    ],
+    "title": "The Bytedance Pangolin SDK's TTDelegateActivity handles multiple ad-related operations including opening arbitrary URLs (type 2), installing APKs (type 4, 11), requesting permissions (type 1), and showing download dialogs. The activity processes intent data without sufficient validation. The n() method opens URLs from intent extras via ACTION_VIEW without URL validation or whitelist checking. The JumpKllkActivity extends TTDelegateActivity and handles app launch intents with package names and IDs from intent extras. These activities are potential targets for intent-based attacks if they can be launched by external apps.",
+    "remediation": "Validate URL schemes and domains against a whitelist before opening. Restrict TTDelegateActivity from being launched by external apps. Add proper intent filtering and permission checks.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "第三方SDK风险：已知漏洞版本——Bytedance穿山甲SDK TTDelegateActivity组件暴露",
+        "confidence": "medium",
+        "severity": "medium",
+        "taint_flow_description": "External intent with 'open_url' extra → TTDelegateActivity.onCreate() stores intent → d() method called → switch on type=2 → n() method called → intent.getStringExtra('open_url') → Uri.parse(str) → new Intent(ACTION_VIEW) with parsed URI → startActivity(intent) opens arbitrary URL in browser/app.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "The n() method only checks for TextUtils.isEmpty(str) before opening the URL. There is no URL validation, whitelist, or scheme restriction. The startActivity call in the finally block always executes.",
+          "limitations": [
+            "No URL scheme validation",
+            "No domain whitelist",
+            "No intent flag validation for external launches",
+            "TTDelegateActivity may be exported depending on manifest configuration"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "com/ss/android/downloadlib/activity/TTDelegateActivity.java",
+            "provided_line": 133,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/ss/android/downloadlib/activity/TTDelegateActivity.java",
+            "line_text": "int iA;"
+          },
+          "sink": {
+            "provided_path": "com/ss/android/downloadlib/activity/TTDelegateActivity.java",
+            "provided_line": 142,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/ss/android/downloadlib/activity/TTDelegateActivity.java",
+            "line_text": "int intExtra = this.f17731a.getIntExtra(\"type\", 0);"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  }
+]

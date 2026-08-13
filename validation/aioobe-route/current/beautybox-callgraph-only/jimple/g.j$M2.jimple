@@ -1,0 +1,29 @@
+abstract class g.j$m2 extends g.j$V1
+{
+    protected 'boolean' b;
+
+    'void' <init>(g.j$b2)
+    {
+        g.j$m2 this;
+        g.j$b2 $r0;
+
+        this := @this: g.j$m2;
+
+        $r0 := @parameter0: g.j$b2;
+
+        specialinvoke this.<g.j$V1: 'void' <init>(g.j$b2)>($r0);
+
+        return;
+    }
+
+    public final 'boolean' o()
+    {
+        g.j$m2 this;
+
+        this := @this: g.j$m2;
+
+        this.<g.j$m2: 'boolean' b> = true;
+
+        return 0;
+    }
+}

@@ -1,0 +1,3 @@
+public interface  kotlin.text.h extends java.lang.Object implements java.util.Collection, q4.a
+{
+}

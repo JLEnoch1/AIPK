@@ -1,0 +1,139 @@
+final class kotlin.text.j extends java.lang.Object implements kotlin.text.i
+{
+    private final java.util.regex.Matcher a;
+    private final java.lang.CharSequence b;
+    private final kotlin.text.h c;
+
+    public 'void' <init>(java.util.regex.Matcher, java.lang.CharSequence)
+    {
+        java.util.regex.Matcher $r1;
+        kotlin.text.j this;
+        java.lang.CharSequence $r0;
+        kotlin.text.j$a $r2;
+
+        this := @this: kotlin.text.j;
+
+        $r1 := @parameter0: java.util.regex.Matcher;
+
+        $r0 := @parameter1: java.lang.CharSequence;
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r1, "matcher");
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' d(java.lang.Object,java.lang.String)>($r0, "input");
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        this.<kotlin.text.j: java.util.regex.Matcher a> = $r1;
+
+        this.<kotlin.text.j: java.lang.CharSequence b> = $r0;
+
+        $r2 = new kotlin.text.j$a;
+
+        specialinvoke $r2.<kotlin.text.j$a: 'void' <init>(kotlin.text.j)>(this);
+
+        this.<kotlin.text.j: kotlin.text.h c> = $r2;
+
+        return;
+    }
+
+    public static final java.util.regex.MatchResult b(kotlin.text.j)
+    {
+        java.util.regex.MatchResult $r0;
+        kotlin.text.j $r1;
+
+        $r1 := @parameter0: kotlin.text.j;
+
+        $r0 = specialinvoke $r1.<kotlin.text.j: java.util.regex.MatchResult c()>();
+
+        return $r0;
+    }
+
+    private final java.util.regex.MatchResult c()
+    {
+        java.util.regex.Matcher r0;
+        kotlin.text.j this;
+
+        this := @this: kotlin.text.j;
+
+        r0 = this.<kotlin.text.j: java.util.regex.Matcher a>;
+
+        return r0;
+    }
+
+    public r4.c a()
+    {
+        java.util.regex.MatchResult $r0;
+        r4.c $r1;
+        kotlin.text.j this;
+
+        this := @this: kotlin.text.j;
+
+        $r0 = specialinvoke this.<kotlin.text.j: java.util.regex.MatchResult c()>();
+
+        $r1 = staticinvoke <kotlin.text.l: r4.c c(java.util.regex.MatchResult)>($r0);
+
+        return $r1;
+    }
+
+    public kotlin.text.i next()
+    {
+        java.util.regex.MatchResult $r0, $r0, $r0;
+        java.util.regex.Matcher $r2, $r2;
+        'int' $i2, $i0, $i1, $i0, $i1, $i1;
+        kotlin.text.j this;
+        java.lang.CharSequence $r1, $r1, $r1;
+        kotlin.text.i $r4;
+        java.util.regex.Pattern $r3;
+
+        this := @this: kotlin.text.j;
+
+        $r0 = specialinvoke this.<kotlin.text.j: java.util.regex.MatchResult c()>();
+
+        $i0 = interfaceinvoke $r0.<java.util.regex.MatchResult: 'int' end()>();
+
+        $r0 = specialinvoke this.<kotlin.text.j: java.util.regex.MatchResult c()>();
+
+        $i1 = interfaceinvoke $r0.<java.util.regex.MatchResult: 'int' end()>();
+
+        $r0 = specialinvoke this.<kotlin.text.j: java.util.regex.MatchResult c()>();
+
+        $i2 = interfaceinvoke $r0.<java.util.regex.MatchResult: 'int' start()>();
+
+        if $i1 != $i2 goto label1;
+
+        $i1 = 1;
+
+        goto label2;
+
+     label1:
+        $i1 = 0;
+
+     label2:
+        $i0 = $i0 + $i1;
+
+        $r1 = this.<kotlin.text.j: java.lang.CharSequence b>;
+
+        $i1 = interfaceinvoke $r1.<java.lang.CharSequence: 'int' length()>();
+
+        if $i0 > $i1 goto label3;
+
+        $r2 = this.<kotlin.text.j: java.util.regex.Matcher a>;
+
+        $r3 = virtualinvoke $r2.<java.util.regex.Matcher: java.util.regex.Pattern pattern()>();
+
+        $r1 = this.<kotlin.text.j: java.lang.CharSequence b>;
+
+        $r2 = virtualinvoke $r3.<java.util.regex.Pattern: java.util.regex.Matcher matcher(java.lang.CharSequence)>($r1);
+
+        staticinvoke <kotlin.jvm.internal.l: 'void' c(java.lang.Object,java.lang.String)>($r2, "matcher.pattern().matcher(input)");
+
+        $r1 = this.<kotlin.text.j: java.lang.CharSequence b>;
+
+        $r4 = staticinvoke <kotlin.text.l: kotlin.text.i a(java.util.regex.Matcher,'int',java.lang.CharSequence)>($r2, $i0, $r1);
+
+        return $r4;
+
+     label3:
+        return null;
+    }
+}

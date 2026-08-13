@@ -1,0 +1,116 @@
+final class j$.util.concurrent.h extends j$.util.concurrent.a implements java.util.Iterator, java.util.Enumeration
+{
+    public final 'int' k;
+
+    public 'void' <init>(j$.util.concurrent.l[], 'int', 'int', j$.util.concurrent.ConcurrentHashMap, 'int')
+    {
+        j$.util.concurrent.ConcurrentHashMap $r1;
+        'int' $i0, $i1, $i2;
+        j$.util.concurrent.h this;
+        j$.util.concurrent.l[] $r0;
+
+        this := @this: j$.util.concurrent.h;
+
+        $r0 := @parameter0: j$.util.concurrent.l[];
+
+        $i0 := @parameter1: 'int';
+
+        $i1 := @parameter2: 'int';
+
+        $r1 := @parameter3: j$.util.concurrent.ConcurrentHashMap;
+
+        $i2 := @parameter4: 'int';
+
+        this.<j$.util.concurrent.h: 'int' k> = $i2;
+
+        specialinvoke this.<j$.util.concurrent.a: 'void' <init>(j$.util.concurrent.l[],'int','int',j$.util.concurrent.ConcurrentHashMap)>($r0, $i0, $i1, $r1);
+
+        return;
+    }
+
+    public final java.lang.Object next()
+    {
+        j$.util.concurrent.h this;
+        j$.util.concurrent.l $r0, $r0;
+        'int' $i0;
+        java.lang.Object r1, r1;
+        java.util.NoSuchElementException $r2, $r2;
+
+        this := @this: j$.util.concurrent.h;
+
+        $i0 = this.<j$.util.concurrent.h: 'int' k>;
+
+        lookupswitch($i0)
+        {
+            case 0: goto label1;
+            default: goto label3;
+        };
+
+     label1:
+        $r0 = this.<j$.util.concurrent.p: j$.util.concurrent.l b>;
+
+        if $r0 == null goto label2;
+
+        r1 = $r0.<j$.util.concurrent.l: java.lang.Object b>;
+
+        this.<j$.util.concurrent.a: j$.util.concurrent.l j> = $r0;
+
+        virtualinvoke this.<j$.util.concurrent.p: j$.util.concurrent.l a()>();
+
+        return r1;
+
+     label2:
+        $r2 = new java.util.NoSuchElementException;
+
+        specialinvoke $r2.<java.util.NoSuchElementException: 'void' <init>()>();
+
+        throw $r2;
+
+     label3:
+        $r0 = this.<j$.util.concurrent.p: j$.util.concurrent.l b>;
+
+        if $r0 == null goto label4;
+
+        r1 = $r0.<j$.util.concurrent.l: java.lang.Object c>;
+
+        this.<j$.util.concurrent.a: j$.util.concurrent.l j> = $r0;
+
+        virtualinvoke this.<j$.util.concurrent.p: j$.util.concurrent.l a()>();
+
+        return r1;
+
+     label4:
+        $r2 = new java.util.NoSuchElementException;
+
+        specialinvoke $r2.<java.util.NoSuchElementException: 'void' <init>()>();
+
+        throw $r2;
+    }
+
+    public final java.lang.Object nextElement()
+    {
+        'int' $i0;
+        java.lang.Object $r0, $r0;
+        j$.util.concurrent.h this;
+
+        this := @this: j$.util.concurrent.h;
+
+        $i0 = this.<j$.util.concurrent.h: 'int' k>;
+
+        lookupswitch($i0)
+        {
+            case 0: goto label1;
+            default: goto label2;
+        };
+
+     label1:
+        $r0 = virtualinvoke this.<j$.util.concurrent.h: java.lang.Object next()>();
+
+        return $r0;
+
+     label2:
+        $r0 = virtualinvoke this.<j$.util.concurrent.h: java.lang.Object next()>();
+
+        return $r0;
+    }
+}

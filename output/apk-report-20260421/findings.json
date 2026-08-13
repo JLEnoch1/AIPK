@@ -1,0 +1,749 @@
+[
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "medium",
+    "coverage_gaps": [
+      "AppShark incomplete"
+    ],
+    "cross_validation": {
+      "confidence": "medium",
+      "judgment": "needs_context",
+      "model_used": "glm-4.5-air",
+      "reasoning": "Heuristic detection flagged potential DeepLink to WebView path without complete taint analysis, requiring manual review to confirm."
+    },
+    "engines": [
+      "heuristic"
+    ],
+    "entry": {
+      "exported_browsable": true,
+      "package": "cn.gov.zcy.gpcclient"
+    },
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['heuristic'] engine(s)",
+        "engines": [
+          "heuristic"
+        ],
+        "evidence_level": "static_heuristic_no_taint_path",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": null,
+        "location": {},
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches sink location",
+        "engine_anchor": null,
+        "location": {},
+        "method_signature": "",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: heuristic (policy: android.deeplink-webview)",
+        "llm_description": "",
+        "policy": "android.deeplink-webview",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "heuristic",
+        "step": "guard"
+      },
+      {
+        "confidence": "medium",
+        "description": "Cross-validation judgment: needs_context",
+        "judgment": "needs_context",
+        "reasoning": "Heuristic detection flagged potential DeepLink to WebView path without complete taint analysis, requiring manual review to confirm.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "static_heuristic_no_taint_path",
+    "evidence_refs": [
+      "stage/semgrep/results.json",
+      "stage/appshark/completion.json"
+    ],
+    "evidence_type": "static_heuristic_no_taint_path",
+    "finding_id": "fnd_5ae4501a380eeb73f084",
+    "guard": {
+      "policy": "android.deeplink-webview",
+      "status": "heuristic"
+    },
+    "location": {
+      "file": "androidx/core/content/FileProvider.java",
+      "line": 315,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "仅允许业务需要的 https host；校验失败立即返回，并复测本场景。",
+    "scenario_id": "android.deeplink-webview",
+    "schema_version": "finding/v2",
+    "sink": {
+      "column": 9,
+      "engine": "semgrep",
+      "line": 141,
+      "path": "cn/gov/zcy/gpcclient/ui/fragments/ZcyWebViewFragment.java",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    "source": {
+      "column": 33,
+      "engine": "semgrep",
+      "line": 315,
+      "path": "androidx/core/content/FileProvider.java",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    "taint_path": null,
+    "title": "DeepLink 到 WebView 路径分析需人工审查",
+    "verdict": "needs_review",
+    "verdict_grading": {
+      "graded_verdict": "needs_review",
+      "grading_rules_applied": [
+        "R4: needs_review (heuristic)"
+      ],
+      "original_verdict": "needs_review"
+    }
+  },
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "medium",
+    "coverage_gaps": [
+      "AppShark incomplete"
+    ],
+    "cross_validation": {
+      "confidence": "medium",
+      "judgment": "needs_context",
+      "model_used": "glm-4.5-air",
+      "reasoning": "Heuristic detection flagged potential Intent redirection path without complete taint analysis, requiring manual review to confirm."
+    },
+    "engines": [
+      "heuristic"
+    ],
+    "entry": {
+      "exported_browsable": true,
+      "package": "cn.gov.zcy.gpcclient"
+    },
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['heuristic'] engine(s)",
+        "engines": [
+          "heuristic"
+        ],
+        "evidence_level": "static_heuristic_no_taint_path",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": null,
+        "location": {},
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches sink location",
+        "engine_anchor": null,
+        "location": {},
+        "method_signature": "",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: heuristic (policy: android.intent-redirect)",
+        "llm_description": "",
+        "policy": "android.intent-redirect",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "heuristic",
+        "step": "guard"
+      },
+      {
+        "confidence": "medium",
+        "description": "Cross-validation judgment: needs_context",
+        "judgment": "needs_context",
+        "reasoning": "Heuristic detection flagged potential Intent redirection path without complete taint analysis, requiring manual review to confirm.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "static_heuristic_no_taint_path",
+    "evidence_refs": [
+      "stage/semgrep/results.json",
+      "stage/appshark/completion.json"
+    ],
+    "evidence_type": "static_heuristic_no_taint_path",
+    "extensions": {
+      "intent_redirect": {
+        "entry_component_exported": true,
+        "signature_permission": "not_proven",
+        "target_allowlist": "not_proven",
+        "target_intent_control": "unresolved"
+      }
+    },
+    "finding_id": "fnd_c83d4591c77451a4d14b",
+    "guard": {
+      "policy": "android.intent-redirect",
+      "status": "heuristic"
+    },
+    "location": {
+      "file": "androidx/core/app/ShareCompat.java",
+      "line": 170,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "使用 setPackage/setComponent 限定目标组件，或添加签名级 permission 保护入口。",
+    "scenario_id": "android.intent-redirect",
+    "schema_version": "finding/v2",
+    "sink": {
+      "column": 13,
+      "engine": "semgrep",
+      "line": 286,
+      "path": "androidx/core/app/ShareCompat.java",
+      "rule_id": "rules.semgrep.ampkit.android.intent-redirect.sink"
+    },
+    "source": {
+      "column": 41,
+      "engine": "semgrep",
+      "line": 170,
+      "path": "androidx/core/app/ShareCompat.java",
+      "rule_id": "rules.semgrep.ampkit.android.intent-redirect.source"
+    },
+    "taint_path": null,
+    "title": "Intent 重定向路径分析需人工审查",
+    "verdict": "needs_review",
+    "verdict_grading": {
+      "graded_verdict": "needs_review",
+      "grading_rules_applied": [
+        "R4: needs_review (heuristic)"
+      ],
+      "original_verdict": "needs_review"
+    }
+  },
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "low",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "confidence": "medium",
+      "judgment": "needs_context",
+      "model_used": "glm-4.5-air",
+      "reasoning": "LVM analysis identifies potential flow from untrusted Uri sources to WebView, but complete code path needs examination to confirm vulnerability."
+    },
+    "engines": [
+      "unknown"
+    ],
+    "entry": {},
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['unknown'] engine(s)",
+        "engines": [
+          "unknown"
+        ],
+        "evidence_level": "llm_gap_analysis",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": "llm:Insecure Uri Handling in Media Components",
+        "location": {
+          "line": 120,
+          "method_signature": "fromMediaDescription",
+          "path": "android/support/v4/media/MediaDescriptionCompat.java"
+        },
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: WebView.loadUrl or similar",
+        "engine_anchor": "llm:Insecure Uri Handling in Media Components",
+        "location": {
+          "line": 0,
+          "method_signature": "WebView.loadUrl or similar",
+          "path": "Not visible in provided code"
+        },
+        "method_signature": "WebView.loadUrl or similar",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: not_seen (policy: android.deeplink-webview)",
+        "llm_description": "No proper validation of Uri data is performed in the media components.",
+        "policy": "android.deeplink-webview",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "not_seen",
+        "step": "guard"
+      },
+      {
+        "confidence": "medium",
+        "description": "Cross-validation judgment: needs_context",
+        "judgment": "needs_context",
+        "reasoning": "LVM analysis identifies potential flow from untrusted Uri sources to WebView, but complete code path needs examination to confirm vulnerability.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "llm_gap_analysis",
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "extensions": {
+      "llm_analysis": {
+        "analysis_type": "gap",
+        "confidence": "medium",
+        "model_used": "glm-4.5-air",
+        "severity": "high",
+        "taint_flow_description": "Deep link data -> Bundle with Uri -> MediaDescriptionCompat with Uri -> TransportControls with Uri -> Potentially to WebView",
+        "vulnerability_type": "Insecure Uri Handling in Media Components"
+      }
+    },
+    "finding_id": "fnd_301160c3fe840bfca655",
+    "guard": {
+      "llm_description": "No proper validation of Uri data is performed in the media components.",
+      "policy": "android.deeplink-webview",
+      "status": "not_seen"
+    },
+    "location": {
+      "file": null,
+      "line": null,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "Add proper validation for Uri data in media components. Only allow specific safe schemes (e.g., 'http', 'https', 'file' with restrictions). Implement content security policies if loading these Uri values in WebView contexts. Sanitize any string data that might be displayed in WebView contexts.",
+    "scenario_id": "android.deeplink-webview",
+    "schema_version": "finding/v1",
+    "sink": {
+      "display": {
+        "line": 0,
+        "method_signature": "WebView.loadUrl or similar",
+        "path": "Not visible in provided code"
+      },
+      "engine_anchor": "llm:Insecure Uri Handling in Media Components",
+      "method_signature": "WebView.loadUrl or similar"
+    },
+    "source": {
+      "display": {
+        "line": 120,
+        "method_signature": "fromMediaDescription",
+        "path": "android/support/v4/media/MediaDescriptionCompat.java"
+      },
+      "engine_anchor": "llm:Insecure Uri Handling in Media Components"
+    },
+    "taint_path": null,
+    "title": "The media components handle Uri data from various sources, including potentially untrusted sources like deep links, without proper validation. These Uri values could later be used in a WebView context, leading to potential XSS or content spoofing attacks.",
+    "verdict": "actionable_static",
+    "verdict_grading": {
+      "graded_verdict": "heuristic_only",
+      "grading_rules_applied": [
+        "R6: heuristic_only (gap analysis)"
+      ],
+      "original_verdict": "actionable_static"
+    }
+  },
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "low",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "confidence": "medium",
+      "judgment": "needs_context",
+      "model_used": "glm-4.5-air",
+      "reasoning": "LVM analysis identifies potential flow from untrusted Bundle data to WebView contexts, but complete code path needs examination to confirm."
+    },
+    "engines": [
+      "unknown"
+    ],
+    "entry": {},
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['unknown'] engine(s)",
+        "engines": [
+          "unknown"
+        ],
+        "evidence_level": "llm_gap_analysis",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": "llm:Unsafe Bundle Data Propagation",
+        "location": {
+          "line": 678,
+          "method_signature": "playFromUri",
+          "path": "android/support/v4/media/session/MediaControllerCompat.java"
+        },
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: WebView.loadUrl or similar",
+        "engine_anchor": "llm:Unsafe Bundle Data Propagation",
+        "location": {
+          "line": 0,
+          "method_signature": "WebView.loadUrl or similar",
+          "path": "Not visible in provided code"
+        },
+        "method_signature": "WebView.loadUrl or similar",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: not_seen (policy: android.deeplink-webview)",
+        "llm_description": "No sanitization of Bundle data is performed before propagation through media components.",
+        "policy": "android.deeplink-webview",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "not_seen",
+        "step": "guard"
+      },
+      {
+        "confidence": "medium",
+        "description": "Cross-validation judgment: needs_context",
+        "judgment": "needs_context",
+        "reasoning": "LVM analysis identifies potential flow from untrusted Bundle data to WebView contexts, but complete code path needs examination to confirm.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "llm_gap_analysis",
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "extensions": {
+      "llm_analysis": {
+        "analysis_type": "gap",
+        "confidence": "medium",
+        "model_used": "glm-4.5-air",
+        "severity": "medium",
+        "taint_flow_description": "Deep link data -> Bundle -> TransportControls -> MediaSession -> Potentially to WebView",
+        "vulnerability_type": "Unsafe Bundle Data Propagation"
+      }
+    },
+    "finding_id": "fnd_2dd91aa69bfcf1fb1eeb",
+    "guard": {
+      "llm_description": "No sanitization of Bundle data is performed before propagation through media components.",
+      "policy": "android.deeplink-webview",
+      "status": "not_seen"
+    },
+    "location": {
+      "file": null,
+      "line": null,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "Implement proper validation and sanitization of Bundle data at each layer before propagation. Only allow specific, safe keys and values to be passed through the system.",
+    "scenario_id": "android.deeplink-webview",
+    "schema_version": "finding/v1",
+    "sink": {
+      "display": {
+        "line": 0,
+        "method_signature": "WebView.loadUrl or similar",
+        "path": "Not visible in provided code"
+      },
+      "engine_anchor": "llm:Unsafe Bundle Data Propagation",
+      "method_signature": "WebView.loadUrl or similar"
+    },
+    "source": {
+      "display": {
+        "line": 678,
+        "method_signature": "playFromUri",
+        "path": "android/support/v4/media/session/MediaControllerCompat.java"
+      },
+      "engine_anchor": "llm:Unsafe Bundle Data Propagation"
+    },
+    "taint_path": null,
+    "title": "Bundles containing untrusted data are passed through multiple media components without sanitization. These Bundles can contain arbitrary data that might be used in WebView contexts.",
+    "verdict": "needs_review",
+    "verdict_grading": {
+      "graded_verdict": "heuristic_only",
+      "grading_rules_applied": [
+        "R6: heuristic_only (gap analysis)"
+      ],
+      "original_verdict": "needs_review"
+    }
+  },
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "low",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "confidence": "medium",
+      "judgment": "needs_context",
+      "model_used": "glm-4.5-air",
+      "reasoning": "LVM analysis identifies potential lack of service component validation in MediaBrowserCompat.connect(), but implementation details need examination to confirm."
+    },
+    "engines": [
+      "unknown"
+    ],
+    "entry": {},
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['unknown'] engine(s)",
+        "engines": [
+          "unknown"
+        ],
+        "evidence_level": "llm_gap_analysis",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": "llm:Intent Redirection",
+        "location": {
+          "line": 0,
+          "method_signature": "MediaBrowserImplBase.connect()",
+          "path": "android/support/v4/media/MediaBrowserCompat.java"
+        },
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: MediaBrowserImplBase.connect()",
+        "engine_anchor": "llm:Intent Redirection",
+        "location": {
+          "line": 0,
+          "method_signature": "MediaBrowserImplBase.connect()",
+          "path": "android/support/v4/media/MediaBrowserCompat.java"
+        },
+        "method_signature": "MediaBrowserImplBase.connect()",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: not_seen (policy: android.intent-redirect)",
+        "llm_description": "No validation is performed to ensure the service component is a trusted component.",
+        "policy": "android.intent-redirect",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "not_seen",
+        "step": "guard"
+      },
+      {
+        "confidence": "medium",
+        "description": "Cross-validation judgment: needs_context",
+        "judgment": "needs_context",
+        "reasoning": "LVM analysis identifies potential lack of service component validation in MediaBrowserCompat.connect(), but implementation details need examination to confirm.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "llm_gap_analysis",
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "extensions": {
+      "intent_redirect": {
+        "entry_component_exported": true,
+        "signature_permission": "not_proven",
+        "target_allowlist": "not_proven",
+        "target_intent_control": "tainted"
+      },
+      "llm_analysis": {
+        "analysis_type": "gap",
+        "confidence": "medium",
+        "model_used": "glm-4.5-air",
+        "severity": "high",
+        "taint_flow_description": "The service component (ComponentName) is passed from the MediaBrowserCompat constructor to the MediaBrowserImplBase constructor and then used directly in the connect() method to create an Intent without additional validation.",
+        "vulnerability_type": "Intent Redirection"
+      }
+    },
+    "finding_id": "fnd_7ca1afb56c7c4e649d2e",
+    "guard": {
+      "llm_description": "No validation is performed to ensure the service component is a trusted component.",
+      "policy": "android.intent-redirect",
+      "status": "not_seen"
+    },
+    "location": {
+      "file": null,
+      "line": null,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "Add validation to ensure the service component is a trusted component before using it to bind to the service. This could involve checking the component against a list of trusted components or verifying the package signature of the component.",
+    "scenario_id": "android.intent-redirect",
+    "schema_version": "finding/v1",
+    "sink": {
+      "display": {
+        "line": 0,
+        "method_signature": "MediaBrowserImplBase.connect()",
+        "path": "android/support/v4/media/MediaBrowserCompat.java"
+      },
+      "engine_anchor": "llm:Intent Redirection",
+      "method_signature": "MediaBrowserImplBase.connect()"
+    },
+    "source": {
+      "display": {
+        "line": 0,
+        "method_signature": "MediaBrowserImplBase.connect()",
+        "path": "android/support/v4/media/MediaBrowserCompat.java"
+      },
+      "engine_anchor": "llm:Intent Redirection"
+    },
+    "taint_path": null,
+    "title": "The service component is used directly without additional validation to ensure it's a trusted component, which could allow an attacker to redirect the connection to a malicious service.",
+    "union_meta": {
+      "merged_count": 2,
+      "source_findings": [
+        "fnd_fc942db56839a91d5258",
+        "fnd_a42e0e054ed12aae5a09"
+      ]
+    },
+    "verdict": "actionable_static",
+    "verdict_grading": {
+      "graded_verdict": "heuristic_only",
+      "grading_rules_applied": [
+        "R6: heuristic_only (gap analysis)"
+      ],
+      "original_verdict": "actionable_static"
+    }
+  },
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "low",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "confidence": "medium",
+      "judgment": "needs_context",
+      "model_used": "glm-4.5-air",
+      "reasoning": "The finding mentions Bundle.getParcelable() without proper validation, but without seeing the actual code snippet or context around fromMediaDescription(), it's impossible to determine if this is a real vulnerability. The source and sink line numbers are both 0, indicating insufficient detail about the exact location of the issue. Additionally, the evidence comes from 'llm_gap_analysis' which is not a traditional security analysis method."
+    },
+    "engines": [
+      "unknown"
+    ],
+    "entry": {},
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['unknown'] engine(s)",
+        "engines": [
+          "unknown"
+        ],
+        "evidence_level": "llm_gap_analysis",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": "llm:Unsafe Parcel Deserialization",
+        "location": {
+          "line": 0,
+          "method_signature": "fromMediaDescription()",
+          "path": "android/support/v4/media/MediaDescriptionCompat.java"
+        },
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: fromMediaDescription()",
+        "engine_anchor": "llm:Unsafe Parcel Deserialization",
+        "location": {
+          "line": 0,
+          "method_signature": "fromMediaDescription()",
+          "path": "android/support/v4/media/MediaDescriptionCompat.java"
+        },
+        "method_signature": "fromMediaDescription()",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: not_seen (policy: android.intent-redirect)",
+        "llm_description": "No validation is performed on the unparceled MediaDescription object.",
+        "policy": "android.intent-redirect",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "not_seen",
+        "step": "guard"
+      },
+      {
+        "confidence": "medium",
+        "description": "Cross-validation judgment: needs_context",
+        "judgment": "needs_context",
+        "reasoning": "The finding mentions Bundle.getParcelable() without proper validation, but without seeing the actual code snippet or context around fromMediaDescription(), it's impossible to determine if this is a real vulnerability. The source and sink line numbers are both 0, indicating insufficient detail about the exact location of the issue. Additionally, the evidence comes from 'llm_gap_analysis' which is not a traditional security analysis method.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "llm_gap_analysis",
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "extensions": {
+      "intent_redirect": {
+        "entry_component_exported": true,
+        "signature_permission": "not_proven",
+        "target_allowlist": "not_proven",
+        "target_intent_control": "tainted"
+      },
+      "llm_analysis": {
+        "analysis_type": "gap",
+        "confidence": "high",
+        "model_used": "glm-4.5-air",
+        "severity": "medium",
+        "taint_flow_description": "Parcelable objects from untrusted sources are deserialized without validation.",
+        "vulnerability_type": "Unsafe Parcel Deserialization"
+      }
+    },
+    "finding_id": "fnd_00dfdc68d06a6654a813",
+    "guard": {
+      "llm_description": "No validation is performed on the unparceled MediaDescription object.",
+      "policy": "android.intent-redirect",
+      "status": "not_seen"
+    },
+    "location": {
+      "file": null,
+      "line": null,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "Add validation for all unparceled objects, especially those that might be used in security-sensitive operations.",
+    "scenario_id": "android.intent-redirect",
+    "schema_version": "finding/v1",
+    "sink": {
+      "display": {
+        "line": 0,
+        "method_signature": "fromMediaDescription()",
+        "path": "android/support/v4/media/MediaDescriptionCompat.java"
+      },
+      "engine_anchor": "llm:Unsafe Parcel Deserialization",
+      "method_signature": "fromMediaDescription()"
+    },
+    "source": {
+      "display": {
+        "line": 0,
+        "method_signature": "fromMediaDescription()",
+        "path": "android/support/v4/media/MediaDescriptionCompat.java"
+      },
+      "engine_anchor": "llm:Unsafe Parcel Deserialization"
+    },
+    "taint_path": null,
+    "title": "The code uses Bundle.getParcelable() without proper validation of the unparceled objects, which could lead to security issues if malicious data is provided.",
+    "verdict": "needs_review",
+    "verdict_grading": {
+      "graded_verdict": "heuristic_only",
+      "grading_rules_applied": [
+        "R6: heuristic_only (gap analysis)"
+      ],
+      "original_verdict": "needs_review"
+    }
+  }
+]

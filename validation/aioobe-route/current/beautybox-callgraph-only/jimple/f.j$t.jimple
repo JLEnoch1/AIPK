@@ -1,0 +1,5 @@
+public interface  f.j$T extends java.lang.Object
+{
+
+    public abstract 'boolean' l(java.lang.Object);
+}

@@ -1,0 +1,98 @@
+{
+  "stage_result": {
+    "stage": "flowdroid",
+    "status": "inconclusive",
+    "coverage": "incomplete",
+    "elapsed_ms": 1180,
+    "peak_rss_kb": 190320,
+    "cache": {
+      "hit": false
+    },
+    "path_count": 0,
+    "diagnostics": {
+      "definition_inventory": {
+        "source_count": 16,
+        "sink_count": 15,
+        "framework_api_source_count": 16,
+        "framework_api_sink_count": 15,
+        "custom_source_count": 0,
+        "custom_sink_count": 0,
+        "sources": [
+          "<android.content.Intent: java.lang.String getStringExtra(java.lang.String)>",
+          "<android.content.Intent: java.lang.String[] getStringArrayExtra(java.lang.String)>",
+          "<android.content.Intent: android.net.Uri getData()>",
+          "<android.content.Intent: android.os.Bundle getExtras()>",
+          "<android.os.Bundle: java.lang.String getString(java.lang.String)>",
+          "<android.os.Bundle: java.lang.String getString(java.lang.String,java.lang.String)>",
+          "<android.net.Uri: java.lang.String toString()>",
+          "<android.net.Uri: java.lang.String getScheme()>",
+          "<android.net.Uri: java.lang.String getHost()>",
+          "<android.net.Uri: java.lang.String getPath()>",
+          "<android.net.Uri: java.lang.String getQuery()>",
+          "<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)>",
+          "<android.app.Activity: android.content.Intent getIntent()>",
+          "<android.content.Intent: java.lang.String getAction()>",
+          "<android.content.Intent: java.lang.String getType()>",
+          "<android.content.Intent: android.os.Parcelable getParcelableExtra(java.lang.String)>"
+        ],
+        "sinks": [
+          "<android.webkit.WebView: void loadUrl(java.lang.String)>",
+          "<android.webkit.WebView: void loadUrl(java.lang.String,java.util.Map)>",
+          "<android.webkit.WebView: void loadData(java.lang.String,java.lang.String,java.lang.String)>",
+          "<android.webkit.WebView: void loadDataWithBaseURL(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String)>",
+          "<android.webkit.WebView: void evaluateJavascript(java.lang.String,android.webkit.ValueCallback)>",
+          "<android.content.Context: void startActivity(android.content.Intent)>",
+          "<android.content.Context: void startActivity(android.content.Intent,android.os.Bundle)>",
+          "<android.app.Activity: void startActivity(android.content.Intent)>",
+          "<android.app.Activity: void startActivityForResult(android.content.Intent,int)>",
+          "<android.database.sqlite.SQLiteDatabase: android.database.Cursor rawQuery(java.lang.String,java.lang.String[])>",
+          "<android.util.Log: int i(java.lang.String,java.lang.String)>",
+          "<android.util.Log: int d(java.lang.String,java.lang.String)>",
+          "<android.util.Log: int e(java.lang.String,java.lang.String)>",
+          "<java.lang.Runtime: java.lang.Process exec(java.lang.String)>",
+          "<java.lang.ProcessBuilder: java.lang.Process start()>"
+        ]
+      },
+      "configured_source_count": 16,
+      "configured_sink_count": 15,
+      "runtime_source_count": null,
+      "runtime_sink_count": null,
+      "callgraph_edge_count": 46,
+      "entrypoint_component_count": 6,
+      "analysis_started": true,
+      "timed_out": false,
+      "oom": false,
+      "type_error": false,
+      "solver_exception": false,
+      "zero_path_reason": "source_sink_lookup_not_observed",
+      "attempts": [
+        {
+          "algorithm": "CHA",
+          "elapsed_ms": 1180,
+          "exit_code": 0,
+          "timed_out": false,
+          "oom": false,
+          "type_error": false,
+          "solver_exception": false,
+          "runtime_source_count": null,
+          "runtime_sink_count": null,
+          "callgraph_edge_count": 46,
+          "zero_path_reason": "source_sink_lookup_not_observed",
+          "outcome": "complete_no_paths"
+        }
+      ]
+    },
+    "errors": [],
+    "producer": {
+      "name": "FlowDroid",
+      "version": "2.15.1-patched",
+      "jar_sha256": null,
+      "jdk": "/opt/homebrew/Cellar/openjdk@17/17.0.20/libexec/openjdk.jdk/Contents/Home/bin/java",
+      "cgalgo": "CHA",
+      "xmx": "10g"
+    }
+  },
+  "taint_paths": [],
+  "path_count": 0,
+  "jimple_dir": "output/verify-plan-d/flowdroid-insecurebank/jimple"
+}

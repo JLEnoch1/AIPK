@@ -1,0 +1,96 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_4a00e630539625d8d714",
+    "scenario_id": "android.runtime-protection",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "39161ffa49cb22d334e8899a2727467de7cee94af74c953fcd9a1746f22dbcac",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:Missing Screenshot Protection",
+      "display": {
+        "path": "N/A",
+        "line": 0,
+        "method_signature": "N/A"
+      }
+    },
+    "sink": {
+      "method_signature": "N/A",
+      "engine_anchor": "llm:Missing Screenshot Protection",
+      "display": {
+        "path": "N/A",
+        "line": 0,
+        "method_signature": "N/A"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.runtime-protection",
+      "llm_description": "N/A"
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "title": "Application does not use FLAG_SECURE to prevent screenshots of sensitive activities",
+    "remediation": "Add FLAG_SECURE flag to window parameters in sensitive activities using getWindow().setFlags(LayoutParams.FLAG_SECURE, LayoutParams.FLAG_SECURE)",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "Missing Screenshot Protection",
+        "confidence": "high",
+        "severity": "medium",
+        "taint_flow_description": "N/A - No screenshot protection mechanism found in the provided code",
+        "model_used": "glm-4.5-air"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_7b757e099f5a4c009845",
+    "scenario_id": "android.runtime-protection",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "39161ffa49cb22d334e8899a2727467de7cee94af74c953fcd9a1746f22dbcac",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:Missing Biometric Bypass Protection",
+      "display": {
+        "path": "N/A",
+        "line": 0,
+        "method_signature": "N/A"
+      }
+    },
+    "sink": {
+      "method_signature": "N/A",
+      "engine_anchor": "llm:Missing Biometric Bypass Protection",
+      "display": {
+        "path": "N/A",
+        "line": 0,
+        "method_signature": "N/A"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.runtime-protection",
+      "llm_description": "N/A"
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "title": "Application may allow fallback to device credentials when using biometric authentication",
+    "remediation": "When using BiometricPrompt, set setDeviceCredentialAllowed(false) to disable fallback to device credentials",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "Missing Biometric Bypass Protection",
+        "confidence": "medium",
+        "severity": "high",
+        "taint_flow_description": "N/A - No biometric authentication implementation found in the provided code",
+        "model_used": "glm-4.5-air"
+      }
+    }
+  }
+]

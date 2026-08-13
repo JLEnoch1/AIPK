@@ -1,0 +1,418 @@
+[
+  {
+    "artifact_sha256": "d0c6e694b121d808429da95b51120fe07a317c977471143a9fdf625326489686",
+    "confidence": "medium",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "confidence": "high",
+      "judgment": "agree",
+      "model_used": "glm-4.5-air",
+      "reasoning": "The code shows a classic intent redirection vulnerability where an exported activity forwards the incoming Intent directly to startActivity() without any validation, potentially allowing arbitrary component execution."
+    },
+    "engines": [
+      "llm"
+    ],
+    "entry": {},
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['llm'] engine(s)",
+        "engines": [
+          "llm"
+        ],
+        "evidence_level": "static_llm_analysis",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+        "location": {
+          "line": 7,
+          "method_signature": "onCreate",
+          "path": "dev/ampkit/fixture/vulnerable/JumpActivity.java"
+        },
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: onCreate",
+        "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+        "location": {
+          "line": 7,
+          "method_signature": "onCreate",
+          "path": "dev/ampkit/fixture/vulnerable/JumpActivity.java"
+        },
+        "method_signature": "onCreate",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: not_seen (policy: android.intent-redirect)",
+        "llm_description": "No guard found. The code lacks setPackage/setComponent protection with compile-time constants or signature-level permission checks.",
+        "policy": "android.intent-redirect",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "not_seen",
+        "step": "guard"
+      },
+      {
+        "confidence": "high",
+        "description": "Cross-validation judgment: agree",
+        "judgment": "agree",
+        "reasoning": "The code shows a classic intent redirection vulnerability where an exported activity forwards the incoming Intent directly to startActivity() without any validation, potentially allowing arbitrary component execution.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "static_llm_analysis",
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "extensions": {
+      "intent_redirect": {
+        "entry_component_exported": true,
+        "signature_permission": "not_proven",
+        "target_allowlist": "not_proven",
+        "target_intent_control": "tainted"
+      },
+      "llm_analysis": {
+        "confidence": "high",
+        "model_used": "glm-4.5-air",
+        "severity": "high",
+        "taint_flow_description": "The external Intent retrieved via getIntent() at line 7 is directly passed to startActivity() at the same line without any validation or sanitization.",
+        "vulnerability_type": "外部 Intent 对象通过 startActivity 传递到非预期组件"
+      }
+    },
+    "finding_id": "fnd_9c1bc844e08e99c0acbe",
+    "guard": {
+      "llm_description": "No guard found. The code lacks setPackage/setComponent protection with compile-time constants or signature-level permission checks.",
+      "policy": "android.intent-redirect",
+      "status": "not_seen"
+    },
+    "location": {
+      "file": null,
+      "line": null,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "Add protection by either: 1) Using setPackage() with a compile-time constant for the target package, 2) Using setComponent() with a compile-time constant for the target component, or 3) Implementing a signature-level permission check that is fail-closed.",
+    "scenario_id": "android.intent-redirect",
+    "schema_version": "finding/v1",
+    "sink": {
+      "display": {
+        "line": 7,
+        "method_signature": "onCreate",
+        "path": "dev/ampkit/fixture/vulnerable/JumpActivity.java"
+      },
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+      "method_signature": "onCreate"
+    },
+    "source": {
+      "display": {
+        "line": 7,
+        "method_signature": "onCreate",
+        "path": "dev/ampkit/fixture/vulnerable/JumpActivity.java"
+      },
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件"
+    },
+    "taint_path": null,
+    "title": "The exported JumpActivity forwards the incoming Intent directly to startActivity() without constraining the target component, allowing any arbitrary Intent to be executed.",
+    "verdict": "actionable_static",
+    "verdict_grading": {
+      "graded_verdict": "needs_review",
+      "grading_rules_applied": [
+        "R5: llm_analysis (cv=agree)"
+      ],
+      "original_verdict": "actionable_static"
+    }
+  },
+  {
+    "artifact_sha256": "d0c6e694b121d808429da95b51120fe07a317c977471143a9fdf625326489686",
+    "confidence": "high",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "confidence": "high",
+      "judgment": "agree",
+      "model_used": "glm-4.5-air",
+      "reasoning": "Same as finding 1 - the code shows an activity forwarding the incoming Intent directly to startActivity() without validation, which is a clear intent redirection vulnerability detected by FlowDroid."
+    },
+    "engines": [
+      "flowdroid"
+    ],
+    "entry": {
+      "component_exported": true,
+      "exported_browsable": false,
+      "method": "<dev.ampkit.fixture.vulnerable.JumpActivity: void onCreate(android.os.Bundle)>",
+      "package": "dev.ampkit.fixture.vulnerable"
+    },
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['flowdroid'] engine(s)",
+        "engines": [
+          "flowdroid"
+        ],
+        "evidence_level": "static_taint_path",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": [
+          "$r1 = virtualinvoke r0.<dev.ampkit.fixture.vulnerable.JumpActivity: android.content.Intent getIntent()>()",
+          "<dev.ampkit.fixture.vulnerable.JumpActivity: void onCreate(android.os.Bundle)>",
+          "$r1"
+        ],
+        "location": {
+          "column": 23,
+          "engine": "semgrep",
+          "line": 11,
+          "path": "dev/ampkit/fixture/vulnerable/JumpActivity.java",
+          "rule_id": "rules.semgrep.ampkit.android.intent-redirect.source"
+        },
+        "step": "source"
+      },
+      {
+        "description": "Data flows through 2 intermediate step(s)",
+        "path": [
+          "$r1 = virtualinvoke r0.<dev.ampkit.fixture.vulnerable.JumpActivity: android.content.Intent getIntent()>()",
+          "virtualinvoke r0.<dev.ampkit.fixture.vulnerable.JumpActivity: void startActivity(android.content.Intent)>($r1)"
+        ],
+        "path_available": true,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: <android.content.Context: void startActivity(android.content.Intent)>",
+        "engine_anchor": [
+          "virtualinvoke r0.<dev.ampkit.fixture.vulnerable.JumpActivity: void startActivity(android.content.Intent)>($r1)",
+          "<dev.ampkit.fixture.vulnerable.JumpActivity: void onCreate(android.os.Bundle)>",
+          "$r1"
+        ],
+        "location": {
+          "column": 9,
+          "engine": "semgrep",
+          "line": 11,
+          "path": "dev/ampkit/fixture/vulnerable/JumpActivity.java",
+          "rule_id": "rules.semgrep.ampkit.android.intent-redirect.sink"
+        },
+        "method_signature": "<android.content.Context: void startActivity(android.content.Intent)>",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: not_seen (policy: intent-target-allowlist/v1)",
+        "llm_description": "",
+        "policy": "intent-target-allowlist/v1",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "not_seen",
+        "step": "guard"
+      },
+      {
+        "confidence": "high",
+        "description": "Cross-validation judgment: agree",
+        "judgment": "agree",
+        "reasoning": "Same as finding 1 - the code shows an activity forwarding the incoming Intent directly to startActivity() without validation, which is a clear intent redirection vulnerability detected by FlowDroid.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "static_taint_path",
+    "evidence_refs": [
+      "stage/android.intent-redirect/flowdroid/results.json",
+      "stage/semgrep/results.json",
+      "stage/android.intent-redirect/judge/guard-traces.json"
+    ],
+    "evidence_type": "static_taint_path",
+    "extensions": {
+      "intent_redirect": {
+        "entry_component_exported": true,
+        "signature_permission": "not_proven",
+        "target_allowlist": "not_proven",
+        "target_intent_control": "tainted"
+      }
+    },
+    "finding_id": "fnd_e9b354b9c9afedf8e31d",
+    "guard": {
+      "evidence_ref": "stage/judge/guard-traces.json",
+      "policy": "intent-target-allowlist/v1",
+      "status": "not_seen"
+    },
+    "location": {
+      "file": "dev/ampkit/fixture/vulnerable/JumpActivity.java",
+      "line": 11,
+      "method_signature": "<dev.ampkit.fixture.vulnerable.JumpActivity: void onCreate(android.os.Bundle)>",
+      "precision": "exact"
+    },
+    "remediation": "使用 setPackage/setComponent 限定目标组件，或添加签名级 permission 保护入口。",
+    "scenario_id": "android.intent-redirect",
+    "schema_version": "finding/v2",
+    "sink": {
+      "display": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 11,
+        "path": "dev/ampkit/fixture/vulnerable/JumpActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.intent-redirect.sink"
+      },
+      "engine_anchor": [
+        "virtualinvoke r0.<dev.ampkit.fixture.vulnerable.JumpActivity: void startActivity(android.content.Intent)>($r1)",
+        "<dev.ampkit.fixture.vulnerable.JumpActivity: void onCreate(android.os.Bundle)>",
+        "$r1"
+      ],
+      "method_signature": "<android.content.Context: void startActivity(android.content.Intent)>"
+    },
+    "source": {
+      "display": {
+        "column": 23,
+        "engine": "semgrep",
+        "line": 11,
+        "path": "dev/ampkit/fixture/vulnerable/JumpActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.intent-redirect.source"
+      },
+      "engine_anchor": [
+        "$r1 = virtualinvoke r0.<dev.ampkit.fixture.vulnerable.JumpActivity: android.content.Intent getIntent()>()",
+        "<dev.ampkit.fixture.vulnerable.JumpActivity: void onCreate(android.os.Bundle)>",
+        "$r1"
+      ]
+    },
+    "taint_path": [
+      "$r1 = virtualinvoke r0.<dev.ampkit.fixture.vulnerable.JumpActivity: android.content.Intent getIntent()>()",
+      "virtualinvoke r0.<dev.ampkit.fixture.vulnerable.JumpActivity: void startActivity(android.content.Intent)>($r1)"
+    ],
+    "title": "外部 Intent 对象通过 startActivity 传递到非预期组件",
+    "verdict": "actionable_static",
+    "verdict_grading": {
+      "graded_verdict": "needs_review",
+      "grading_rules_applied": [
+        "R3: needs_review (single engine)"
+      ],
+      "original_verdict": "actionable_static"
+    }
+  },
+  {
+    "artifact_sha256": "d0c6e694b121d808429da95b51120fe07a317c977471143a9fdf625326489686",
+    "confidence": "low",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "confidence": "medium",
+      "judgment": "agree",
+      "model_used": "glm-4.5-air",
+      "reasoning": "The underlying vulnerability is real - the activity forwards the incoming Intent without validation, which could allow malicious deep links to propagate. However, the categorization as 'deeplink-webview' may not be precise as no WebView interaction is shown."
+    },
+    "engines": [
+      "unknown"
+    ],
+    "entry": {},
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['unknown'] engine(s)",
+        "engines": [
+          "unknown"
+        ],
+        "evidence_level": "llm_gap_analysis",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": "llm:Insecure DeepLink Handling",
+        "location": {
+          "line": 8,
+          "method_signature": "onCreate",
+          "path": "dev/ampkit/fixture/vulnerable/JumpActivity.java"
+        },
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: onCreate",
+        "engine_anchor": "llm:Insecure DeepLink Handling",
+        "location": {
+          "line": 8,
+          "method_signature": "onCreate",
+          "path": "dev/ampkit/fixture/vulnerable/JumpActivity.java"
+        },
+        "method_signature": "onCreate",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: not_seen (policy: android.deeplink-webview)",
+        "llm_description": "No validation or sanitization of intent data before passing to startActivity()",
+        "policy": "android.deeplink-webview",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "not_seen",
+        "step": "guard"
+      },
+      {
+        "confidence": "medium",
+        "description": "Cross-validation judgment: agree",
+        "judgment": "agree",
+        "reasoning": "The underlying vulnerability is real - the activity forwards the incoming Intent without validation, which could allow malicious deep links to propagate. However, the categorization as 'deeplink-webview' may not be precise as no WebView interaction is shown.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "llm_gap_analysis",
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "extensions": {
+      "llm_analysis": {
+        "analysis_type": "gap",
+        "confidence": "high",
+        "model_used": "glm-4.5-air",
+        "severity": "high",
+        "taint_flow_description": "External DeepLink data arrives in the intent, which is then directly passed to startActivity() without any validation, potentially propagating to other activities.",
+        "vulnerability_type": "Insecure DeepLink Handling"
+      }
+    },
+    "finding_id": "fnd_f8718ed70fe19ddc2a85",
+    "guard": {
+      "llm_description": "No validation or sanitization of intent data before passing to startActivity()",
+      "policy": "android.deeplink-webview",
+      "status": "not_seen"
+    },
+    "location": {
+      "file": null,
+      "line": null,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "Implement proper intent validation before using startActivity(). Check the intent's action, data URI, and extras to ensure they match expected values. Use strict IntentFilters to limit which DeepLinks can trigger this activity.",
+    "scenario_id": "android.deeplink-webview",
+    "schema_version": "finding/v1",
+    "sink": {
+      "display": {
+        "line": 8,
+        "method_signature": "onCreate",
+        "path": "dev/ampkit/fixture/vulnerable/JumpActivity.java"
+      },
+      "engine_anchor": "llm:Insecure DeepLink Handling",
+      "method_signature": "onCreate"
+    },
+    "source": {
+      "display": {
+        "line": 8,
+        "method_signature": "onCreate",
+        "path": "dev/ampkit/fixture/vulnerable/JumpActivity.java"
+      },
+      "engine_anchor": "llm:Insecure DeepLink Handling"
+    },
+    "taint_path": null,
+    "title": "JumpActivity directly starts another activity with the current intent without any validation, potentially allowing malicious DeepLink data to propagate through the application.",
+    "verdict": "actionable_static",
+    "verdict_grading": {
+      "graded_verdict": "heuristic_only",
+      "grading_rules_applied": [
+        "R6: heuristic_only (gap analysis)"
+      ],
+      "original_verdict": "actionable_static"
+    }
+  }
+]

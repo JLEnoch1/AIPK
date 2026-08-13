@@ -1,0 +1,472 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_84b8587919080c9a1e43",
+    "scenario_id": "android.permission-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "39161ffa49cb22d334e8899a2727467de7cee94af74c953fcd9a1746f22dbcac",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "AndroidManifest.xml",
+        "line": 0,
+        "method_signature": null
+      }
+    },
+    "sink": {
+      "method_signature": null,
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "com/secret/prettyhezi/User/AboLAWQcR.java",
+        "line": 0,
+        "method_signature": null
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.permission-risk",
+      "llm_description": null
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "title": "Activity com.secret.prettyhezi.User.AboLAWQcR is exported without signature-level permission protection",
+    "remediation": "Add android:permission attribute to the Activity declaration in AndroidManifest.xml with a signature-level permission",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "导出组件无签名级权限保护",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "The exported Activity can be launched by any application on the device without requiring signature-level permissions",
+        "model_used": "glm-4.5-air"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_97482befde8380edcf31",
+    "scenario_id": "android.permission-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "39161ffa49cb22d334e8899a2727467de7cee94af74c953fcd9a1746f22dbcac",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "AndroidManifest.xml",
+        "line": 0,
+        "method_signature": null
+      }
+    },
+    "sink": {
+      "method_signature": null,
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "com/secret/prettyhezi/Registration/Digital/Yx66Z.java",
+        "line": 0,
+        "method_signature": null
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.permission-risk",
+      "llm_description": null
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "title": "Activity com.secret.prettyhezi.Registration.Digital.Yx66Z is exported without signature-level permission protection",
+    "remediation": "Add android:permission attribute to the Activity declaration in AndroidManifest.xml with a signature-level permission",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "导出组件无签名级权限保护",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "The exported Activity can be launched by any application on the device without requiring signature-level permissions",
+        "model_used": "glm-4.5-air"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_67d41770a6156526fa70",
+    "scenario_id": "android.permission-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "39161ffa49cb22d334e8899a2727467de7cee94af74c953fcd9a1746f22dbcac",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "AndroidManifest.xml",
+        "line": 0,
+        "method_signature": null
+      }
+    },
+    "sink": {
+      "method_signature": null,
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "com/secret/prettyhezi/Registration/Digital/Mh056S.java",
+        "line": 0,
+        "method_signature": null
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.permission-risk",
+      "llm_description": null
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "title": "Activity com.secret.prettyhezi.Registration.Digital.Mh056S is exported without signature-level permission protection",
+    "remediation": "Add android:permission attribute to the Activity declaration in AndroidManifest.xml with a signature-level permission",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "导出组件无签名级权限保护",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "The exported Activity can be launched by any application on the device without requiring signature-level permissions",
+        "model_used": "glm-4.5-air"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_6569750f0e04f7c9f408",
+    "scenario_id": "android.permission-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "39161ffa49cb22d334e8899a2727467de7cee94af74c953fcd9a1746f22dbcac",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "AndroidManifest.xml",
+        "line": 0,
+        "method_signature": null
+      }
+    },
+    "sink": {
+      "method_signature": null,
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "com/secret/prettyhezi/Registration/Digital/MADeAYL.java",
+        "line": 0,
+        "method_signature": null
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.permission-risk",
+      "llm_description": null
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "title": "Activity com.secret.prettyhezi.Registration.Digital.MADeAYL is exported without signature-level permission protection",
+    "remediation": "Add android:permission attribute to the Activity declaration in AndroidManifest.xml with a signature-level permission",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "导出组件无签名级权限保护",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "The exported Activity can be launched by any application on the device without requiring signature-level permissions",
+        "model_used": "glm-4.5-air"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_259d60199c4be78933ac",
+    "scenario_id": "android.permission-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "39161ffa49cb22d334e8899a2727467de7cee94af74c953fcd9a1746f22dbcac",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "AndroidManifest.xml",
+        "line": 0,
+        "method_signature": null
+      }
+    },
+    "sink": {
+      "method_signature": null,
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "com/secret/prettyhezi/Registration/LbOH8SUL.java",
+        "line": 0,
+        "method_signature": null
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.permission-risk",
+      "llm_description": null
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "title": "Activity com.secret.prettyhezi.Registration.LbOH8SUL is exported without signature-level permission protection",
+    "remediation": "Add android:permission attribute to the Activity declaration in AndroidManifest.xml with a signature-level permission",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "导出组件无签名级权限保护",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "The exported Activity can be launched by any application on the device without requiring signature-level permissions",
+        "model_used": "glm-4.5-air"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_bca13fec84107f648c0b",
+    "scenario_id": "android.permission-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "39161ffa49cb22d334e8899a2727467de7cee94af74c953fcd9a1746f22dbcac",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "AndroidManifest.xml",
+        "line": 0,
+        "method_signature": null
+      }
+    },
+    "sink": {
+      "method_signature": null,
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "com/secret/prettyhezi/User/H31XrKXH.java",
+        "line": 0,
+        "method_signature": null
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.permission-risk",
+      "llm_description": null
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "title": "Activity com.secret.prettyhezi.User.H31XrKXH is exported without signature-level permission protection",
+    "remediation": "Add android:permission attribute to the Activity declaration in AndroidManifest.xml with a signature-level permission",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "导出组件无签名级权限保护",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "The exported Activity can be launched by any application on the device without requiring signature-level permissions",
+        "model_used": "glm-4.5-air"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_02c5aea8c4a570086cae",
+    "scenario_id": "android.permission-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "39161ffa49cb22d334e8899a2727467de7cee94af74c953fcd9a1746f22dbcac",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "AndroidManifest.xml",
+        "line": 0,
+        "method_signature": null
+      }
+    },
+    "sink": {
+      "method_signature": null,
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "com/secret/prettyhezi/Game/Qn2zNO7xW.java",
+        "line": 0,
+        "method_signature": null
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.permission-risk",
+      "llm_description": null
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "title": "Activity com.secret.prettyhezi.Game.Qn2zNO7xW is exported without signature-level permission protection",
+    "remediation": "Add android:permission attribute to the Activity declaration in AndroidManifest.xml with a signature-level permission",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "导出组件无签名级权限保护",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "The exported Activity can be launched by any application on the device without requiring signature-level permissions",
+        "model_used": "glm-4.5-air"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_0df3df8d53dfb68c42dd",
+    "scenario_id": "android.permission-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "39161ffa49cb22d334e8899a2727467de7cee94af74c953fcd9a1746f22dbcac",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "AndroidManifest.xml",
+        "line": 0,
+        "method_signature": null
+      }
+    },
+    "sink": {
+      "method_signature": null,
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "com/secret/prettyhezi/Upload/GNWAUvF.java",
+        "line": 0,
+        "method_signature": null
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.permission-risk",
+      "llm_description": null
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "title": "Activity com.secret.prettyhezi.Upload.GNWAUvF is exported without signature-level permission protection",
+    "remediation": "Add android:permission attribute to the Activity declaration in AndroidManifest.xml with a signature-level permission",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "导出组件无签名级权限保护",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "The exported Activity can be launched by any application on the device without requiring signature-level permissions",
+        "model_used": "glm-4.5-air"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_6385b6152f8da7403579",
+    "scenario_id": "android.permission-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "39161ffa49cb22d334e8899a2727467de7cee94af74c953fcd9a1746f22dbcac",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "AndroidManifest.xml",
+        "line": 0,
+        "method_signature": null
+      }
+    },
+    "sink": {
+      "method_signature": null,
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "com/secret/prettyhezi/share/LtslwoLiN.java",
+        "line": 0,
+        "method_signature": null
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.permission-risk",
+      "llm_description": null
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "title": "Activity com.secret.prettyhezi.share.LtslwoLiN is exported without signature-level permission protection",
+    "remediation": "Add android:permission attribute to the Activity declaration in AndroidManifest.xml with a signature-level permission",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "导出组件无签名级权限保护",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "The exported Activity can be launched by any application on the device without requiring signature-level permissions",
+        "model_used": "glm-4.5-air"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_303e2630d3e80263b246",
+    "scenario_id": "android.permission-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "39161ffa49cb22d334e8899a2727467de7cee94af74c953fcd9a1746f22dbcac",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "AndroidManifest.xml",
+        "line": 0,
+        "method_signature": null
+      }
+    },
+    "sink": {
+      "method_signature": null,
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "com/secret/prettyhezi/Game/Try/HO1dL.java",
+        "line": 0,
+        "method_signature": null
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.permission-risk",
+      "llm_description": null
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "title": "Activity com.secret.prettyhezi.Game.Try.HO1dL is exported without signature-level permission protection",
+    "remediation": "Add android:permission attribute to the Activity declaration in AndroidManifest.xml with a signature-level permission",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "导出组件无签名级权限保护",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "The exported Activity can be launched by any application on the device without requiring signature-level permissions",
+        "model_used": "glm-4.5-air"
+      }
+    }
+  }
+]

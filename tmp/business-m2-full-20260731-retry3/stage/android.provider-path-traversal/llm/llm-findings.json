@@ -1,0 +1,180 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_8191f5760dbdc35a660d",
+    "scenario_id": "android.provider-path-traversal",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:Content Provider 路径穿越 — openFile() 未验证路径",
+      "display": {
+        "path": "androidx/core/content/FileProvider.java",
+        "line": 304,
+        "method_signature": "openFile"
+      }
+    },
+    "sink": {
+      "method_signature": "SimplePathStrategy.getFileForUri",
+      "engine_anchor": "llm:Content Provider 路径穿越 — openFile() 未验证路径",
+      "display": {
+        "path": "androidx/core/content/FileProvider.java",
+        "line": 105,
+        "method_signature": "SimplePathStrategy.getFileForUri"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.provider-path-traversal",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "SimplePathStrategy.getFileForUri() calls getCanonicalFile() on the resolved file and checks canonicalFile.getPath().startsWith(file.getPath()) to ensure the resolved path stays within the configured root. Additionally, attachInfo() throws SecurityException if the provider is exported.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.provider-path-traversal/llm/response.json",
+      "stage/android.provider-path-traversal/llm/intermediate-context.json"
+    ],
+    "title": "The FileProvider implements openFile() which resolves a URI path to a filesystem file. While SimplePathStrategy.getFileForUri() uses getCanonicalFile() and a startsWith() check to prevent path traversal, the startsWith() guard has a known edge case: if a root directory path (e.g., /data/data/pkg/files) is a string-prefix of a sibling directory (e.g., /data/data/pkg/filesbackup), the startsWith check would incorrectly allow access to files in that sibling directory. Additionally, attachInfo() enforces that the provider must not be exported, but this is a runtime check rather than a structural guarantee. The DropDataContentProvider also implements openFile() and passes the URI to an opaque Chromium boundary interface without visible path validation.",
+    "remediation": "1. Replace the startsWith() check with a directory-boundary-aware comparison: ensure the root path ends with '/' before comparison, or use canonicalDirPath + '/' as the prefix. 2. Alternatively, use file.getCanonicalPath() + File.separator as the prefix string for the startsWith check. 3. For the DropDataContentProvider, verify that the Chromium implementation validates URI paths before file access. 4. Ensure all FileProvider declarations in the manifest have android:exported=\"false\".",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "Content Provider 路径穿越 — openFile() 未验证路径",
+        "confidence": "medium",
+        "severity": "medium",
+        "taint_flow_description": "1. Attacker crafts a content URI targeting the FileProvider (e.g., content://authority/name/../../sensitive_file). 2. openFile() receives the URI and calls this.mStrategy.getFileForUri(uri). 3. SimplePathStrategy.getFileForUri() extracts the path segment from the URI via Uri.decode(encodedPath.substring(iIndexOf + 1)), producing strDecode2 which may contain '../'. 4. A new File is constructed: new File(file, strDecode2) where file is the configured root directory — this is the sink (new File with attacker-influenced path). 5. getCanonicalFile() resolves the traversal, and startsWith() checks if the result is under the root. 6. The startsWith check is the guard, but it lacks directory boundary enforcement, creating a theoretical bypass window.",
+        "guard_analysis": {
+          "status": "seen_not_proven",
+          "guard_seen": true,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "SimplePathStrategy.getFileForUri() calls getCanonicalFile() on the resolved file and checks canonicalFile.getPath().startsWith(file.getPath()) to ensure the resolved path stays within the configured root. Additionally, attachInfo() throws SecurityException if the provider is exported.",
+          "limitations": [
+            "The startsWith() guard does not enforce a directory boundary (trailing slash), allowing theoretical bypass if a sibling directory name is a string prefix of the root directory name",
+            "The attachInfo() exported check is runtime-only; a misconfigured manifest could be overlooked during code review",
+            "The DropDataContentProvider.openFile() delegates to an opaque Chromium boundary interface (getDropImpl().openFile(this, uri)) with no visible path validation in this code"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "androidx/core/content/FileProvider.java",
+            "provided_line": 304,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "androidx/core/content/FileProvider.java",
+            "line_text": "@Override // android.content.ContentProvider"
+          },
+          "sink": {
+            "provided_path": "androidx/core/content/FileProvider.java",
+            "provided_line": 105,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "androidx/core/content/FileProvider.java",
+            "line_text": "if (canonicalFile.getPath().startsWith(file.getPath())) {"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_e54f8045ca8f7c7a5c57",
+    "scenario_id": "android.provider-path-traversal",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:Content Provider 路径穿越 — openFile() 未验证路径",
+      "display": {
+        "path": "androidx/webkit/DropDataContentProvider.java",
+        "line": 48,
+        "method_signature": "openFile"
+      }
+    },
+    "sink": {
+      "method_signature": "openFile",
+      "engine_anchor": "llm:Content Provider 路径穿越 — openFile() 未验证路径",
+      "display": {
+        "path": "androidx/webkit/DropDataContentProvider.java",
+        "line": 48,
+        "method_signature": "openFile"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.provider-path-traversal",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No visible path validation in the DropDataContentProvider code. The URI is passed directly to getDropImpl().openFile(this, uri) which is an opaque Chromium boundary interface implementation.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.provider-path-traversal/llm/response.json",
+      "stage/android.provider-path-traversal/llm/intermediate-context.json"
+    ],
+    "title": "The DropDataContentProvider implements openFile() and passes the caller-provided URI directly to an opaque Chromium boundary interface (DropDataContentProviderBoundaryInterface) without any visible path validation. The openFile() method delegates entirely to getDropImpl().openFile(this, uri), where the URI path segment could contain '../' sequences. Without visibility into the Chromium implementation, it cannot be confirmed that path traversal is prevented.",
+    "remediation": "1. Add explicit path validation in DropDataContentProvider.openFile() before delegating to the implementation: check for '..' segments in uri.getPath() and reject suspicious paths. 2. Ensure the provider is not exported in the manifest (android:exported=\"false\"). 3. Verify the Chromium implementation's path handling is secure by reviewing the upstream source.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "Content Provider 路径穿越 — openFile() 未验证路径",
+        "confidence": "low",
+        "severity": "medium",
+        "taint_flow_description": "1. External caller invokes DropDataContentProvider.openFile() with a crafted URI. 2. The URI is passed directly to getDropImpl().openFile(this, uri) without any validation. 3. The Chromium boundary interface implementation processes the URI — the path handling is opaque.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No visible path validation in the DropDataContentProvider code. The URI is passed directly to getDropImpl().openFile(this, uri) which is an opaque Chromium boundary interface implementation.",
+          "limitations": [
+            "The actual implementation of DropDataContentProviderBoundaryInterface.openFile() is in native Chromium code and not available for review",
+            "The provider's exported status depends on the manifest declaration, which is not fully visible for this component",
+            "No canonical path check or '../' filtering is visible in the Java code"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "androidx/webkit/DropDataContentProvider.java",
+            "provided_line": 48,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "androidx/webkit/DropDataContentProvider.java",
+            "line_text": "throw new UnsupportedOperationException(\"Insert method is not supported.\");"
+          },
+          "sink": {
+            "provided_path": "androidx/webkit/DropDataContentProvider.java",
+            "provided_line": 48,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "androidx/webkit/DropDataContentProvider.java",
+            "line_text": "throw new UnsupportedOperationException(\"Insert method is not supported.\");"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  }
+]

@@ -1,0 +1,344 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_bd8249dc5afac4186c49",
+    "scenario_id": "android.network-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:Globally Mutable SSL Configuration",
+      "display": {
+        "path": "anet/channel/util/b.java",
+        "line": 8,
+        "method_signature": "<clinit>"
+      }
+    },
+    "sink": {
+      "method_signature": "a(HttpURLConnection, Request, String)",
+      "engine_anchor": "llm:Globally Mutable SSL Configuration",
+      "display": {
+        "path": "anet/channel/session/b.java",
+        "line": 1,
+        "method_signature": "a(HttpURLConnection, Request, String)"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.network-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No access control or validation on the static fields. The consumer in session.b checks for null but not for insecure values.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.network-risk/llm/response.json",
+      "stage/android.network-risk/llm/intermediate-context.json"
+    ],
+    "title": "anet.channel.util.b exposes public static SSLSocketFactory (f1749a) and HostnameVerifier (f1750b) fields that any code in the application can overwrite. These globals are consumed by anet.channel.session.b.a(HttpURLConnection, Request, String) for every HTTPS connection made through the anet networking stack. If any component (including a dynamically loaded plugin or compromised SDK) sets these to a permissive TrustManager or an always-true HostnameVerifier, all subsequent HTTPS connections will accept any certificate, enabling full MITM attacks.",
+    "remediation": "Make the SSLSocketFactory and HostnameVerifier fields private with guarded setters that validate the supplied objects (e.g., check that the TrustManager array does not accept all certificates). Alternatively, use certificate pinning via NetworkSecurityConfig.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "Globally Mutable SSL Configuration",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "Any code calls anet.channel.util.b.f1749a = <insecure SSLSocketFactory> → anet.channel.session.b.a() reads the static field → applies it to HttpsURLConnection.setSSLSocketFactory() → all HTTPS connections trust any certificate.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No access control or validation on the static fields. The consumer in session.b checks for null but not for insecure values.",
+          "limitations": [
+            "No runtime integrity check on the SSL objects",
+            "No package-level visibility restriction"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_b9d077b668427ef1aaa5",
+    "scenario_id": "android.network-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:Probabilistic HTTPS-to-HTTP Downgrade",
+      "display": {
+        "path": "anet/channel/strategy/dispatch/b.java",
+        "line": 1,
+        "method_signature": "a(String, String, int, Map, int)"
+      }
+    },
+    "sink": {
+      "method_signature": "a(String, Map, int)",
+      "engine_anchor": "llm:Probabilistic HTTPS-to-HTTP Downgrade",
+      "display": {
+        "path": "anet/channel/strategy/dispatch/b.java",
+        "line": 1,
+        "method_signature": "a(String, Map, int)"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.network-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "AmdcRuntimeInfo.isForceHttps() is checked, but it is a runtime configuration that may default to false, and the random downgrade bypasses it entirely.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.network-risk/llm/response.json",
+      "stage/android.network-risk/llm/intermediate-context.json"
+    ],
+    "title": "In anet.channel.strategy.dispatch.b.a(String, String, int, Map, int), when building the AMDC request URL on the third retry (i2 == 2), the code randomly downgrades HTTPS to HTTP with 50% probability if AmdcRuntimeInfo.isForceHttps() is false: `if (!AmdcRuntimeInfo.isForceHttps() && i2 == 2 && \"https\".equalsIgnoreCase(str) && f1703c.nextBoolean()) { str = \"http\"; }`. This sends sensitive AMDC dispatch data (including app keys, device info) over cleartext, enabling network eavesdropping and manipulation of the strategy response.",
+    "remediation": "Remove the probabilistic downgrade logic entirely. Always use HTTPS for AMDC requests. If HTTP fallback is absolutely necessary, it should be a determined configuration, not a random choice.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "Probabilistic HTTPS-to-HTTP Downgrade",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "Method builds URL with scheme from strategy → if isForceHttps()==false and retry==2 and random.nextBoolean()==true → scheme changed from 'https' to 'http' → URL passed to a(String, Map, int) which opens HttpURLConnection → sensitive data sent over cleartext.",
+        "guard_analysis": {
+          "status": "seen_not_proven",
+          "guard_seen": true,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "AmdcRuntimeInfo.isForceHttps() is checked, but it is a runtime configuration that may default to false, and the random downgrade bypasses it entirely.",
+          "limitations": [
+            "The isForceHttps() default is not visible in the provided code",
+            "Random downgrade is a design flaw, not a missing guard"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_1b63692d54f3c1e051cd",
+    "scenario_id": "android.network-risk",
+    "verdict": "needs_review",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:Server-Controlled HTTP URL Injection via Dynamic Configuration",
+      "display": {
+        "path": "cn/sharesdk/framework/b/a.java",
+        "line": 1,
+        "method_signature": "c()"
+      }
+    },
+    "sink": {
+      "method_signature": "c()",
+      "engine_anchor": "llm:Server-Controlled HTTP URL Injection via Dynamic Configuration",
+      "display": {
+        "path": "cn/sharesdk/framework/b/a.java",
+        "line": 1,
+        "method_signature": "c()"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.network-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "MobSDK.checkRequestUrl() is called for defhost, but the assigns map always uses 'http://'. No scheme validation is performed on server-returned host/port values.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.network-risk/llm/response.json",
+      "stage/android.network-risk/llm/intermediate-context.json"
+    ],
+    "title": "In cn.sharesdk.framework.b.a.c(), the 'serpaths' object from the server response is used to construct connection URLs. The 'assigns' map always constructs URLs with 'http://' prefix regardless of the server's scheme: `map3.put(str, \"http://\" + strValueOf9 + \":\" + strValueOf10)`. Additionally, the 'defhost'/'defport' values from the server are used directly via MobSDK.checkRequestUrl() without enforcing HTTPS. A compromised or MITM'd server response could inject arbitrary HTTP endpoints, causing all subsequent ShareSDK network traffic to use cleartext.",
+    "remediation": "Always construct URLs with 'https://' instead of 'http://'. Validate that server-returned host/port values do not specify cleartext endpoints. Add integrity checks on the server configuration response.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "Server-Controlled HTTP URL Injection via Dynamic Configuration",
+        "confidence": "high",
+        "severity": "medium",
+        "taint_flow_description": "Server response → parsed into 'serpaths' map → 'assigns' entries extracted with host/port → 'http://' + host + ':' + port constructed → stored in f2686b (c.java) → used for subsequent ShareSDK network requests over cleartext.",
+        "guard_analysis": {
+          "status": "seen_not_proven",
+          "guard_seen": true,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "MobSDK.checkRequestUrl() is called for defhost, but the assigns map always uses 'http://'. No scheme validation is performed on server-returned host/port values.",
+          "limitations": [
+            "MobSDK.checkRequestUrl() implementation is not available for review"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_cf000f4ff377da043968",
+    "scenario_id": "android.network-risk",
+    "verdict": "needs_review",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:Hardcoded HTTP Endpoint for Image Upload (Sensitive Data)",
+      "display": {
+        "path": "cn/sharesdk/sina/weibo/utils/WebSharePage.java",
+        "line": 1,
+        "method_signature": "getReqUrl"
+      }
+    },
+    "sink": {
+      "method_signature": "getPicId",
+      "engine_anchor": "llm:Hardcoded HTTP Endpoint for Image Upload (Sensitive Data)",
+      "display": {
+        "path": "cn/sharesdk/sina/weibo/utils/WebSharePage.java",
+        "line": 1,
+        "method_signature": "getPicId"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.network-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No TLS enforcement or certificate pinning. The access_token is passed as a URL query parameter, which is visible in network logs and HTTP headers.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.network-risk/llm/response.json",
+      "stage/android.network-risk/llm/intermediate-context.json"
+    ],
+    "title": "cn.sharesdk.sina.weibo.utils.WebSharePage uses hardcoded HTTP URLs for both sharing and uploading images: UPLOAD_PIC_URL = 'http://service.weibo.com/share/mobilesdk_uppic.php' and SHARE_URL = 'http://service.weibo.com/share/mobilesdk.php'. The upload endpoint transmits user images (potentially private photos) over cleartext, and the share endpoint includes the OAuth access_token in the URL query parameters. Both are vulnerable to network eavesdropping.",
+    "remediation": "Change all URLs to HTTPS. Move the access_token from URL query parameters to request headers or POST body to reduce exposure in logs and referrer headers.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "Hardcoded HTTP Endpoint for Image Upload (Sensitive Data)",
+        "confidence": "high",
+        "severity": "medium",
+        "taint_flow_description": "User's OAuth token and image data → added to HTTP request parameters → sent via networkHelper.httpPost() to http://service.weibo.com/share/mobilesdk_uppic.php → transmitted over cleartext network.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No TLS enforcement or certificate pinning. The access_token is passed as a URL query parameter, which is visible in network logs and HTTP headers.",
+          "limitations": [
+            "The HTTP scheme is hardcoded and cannot be overridden by configuration"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_6500dee9d37ea1848fed",
+    "scenario_id": "android.network-risk",
+    "verdict": "needs_review",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:HTTPS Request Silently Aborted (Early Return After SSL Config)",
+      "display": {
+        "path": "com/alibaba/mtl/log/d/e.java",
+        "line": 1,
+        "method_signature": "a(int, String, Map, boolean)"
+      }
+    },
+    "sink": {
+      "method_signature": "a(int, String, Map, boolean)",
+      "engine_anchor": "llm:HTTPS Request Silently Aborted (Early Return After SSL Config)",
+      "display": {
+        "path": "com/alibaba/mtl/log/d/e.java",
+        "line": 1,
+        "method_signature": "a(int, String, Map, boolean)"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.network-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "The return statement after SSL configuration is the bug itself - it prevents the request from being sent.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.network-risk/llm/response.json",
+      "stage/android.network-risk/llm/intermediate-context.json"
+    ],
+    "title": "In com.alibaba.mtl.log.d.e.a(int, String, Map, boolean), after configuring the SSLSocketFactory and HostnameVerifier on an HttpsURLConnection, the method returns aVar immediately without executing the HTTP request. This means all HTTPS analytics/logging requests silently fail (returning empty response with F=-1). This could cause the analytics SDK to fall back to HTTP or silently lose tracking data. The early return is likely a decompilation artifact or a subtle bug where the if-block for HTTPS should not contain the return statement.",
+    "remediation": "Remove the early return statement after SSL configuration so that HTTPS requests proceed to execute. Verify the actual bytecode flow matches the intended logic.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "HTTPS Request Silently Aborted (Early Return After SSL Config)",
+        "confidence": "medium",
+        "severity": "medium",
+        "taint_flow_description": "HTTPS URL → HttpsURLConnection created → SSLSocketFactory and HostnameVerifier set → return aVar (F=-1, data=null) → request never sent → caller may retry with HTTP or silently lose data.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "The return statement after SSL configuration is the bug itself - it prevents the request from being sent.",
+          "limitations": [
+            "May be a decompilation artifact; the actual bytecode flow might differ"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  }
+]

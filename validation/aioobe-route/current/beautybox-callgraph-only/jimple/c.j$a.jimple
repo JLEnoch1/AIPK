@@ -1,0 +1,48 @@
+public final class c.j$a extends java.lang.Object implements d.j$n
+{
+
+    public 'void' <init>()
+    {
+        c.j$a this;
+
+        this := @this: c.j$a;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        return;
+    }
+
+    public final java.lang.Object a(d.j$k)
+    {
+        d.j$k $r0;
+        c.j$a this;
+        'int' $i0;
+        java.lang.Object $r2;
+        a.j$h $r3;
+        d.j$m $r1;
+        'boolean' $z0;
+
+        this := @this: c.j$a;
+
+        $r0 := @parameter0: d.j$k;
+
+        $i0 = <c.j$p: 'int' g>;
+
+        $r1 = staticinvoke <d.j$j: d.j$m j()>();
+
+        $r2 = interfaceinvoke $r0.<d.j$k: java.lang.Object c(d.j$n)>($r1);
+
+        $r3 = (a.j$h) $r2;
+
+        if $r3 == null goto label1;
+
+        $z0 = $r3 instanceof a.j$i;
+
+        if $z0 != 0 goto label1;
+
+        return $r3;
+
+     label1:
+        return null;
+    }
+}

@@ -1,0 +1,49 @@
+final class c.j$c extends java.lang.Object
+{
+    private static final java.util.Comparator b;
+    public static final 'int' c;
+    final c.j$s a;
+
+    static 'void' <clinit>()
+    {
+        c.j$d $r1;
+        j$.util.concurrent.ConcurrentHashMap $r0;
+
+        $r0 = new j$.util.concurrent.ConcurrentHashMap;
+
+        specialinvoke $r0.<j$.util.concurrent.ConcurrentHashMap: 'void' <init>('int','float','int')>(16, 0.75F, 2);
+
+        $r1 = new c.j$d;
+
+        specialinvoke $r1.<c.j$d: 'void' <init>()>();
+
+        <c.j$c: java.util.Comparator b> = $r1;
+
+        return;
+    }
+
+    'void' <init>(c.j$s)
+    {
+        c.j$c this;
+        c.j$s $r0;
+
+        this := @this: c.j$c;
+
+        $r0 := @parameter0: c.j$s;
+
+        this.<c.j$c: c.j$s a> = $r0;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        return;
+    }
+
+    static java.util.Comparator a()
+    {
+        java.util.Comparator r0;
+
+        r0 = <c.j$c: java.util.Comparator b>;
+
+        return r0;
+    }
+}

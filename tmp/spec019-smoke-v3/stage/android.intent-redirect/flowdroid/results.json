@@ -1,0 +1,57 @@
+{
+  "normalized_count": 4,
+  "paths": [
+    {
+      "path": [],
+      "sink": {
+        "access_path": "",
+        "method": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+        "statement": "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"AMPKIT_EVIDENCE\", \"event=input_reject fixture=FIX-VULN-001 reason=missing_url\")"
+      },
+      "source": {
+        "access_path": "$r5",
+        "method": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+        "statement": "$r5 = virtualinvoke $r4.<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)>(\"url\")"
+      }
+    },
+    {
+      "path": [],
+      "sink": {
+        "access_path": "$r5",
+        "method": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+        "statement": "virtualinvoke $r2.<android.webkit.WebView: void loadUrl(java.lang.String)>($r5)"
+      },
+      "source": {
+        "access_path": "$r5",
+        "method": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+        "statement": "$r5 = virtualinvoke $r4.<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)>(\"url\")"
+      }
+    },
+    {
+      "path": [],
+      "sink": {
+        "access_path": "$r8",
+        "method": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+        "statement": "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"AMPKIT_EVIDENCE\", $r8)"
+      },
+      "source": {
+        "access_path": "$r5",
+        "method": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+        "statement": "$r5 = virtualinvoke $r4.<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)>(\"url\")"
+      }
+    },
+    {
+      "path": [],
+      "sink": {
+        "access_path": "",
+        "method": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+        "statement": "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"AMPKIT_EVIDENCE\", $r6)"
+      },
+      "source": {
+        "access_path": "$r5",
+        "method": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+        "statement": "$r5 = virtualinvoke $r4.<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)>(\"url\")"
+      }
+    }
+  ]
+}

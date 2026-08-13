@@ -1,0 +1,38 @@
+{
+  "analysis_requirement": "structural",
+  "appshark": {
+    "coverage": "not_applicable",
+    "errors": [],
+    "ran_for_scenario": false,
+    "rule": null,
+    "rule_processed": false,
+    "scenario_path_count": 0,
+    "status": "not_run"
+  },
+  "flowdroid": {
+    "configured_sink": null,
+    "coverage": "not_applicable",
+    "diagnostics": {},
+    "ran_for_scenario": false,
+    "scenario_path_count": 0,
+    "status": "not_run",
+    "zero_path_reason": "not_run_for_scenario"
+  },
+  "selector": {
+    "coverage_complete": true,
+    "reason": "heuristic_fact_match",
+    "required_manifest_all": [],
+    "required_manifest_any": [
+      "has_exported_activity",
+      "has_exported_service",
+      "has_exported_provider",
+      "has_exported_receiver"
+    ],
+    "required_semgrep_kinds": [
+      "unprotected-export"
+    ],
+    "selected": true,
+    "skip_deep": true
+  },
+  "semgrep_facts": []
+}

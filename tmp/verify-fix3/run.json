@@ -1,0 +1,388 @@
+{
+  "artifact": {
+    "bytes": 8609,
+    "dex": [
+      {
+        "bytes": 928,
+        "method_ids": 6,
+        "name": "classes.dex"
+      }
+    ],
+    "dex_count": 1,
+    "method_ids_total": 6,
+    "native_library_count": 0,
+    "path": "/Users/zcy/Documents/AIPK/prototype/intent-redirect/apks/vulnerable.apk",
+    "sha256": "d0c6e694b121d808429da95b51120fe07a317c977471143a9fdf625326489686",
+    "uncompressed_bytes": 4455,
+    "zip_entries": 6
+  },
+  "fault_injection": null,
+  "finished_at": "2026-07-28T13:41:29+08:00",
+  "host": {
+    "cpu_count": 8,
+    "machine": "arm64",
+    "platform": "macOS-14.7.6-arm64-arm-64bit",
+    "python": "3.12.13"
+  },
+  "jadx_args_override": null,
+  "process_events": [
+    {
+      "cache_hit": false,
+      "count": 1,
+      "engine": "AppShark",
+      "event": "process_start",
+      "rule_ids": [
+        "DeepLinkWebView",
+        "IntentRedirect",
+        "ExportedProvider"
+      ],
+      "scenario_id": "android.deeplink-webview"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_start",
+      "rule_ids": [
+        "DeepLinkWebView",
+        "IntentRedirect",
+        "ExportedProvider"
+      ],
+      "scenario_id": "android.intent-redirect"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_skipped",
+      "reason": "heuristic_only_skip_deep",
+      "rule_ids": [],
+      "scenario_id": "android.code-security"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_skipped",
+      "reason": "heuristic_only_skip_deep",
+      "rule_ids": [],
+      "scenario_id": "android.config-risk"
+    },
+    {
+      "cache_hit": false,
+      "count": 0,
+      "engine": "AppShark",
+      "event": "process_start",
+      "rule_ids": [
+        "DeepLinkWebView",
+        "IntentRedirect",
+        "ExportedProvider"
+      ],
+      "scenario_id": "android.provider-risk"
+    }
+  ],
+  "profile": "static-m1",
+  "scan_id": "scan-20260728T134122+0800",
+  "scenario_pack": "static-m0@1.2.0",
+  "schema_version": "run/v1",
+  "stages": [
+    {
+      "coverage": "complete",
+      "elapsed_ms": 1,
+      "stage": "preflight",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 21,
+      "errors": [],
+      "facts": {
+        "allow_backup_absent": true,
+        "allow_backup_risk": true,
+        "allow_backup_true": false,
+        "browsable": false,
+        "component_name_candidates": [
+          ".JumpActivity"
+        ],
+        "debuggable": false,
+        "exported_activity": true,
+        "exported_browsable": false,
+        "exported_components": [
+          {
+            "exported": true,
+            "exported_explicit": true,
+            "has_intent_filter": true,
+            "name": ".JumpActivity",
+            "permission": null,
+            "type": "Activity"
+          }
+        ],
+        "exported_false_explicit": false,
+        "exported_true": true,
+        "has_exported_activity": true,
+        "has_exported_provider": false,
+        "has_exported_receiver": false,
+        "has_exported_service": false,
+        "has_intent_filter": true,
+        "has_network_security_config": false,
+        "package": "dev.ampkit.fixture.vulnerable",
+        "uses_permissions": [],
+        "view_action": true
+      },
+      "peak_rss_kb": null,
+      "producer": {
+        "name": "aapt2",
+        "version": "Android Asset Packaging Tool (aapt) 2.20-15087165"
+      },
+      "stage": "manifest",
+      "status": "complete"
+    },
+    {
+      "cache": {
+        "hit": false,
+        "key": "31f580c4ccba0bb4aa82"
+      },
+      "coverage": "degraded",
+      "elapsed_ms": 1101,
+      "errors": [],
+      "peak_rss_kb": 205168,
+      "producer": {
+        "name": "jadx",
+        "version": "1.5.5"
+      },
+      "source_files": 2,
+      "stage": "jadx",
+      "status": "complete",
+      "warning_count": 0
+    },
+    {
+      "cache": {
+        "hit": false,
+        "key": "40ba36ead5f77caa1ec6"
+      },
+      "coverage": "complete",
+      "elapsed_ms": 2051,
+      "errors": [],
+      "fact_count": 1,
+      "parse_error_count": 0,
+      "peak_rss_kb": 94688,
+      "producer": {
+        "name": "semgrep",
+        "version": "1.171.0"
+      },
+      "stage": "semgrep",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "sink": 1
+      },
+      "reason": "always_on_baseline",
+      "rule_ids": [
+        "DeepLinkWebView"
+      ],
+      "selected": true,
+      "skip_deep": false,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "cache": {
+        "hit": false,
+        "key": "cc00cbd0253db0b64326"
+      },
+      "coverage": "incomplete",
+      "elapsed_ms": 1598,
+      "errors": [],
+      "path_count": 0,
+      "peak_rss_kb": 411632,
+      "process_start_count": 1,
+      "producer": {
+        "commit": "60ab8911eabd6b93c0967dbcf634468d274402b0",
+        "jar_sha256": "fff9b821d27f8e8d16bd0fd0ce787872e101f2f155c69f17e457c579f0e81202",
+        "jdk": "openjdk version \"11.0.31\" 2026-04-21",
+        "name": "AppShark",
+        "version": "0.1.2"
+      },
+      "rule_ids": [
+        "DeepLinkWebView",
+        "IntentRedirect",
+        "ExportedProvider"
+      ],
+      "stage": "appshark",
+      "status": "inconclusive"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.deeplink-webview",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "sink": 1
+      },
+      "reason": "always_on_baseline",
+      "rule_ids": [
+        "IntentRedirect"
+      ],
+      "selected": true,
+      "skip_deep": false,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "cache": {
+        "hit": false,
+        "key": "cc00cbd0253db0b64326"
+      },
+      "coverage": "incomplete",
+      "elapsed_ms": 1598,
+      "errors": [],
+      "path_count": 0,
+      "peak_rss_kb": 411632,
+      "process_start_count": 0,
+      "producer": {
+        "commit": "60ab8911eabd6b93c0967dbcf634468d274402b0",
+        "jar_sha256": "fff9b821d27f8e8d16bd0fd0ce787872e101f2f155c69f17e457c579f0e81202",
+        "jdk": "openjdk version \"11.0.31\" 2026-04-21",
+        "name": "AppShark",
+        "version": "0.1.2"
+      },
+      "rule_ids": [
+        "DeepLinkWebView",
+        "IntentRedirect",
+        "ExportedProvider"
+      ],
+      "stage": "appshark",
+      "status": "inconclusive"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.intent-redirect",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "sink": 1
+      },
+      "reason": "always_on_baseline",
+      "rule_ids": [],
+      "selected": true,
+      "skip_deep": true,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "process_start_count": 0,
+      "stage": "appshark",
+      "status": "skipped"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.code-security",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "sink": 1
+      },
+      "reason": "always_on_baseline",
+      "rule_ids": [],
+      "selected": true,
+      "skip_deep": true,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "coverage": "not_applicable",
+      "elapsed_ms": 0,
+      "errors": [],
+      "process_start_count": 0,
+      "stage": "appshark",
+      "status": "skipped"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.config-risk",
+      "status": "complete"
+    },
+    {
+      "coverage": "complete",
+      "coverage_complete": false,
+      "elapsed_ms": 0,
+      "fact_counts": {
+        "sink": 1
+      },
+      "reason": "always_on_baseline",
+      "rule_ids": [
+        "ExportedProvider"
+      ],
+      "selected": true,
+      "skip_deep": false,
+      "stage": "selector",
+      "status": "complete"
+    },
+    {
+      "cache": {
+        "hit": false,
+        "key": "cc00cbd0253db0b64326"
+      },
+      "coverage": "incomplete",
+      "elapsed_ms": 1598,
+      "errors": [],
+      "path_count": 0,
+      "peak_rss_kb": 411632,
+      "process_start_count": 0,
+      "producer": {
+        "commit": "60ab8911eabd6b93c0967dbcf634468d274402b0",
+        "jar_sha256": "fff9b821d27f8e8d16bd0fd0ce787872e101f2f155c69f17e457c579f0e81202",
+        "jdk": "openjdk version \"11.0.31\" 2026-04-21",
+        "name": "AppShark",
+        "version": "0.1.2"
+      },
+      "rule_ids": [
+        "DeepLinkWebView",
+        "IntentRedirect",
+        "ExportedProvider"
+      ],
+      "stage": "appshark",
+      "status": "inconclusive"
+    },
+    {
+      "coverage": "complete",
+      "elapsed_ms": 0,
+      "stage": "judge/android.provider-risk",
+      "status": "complete"
+    }
+  ],
+  "started_at": "2026-07-28T13:41:22+08:00",
+  "state": "COMPLETED_PARTIAL",
+  "timing": {
+    "partial_elapsed_ms": 4908,
+    "total_elapsed_ms": 6584
+  },
+  "tool_lock": {
+    "ampkit": "0.1.0",
+    "appshark_commit": "60ab8911eabd6b93c0967dbcf634468d274402b0",
+    "scenario_pack": "static-m0@1.2.0"
+  }
+}

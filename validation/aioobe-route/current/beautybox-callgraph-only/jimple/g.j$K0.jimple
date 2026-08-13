@@ -1,0 +1,62 @@
+final class g.j$k0 extends g.j$o0
+{
+    final g.j$p0 c;
+    final f.j$T d;
+
+    'void' <init>(f.j$T, g.j$p0)
+    {
+        f.j$T $r0;
+        g.j$k0 this;
+        g.j$p0 $r1;
+
+        this := @this: g.j$k0;
+
+        $r0 := @parameter0: f.j$T;
+
+        $r1 := @parameter1: g.j$p0;
+
+        this.<g.j$k0: g.j$p0 c> = $r1;
+
+        this.<g.j$k0: f.j$T d> = $r0;
+
+        specialinvoke this.<g.j$o0: 'void' <init>(g.j$p0)>($r1);
+
+        return;
+    }
+
+    public final 'void' j(java.lang.Object)
+    {
+        f.j$T $r1;
+        g.j$k0 this;
+        java.lang.Object $r0;
+        g.j$p0 $r2;
+        'boolean' $z1, $z0, $z0, $z0;
+
+        this := @this: g.j$k0;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        $z0 = this.<g.j$o0: 'boolean' a>;
+
+        if $z0 != 0 goto label1;
+
+        $r1 = this.<g.j$k0: f.j$T d>;
+
+        $z0 = interfaceinvoke $r1.<f.j$T: 'boolean' l(java.lang.Object)>($r0);
+
+        $r2 = this.<g.j$k0: g.j$p0 c>;
+
+        $z1 = staticinvoke <g.j$p0: 'boolean' a(g.j$p0)>($r2);
+
+        if $z0 != $z1 goto label1;
+
+        this.<g.j$o0: 'boolean' a> = true;
+
+        $z0 = staticinvoke <g.j$p0: 'boolean' b(g.j$p0)>($r2);
+
+        this.<g.j$o0: 'boolean' b> = $z0;
+
+     label1:
+        return;
+    }
+}

@@ -1,0 +1,151 @@
+final class g.j$x2 extends g.j$l2
+{
+    private 'double'[] c;
+    private 'int' d;
+
+    'void' <init>(g.j$b2)
+    {
+        g.j$b2 $r0;
+        g.j$x2 this;
+
+        this := @this: g.j$x2;
+
+        $r0 := @parameter0: g.j$b2;
+
+        specialinvoke this.<g.j$l2: 'void' <init>(g.j$b2)>($r0);
+
+        return;
+    }
+
+    public final 'void' d('double')
+    {
+        g.j$x2 this;
+        'double'[] $r0;
+        'int' $i0, $i1;
+        'double' $d0;
+
+        this := @this: g.j$x2;
+
+        $d0 := @parameter0: 'double';
+
+        $r0 = this.<g.j$x2: 'double'[] c>;
+
+        $i0 = this.<g.j$x2: 'int' d>;
+
+        $i1 = $i0 + 1;
+
+        this.<g.j$x2: 'int' d> = $i1;
+
+        $r0[$i0] = $d0;
+
+        return;
+    }
+
+    public final 'void' h()
+    {
+        'double'[] $r1, $r1, $r1;
+        'long' $l2;
+        g.j$b2 $r0;
+        'int' $i0, $i0, $i1, $i3, $i1, $i3;
+        'boolean' $z0, $z0;
+        'double' $d0, $d0;
+        g.j$x2 this;
+
+        this := @this: g.j$x2;
+
+        $r1 = this.<g.j$x2: 'double'[] c>;
+
+        $i0 = this.<g.j$x2: 'int' d>;
+
+        $i1 = 0;
+
+        $i3 = 0;
+
+        staticinvoke <java.util.Arrays: 'void' sort('double'[],'int','int')>($r1, 0, $i0);
+
+        $i0 = this.<g.j$x2: 'int' d>;
+
+        $l2 = ('long') $i0;
+
+        $r0 = this.<g.j$U1: g.j$b2 a>;
+
+        interfaceinvoke $r0.<g.j$b2: 'void' i('long')>($l2);
+
+        $z0 = this.<g.j$l2: 'boolean' b>;
+
+        if $z0 != 0 goto label2;
+
+     label1:
+        $i1 = this.<g.j$x2: 'int' d>;
+
+        if $i3 >= $i1 goto label3;
+
+        $r1 = this.<g.j$x2: 'double'[] c>;
+
+        $d0 = $r1[$i3];
+
+        interfaceinvoke $r0.<g.j$b2: 'void' d('double')>($d0);
+
+        $i3 = $i3 + 1;
+
+        goto label1;
+
+     label2:
+        $i3 = this.<g.j$x2: 'int' d>;
+
+        if $i1 >= $i3 goto label3;
+
+        $z0 = interfaceinvoke $r0.<g.j$b2: 'boolean' o()>();
+
+        if $z0 != 0 goto label3;
+
+        $r1 = this.<g.j$x2: 'double'[] c>;
+
+        $d0 = $r1[$i1];
+
+        interfaceinvoke $r0.<g.j$b2: 'void' d('double')>($d0);
+
+        $i1 = $i1 + 1;
+
+        goto label2;
+
+     label3:
+        interfaceinvoke $r0.<g.j$b2: 'void' h()>();
+
+        this.<g.j$x2: 'double'[] c> = null;
+
+        return;
+    }
+
+    public final 'void' i('long')
+    {
+        g.j$x2 this;
+        'double'[] $r0;
+        'int' $i0, $i0;
+        'long' $l1;
+        java.lang.IllegalArgumentException $r1;
+
+        this := @this: g.j$x2;
+
+        $l1 := @parameter0: 'long';
+
+        $i0 = $l1 cmp 2147483639L;
+
+        if $i0 >= 0 goto label1;
+
+        $i0 = ('int') $l1;
+
+        $r0 = newarray ('double')[$i0];
+
+        this.<g.j$x2: 'double'[] c> = $r0;
+
+        return;
+
+     label1:
+        $r1 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $r1.<java.lang.IllegalArgumentException: 'void' <init>(java.lang.String)>("Stream size exceeds max array size");
+
+        throw $r1;
+    }
+}
