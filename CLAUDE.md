@@ -43,7 +43,13 @@ APK → preflight → manifest → JADX → Semgrep
 
 | Module | Lines | Role |
 |--------|-------|------|
-| `pipeline.py` | 4165 | Orchestrator — all stages, scan_apk() entry point |
+| `pipeline.py` | 2857 | Orchestrator — scan_apk() entry point, judge, evidence chain |
+| `stages/infra.py` | 174 | Shared utilities — ScanError, write_json, run_process |
+| `stages/manifest.py` | 258 | aapt2 XML tree parsing, component export extraction |
+| `stages/jadx.py` | 155 | JADX decompilation, source tree caching |
+| `stages/semgrep.py` | 338 | Semgrep pattern analysis, source/sink anchors |
+| `stages/ifds.py` | 474 | IFDS path — AppShark + FlowDroid (gated by --enable-ifds) |
+| `stages/report.py` | 402 | Markdown + HTML report, evidence index, checkpoints |
 | `llm_adapter.py` | 2622 | LLM integration — multi-scenario review, guard assessment, prompt construction |
 | `flowdroid_adapter.py` | 2660 | FlowDroid subprocess — taint analysis, Jimple/Callgraph export, CallGraph edge export, TerminationState parsing, AIOOBE diagnostics, Soot classpath-first patches (DEC-030) |
 | `cha_exporter.py` | 280 | CHA callgraph edge export — JSONL format, caching, ChaExportResult |
@@ -132,7 +138,7 @@ Superseded DECs are struck through. Only the **effective** decision matters:
 
 ## Known Issues & Open Questions
 
-1. **pipeline.py is 4456 lines** — needs decomposition; PLAN-011 will remove ~1200 lines of IFDS/AppShark legacy
+1. **pipeline.py is 2857 lines** — decomposed into 7 stage modules (PLAN-011); further reduction possible by extracting judge/evidence-chain
 2. ~~**implementation-run.json is stale**~~ — superseded by PLAN-001~011 tracking
 3. ~~**No CLAUDE.md existed**~~ — this file exists and is maintained
 4. ~~**callgraph_verifier.py not implemented**~~ — DEC-028 is now implemented (callgraph_verifier.py + CallGraphExporter.java)
