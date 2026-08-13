@@ -151,6 +151,100 @@ class TestLoadCallgraphEdges:
         assert "<B: void bar()>" in result["<A: void foo()>"]
 
 
+class TestLoadCallgraphEdgesJsonl:
+    """Tests for JSONL format support in load_callgraph_edges()."""
+
+    def test_load_valid_jsonl(self, tmp_path):
+        lines = [
+            '{"src": "<A: void foo()>", "tgt": "<B: void bar()>"}',
+            '{"src": "<A: void foo()>", "tgt": "<C: void baz()>"}',
+            '{"src": "<B: void bar()>", "tgt": "<C: void baz()>"}',
+        ]
+        jsonl_path = tmp_path / "callgraph_edges.jsonl"
+        jsonl_path.write_text("\n".join(lines) + "\n")
+
+        result = load_callgraph_edges(jsonl_path)
+        assert "<A: void foo()>" in result
+        assert "<B: void bar()>" in result["<A: void foo()>"]
+        assert "<C: void baz()>" in result["<A: void foo()>"]
+        assert len(result) == 2  # A and B are callers
+
+    def test_load_jsonl_with_blank_lines(self, tmp_path):
+        lines = [
+            '{"src": "<A: void foo()>", "tgt": "<B: void bar()>"}',
+            '',
+            '  ',
+            '{"src": "<B: void bar()>", "tgt": "<C: void baz()>"}',
+        ]
+        jsonl_path = tmp_path / "callgraph_edges.jsonl"
+        jsonl_path.write_text("\n".join(lines) + "\n")
+
+        result = load_callgraph_edges(jsonl_path)
+        assert len(result) == 2
+
+    def test_load_jsonl_with_malformed_lines(self, tmp_path):
+        lines = [
+            '{"src": "<A: void foo()>", "tgt": "<B: void bar()>"}',
+            'not json',
+            '{"src": "<C: void baz()>", "tgt": "<D: void qux()>"}',
+        ]
+        jsonl_path = tmp_path / "callgraph_edges.jsonl"
+        jsonl_path.write_text("\n".join(lines) + "\n")
+
+        result = load_callgraph_edges(jsonl_path)
+        assert len(result) == 2  # Malformed line skipped
+        assert "<B: void bar()>" in result["<A: void foo()>"]
+        assert "<D: void qux()>" in result["<C: void baz()>"]
+
+    def test_load_jsonl_empty_file(self, tmp_path):
+        jsonl_path = tmp_path / "empty.jsonl"
+        jsonl_path.write_text("")
+        result = load_callgraph_edges(jsonl_path)
+        assert result == {}
+
+    def test_auto_detect_jsonl_by_extension(self, tmp_path):
+        lines = ['{"src": "<A: void foo()>", "tgt": "<B: void bar()>"}']
+        jsonl_path = tmp_path / "edges.jsonl"
+        jsonl_path.write_text("\n".join(lines) + "\n")
+        result = load_callgraph_edges(jsonl_path)
+        assert len(result) == 1
+
+    def test_auto_detect_json_by_extension(self, tmp_path):
+        json_path = tmp_path / "edges.json"
+        json_path.write_text(json.dumps({"edges": [
+            {"src": "<A: void foo()>", "tgt": "<B: void bar()>"}
+        ]}))
+        result = load_callgraph_edges(json_path)
+        assert len(result) == 1
+
+    def test_auto_detect_json_by_content(self, tmp_path):
+        """File without .json/.jsonl extension: detect JSON by leading {"edges"."""
+        edge_path = tmp_path / "edges.dat"
+        edge_path.write_text(json.dumps({"edges": [
+            {"src": "<A: void foo()>", "tgt": "<B: void bar()>"}
+        ]}))
+        result = load_callgraph_edges(edge_path)
+        assert len(result) == 1
+
+    def test_auto_detect_jsonl_by_content(self, tmp_path):
+        """File without .json/.jsonl extension: detect JSONL by leading {"src"."""
+        edge_path = tmp_path / "edges.dat"
+        edge_path.write_text('{"src": "<A: void foo()>", "tgt": "<B: void bar()>"}\n')
+        result = load_callgraph_edges(edge_path)
+        assert len(result) == 1
+
+    def test_jsonl_with_empty_fields(self, tmp_path):
+        lines = [
+            '{"src": "<A: void foo()>", "tgt": "<B: void bar()>"}',
+            '{"src": "", "tgt": "<C: void baz()>"}',
+            '{"src": "<D: void qux()>", "tgt": ""}',
+        ]
+        jsonl_path = tmp_path / "edges.jsonl"
+        jsonl_path.write_text("\n".join(lines) + "\n")
+        result = load_callgraph_edges(jsonl_path)
+        assert len(result) == 1  # Only the first edge is valid
+
+
 # ─── _verify_callgraph_edge() tests ───
 
 

@@ -420,7 +420,7 @@ def check_scenario_reachability_from_file(
     """Convenience wrapper: load callgraph from JSON, then check reachability.
 
     Args:
-        callgraph_json_path: Path to callgraph_edges.json.
+        callgraph_json_path: Path to callgraph_edges.jsonl (or .json).
         scenarios: List of ScenarioConfig objects.
         max_depth: Maximum BFS depth.
 

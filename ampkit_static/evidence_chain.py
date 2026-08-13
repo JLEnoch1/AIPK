@@ -559,10 +559,12 @@ def _derive_confidence(
 
 def grade_verdict(
     finding: dict[str, Any],
+    *,
+    ifds_enabled: bool = False,
 ) -> dict[str, Any]:
     """Grade the verdict for a finding using multi-dimensional evidence scoring.
 
-    Grading rules (DEC-026 / replaces DEC-020's engine-count rule):
+    Grading rules (DEC-026 / DEC-027 / PLAN-007):
 
     Four independent evidence dimensions, each scored 0-2:
       - exposure:   is the entry point actually exposed? (exported, browsable)
@@ -570,13 +572,19 @@ def grade_verdict(
       - guard:      is the vulnerability unmitigated? (no guard = 2, proven = 0)
       - completeness: was the analysis fully completed?
 
-    Verdict determination:
-      - proven:       all 4 dimensions ≥ 1, total ≥ 6, and dataflow ≥ 2
-      - suppressed:   taint path + guard proven effective (regardless of other dims)
-      - needs_review: some evidence but not all dimensions satisfied
-      - heuristic_only: only heuristic evidence, no taint path
-      - not_seen:     no evidence found
-      - inconclusive: analysis incomplete
+    Verdict determination — two-tier architecture (PLAN-007, REQ-011):
+
+    Default path (CHA + LLM + verify, no IFDS):
+      verdict ∈ {needs_review, info, heuristic_only, not_seen, inconclusive}
+      - proven/suppressed are NEVER reachable on the default path
+      - guard_assessment (llm_advisory) is stored in finding.extensions but
+        does NOT participate in verdict computation (REQ-015)
+
+    IFDS path (--enable-ifds, REQ-008):
+      verdict can reach proven/suppressed when evidence_level == "static_taint_path"
+      - proven: dataflow=2 (IFDS path), guard=2 (no guard), completeness=2, exposure≥1
+      - suppressed: IFDS path + guard proven by formal_evaluator
+      - IFDS failure/timeout does NOT downgrade default-path findings
 
     Key change from DEC-020: "proven" no longer requires ≥2 engines.
     Two engines may share call graph, SDK stubs, or lifecycle modeling
@@ -601,23 +609,28 @@ def grade_verdict(
     guard_score = dims["guard"]["score"]
     completeness = dims["completeness"]["score"]
 
+    # ── Two-tier verdict architecture (PLAN-007) ──
+    # Determine whether IFDS path is available for this finding.
+    # IFDS path = evidence_level == "static_taint_path" (from FlowDroid/AppShark).
+    # Default path = all other evidence levels (LLM, callgraph_verified, heuristic).
+    has_ifds_path = evidence_level == "static_taint_path"
+
     # ── Grading logic ──
 
-    # Rule 1: suppressed — taint path + guard proven effective (fail-closed)
-    # This takes precedence: if guard is proven, the vulnerability is suppressed
-    # regardless of other dimensions.
-    if evidence_level == "static_taint_path" and guard_status == "proven":
+    # Rule 1: suppressed — IFDS taint path + guard proven effective (fail-closed)
+    # Only reachable on the IFDS path (formal_evaluator confirms guard).
+    if has_ifds_path and guard_status == "proven":
         graded_verdict = "suppressed"
 
-    # Rule 2: proven — all dimensions satisfied with strong evidence
+    # Rule 2: proven — IFDS taint path + all dimensions satisfied
     # Requirements:
-    #   - exposure ≥ 1 (entry point is at least possibly exposed)
-    #   - dataflow = 2 (automated taint path with propagation)
-    #   - guard = 2 (no effective guard found)
-    #   - completeness = 2 (analysis fully completed)
-    #   - total ≥ 6 (strong overall evidence)
+    #   - IFDS taint path available (dataflow = 2)
+    #   - exposure ≥ 1, guard = 2, completeness = 2
+    #   - total ≥ 6
+    # Only reachable on the IFDS path.
     elif (
-        dataflow >= 2
+        has_ifds_path
+        and dataflow >= 2
         and guard_score >= 2
         and completeness >= 2
         and exposure >= 1
@@ -625,20 +638,12 @@ def grade_verdict(
     ):
         graded_verdict = "proven"
 
-    # Rule 3: taint path found but some dimensions weak → needs_review
-    # This covers cases where:
-    #   - taint path exists but exposure is unknown (0)
-    #   - taint path exists but analysis is incomplete (completeness < 2)
-    #   - taint path exists but guard is seen (not proven effective)
-    elif evidence_level == "static_taint_path" and dataflow >= 1:
-        if guard_status in ("seen_not_proven", "heuristic"):
-            graded_verdict = "needs_review"
-        elif completeness < 2:
-            graded_verdict = "needs_review"
-        elif exposure < 1:
-            graded_verdict = "needs_review"
-        else:
-            graded_verdict = "needs_review"
+    # Rule 3: IFDS taint path found but some dimensions weak → needs_review
+    # (IFDS path, but not all evidence dimensions are satisfied)
+    elif has_ifds_path and dataflow >= 1:
+        graded_verdict = "needs_review"
+
+    # ── Default path rules (below this line: NO proven/suppressed) ──
 
     # Rule 4: heuristic with source+sink → needs_review
     # DEC-028: but preserve actionable_static for pattern-based findings where
@@ -665,19 +670,13 @@ def grade_verdict(
 
     # Rule 6a: LLM semantic analysis → needs_review
     # LLM read Jimple + Callgraph and produced a taint trace. No automated
-    # tool confirmed the path, but the LLM has semantic evidence. This is
-    # stronger than heuristic_only but weaker than actionable_static.
-    # If a tool later confirms the path, the finding can be upgraded.
+    # tool confirmed the path, but the LLM has semantic evidence.
     elif evidence_level == "llm_semantic_analysis":
         graded_verdict = "needs_review"
 
     # Rule 6b: Callgraph-verified LLM trace → needs_review (DEC-028)
     # The LLM's method signature chain has been verified against the
-    # structural CallGraph. This confirms method reachability (caller→callee)
-    # but NOT data flow. It is stronger than llm_semantic_analysis (which
-    # has no structural verification) but still weaker than an automated
-    # taint path. The verdict is needs_review — the finding has structural
-    # evidence but no taint propagation proof.
+    # structural CallGraph. This confirms method reachability but NOT data flow.
     elif evidence_level == "callgraph_verified_llm":
         graded_verdict = "needs_review"
 
@@ -698,14 +697,16 @@ def grade_verdict(
         graded_verdict = "inconclusive"
 
     # Keep existing actionable_static verdict if not covered by rules.
-    # DEC-028: pattern-based findings with actionable_static verdict (e.g., hardcoded
-    # key, ECB mode, ssl-bypass) keep their verdict — the API call itself IS the
-    # vulnerability, no taint path needed.
     elif current_verdict == "actionable_static":
         graded_verdict = "actionable_static"
 
     else:
         graded_verdict = current_verdict  # preserve unknown verdicts
+
+    # ── PLAN-007 invariant: default path findings NEVER get proven/suppressed ──
+    if not has_ifds_path and graded_verdict in ("proven", "suppressed"):
+        # Safety net: downgrade to needs_review if somehow graded above
+        graded_verdict = "needs_review"
 
     # ── Update confidence based on multi-dimensional scores ──
     if total >= 7:
