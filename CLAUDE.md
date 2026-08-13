@@ -2,7 +2,7 @@
 
 > **This is the single source of truth for every new Claude session.**
 > Read this first, then branch into specific files as needed.
-> Last updated: 2026-08-11
+> Last updated: 2026-08-13
 
 ## What This Project Is
 
@@ -46,6 +46,8 @@ APK → preflight → manifest → JADX → Semgrep
 | `pipeline.py` | 4165 | Orchestrator — all stages, scan_apk() entry point |
 | `llm_adapter.py` | 2622 | LLM integration — multi-scenario review, guard assessment, prompt construction |
 | `flowdroid_adapter.py` | 2660 | FlowDroid subprocess — taint analysis, Jimple/Callgraph export, CallGraph edge export, TerminationState parsing, AIOOBE diagnostics, Soot classpath-first patches (DEC-030) |
+| `cha_exporter.py` | 280 | CHA callgraph edge export — JSONL format, caching, ChaExportResult |
+| `graph_gate.py` | 187 | Graph integrity gate — entry coverage ≥80% blocks LLM if incomplete |
 | `callgraph_verifier.py` | 280 | Callgraph-verified LLM trace — verifies LLM method signatures against CHA callgraph (DEC-028) |
 | `scenario_reachability.py` | 260 | Callgraph-first scenario triage — P0/P1/P2 reachability, solver budget allocation (Plan B) |
 | `guard_evaluators.py` | 804 | Guard proof obligations — per-scenario formal evaluators + LLM semantic |
@@ -75,7 +77,7 @@ APK → preflight → manifest → JADX → Semgrep
 The LLM's role in the pipeline went through 7 revisions (DEC-020→021→026→027→028). Current state:
 
 1. **LLM is a semantic reviewer, not a taint engine.** Its output is `evidence_level: llm_semantic_analysis` (dataflow=0 by default)
-2. **LLM reads Jimple + Callgraph** (not raw Java source) when FlowDroid has run
+2. **LLM reads CHA callgraph + JADX source** (merged view, PLAN-005) — replaces old Jimple+Callgraph approach
 3. **LLM never validates LLM** — cross-validation is tool↔tool and LLM→tool only
 4. **LLM guard assessment is advisory** — never overrides formal_evaluator proofs
 5. **LLM findings are attached to deterministic findings** as reviews, not as independent findings
@@ -130,22 +132,41 @@ Superseded DECs are struck through. Only the **effective** decision matters:
 
 ## Known Issues & Open Questions
 
-1. **pipeline.py is 4165 lines** — needs decomposition into stage modules
-2. **implementation-run.json is stale** — shows T006 as active but all tasks are done
-3. **No CLAUDE.md existed** (this file is the fix)
+1. **pipeline.py is 4456 lines** — needs decomposition; PLAN-011 will remove ~1200 lines of IFDS/AppShark legacy
+2. ~~**implementation-run.json is stale**~~ — superseded by PLAN-001~011 tracking
+3. ~~**No CLAUDE.md existed**~~ — this file exists and is maintained
 4. ~~**callgraph_verifier.py not implemented**~~ — DEC-028 is now implemented (callgraph_verifier.py + CallGraphExporter.java)
-5. **FlowDroid solver AIOOBE on large APKs** — DEC-029/030: all runtime validation fixes applied; AbstractHost sync patch via classpath-first (verified on 89MB APK: patch loads, AIOOBE=0 both runs, race is nondeterministic); _classify_flowdroid_result() checks result_reliability + exit_code; callgraph-only uses classifier (not hard-coded complete); AIOOBE parser has exception boundary, wrapper_sites, text_occurrence_count; class-load logging gated by AMPKIT_VERIFY_SOOT_PATCH; SimpleLocalDefs and OOM are independent failure modes not covered by AIOOBE patch
-6. **Memory files are fragmented** — 16 files, many overlapping, need consolidation
+5. **FlowDroid solver AIOOBE on large APKs** — DEC-029/030: all runtime validation fixes applied; CHA-only default path (PLAN-008) bypasses IFDS solver entirely
+6. **Memory files consolidated** — 23 files indexed in MEMORY.md
+
+### PLAN-001~011 Progress
+
+| Plan | Status | Description |
+|------|--------|-------------|
+| PLAN-001 | ✅ | CHA edge export (cha_exporter.py, JSONL, CallGraphExporter.java) |
+| PLAN-002 | ✅ | JADX path slice (implemented via build_merged_view) |
+| PLAN-003 | ✅ | Jimple optional bypass (merged_view priority chain) |
+| PLAN-004 | ✅ | Graph integrity gate (graph_gate.py, entry coverage ≥80%) |
+| PLAN-005 | ✅ | Text merged view (build_merged_view, guard_assessment) |
+| PLAN-006 | ✅ | LLM schema freeze (docs/schemas/llm-output-schema.md v1.0.0) |
+| PLAN-007 | ✅ | Verdict state machine (default path: no proven/suppressed) |
+| PLAN-008 | ✅ | Default CHA path (enable_ifds=False, --enable-ifds switch) |
+| PLAN-009 | ✅ | IFDS optional path (--enable-ifds enables proven/suppressed) |
+| PLAN-010 | ✅ | Comparison framework (tools/compare_paths.py, 7 APKs tested) |
+| PLAN-011 | ⏳ | Delete legacy — audit complete, blocked on user confirmation |
 
 ## How to Work Here
 
 ### Running the pipeline
 ```bash
-# Basic scan (no LLM)
+# Default scan (CHA callgraph + LLM + verify)
 ampkit scan <apk> --profile static-m2 --output out/scan-1
 
 # With LLM semantic review
 ampkit scan <apk> --profile static-m2 --llm --output out/scan-2
+
+# With IFDS taint solver (proven/suppressed verdicts available)
+ampkit scan <apk> --profile static-m2 --enable-ifds --output out/scan-3
 
 # Specific profile
 ampkit scan <apk> --profile static-m0  # deeplink-webview only
