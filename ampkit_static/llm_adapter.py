@@ -547,6 +547,7 @@ def build_merged_view(
     scenario: Any,
     *,
     callgraph_edges_path: Path | None = None,
+    callgraph_edges: dict[str, set[str]] | None = None,
     manifest_facts: dict[str, Any] | None = None,
     intermediate_context: dict[str, Any] | None = None,
     max_bytes: int = 15_000,
@@ -574,6 +575,9 @@ def build_merged_view(
         sources: JADX decompiled source tree root.
         scenario: ScenarioConfig for the current scenario.
         callgraph_edges_path: Path to callgraph_edges.jsonl from cha_exporter.
+            Ignored when callgraph_edges is provided (pre-loaded).
+        callgraph_edges: Pre-loaded callgraph adjacency dict. When provided,
+            skips JSONL loading (avoids redundant 1.1GB reads per scenario).
         manifest_facts: Manifest analysis results.
         intermediate_context: Semgrep/selector facts.
         max_bytes: Maximum output size in bytes.
@@ -586,18 +590,22 @@ def build_merged_view(
           - merged_bytes: Actual output size
           - source: "merged_view" (for downstream routing)
     """
-    from ampkit_static.cha_exporter import load_callgraph_edges_jsonl
-
-    # ── 1. Load callgraph edges ──
-    callgraph_edges: dict[str, set[str]] = {}
-    callgraph_methods: set[str] = set()
-    if callgraph_edges_path and callgraph_edges_path.is_file():
+    # ── 1. Load or reuse callgraph edges ──
+    if callgraph_edges is None and callgraph_edges_path and callgraph_edges_path.is_file():
+        from ampkit_static.cha_exporter import load_callgraph_edges_jsonl
         callgraph_edges = load_callgraph_edges_jsonl(callgraph_edges_path)
-        for caller, callees in callgraph_edges.items():
-            callgraph_methods.add(caller)
-            callgraph_methods.update(callees)
+    if callgraph_edges is None:
+        callgraph_edges = {}
+
+    callgraph_methods: set[str] = set()
+    for caller, callees in callgraph_edges.items():
+        callgraph_methods.add(caller)
+        callgraph_methods.update(callees)
 
     # ── 2. Determine relevant classes/methods from scenario ──
+    # Only use semgrep anchors + manifest components as seed classes.
+    # Do NOT add all callgraph method classes — that would make 25K+
+    # classes "relevant" and defeat the purpose of filtering.
     relevant_classes: set[str] = set()
     for fact in (intermediate_context or {}).get("semgrep_facts") or []:
         anchor = fact.get("anchor") or {}
@@ -617,22 +625,27 @@ def build_merged_view(
                 name = pkg + "." + name
             relevant_classes.add(name.split("$")[0])
 
-    # Add classes from callgraph method signatures
-    for sig in callgraph_methods:
-        if sig.startswith("<") and ":" in sig:
-            class_name = sig[1:sig.index(":")].strip()
-            if not class_name.startswith(("android.", "java.", "javax.", "kotlin.", "dalvik.")):
-                relevant_classes.add(class_name)
+    # Expand to 1-hop callgraph neighbors of seed classes only
+    # (not all 25K classes from the full callgraph)
+    _expand_relevant_1hop(relevant_classes, callgraph_edges, callgraph_methods)
 
     # ── 3. Extract JADX code snippets for relevant classes ──
     jadx_snippets: list[tuple[str, str]] = []  # (class_name, method_code)
     jadx_bytes = 0
 
     if sources and sources.is_dir():
-        # Build a set of relevant file paths from class names
-        relevant_paths: set[str] = set()
+        # Build O(1) lookup structures from class names
+        # - exact_paths: set of "com/example/Foo.java" for direct match
+        # - filename_set: set of just "Foo.java" for basename match
+        # - class_dir_prefixes: set of "com/example/" for directory prefix match
+        exact_paths: set[str] = set()
+        filename_set: set[str] = set()
+        class_dir_prefixes: set[str] = set()
         for cls in relevant_classes:
-            relevant_paths.add(cls.replace(".", "/") + ".java")
+            slash_path = cls.replace(".", "/") + ".java"
+            exact_paths.add(slash_path)
+            filename_set.add(slash_path.rsplit("/", 1)[-1])  # "Foo.java"
+            class_dir_prefixes.add(cls.replace(".", "/") + "/")
 
         # Guard-related patterns
         guard_config = scenario.guard_config if hasattr(scenario, "guard_config") else {}
@@ -642,13 +655,14 @@ def build_merged_view(
             r"setPackage\(", r"enforcePermission|checkPermission",
         ]
 
-        for java_file in sorted(sources.rglob("*.java")):
+        for java_file in sources.rglob("*.java"):
             rel_path = str(java_file.relative_to(sources)).replace("\\", "/")
 
-            # Check if this file is relevant
-            is_relevant = any(
-                rel_path == rp or rel_path.endswith("/" + rp) or rp.endswith("/" + rel_path)
-                for rp in relevant_paths
+            # O(1) relevance check: exact path match, basename match, or dir prefix
+            is_relevant = (
+                rel_path in exact_paths
+                or rel_path.rsplit("/", 1)[-1] in filename_set
+                or any(rel_path.startswith(p) for p in class_dir_prefixes)
             )
 
             if not is_relevant and guard_patterns:
@@ -752,6 +766,50 @@ def build_merged_view(
         "callgraph_edge_count": len(callgraph_edges),
         "jadx_snippet_count": len(jadx_snippets),
     }
+
+
+def _expand_relevant_1hop(
+    relevant_classes: set[str],
+    callgraph_edges: dict[str, set[str]],
+    callgraph_methods: set[str],
+    max_expand: int = 500,
+) -> None:
+    """Expand relevant_classes with 1-hop callgraph neighbors.
+
+    Only adds classes whose methods are called by methods of seed classes.
+    Caps expansion at max_expand to prevent the set from becoming too
+    large (e.g. 25K classes from full CHA).
+
+    Single pass over callgraph_edges: O(E) where E = total edge count.
+    The inner check against relevant_classes is O(1) set lookup.
+
+    Modifies relevant_classes in-place.
+    """
+    _FRAMEWORK_PREFIXES = ("android.", "java.", "javax.", "kotlin.", "dalvik.")
+    expanded: set[str] = set()
+
+    # Single pass: for each caller, check if its class is a seed class
+    for caller_sig, callees in callgraph_edges.items():
+        if len(expanded) >= max_expand:
+            break
+        caller_cls = _sig_class(caller_sig)
+        if not caller_cls:
+            continue
+        # Check if caller class is relevant (exact or inner class)
+        is_seed = (
+            caller_cls in relevant_classes
+            or (caller_cls.find("$") > 0 and caller_cls[:caller_cls.find("$")] in relevant_classes)
+        )
+        if not is_seed:
+            continue
+        for callee in callees:
+            callee_cls = _sig_class(callee)
+            if callee_cls and not callee_cls.startswith(_FRAMEWORK_PREFIXES):
+                expanded.add(callee_cls.split("$")[0])
+                if len(expanded) >= max_expand:
+                    break
+
+    relevant_classes.update(expanded)
 
 
 def _sig_class(sig: str) -> str:
@@ -2354,6 +2412,7 @@ def run_llm_analysis(
     jimple_dir: Path | None = None,
     callgraph_dir: Path | None = None,
     callgraph_edges_path: Path | None = None,
+    callgraph_edges: dict[str, set[str]] | None = None,
     flowdroid_stderr: str | None = None,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     """Run LLM analysis for a single scenario.
@@ -2376,9 +2435,9 @@ def run_llm_analysis(
         1. merged_view (CHA callgraph + JADX path slice) — new default
         2. structured_context (Jimple IR + Callgraph) — legacy
         3. source_files (raw Java source) — last resort
-      The merged_view is used when callgraph_edges_path (from cha_exporter)
-      is available. It provides callgraph edges + per-method JADX snippets
-      in a compact format (~15KB).
+      The merged_view is used when callgraph_edges (pre-loaded) or
+      callgraph_edges_path (from cha_exporter) is available. When
+      callgraph_edges is provided, it skips the 1.1GB JSONL read.
     """
     if config is None:
         config = LLMConfig.from_env()
@@ -2421,11 +2480,12 @@ def run_llm_analysis(
     source_files = []
 
     # Priority 1: merged view (CHA callgraph + JADX path slice) — new default
-    if callgraph_edges_path and callgraph_edges_path.is_file():
+    if callgraph_edges or (callgraph_edges_path and callgraph_edges_path.is_file()):
         merged_view = build_merged_view(
             sources,
             scenario,
             callgraph_edges_path=callgraph_edges_path,
+            callgraph_edges=callgraph_edges,
             manifest_facts=manifest_facts,
             intermediate_context=intermediate_context,
             max_bytes=15_000,
@@ -2642,6 +2702,16 @@ def run_llm_multi_scenario(
         }
         return {sid: disabled_result for sid in active_scenario_ids}, []
 
+    # ── Pre-load callgraph edges once (avoid 15× 1.1GB JSONL reads) ──
+    preloaded_edges: dict[str, set[str]] | None = None
+    if callgraph_edges_path and callgraph_edges_path.is_file():
+        _log_llm_progress(f"llm: loading CHA callgraph from {callgraph_edges_path.name} ...")
+        from ampkit_static.cha_exporter import load_callgraph_edges_jsonl
+        t0 = time.monotonic()
+        preloaded_edges = load_callgraph_edges_jsonl(callgraph_edges_path)
+        elapsed = time.monotonic() - t0
+        _log_llm_progress(f"llm: CHA callgraph loaded ({len(preloaded_edges)} callers, {elapsed:.1f}s)")
+
     import concurrent.futures
 
     per_scenario: dict[str, dict[str, Any]] = {}
@@ -2671,6 +2741,7 @@ def run_llm_multi_scenario(
             jimple_dir=jimple_dir,
             callgraph_dir=callgraph_dir,
             callgraph_edges_path=callgraph_edges_path,
+            callgraph_edges=preloaded_edges,
             flowdroid_stderr=(
                 (flowdroid_stderr_per_scenario or {}).get(scenario_id)
             ),
