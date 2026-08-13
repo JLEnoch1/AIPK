@@ -2887,6 +2887,7 @@ def scan_apk(
     llm_enabled: bool = False,
     llm_model: str | None = None,
     llm_api: str | None = None,
+    enable_ifds: bool = False,
     resume: bool = False,
 ) -> dict[str, Any]:
     # LLM calls are opt-in at the CLI/API boundary. Environment variables may
@@ -2898,6 +2899,7 @@ def scan_apk(
         if output.exists() and any(output.iterdir()):
             raise ScanError(f"output directory must be absent or empty: {output}")
     output.mkdir(parents=True, exist_ok=True)
+    output = output.resolve()  # Ensure absolute path for subprocess calls
     cache_dir = (cache_dir or ROOT / ".ampkit-cache").resolve()
     cache_dir.mkdir(parents=True, exist_ok=True)
     apk = apk.resolve()
@@ -3019,10 +3021,111 @@ def scan_apk(
         },
     )
 
+    # ─── Phase 1.5: CHA Callgraph Export (default path, PLAN-001/008) ───
+    # When IFDS is NOT enabled, the primary callgraph evidence comes from
+    # cha_exporter, which builds a CHA callgraph and serializes edges to JSONL.
+    # This is the default pipeline: CHA + LLM + verify.
+    cha_export_result: dict[str, Any] = {}
+    cha_edges_path: Path | None = None
+
+    if not enable_ifds:
+        from ampkit_static.cha_exporter import export as cha_export
+        _log_progress("stage: cha-export — building CHA callgraph")
+        cha_stage_dir = output / "stage/cha-export"
+        cha_result = cha_export(
+            apk,
+            cha_stage_dir,
+            timeout_seconds=flowdroid_timeout_seconds,
+        )
+        cha_export_result = cha_result.to_dict()
+        if cha_result.is_complete():
+            cha_edges_path = cha_result.path
+            _log_progress(
+                f"stage: cha-export — done (edges={cha_result.edge_count}, "
+                f"elapsed={cha_result.elapsed_ms}ms)"
+            )
+        else:
+            _log_progress(
+                f"stage: cha-export — FAILED (status={cha_result.status}, "
+                f"stderr={cha_result.stderr[:200]})"
+            )
+        write_json(
+            cha_stage_dir / "result.json",
+            {"schema_version": "cha-export/v1", **cha_export_result},
+        )
+
+    # ─── Graph integrity gate (PLAN-004, REQ-004) ───
+    # Validate callgraph completeness before LLM analysis.
+    # If the gate fails, scan status = incomplete, LLM is not run.
+    graph_gate_result: dict[str, Any] = {}
+    if cha_edges_path and not enable_ifds:
+        from ampkit_static.graph_gate import check_graph_gate
+        gate = check_graph_gate(
+            cha_edges_path,
+            manifest.get("facts"),
+        )
+        graph_gate_result = gate.to_dict()
+        write_json(
+            output / "stage/cha-export/gate.json",
+            {"schema_version": "graph-gate/v1", **graph_gate_result},
+        )
+        if gate.passed:
+            _log_progress(
+                f"stage: graph-gate — PASSED "
+                f"(edges={gate.metrics.get('edge_count')}, "
+                f"coverage={gate.metrics.get('entry_coverage', 'N/A')})"
+            )
+        else:
+            _log_progress(
+                f"stage: graph-gate — FAILED: {'; '.join(gate.failures)}"
+            )
+            # Clear edges path to block downstream LLM analysis
+            cha_edges_path = None
+
+    # ── Scenario reachability check (default path: CHA edges) ──
+    # When using cha_exporter (default path), we can still run scenario
+    # reachability triage against the CHA edges for observability.
+    scenario_reachability_results: list[dict[str, Any]] = []
+    scenario_solver_actions: dict[str, str] = {}
+    if cha_edges_path and not enable_ifds and selected_taint_scenario_ids:
+        try:
+            from ampkit_static.scenario_reachability import (
+                check_scenario_reachability_from_file,
+                solver_scenario_filter,
+                summarize_reachability,
+            )
+            reachable_scenarios = [
+                pack.scenario(sid) for sid in selected_taint_scenario_ids
+            ]
+            reachability = check_scenario_reachability_from_file(
+                cha_edges_path, reachable_scenarios,
+            )
+            scenario_reachability_results = [r.to_dict() for r in reachability]
+            scenario_solver_actions = solver_scenario_filter(
+                reachability, selected_taint_scenario_ids,
+            )
+            summary = summarize_reachability(reachability)
+            _log_progress(
+                f"stage: reachability — "
+                f"P0={summary['p0_count']}, P1={summary['p1_count']}, "
+                f"P2={summary['p2_count']} "
+                f"(solver candidates: {summary['solver_candidates']})"
+            )
+            # Persist reachability data for shadow comparison
+            write_json(
+                output / "stage/cha-export/reachability.json",
+                {"schema_version": "reachability/v1", "results": scenario_reachability_results},
+            )
+        except Exception as e:
+            _log_progress(f"stage: reachability — failed (non-fatal): {e}")
+
     # ─── Phase 2: Run AppShark ONCE for all selected scenarios ───
     # Per FR-013: "AppShark MUST continue to run one rule batch per APK per process"
     # We run AppShark once with all selected rule names, then each scenario
     # extracts its results from the combined output via appshark_paths().
+    #
+    # PLAN-008 (REQ-009): AppShark is ONLY run when --enable-ifds is set.
+    # The default path uses CHA + LLM + verify instead.
     appshark_combined_result: dict[str, Any] = {}
     appshark_combined_paths: dict[str, list[dict[str, Any]]] = {}
     appshark_combined_raw: dict[str, Any] = {}
@@ -3046,7 +3149,7 @@ def scan_apk(
         else None
     )
 
-    if first_appshark_scenario and selected_rule_names:
+    if enable_ifds and first_appshark_scenario and selected_rule_names:
         _log_progress(f"stage: appshark — running taint analysis ({len(selected_rule_names)} rules)")
         sc_dir_primary = output / "stage" / first_appshark_scenario.scenario_id
         appshark_primary_stage_dir = sc_dir_primary / "appshark"
@@ -3097,7 +3200,7 @@ def scan_apk(
     flowdroid_actual_process_count = 0
 
     scenario_flowdroid_sources: dict[str, list[str]] = {}
-    if first_taint_scenario:
+    if enable_ifds and first_taint_scenario:
         from ampkit_static.flowdroid_adapter import (
             path_matches_source_sink_model,
             run_flowdroid as _run_flowdroid,
@@ -3208,7 +3311,9 @@ def scan_apk(
                     solver_scenario_filter,
                     summarize_reachability,
                 )
-                cg_json = flowdroid_primary_stage_dir / "callgraph_edges.json"
+                cg_json = flowdroid_primary_stage_dir / "callgraph_edges.jsonl"
+                if not cg_json.is_file():
+                    cg_json = flowdroid_primary_stage_dir / "callgraph_edges.json"  # legacy
                 if cg_json.is_file():
                     reachable_scenarios = [
                         pack.scenario(sid) for sid in selected_taint_scenario_ids
@@ -3421,6 +3526,7 @@ def scan_apk(
             intermediate_contexts=llm_intermediate_contexts,
             jimple_dir=flowdroid_primary_stage_dir / "jimple" if flowdroid_primary_stage_dir else None,
             callgraph_dir=flowdroid_primary_stage_dir / "callgraph" if flowdroid_primary_stage_dir else None,
+            callgraph_edges_path=cha_edges_path,
             flowdroid_stderr_per_scenario=(
                 {
                     scenario_id: (flowdroid_primary_stage_dir / "stderr.txt").read_text(encoding="utf-8", errors="replace")
@@ -3789,9 +3895,9 @@ def scan_apk(
         appshark_process_events.append({
             "event": "process_start",
             "engine": "AppShark",
-            "count": appshark_stage.get("process_start_count", 0),
-            "rule_ids": appshark_stage.get("rule_ids", []),
-            "cache_hit": appshark_stage.get("cache", {}).get("hit", False),
+            "count": (appshark_stage or {}).get("process_start_count", 0),
+            "rule_ids": (appshark_stage or {}).get("rule_ids", []),
+            "cache_hit": ((appshark_stage or {}).get("cache") or {}).get("hit", False),
             "scenario_id": sc.scenario_id,
         })
 
@@ -3827,13 +3933,21 @@ def scan_apk(
     # "callgraph_verified_llm" which scores dataflow=1 (not 0) and
     # verdict=needs_review, breaking the "untrusted" ceiling while preserving
     # the "LLM cannot produce proven" rule.
-    if llm_findings and flowdroid_primary_stage_dir:
+    # Resolve the callgraph edge path for LLM trace verification.
+    # Default path (enable_ifds=False): cha_edges_path from cha_exporter (JSONL).
+    # IFDS path (enable_ifds=True): flowdroid_primary_stage_dir (JSON or JSONL).
+    cg_edge_path: Path | None = cha_edges_path
+    if not cg_edge_path and flowdroid_primary_stage_dir:
+        # IFDS path: check JSONL first, then legacy JSON
+        cg_jsonl = flowdroid_primary_stage_dir / "callgraph_edges.jsonl"
+        cg_json = flowdroid_primary_stage_dir / "callgraph_edges.json"
+        cg_edge_path = cg_jsonl if cg_jsonl.is_file() else cg_json if cg_json.is_file() else None
+
+    if llm_findings and cg_edge_path:
         try:
             from ampkit_static.callgraph_verifier import verify_llm_trace, load_callgraph_edges
-            cg_json = flowdroid_primary_stage_dir / "callgraph_edges.json"
-            if cg_json.is_file():
-                callgraph_edges = load_callgraph_edges(cg_json)
-                if callgraph_edges:
+            callgraph_edges = load_callgraph_edges(cg_edge_path)
+            if callgraph_edges:
                     verified_count = 0
                     for finding in merged_findings:
                         if finding.get("evidence_level") != "llm_semantic_analysis":

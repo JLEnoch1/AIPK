@@ -27,32 +27,113 @@ This is a structural verification, not a taint proof.
 from __future__ import annotations
 
 import json
+import logging
 import re
 from pathlib import Path
 from typing import Any
+
+logger = logging.getLogger("ampkit_static.callgraph_verifier")
 
 
 # ─── CallGraph edge loading ───
 
 
-def load_callgraph_edges(json_path: Path) -> dict[str, set[str]]:
-    """Load CallGraph edges from the exported JSON file.
+def load_callgraph_edges(edge_path: Path) -> dict[str, set[str]]:
+    """Load CallGraph edges from the exported JSON or JSONL file.
 
-    The JSON format is: {"edges": [{"src": "...", "tgt": "..."}, ...]}
+    Supports both formats:
+      - JSONL (preferred): one {"src": "...", "tgt": "..."} per line.
+        Streaming, low memory, resilient to partial output.
+      - JSON (legacy): {"edges": [{"src": "...", "tgt": "..."}, ...]}.
+        Loads entire file into memory.
+
+    Auto-detects format based on file extension and content:
+      - .jsonl → JSONL
+      - .json → JSON
+      - Otherwise, peek at first non-blank character: '{' at start → JSON,
+        anything else → JSONL.
 
     Returns a dict mapping caller method signatures to sets of callee
-    method signatures. This is the adjacency list representation used
-    for verification.
+    method signatures. Empty dict if file not found or parse error.
 
     Args:
-        json_path: Path to the callgraph_edges.json file.
-
-    Returns:
-        Dict of caller → set of callees. Empty dict if file not found.
+        edge_path: Path to the callgraph edges file (.json or .jsonl).
     """
-    if not json_path.is_file():
+    if not edge_path.is_file():
         return {}
 
+    # Auto-detect format
+    use_jsonl = _detect_jsonl(edge_path)
+
+    if use_jsonl:
+        return _load_jsonl(edge_path)
+    else:
+        return _load_json(edge_path)
+
+
+def _detect_jsonl(path: Path) -> bool:
+    """Detect whether a file is JSONL or JSON.
+
+    Returns True for JSONL, False for JSON.
+    """
+    # Extension-based heuristic
+    if path.suffix == ".jsonl":
+        return True
+    if path.suffix == ".json":
+        return False
+
+    # Content-based: peek at first non-blank character
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            for line in f:
+                stripped = line.strip()
+                if not stripped:
+                    continue
+                # JSON starts with '{' and contains "edges" key
+                # JSONL starts with '{' but each line is a separate edge
+                if stripped.startswith('{"edges"'):
+                    return False  # JSON format
+                if stripped.startswith('{"src"'):
+                    return True  # JSONL format
+                # Unknown — try JSONL (more resilient)
+                return True
+    except OSError:
+        return True  # Default to JSONL (streaming)
+
+
+def _load_jsonl(path: Path) -> dict[str, set[str]]:
+    """Load CallGraph edges from JSONL format (streaming, low memory)."""
+    adjacency: dict[str, set[str]] = {}
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            for line_num, line in enumerate(f, 1):
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    edge = json.loads(line)
+                    src = edge.get("src", "")
+                    tgt = edge.get("tgt", "")
+                    if src and tgt:
+                        adjacency.setdefault(src, set()).add(tgt)
+                except json.JSONDecodeError:
+                    logger.debug(
+                        f"callgraph_verifier: skipping malformed JSONL line "
+                        f"{line_num}: {line[:100]}"
+                    )
+                    continue
+    except OSError as e:
+        logger.warning(f"callgraph_verifier: error reading {path}: {e}")
+        return {}
+
+    return adjacency
+
+
+def _load_json(json_path: Path) -> dict[str, set[str]]:
+    """Load CallGraph edges from legacy JSON format.
+
+    The JSON format is: {"edges": [{"src": "...", "tgt": "..."}, ...]}
+    """
     try:
         data = json.loads(json_path.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, OSError):

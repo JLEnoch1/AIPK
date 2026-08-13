@@ -40,6 +40,9 @@ def build_parser() -> argparse.ArgumentParser:
     scan.add_argument("--llm-api", type=str, default=None,
                       choices=["anthropic", "openai", "openai-compatible"],
                       help="LLM API provider")
+    scan.add_argument("--enable-ifds", action="store_true", default=False,
+                      help="enable IFDS taint solver (FlowDroid + AppShark); "
+                           "default: CHA callgraph + LLM + verify")
     scan.add_argument("--resume", action="store_true", default=False,
                       help="resume from existing output directory (skip completed stages)")
     return parser
@@ -64,6 +67,7 @@ def main() -> int:
             llm_enabled=args.llm and not args.no_llm,
             llm_model=args.llm_model,
             llm_api=args.llm_api,
+            enable_ifds=args.enable_ifds,
             resume=args.resume,
         )
     except ScanError as exc:

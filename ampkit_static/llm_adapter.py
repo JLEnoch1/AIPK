@@ -191,6 +191,63 @@ def _normalize_llm_guard_analysis(
     }
 
 
+def _extract_guard_assessment(item: dict[str, Any]) -> dict[str, Any]:
+    """Extract the guard_assessment field from LLM output (REQ-015).
+
+    The guard_assessment is an advisory-only field:
+      - source = "llm_advisory" (never "formal_evaluator")
+      - assessment: "fail_closed" | "bypassable" | "not_seen"
+      - reasoning: human-readable explanation
+      - confidence: "high" | "medium" | "low"
+
+    This field appears in finding.extensions.llm_analysis.guard_assessment.
+    It does NOT participate in verdict computation (DEC-027, REQ-015).
+    The formal_evaluator in guard_evaluators.py is the only authority for
+    guard suppression.
+
+    If the LLM doesn't provide guard_assessment, we derive it from
+    the legacy guard_analysis field as a fallback.
+    """
+    ga = item.get("guard_assessment")
+    if isinstance(ga, dict) and ga.get("assessment"):
+        # Direct extraction from new-style LLM output
+        return {
+            "source": "llm_advisory",
+            "assessment": ga.get("assessment", "not_seen"),
+            "reasoning": str(ga.get("reasoning", "")),
+            "confidence": ga.get("confidence", "low"),
+        }
+
+    # Fallback: derive from legacy guard_analysis
+    guard_analysis = item.get("guard_analysis") or {}
+    guard_seen = guard_analysis.get("guard_seen")
+    if not isinstance(guard_seen, bool):
+        guard_seen = item.get("guard_found") is True
+
+    if guard_seen:
+        # Check if obligations are satisfied
+        obligations = guard_analysis.get("proof_obligations") or {}
+        all_satisfied = all(
+            isinstance(v, dict) and v.get("satisfied") is True
+            for v in obligations.values()
+        ) if obligations else False
+
+        assessment = "fail_closed" if all_satisfied else "bypassable"
+        confidence = "medium" if all_satisfied else "low"
+        reasoning = guard_analysis.get("description", "derived from legacy guard_analysis")
+    else:
+        assessment = "not_seen"
+        confidence = "low"
+        reasoning = "no guard detected in LLM analysis"
+
+    return {
+        "source": "llm_advisory",
+        "assessment": assessment,
+        "reasoning": str(reasoning),
+        "confidence": confidence,
+    }
+
+
 # ─── Configuration ───
 
 
@@ -480,6 +537,343 @@ def collect_source_files(
         result.append({"path": str(java_file), "content": content, "relative_path": rel_path})
 
     return result
+
+
+# ─── Merged view construction (CHA + JADX path slice) ───
+
+
+def build_merged_view(
+    sources: Path | None,
+    scenario: Any,
+    *,
+    callgraph_edges_path: Path | None = None,
+    manifest_facts: dict[str, Any] | None = None,
+    intermediate_context: dict[str, Any] | None = None,
+    max_bytes: int = 15_000,
+) -> dict[str, Any]:
+    """Build a text merged view for LLM: callgraph edge annotations + JADX method bodies.
+
+    This replaces collect_structured_context() as the primary LLM input format
+    for the new default pipeline (CHA + LLM + verify). The merged view provides:
+    1. Callgraph method list with edge annotations (~3-8KB) — which methods
+       call which, sourced from cha_exporter JSONL
+    2. JADX per-method code snippets (~5-10KB) — Java source for methods
+       that appear in the callgraph or are guard-relevant
+
+    The merged view is more compact and focused than the old approach of
+    feeding 512KB of raw Java source or 50KB of Jimple IR. It gives the
+    LLM exactly the structural (callgraph) + semantic (Java source) context
+    it needs to:
+    - Trace source→sink reachability via the callgraph
+    - Assess guard semantics from the actual Java source
+    - Produce structured method signatures for callgraph verification
+
+    Token budget: max_bytes defaults to 15,000 bytes (~4K tokens).
+
+    Args:
+        sources: JADX decompiled source tree root.
+        scenario: ScenarioConfig for the current scenario.
+        callgraph_edges_path: Path to callgraph_edges.jsonl from cha_exporter.
+        manifest_facts: Manifest analysis results.
+        intermediate_context: Semgrep/selector facts.
+        max_bytes: Maximum output size in bytes.
+
+    Returns:
+        Dict with:
+          - merged_text: The assembled merged view text
+          - callgraph_methods: Set of method signatures from callgraph
+          - jadx_methods: Set of method signatures extracted from JADX
+          - merged_bytes: Actual output size
+          - source: "merged_view" (for downstream routing)
+    """
+    from ampkit_static.cha_exporter import load_callgraph_edges_jsonl
+
+    # ── 1. Load callgraph edges ──
+    callgraph_edges: dict[str, set[str]] = {}
+    callgraph_methods: set[str] = set()
+    if callgraph_edges_path and callgraph_edges_path.is_file():
+        callgraph_edges = load_callgraph_edges_jsonl(callgraph_edges_path)
+        for caller, callees in callgraph_edges.items():
+            callgraph_methods.add(caller)
+            callgraph_methods.update(callees)
+
+    # ── 2. Determine relevant classes/methods from scenario ──
+    relevant_classes: set[str] = set()
+    for fact in (intermediate_context or {}).get("semgrep_facts") or []:
+        anchor = fact.get("anchor") or {}
+        path = str(anchor.get("path") or anchor.get("file") or "").strip()
+        if path:
+            class_name = path.replace("/", ".").replace("\\", ".").removesuffix(".java")
+            relevant_classes.add(class_name)
+
+    # Add manifest exported components
+    for comp in (manifest_facts or {}).get("exported_components") or [][:20]:
+        name = str(comp.get("name") or "").strip()
+        if name:
+            pkg = str((manifest_facts or {}).get("package") or "").strip()
+            if name.startswith(".") and pkg:
+                name = pkg + name
+            elif "." not in name and pkg:
+                name = pkg + "." + name
+            relevant_classes.add(name.split("$")[0])
+
+    # Add classes from callgraph method signatures
+    for sig in callgraph_methods:
+        if sig.startswith("<") and ":" in sig:
+            class_name = sig[1:sig.index(":")].strip()
+            if not class_name.startswith(("android.", "java.", "javax.", "kotlin.", "dalvik.")):
+                relevant_classes.add(class_name)
+
+    # ── 3. Extract JADX code snippets for relevant classes ──
+    jadx_snippets: list[tuple[str, str]] = []  # (class_name, method_code)
+    jadx_bytes = 0
+
+    if sources and sources.is_dir():
+        # Build a set of relevant file paths from class names
+        relevant_paths: set[str] = set()
+        for cls in relevant_classes:
+            relevant_paths.add(cls.replace(".", "/") + ".java")
+
+        # Guard-related patterns
+        guard_config = scenario.guard_config if hasattr(scenario, "guard_config") else {}
+        guard_patterns = [
+            r"\bif\s*\(", r"\.equals\(", r"\.contains\(",
+            r"\.startsWith\(", r"getScheme\(\)", r"getHost\(\)",
+            r"setPackage\(", r"enforcePermission|checkPermission",
+        ]
+
+        for java_file in sorted(sources.rglob("*.java")):
+            rel_path = str(java_file.relative_to(sources)).replace("\\", "/")
+
+            # Check if this file is relevant
+            is_relevant = any(
+                rel_path == rp or rel_path.endswith("/" + rp) or rp.endswith("/" + rel_path)
+                for rp in relevant_paths
+            )
+
+            if not is_relevant and guard_patterns:
+                # Also include files with guard patterns
+                try:
+                    content = java_file.read_text(encoding="utf-8", errors="replace")
+                except OSError:
+                    continue
+                if not any(re.search(p, content) for p in guard_patterns):
+                    continue
+            else:
+                try:
+                    content = java_file.read_text(encoding="utf-8", errors="replace")
+                except OSError:
+                    continue
+
+            # Extract method bodies from Java source
+            class_name = rel_path.replace("/", ".").removesuffix(".java")
+            extracted = _extract_java_methods(content, class_name, callgraph_methods)
+            for method_name, method_body in extracted:
+                if jadx_bytes + len(method_body) > max_bytes * 0.6:  # 60% budget for JADX
+                    break
+                jadx_snippets.append((method_name, method_body))
+                jadx_bytes += len(method_body)
+            if jadx_bytes >= max_bytes * 0.6:
+                break
+
+    # ── 4. Build callgraph annotation section ──
+    # Only include edges involving relevant classes
+    cg_section_lines: list[str] = []
+    cg_bytes = 0
+    relevant_edges: dict[str, set[str]] = {}
+
+    for caller, callees in callgraph_edges.items():
+        caller_class = _sig_class(caller)
+        if _is_relevant_class(caller_class, relevant_classes):
+            relevant_edges[caller] = callees
+        else:
+            # Check if any callee is relevant
+            for callee in callees:
+                callee_class = _sig_class(callee)
+                if _is_relevant_class(callee_class, relevant_classes):
+                    relevant_edges.setdefault(caller, set()).add(callee)
+                    break
+
+    for caller, callees in sorted(relevant_edges.items()):
+        for callee in sorted(callees):
+            line = f"  {_short_sig_safe(caller)} → {_short_sig_safe(callee)}"
+            cg_section_lines.append(line)
+            cg_bytes += len(line) + 1
+            if cg_bytes > max_bytes * 0.3:  # 30% budget for callgraph
+                break
+        if cg_bytes > max_bytes * 0.3:
+            break
+
+    # ── 5. Assemble merged view ──
+    merged_parts: list[str] = []
+
+    # Callgraph section
+    if cg_section_lines:
+        merged_parts.append(
+            "## Callgraph (method call relationships)\n"
+            "Arrow (→) means 'calls'. Trace source→sink paths through this graph.\n"
+        )
+        merged_parts.append("\n".join(cg_section_lines))
+        merged_parts.append("")
+
+    # JADX method body section
+    if jadx_snippets:
+        merged_parts.append(
+            "## Java source (method bodies)\n"
+            "Method bodies from JADX decompilation. Use these to assess\n"
+            "guard semantics and data flow within each method.\n"
+        )
+        for method_name, method_body in jadx_snippets:
+            merged_parts.append(f"### {method_name}")
+            merged_parts.append(method_body)
+            merged_parts.append("")
+
+    # Guard assessment instruction
+    merged_parts.append(
+        "## Guard Assessment\n"
+        "Based on the callgraph and source code above, evaluate whether\n"
+        "each guard check is fail-closed (blocks the dangerous path) or\n"
+        "bypassable (attacker can circumvent). Include guard_assessment\n"
+        "in your JSON output.\n"
+    )
+
+    merged_text = "\n".join(merged_parts)
+
+    # Truncate if over budget
+    if len(merged_text) > max_bytes:
+        merged_text = merged_text[:max_bytes - 20] + "\n// ... truncated"
+
+    return {
+        "merged_text": merged_text,
+        "callgraph_methods": callgraph_methods,
+        "jadx_methods": {name for name, _ in jadx_snippets},
+        "merged_bytes": len(merged_text),
+        "source": "merged_view",
+        "callgraph_edge_count": len(callgraph_edges),
+        "jadx_snippet_count": len(jadx_snippets),
+    }
+
+
+def _sig_class(sig: str) -> str:
+    """Extract class name from Jimple method signature."""
+    if not sig or not sig.startswith("<"):
+        return ""
+    colon_idx = sig.find(":")
+    if colon_idx > 1:
+        return sig[1:colon_idx].strip()
+    return ""
+
+
+def _is_relevant_class(class_name: str, relevant_classes: set[str]) -> bool:
+    """Check if a class is relevant (in our relevant set or an inner class of one)."""
+    if not class_name:
+        return False
+    if class_name in relevant_classes:
+        return True
+    # Inner class: com.example.A$Inner → check com.example.A
+    dollar_idx = class_name.find("$")
+    if dollar_idx > 0:
+        base = class_name[:dollar_idx]
+        if base in relevant_classes:
+            return True
+    return False
+
+
+def _short_sig_safe(sig: str) -> str:
+    """Safe short signature that handles edge cases."""
+    if not sig or not sig.startswith("<"):
+        return sig or "?"
+    m = re.match(r"<([^:]+):\s+[\w$\[\].]+\s+(\w+)\s*\(", sig)
+    if m:
+        return f"{m.group(1)}.{m.group(2)}"
+    colon_idx = sig.find(":")
+    if colon_idx > 1:
+        return sig[1:colon_idx].strip()
+    return sig
+
+
+def _extract_java_methods(
+    content: str,
+    class_name: str,
+    callgraph_methods: set[str],
+) -> list[tuple[str, str]]:
+    """Extract method bodies from Java source that appear in the callgraph.
+
+    Returns list of (method_identifier, method_body) pairs.
+    Only extracts methods whose names appear in the callgraph method set.
+    """
+    methods: list[tuple[str, str]] = []
+    lines = content.splitlines()
+
+    # Simple method detection: look for method declarations
+    # This is a heuristic extractor, not a full Java parser
+    i = 0
+    while i < len(lines):
+        line = lines[i].strip()
+
+        # Detect method declarations
+        # Pattern: [modifiers] ReturnType methodName(params) [throws ...] {
+        method_match = re.match(
+            r"^((?:public|private|protected|static|final|synchronized|abstract|native|void|int|boolean|byte|char|short|long|float|double|[A-Z]\w*(?:<[^>]+>)?)\s+)+"
+            r"(\w+)\s*\([^)]*\)",
+            line,
+        )
+        if not method_match:
+            # Try simpler pattern for constructors
+            method_match = re.match(
+                r"^\s*(?:public|private|protected)\s+\w+\s*\([^)]*\)",
+                line,
+            )
+            if not method_match:
+                i += 1
+                continue
+
+        # Extract method name
+        name_match = re.search(r"(\w+)\s*\(", line)
+        if not name_match:
+            i += 1
+            continue
+
+        method_name = name_match.group(1)
+
+        # Check if this method or any callgraph method with this name is relevant
+        is_relevant = False
+        for cg_sig in callgraph_methods:
+            # Check if method name matches
+            if f".{method_name}(" in cg_sig or f" {method_name}(" in cg_sig:
+                is_relevant = True
+                break
+
+        # Collect method body
+        method_start = i
+        brace_depth = 0
+        found_open = False
+        method_lines = [line]
+
+        j = i
+        while j < len(lines):
+            for ch in lines[j]:
+                if ch == "{":
+                    brace_depth += 1
+                    found_open = True
+                elif ch == "}":
+                    brace_depth -= 1
+            if j > i:
+                method_lines.append(lines[j])
+            j += 1
+            if found_open and brace_depth <= 0:
+                break
+
+        if is_relevant and found_open:
+            method_id = f"{class_name}.{method_name}"
+            method_body = "\n".join(method_lines[:50])  # Cap at 50 lines per method
+            if len(method_body) > 2000:
+                method_body = method_body[:2000] + "\n  // ... truncated"
+            methods.append((method_id, method_body))
+
+        i = j if j > i + 1 else i + 1
+
+    return methods
 
 
 # ─── Structured context collection (Jimple + Callgraph) ───
@@ -1111,6 +1505,7 @@ def parse_llm_response(
                     "severity": severity,
                     "taint_flow_description": item.get("taint_flow_description", ""),
                     "guard_analysis": guard_analysis,
+                    "guard_assessment": _extract_guard_assessment(item),
                     "model_used": "",  # filled by run_llm_analysis
                 }
             },
@@ -1321,6 +1716,12 @@ You MUST respond with valid JSON in this exact format:
         },
         "limitations": ["..."]
       },
+      "guard_assessment": {
+        "source": "llm_advisory",
+        "assessment": "fail_closed|bypassable|not_seen",
+        "reasoning": "explanation of why the guard blocks or fails to block the dangerous path",
+        "confidence": "high|medium|low"
+      },
       "taint_flow_description": "...",
       "remediation": "..."
     }
@@ -1364,15 +1765,19 @@ def build_scenario_prompt(
     taint_paths: list[dict[str, Any]] | None = None,
     intermediate_context: dict[str, Any] | None = None,
     structured_context: dict[str, Any] | None = None,
+    merged_view: dict[str, Any] | None = None,
 ) -> str:
     """Build the user prompt for a specific scenario analysis.
 
     The prompt describes the vulnerability pattern and provides evidence
-    for the LLM to analyze. When structured_context is available (Jimple
-    IR + Callgraph), it replaces the raw source code with higher-density
-    data-flow information. When taint_paths are available, the prompt
-    includes the taint propagation path with per-node source context,
-    giving the LLM concrete data-flow evidence to ground its guard analysis.
+    for the LLM to analyze. Context priority:
+      1. merged_view (CHA callgraph + JADX path slice) — new default
+      2. structured_context (Jimple IR + Callgraph) — legacy fallback
+      3. source_files (raw Java source) — last resort
+
+    When taint_paths are available, the prompt includes the taint
+    propagation path with per-node source context, giving the LLM
+    concrete data-flow evidence to ground its guard analysis.
     """
     scenario_id = scenario.scenario_id if hasattr(scenario, "scenario_id") else "unknown"
     title = scenario.title if hasattr(scenario, "title") else scenario_id
@@ -1455,8 +1860,19 @@ def build_scenario_prompt(
     if taint_section:
         prompt_parts.append(taint_section)
 
-    # ── Structured context: Jimple IR + Callgraph (preferred over raw source) ──
-    if structured_context:
+    # ── Context priority: merged_view > structured_context > raw source ──
+    if merged_view:
+        merged_text = merged_view.get("merged_text", "")
+        if merged_text:
+            prompt_parts.append(
+                "\n**Merged analysis view (Callgraph + Java source)**:\n"
+                "This combined view shows: (1) callgraph edges (method call relationships) "
+                "and (2) relevant Java method bodies from JADX decompilation.\n"
+                "Trace source→sink paths through the callgraph. Assess guard semantics "
+                "from the Java source. Include guard_assessment in your JSON output.\n"
+                f"{merged_text}"
+            )
+    elif structured_context:
         jimple_summary = structured_context.get("jimple_summary", "")
         callgraph_summary = structured_context.get("callgraph_summary", "")
         guard_snippets = structured_context.get("guard_snippets", [])
@@ -1937,6 +2353,7 @@ def run_llm_analysis(
     intermediate_context: dict[str, Any] | None = None,
     jimple_dir: Path | None = None,
     callgraph_dir: Path | None = None,
+    callgraph_edges_path: Path | None = None,
     flowdroid_stderr: str | None = None,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     """Run LLM analysis for a single scenario.
@@ -1954,13 +2371,14 @@ def run_llm_analysis(
       - model: str
       - producer: {name, model, api}
 
-    Input strategy (v2):
-      When jimple_dir/callgraph_dir are available, the LLM reads Jimple IR
-      + Callgraph (~10-50KB) instead of raw Java source (~512KB). This is:
-      - More precise: Jimple shows exact data flow (3-address code)
-      - More context-efficient: ~10-50KB vs ~512KB
-      - Better for guard analysis: Jimple shows control flow directly
-      Falls back to Java source when Jimple/Callgraph are unavailable.
+    Input strategy (v3 — PLAN-005):
+      Priority order for LLM context:
+        1. merged_view (CHA callgraph + JADX path slice) — new default
+        2. structured_context (Jimple IR + Callgraph) — legacy
+        3. source_files (raw Java source) — last resort
+      The merged_view is used when callgraph_edges_path (from cha_exporter)
+      is available. It provides callgraph edges + per-method JADX snippets
+      in a compact format (~15KB).
     """
     if config is None:
         config = LLMConfig.from_env()
@@ -1997,12 +2415,26 @@ def run_llm_analysis(
             [],
         )
 
-    # ── Collect context: prefer structured (Jimple+Callgraph) over raw source ──
+    # ── Collect context: merged_view > structured_context > raw source ──
+    merged_view = None
     structured_context = None
     source_files = []
 
-    # Try structured context first (Jimple IR + Callgraph + guard snippets)
-    if jimple_dir or callgraph_dir:
+    # Priority 1: merged view (CHA callgraph + JADX path slice) — new default
+    if callgraph_edges_path and callgraph_edges_path.is_file():
+        merged_view = build_merged_view(
+            sources,
+            scenario,
+            callgraph_edges_path=callgraph_edges_path,
+            manifest_facts=manifest_facts,
+            intermediate_context=intermediate_context,
+            max_bytes=15_000,
+        )
+        if not merged_view.get("merged_text"):
+            merged_view = None  # Fall through to structured context
+
+    # Priority 2: structured context (Jimple IR + Callgraph) — legacy
+    if not merged_view and (jimple_dir or callgraph_dir):
         structured_context = collect_structured_context(
             sources,
             scenario,
@@ -2017,8 +2449,8 @@ def run_llm_analysis(
         if not structured_context.get("jimple_summary") and not structured_context.get("callgraph_summary"):
             structured_context = None  # Fall back to source files
 
-    # Fall back to raw Java source collection
-    if not structured_context:
+    # Priority 3: raw Java source collection — last resort
+    if not merged_view and not structured_context:
         source_files = collect_source_files(
             sources,
             scenario,
@@ -2050,6 +2482,7 @@ def run_llm_analysis(
         taint_paths=taint_paths,
         intermediate_context=intermediate_context,
         structured_context=structured_context,
+        merged_view=merged_view,
     )
     if stage_dir and intermediate_context:
         stage_dir.mkdir(parents=True, exist_ok=True)
@@ -2173,6 +2606,7 @@ def run_llm_multi_scenario(
     intermediate_contexts: dict[str, dict[str, Any]] | None = None,
     jimple_dir: Path | None = None,
     callgraph_dir: Path | None = None,
+    callgraph_edges_path: Path | None = None,
     flowdroid_stderr_per_scenario: dict[str, str] | None = None,
 ) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
     """Run LLM analysis for all active scenarios in parallel.
@@ -2180,9 +2614,11 @@ def run_llm_multi_scenario(
     Uses ThreadPoolExecutor to run LLM analysis concurrently across scenarios.
     Concurrency is limited by config.max_concurrency (default: 3).
 
-    When jimple_dir/callgraph_dir are provided, the LLM reads Jimple IR +
-    Callgraph instead of raw Java source, which is more precise and
-    context-efficient (~10-50KB vs ~512KB).
+    Input strategy (v3 — PLAN-005):
+      When callgraph_edges_path is provided (from cha_exporter), the LLM
+      uses the merged view (CHA callgraph + JADX path slice) as primary
+      context. Otherwise falls back to jimple_dir/callgraph_dir (legacy)
+      or raw Java source.
 
     Returns:
       (per_scenario_results, all_findings)
@@ -2234,6 +2670,7 @@ def run_llm_multi_scenario(
             intermediate_context=scenario_intermediate_context,
             jimple_dir=jimple_dir,
             callgraph_dir=callgraph_dir,
+            callgraph_edges_path=callgraph_edges_path,
             flowdroid_stderr=(
                 (flowdroid_stderr_per_scenario or {}).get(scenario_id)
             ),
@@ -2320,6 +2757,12 @@ Respond with valid JSON:
           }
         },
         "limitations": ["..."]
+      },
+      "guard_assessment": {
+        "source": "llm_advisory",
+        "assessment": "fail_closed|bypassable|not_seen",
+        "reasoning": "explanation of why the guard blocks or fails to block the dangerous path",
+        "confidence": "high|medium|low"
       },
       "taint_flow_description": "...",
       "remediation": "..."
