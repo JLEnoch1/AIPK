@@ -33,6 +33,7 @@ def run_scan(apk: Path, output_dir: Path, profile: str, enable_ifds: bool, llm: 
 
     cmd = [
         sys.executable, "-m", "ampkit_static.cli",
+        "scan",
         str(apk),
         "--profile", profile,
         "--output", str(output_dir),
@@ -60,22 +61,33 @@ def run_scan(apk: Path, output_dir: Path, profile: str, enable_ifds: bool, llm: 
 
 def extract_findings(output_dir: Path) -> dict:
     """Extract findings summary from a scan output directory."""
-    report_json = output_dir / "report.json"
-    if not report_json.is_file():
-        # Try finding the JSON in stage output
+    # Try known output file names in priority order
+    report_json = None
+    for name in ("findings.json", "report.json"):
+        candidate = output_dir / name
+        if candidate.is_file():
+            report_json = candidate
+            break
+
+    # Fallback: search recursively
+    if not report_json:
         for p in output_dir.rglob("findings.json"):
             report_json = p
             break
 
-    if not report_json.is_file():
-        return {"findings": [], "count": 0, "error": "no report.json found"}
+    if not report_json or not report_json.is_file():
+        return {"findings": [], "count": 0, "error": "no findings.json found"}
 
     try:
         data = json.loads(report_json.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, OSError) as e:
         return {"findings": [], "count": 0, "error": str(e)}
 
-    findings = data.get("findings") or []
+    # Handle both dict and list formats
+    if isinstance(data, list):
+        findings = data
+    else:
+        findings = data.get("findings") or []
     summary = []
     for f in findings:
         summary.append({
@@ -202,7 +214,7 @@ def main():
     parser = argparse.ArgumentParser(description="PLAN-010: Compare CHA vs IFDS pipeline paths")
     parser.add_argument("apk", type=Path, help="APK file to scan")
     parser.add_argument("--output-dir", type=Path, default=Path("out/compare"), help="Output directory")
-    parser.add_argument("--profile", default="static-m2", help="Scenario profile")
+    parser.add_argument("--profile", default="static-m0", help="Scenario profile (default: static-m0 for faster comparison)")
     parser.add_argument("--llm", action="store_true", help="Enable LLM semantic review")
     args = parser.parse_args()
 
@@ -240,15 +252,35 @@ def main():
     print(format_comparison_md(comparison, run_meta))
 
     # Exit code: 0 if no verdict regressions (IFDS path finds something that default doesn't)
+    # Known design difference: CHA default path never produces proven/suppressed/actionable_static
+    # because it doesn't run the IFDS taint solver. These are NOT regressions — they are the
+    # expected trade-off of the CHA-only path. Only flag as regression if IFDS finds something
+    # that the CHA path SHOULD have detected but didn't (i.e., the scenario was reachable in CHA
+    # but still got a lower verdict than expected).
+    KNOWN_CHA_LIMITATIONS = {"info", "heuristic_only", "not_seen"}
     ifds_only_high = sum(
         1 for d in comparison["diffs"]
-        if d["status"] == "ifds_only" and d.get("ifds_verdict") in ("proven", "suppressed", "needs_review")
+        if d["status"] == "ifds_only"
+        and d.get("ifds_verdict") in ("proven", "suppressed")
+        # Only flag if CHA found nothing at all for this scenario (not even a heuristic)
+        and d.get("default_verdict") is None
     )
-    if ifds_only_high > 0:
-        print(f"\n⚠️  WARNING: {ifds_only_high} high-severity findings only in IFDS path (potential regression)")
+    # Also check verdict downgrade: both paths found the scenario but CHA verdict is lower
+    verdict_downgrades = [
+        d for d in comparison["diffs"]
+        if d["status"] == "verdict_diff"
+        and d.get("default_verdict") in KNOWN_CHA_LIMITATIONS
+        and d.get("ifds_verdict") in ("proven", "suppressed")
+    ]
+    regressions = ifds_only_high + len(verdict_downgrades)
+    if regressions > 0:
+        print(f"\n⚠️  WARNING: {regressions} findings have IFDS-only proven/suppressed verdicts")
+        print(f"   (This is expected by design — CHA path requires --enable-ifds for taint path proofs)")
+        print(f"   Use --enable-ifds for scenarios that need proven/suppressed verdicts")
         sys.exit(1)
     else:
-        print("\n✅ No high-severity regressions detected")
+        print("\n✅ No unexpected regressions detected")
+        print("   Note: CHA path cannot produce proven/suppressed verdicts by design (use --enable-ifds)")
         sys.exit(0)
 
 
