@@ -55,7 +55,10 @@ if not sources:
 print(f"Using source tree: {sources}")
 
 
-def test_llm_adapter_direct():
+# ─── Helper functions (used by E2E test, not pytest test functions) ───
+
+
+def _run_llm_adapter_direct():
     """Test 1: Direct LLM call for intent-redirect scenario."""
     print("\n=== Test 1: LLM Adapter Direct Call ===")
     scenario = pack.scenario("android.intent-redirect")
@@ -90,15 +93,12 @@ def test_llm_adapter_direct():
     return findings
 
 
-def test_llm_gap_analysis():
-    """Test 2: Gap analysis with real LLM (called from test_full_pipeline_e2e)."""
-    # This test is designed to be called sequentially from test_full_pipeline_e2e.
-    # Running it standalone requires re-running test_llm_adapter_direct first.
-    pytest.skip("Chained test — run via test_full_pipeline_e2e instead")
+def _run_llm_gap_analysis(llm_findings):
+    """Test 2: Gap analysis with real LLM."""
+    print("\n=== Test 2: LLM Gap Analysis ===")
     scenario = pack.scenario("android.intent-redirect")
     config = LLMConfig.from_env()
 
-    llm_findings = test_llm_adapter_direct()
     existing = llm_findings[:5] if llm_findings else []
     summary = summarize_existing_findings(existing) if existing else None
     print(f"  Existing findings summary: {len(summary) if summary else 0} chars")
@@ -118,14 +118,11 @@ def test_llm_gap_analysis():
     return gap_findings
 
 
-def test_cross_validation():
-    """Test 3: Cross-validation with real LLM (called from test_full_pipeline_e2e)."""
-    # This test is designed to be called sequentially from test_full_pipeline_e2e.
-    pytest.skip("Chained test — run via test_full_pipeline_e2e instead")
+def _run_cross_validation(merged_findings):
+    """Test 3: Cross-validation with real LLM."""
+    print("\n=== Test 3: Cross-Validation ===")
     config = CrossValidationConfig.from_env()
 
-    llm_findings = test_llm_adapter_direct()
-    merged_findings = union_merge(llm_findings)
     if not merged_findings:
         print("  SKIP: No findings to validate")
         return merged_findings
@@ -147,17 +144,38 @@ def test_cross_validation():
     return validated
 
 
-def test_evidence_chain_and_verdict():
-    """Test 4: Evidence chain + verdict grading (called from test_full_pipeline_e2e)."""
-    # This test is designed to be called sequentially from test_full_pipeline_e2e.
-    pytest.skip("Chained test — run via test_full_pipeline_e2e instead")
-    findings = test_llm_adapter_direct()
+def _run_evidence_chain_and_verdict(findings):
+    """Test 4: Evidence chain + verdict grading."""
+    print("\n=== Test 4: Evidence Chain + Verdict Grading ===")
     final = apply_evidence_chain_and_verdict(findings, artifact_sha=ARTIFACT_SHA)
     for f in final:
         print(f"  {f['scenario_id']}: verdict={f['verdict']}, confidence={f.get('confidence', '?')}")
         print(f"    grading: {f['verdict_grading']['graded_verdict']} (from {f['verdict_grading']['original_verdict']})")
         print(f"    chain steps: {len(f['evidence_chain'])}")
     return final
+
+
+# ─── Pytest test functions ───
+
+
+def test_llm_adapter_direct():
+    """Test 1: Direct LLM call for intent-redirect scenario."""
+    return _run_llm_adapter_direct()
+
+
+def test_llm_gap_analysis():
+    """Test 2: Gap analysis — requires llm_findings from test 1."""
+    pytest.skip("Chained test — run via test_full_pipeline_e2e instead")
+
+
+def test_cross_validation():
+    """Test 3: Cross-validation — requires merged_findings from test 2."""
+    pytest.skip("Chained test — run via test_full_pipeline_e2e instead")
+
+
+def test_evidence_chain_and_verdict():
+    """Test 4: Evidence chain + verdict — requires findings from test 3."""
+    pytest.skip("Chained test — run via test_full_pipeline_e2e instead")
 
 
 def test_full_pipeline_e2e():
@@ -167,12 +185,12 @@ def test_full_pipeline_e2e():
     print("=" * 60)
 
     # Phase 1: LLM analysis
-    llm_findings = test_llm_adapter_direct()
+    llm_findings = _run_llm_adapter_direct()
     if not llm_findings:
         print("\nWARNING: LLM produced 0 findings, trying gap analysis anyway")
 
     # Phase 2: Gap analysis
-    gap_findings = test_llm_gap_analysis(llm_findings)
+    gap_findings = _run_llm_gap_analysis(llm_findings)
 
     # Phase 3: UNION merge
     print("\n=== UNION Merge ===")
@@ -191,10 +209,10 @@ def test_full_pipeline_e2e():
         print(f"    - {f['scenario_id']}: engines={f.get('engines', [])}, verdict={f['verdict']}")
 
     # Phase 4: Cross-validation
-    validated = test_cross_validation(merged)
+    validated = _run_cross_validation(merged)
 
     # Phase 5: Evidence chain + verdict
-    final = test_evidence_chain_and_verdict(validated)
+    final = _run_evidence_chain_and_verdict(validated)
 
     # Summary
     print("\n" + "=" * 60)
