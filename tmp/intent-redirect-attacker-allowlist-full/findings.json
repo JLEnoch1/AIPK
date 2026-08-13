@@ -1,0 +1,314 @@
+[
+  {
+    "analysis_state": {
+      "engines": [
+        "flowdroid"
+      ],
+      "machine_path_confirmed": true,
+      "path_node_count": 2,
+      "reachability": "path_confirmed"
+    },
+    "artifact_sha256": "75bf81cb80b7d00515f2eab752c964da2a6d3dec34316ed551dd3a8de09625a7",
+    "confidence": "medium",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "advisory_only": true,
+      "engines_agreeing": [
+        "flowdroid"
+      ],
+      "judgment": "single_engine",
+      "model_used": "n/a",
+      "reasoning": "Only one engine (flowdroid) reports this finding — no cross-validation possible"
+    },
+    "engines": [
+      "flowdroid"
+    ],
+    "entry": {
+      "component_exported": true,
+      "exported_browsable": false,
+      "method": "<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void onCreate(android.os.Bundle)>",
+      "package": "dev.ampkit.fixture.attackerallowlist"
+    },
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['flowdroid'] engine(s)",
+        "engines": [
+          "flowdroid"
+        ],
+        "evidence_level": "static_taint_path",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": [
+          "$r1 = virtualinvoke this.<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: android.content.Intent getIntent()>()",
+          "<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void onCreate(android.os.Bundle)>",
+          "$r1"
+        ],
+        "location": {
+          "line": 12,
+          "method_signature": "<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void onCreate(android.os.Bundle)>",
+          "path": "dev/ampkit/fixture/attackerallowlist/AttackerAllowlistActivity.java",
+          "precision": "statement",
+          "statement": "$r1 = virtualinvoke this.<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: android.content.Intent getIntent()>()"
+        },
+        "step": "source"
+      },
+      {
+        "description": "Data flows through 2 intermediate step(s)",
+        "path": [
+          "<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void onCreate(android.os.Bundle)>->$r1",
+          "<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void onCreate(android.os.Bundle)>->$r1"
+        ],
+        "path_available": true,
+        "path_nodes": [
+          {
+            "access_path": "$r1",
+            "class_name": "dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity",
+            "index": 0,
+            "label": "AttackerAllowlistActivity.getIntent()",
+            "method_name": "onCreate",
+            "method_signature": "<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void onCreate(android.os.Bundle)>",
+            "statement": "$r1 = virtualinvoke this.<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: android.content.Intent getIntent()>()"
+          },
+          {
+            "access_path": "$r1",
+            "class_name": "dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity",
+            "index": 1,
+            "label": "AttackerAllowlistActivity.startActivity()",
+            "method_name": "onCreate",
+            "method_signature": "<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void onCreate(android.os.Bundle)>",
+            "statement": "virtualinvoke this.<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void startActivity(android.content.Intent)>($r1)"
+          }
+        ],
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: <android.content.Context: void startActivity(android.content.Intent)>",
+        "engine_anchor": [
+          "virtualinvoke this.<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void startActivity(android.content.Intent)>($r1)",
+          "<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void onCreate(android.os.Bundle)>",
+          "$r1"
+        ],
+        "location": {
+          "line": 14,
+          "method_signature": "<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void onCreate(android.os.Bundle)>",
+          "path": "dev/ampkit/fixture/attackerallowlist/AttackerAllowlistActivity.java",
+          "precision": "statement",
+          "statement": "virtualinvoke this.<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void startActivity(android.content.Intent)>($r1)"
+        },
+        "method_signature": "<android.content.Context: void startActivity(android.content.Intent)>",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: seen_not_proven (policy: intent-target-allowlist/v1)",
+        "llm_description": "",
+        "policy": "intent-target-allowlist/v1",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "seen_not_proven",
+        "step": "guard"
+      },
+      {
+        "confidence": "",
+        "description": "Cross-validation judgment: single_engine",
+        "judgment": "single_engine",
+        "reasoning": "Only one engine (flowdroid) reports this finding — no cross-validation possible",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "static_taint_path",
+    "evidence_refs": [
+      "stage/android.intent-redirect/flowdroid/results.json",
+      "stage/semgrep/results.json",
+      "stage/android.intent-redirect/judge/guard-traces.json"
+    ],
+    "evidence_type": "static_taint_path",
+    "extensions": {
+      "intent_redirect": {
+        "entry_component_exported": true,
+        "signature_permission": "not_proven",
+        "target_allowlist": "seen_not_proven",
+        "target_intent_control": "constrained"
+      }
+    },
+    "finding_id": "fnd_cfe3d258abed23574685",
+    "guard": {
+      "evidence_ref": "stage/judge/guard-traces.json",
+      "policy": "intent-target-allowlist/v1",
+      "status": "seen_not_proven"
+    },
+    "location": {
+      "file": "dev/ampkit/fixture/attackerallowlist/AttackerAllowlistActivity.java",
+      "line": 12,
+      "method_signature": "<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void onCreate(android.os.Bundle)>",
+      "precision": "statement"
+    },
+    "path_nodes": [
+      {
+        "access_path": "$r1",
+        "method": "<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void onCreate(android.os.Bundle)>",
+        "statement": "$r1 = virtualinvoke this.<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: android.content.Intent getIntent()>()"
+      },
+      {
+        "access_path": "$r1",
+        "method": "<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void onCreate(android.os.Bundle)>",
+        "statement": "virtualinvoke this.<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void startActivity(android.content.Intent)>($r1)"
+      }
+    ],
+    "remediation": "使用 setPackage/setComponent 限定目标组件，或添加签名级 permission 保护入口。",
+    "report": {
+      "cvss": {
+        "base_score": 6.6,
+        "rating": "Medium",
+        "rationale": "基于报告中的静态攻击前提和潜在技术影响计算；不代替环境风险评估。",
+        "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:L/I:H/A:L",
+        "version": "3.1"
+      },
+      "description": "外部可控 Intent 可能被应用再次转发，目标包名或组件未被可靠固定，从而启动非预期组件或绕过原有入口限制。",
+      "evidence": {
+        "api_trace": [
+          "<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void onCreate(android.os.Bundle)>",
+          "$r1 = virtualinvoke this.<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: android.content.Intent getIntent()>()",
+          "$r1",
+          "<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void onCreate(android.os.Bundle)>->$r1",
+          "<android.content.Context: void startActivity(android.content.Intent)>",
+          "virtualinvoke this.<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void startActivity(android.content.Intent)>($r1)"
+        ],
+        "code_locations": [
+          {
+            "file": "dev/ampkit/fixture/attackerallowlist/AttackerAllowlistActivity.java",
+            "label": "Source",
+            "line": 12,
+            "method_signature": "<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void onCreate(android.os.Bundle)>"
+          },
+          {
+            "file": "dev/ampkit/fixture/attackerallowlist/AttackerAllowlistActivity.java",
+            "label": "Sink",
+            "line": 14,
+            "method_signature": "<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void onCreate(android.os.Bundle)>"
+          }
+        ],
+        "runtime_screenshots": []
+      },
+      "finding_id": "fnd_cfe3d258abed23574685",
+      "impact": "启动非预期组件，或绕过组件入口的权限与业务校验。",
+      "owasp_mobile_top_10": [
+        {
+          "id": "M3",
+          "name": "Insecure Authentication/Authorization",
+          "version": "2024"
+        },
+        {
+          "id": "M4",
+          "name": "Insufficient Input/Output Validation",
+          "version": "2024"
+        }
+      ],
+      "remediation_steps": [
+        "确认报告中的代码锚点、攻击入口和受影响业务路径。",
+        "使用 setPackage/setComponent 限定目标组件，或添加签名级 permission 保护入口。",
+        "新增正向、拒绝分支和绕过用例，验证修复在异常输入下保持 fail-closed。",
+        "重新构建 APK 并运行对应 AMPKIT 场景，确认 finding 消失或 Guard 被机器证据证明有效。"
+      ],
+      "severity": "Medium",
+      "title": "Intent 重定向路径存在 guard，但 guard 未能证明有效"
+    },
+    "scenario_id": "android.intent-redirect",
+    "schema_version": "finding/v2",
+    "sink": {
+      "display": {
+        "line": 14,
+        "method_signature": "<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void onCreate(android.os.Bundle)>",
+        "path": "dev/ampkit/fixture/attackerallowlist/AttackerAllowlistActivity.java",
+        "precision": "statement",
+        "statement": "virtualinvoke this.<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void startActivity(android.content.Intent)>($r1)"
+      },
+      "engine_anchor": [
+        "virtualinvoke this.<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void startActivity(android.content.Intent)>($r1)",
+        "<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void onCreate(android.os.Bundle)>",
+        "$r1"
+      ],
+      "method_signature": "<android.content.Context: void startActivity(android.content.Intent)>"
+    },
+    "source": {
+      "display": {
+        "line": 12,
+        "method_signature": "<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void onCreate(android.os.Bundle)>",
+        "path": "dev/ampkit/fixture/attackerallowlist/AttackerAllowlistActivity.java",
+        "precision": "statement",
+        "statement": "$r1 = virtualinvoke this.<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: android.content.Intent getIntent()>()"
+      },
+      "engine_anchor": [
+        "$r1 = virtualinvoke this.<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: android.content.Intent getIntent()>()",
+        "<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void onCreate(android.os.Bundle)>",
+        "$r1"
+      ],
+      "method_signature": "<android.app.Activity: android.content.Intent getIntent()>"
+    },
+    "taint_path": [
+      "<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void onCreate(android.os.Bundle)>->$r1",
+      "<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void onCreate(android.os.Bundle)>->$r1"
+    ],
+    "taint_path_mapped": [
+      {
+        "access_path": "$r1",
+        "class_name": "dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity",
+        "line_number": 12,
+        "method_name": "onCreate",
+        "method_signature": "<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void onCreate(android.os.Bundle)>",
+        "node": "<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void onCreate(android.os.Bundle)>->$r1",
+        "precision": "statement",
+        "source_file": "dev/ampkit/fixture/attackerallowlist/AttackerAllowlistActivity.java",
+        "source_file_path": "/Users/zcy/Documents/AIPK/.ampkit-cache/jadx/5ee3d70cb64452039d04/sources/dev/ampkit/fixture/attackerallowlist/AttackerAllowlistActivity.java",
+        "statement": "$r1 = virtualinvoke this.<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: android.content.Intent getIntent()>()"
+      },
+      {
+        "access_path": "$r1",
+        "class_name": "dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity",
+        "line_number": 14,
+        "method_name": "onCreate",
+        "method_signature": "<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void onCreate(android.os.Bundle)>",
+        "node": "<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void onCreate(android.os.Bundle)>->$r1",
+        "precision": "statement",
+        "source_file": "dev/ampkit/fixture/attackerallowlist/AttackerAllowlistActivity.java",
+        "source_file_path": "/Users/zcy/Documents/AIPK/.ampkit-cache/jadx/5ee3d70cb64452039d04/sources/dev/ampkit/fixture/attackerallowlist/AttackerAllowlistActivity.java",
+        "statement": "virtualinvoke this.<dev.ampkit.fixture.attackerallowlist.AttackerAllowlistActivity: void startActivity(android.content.Intent)>($r1)"
+      }
+    ],
+    "title": "Intent 重定向路径存在 guard，但 guard 未能证明有效",
+    "verdict": "needs_review",
+    "verdict_grading": {
+      "evidence_dimensions": {
+        "completeness": {
+          "max": 2,
+          "rationale": "complete: taint path + guard evaluated",
+          "score": 2
+        },
+        "dataflow": {
+          "max": 2,
+          "rationale": "taint path: direct source→sink (2 steps)",
+          "score": 1
+        },
+        "exposure": {
+          "max": 2,
+          "rationale": "component_exported=true",
+          "score": 2
+        },
+        "guard": {
+          "max": 2,
+          "rationale": "guard status: seen_not_proven",
+          "score": 1
+        }
+      },
+      "graded_verdict": "needs_review",
+      "grading_rules_applied": [
+        "R3: needs_review (weak: dataflow=1, guard=1)"
+      ],
+      "max_score": 8,
+      "original_verdict": "needs_review",
+      "total_score": 6
+    }
+  }
+]

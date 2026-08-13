@@ -1,0 +1,98 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_a9348fbae42cc4a8e866",
+    "scenario_id": "android.deeplink-webview",
+    "verdict": "suppressed",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "159ded662c5e9ac42e28dfca0f04889d17a44a0603fb2b33854317c087f4b77c",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:Insecure redirect",
+      "display": {
+        "path": "dev/ampkit/fixture/safe/MainActivity.java",
+        "line": 16,
+        "method_signature": "onCreate"
+      }
+    },
+    "sink": {
+      "method_signature": "onCreate",
+      "engine_anchor": "llm:Insecure redirect",
+      "display": {
+        "path": "dev/ampkit/fixture/safe/MainActivity.java",
+        "line": 32,
+        "method_signature": "onCreate"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.deeplink-webview",
+      "llm_description": "URL validation checks for scheme 'https' and host 'allowed.invalid'"
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "title": "The code validates the initial URL scheme and host but doesn't account for redirects that could bypass the security check.",
+    "remediation": "Override WebViewClient.shouldOverrideUrlLoading() to validate the final URL after redirects occur, or use a more secure browsing approach that restricts redirects.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "Insecure redirect",
+        "confidence": "medium",
+        "severity": "high",
+        "taint_flow_description": "DeepLink URL parameter -> Validation check -> webView.loadUrl() -> Potential redirect to arbitrary site",
+        "model_used": "glm-4.5-air",
+        "analysis_type": "gap"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_5706248d3622b9d7525f",
+    "scenario_id": "android.deeplink-webview",
+    "verdict": "needs_review",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "159ded662c5e9ac42e28dfca0f04889d17a44a0603fb2b33854317c087f4b77c",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:Missing security configuration in WebView",
+      "display": {
+        "path": "dev/ampkit/fixture/safe/MainActivity.java",
+        "line": 17,
+        "method_signature": "onCreate"
+      }
+    },
+    "sink": {
+      "method_signature": "onCreate",
+      "engine_anchor": "llm:Missing security configuration in WebView",
+      "display": {
+        "path": "dev/ampkit/fixture/safe/MainActivity.java",
+        "line": 32,
+        "method_signature": "onCreate"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.deeplink-webview",
+      "llm_description": "No security guards are configured for the WebView"
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "title": "The WebView is created without security restrictions, allowing JavaScript execution which could lead to XSS or other attacks.",
+    "remediation": "Configure WebView security settings to disable potentially dangerous features: webView.getSettings().setJavaScriptEnabled(false); webView.getSettings().setAllowFileAccess(false); webView.getSettings().setAllowContentAccess(false); etc.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "Missing security configuration in WebView",
+        "confidence": "high",
+        "severity": "medium",
+        "taint_flow_description": "DeepLink URL -> Validation check -> WebView with default settings (JavaScript enabled) -> Potential JavaScript execution",
+        "model_used": "glm-4.5-air",
+        "analysis_type": "gap"
+      }
+    }
+  }
+]

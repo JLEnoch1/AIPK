@@ -1,0 +1,88 @@
+{
+  "stage": "flowdroid",
+  "status": "error",
+  "coverage": "incomplete",
+  "elapsed_ms": 29904,
+  "peak_rss_kb": 1684592,
+  "cache": {
+    "hit": false
+  },
+  "path_count": 0,
+  "diagnostics": {
+    "definition_inventory": {
+      "source_count": 1,
+      "sink_count": 1,
+      "framework_api_source_count": 1,
+      "framework_api_sink_count": 1,
+      "custom_source_count": 0,
+      "custom_sink_count": 0,
+      "sources": [
+        "<android.content.Intent: android.net.Uri getData()>"
+      ],
+      "sinks": [
+        "<android.webkit.WebView: void loadUrl(java.lang.String)>"
+      ]
+    },
+    "configured_source_count": 1,
+    "configured_sink_count": 1,
+    "runtime_source_count": null,
+    "runtime_sink_count": null,
+    "callgraph_edge_count": 288881,
+    "entrypoint_component_count": 119,
+    "analysis_started": false,
+    "exit_code": 0,
+    "signal": null,
+    "signal_name": null,
+    "exit_137_only": false,
+    "oom_text_evidence": false,
+    "external_memory_evidence": {
+      "peak_rss_kb": 1684592,
+      "memory_limit_kb": null,
+      "oom_kill_observed": false
+    },
+    "oom_evidence": {
+      "text": false,
+      "termination_state": false,
+      "external_oom_kill": false,
+      "near_memory_limit": false
+    },
+    "oom_confirmed": false,
+    "timed_out": false,
+    "oom": false,
+    "type_error": false,
+    "solver_exception": true,
+    "zero_path_reason": "taint_solver_exception",
+    "termination_state": null,
+    "result_reliability": "partial",
+    "aioobe_diagnostics": [],
+    "failure_phases": [],
+    "failure_phase": null,
+    "callgraph_only": true,
+    "attempts": [
+      {
+        "algorithm": "CHA",
+        "outcome": "callgraph_only_error",
+        "exit_code": 0,
+        "signal": null,
+        "oom_confirmed": false,
+        "failure_phase": null,
+        "failure_phases": []
+      }
+    ],
+    "soot_patch_status": {
+      "soot_patch_expected": true,
+      "soot_patch_loaded": true,
+      "soot_patch_source": "/Users/zcy/Documents/AIPK/tools/soot-patches.jar"
+    }
+  },
+  "errors": [],
+  "producer": {
+    "name": "FlowDroid",
+    "version": "2.15.1-patched",
+    "jar_sha256": null,
+    "jdk": "/opt/homebrew/Cellar/openjdk@17/17.0.20/libexec/openjdk.jdk/Contents/Home/bin/java",
+    "cgalgo": "CHA",
+    "xmx": "10g",
+    "callgraph_only": true
+  }
+}

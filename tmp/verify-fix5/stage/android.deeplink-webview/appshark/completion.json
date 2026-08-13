@@ -1,0 +1,14 @@
+{
+  "actual_package": "dev.ampkit.fixture.safe",
+  "complete": true,
+  "errors": [],
+  "exit_code": 0,
+  "expected_package": "dev.ampkit.fixture.safe",
+  "path_count": 1,
+  "rule_completion_markers": true,
+  "rule_ids": [
+    "DeepLinkWebView"
+  ],
+  "schema_version": "appshark-completion/v1",
+  "timed_out": false
+}

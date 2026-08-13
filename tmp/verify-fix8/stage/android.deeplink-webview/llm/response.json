@@ -1,0 +1,11 @@
+{
+  "scenario_id": "android.deeplink-webview",
+  "model": "glm-4.5-air",
+  "api": "anthropic",
+  "raw_response": "```json\n{\n  \"findings\": [\n    {\n      \"vulnerability_type\": \"外部 DeepLink 数据到达 WebView.loadUrl\",\n      \"severity\": \"high\",\n      \"confidence\": \"high\",\n      \"description\": \"An exported Activity with BROWSABLE intent-filter receives external data via DeepLink URI, which flows to WebView.loadUrl() without proper validation.\",\n      \"source_location\": {\"file\": \"dev/ampkit/fixture/vulnerable/MainActivity.java\", \"line\": 20, \"method\": \"onCreate\"},\n      \"sink_location\": {\"file\": \"dev/ampkit/fixture/vulnerable/MainActivity.java\", \"line\": 30, \"method\": \"onCreate\"},\n      \"guard_found\": false,\n      \"guard_description\": \"No validation is performed on the URL before passing it to WebView.loadUrl().\",\n      \"taint_flow_description\": \"DeepLink URI → getIntent().getData() → getQueryParameter('url') → webView.loadUrl()\",\n      \"remediation\": \"Implement proper validation by checking if the URL has an allowed scheme (e.g., https) and an allowed host before passing it to WebView.loadUrl(). Use a fail-closed allowlist approach.\"\n    }\n  ]\n}\n```",
+  "usage": {
+    "input_tokens": 2023,
+    "output_tokens": 877
+  },
+  "findings_parsed": 1
+}

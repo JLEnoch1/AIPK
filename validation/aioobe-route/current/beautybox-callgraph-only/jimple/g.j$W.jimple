@@ -1,0 +1,66 @@
+final class g.j$w extends g.j$z
+{
+    public final 'int' t;
+
+    public 'void' <init>(g.j$c, 'int', 'int')
+    {
+        g.j$c $r0;
+        g.j$w this;
+        'int' $i0, $i1;
+
+        this := @this: g.j$w;
+
+        $r0 := @parameter0: g.j$c;
+
+        $i0 := @parameter1: 'int';
+
+        $i1 := @parameter2: 'int';
+
+        this.<g.j$w: 'int' t> = $i1;
+
+        specialinvoke this.<g.j$z: 'void' <init>(g.j$c,'int')>($r0, $i0);
+
+        return;
+    }
+
+    final g.j$b2 H0('int', g.j$b2)
+    {
+        g.j$d0 $r2;
+        g.j$T $r1;
+        g.j$w this;
+        'int' $i0, $i0;
+        g.j$b2 $r0;
+
+        this := @this: g.j$w;
+
+        $i0 := @parameter0: 'int';
+
+        $r0 := @parameter1: g.j$b2;
+
+        $i0 = this.<g.j$w: 'int' t>;
+
+        lookupswitch($i0)
+        {
+            case 0: goto label2;
+            case 1: goto label1;
+            default: goto label3;
+        };
+
+     label1:
+        $r1 = new g.j$T;
+
+        specialinvoke $r1.<g.j$T: 'void' <init>(g.j$c,g.j$b2,'int')>(this, $r0, 2);
+
+        return $r1;
+
+     label2:
+        return $r0;
+
+     label3:
+        $r2 = new g.j$d0;
+
+        specialinvoke $r2.<g.j$d0: 'void' <init>(g.j$c,g.j$b2,'int')>(this, $r0, 0);
+
+        return $r2;
+    }
+}

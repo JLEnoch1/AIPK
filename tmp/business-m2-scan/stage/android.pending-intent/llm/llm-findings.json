@@ -1,0 +1,92 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_9d1ff3d818475cfd6188",
+    "scenario_id": "android.pending-intent",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:PendingIntent 伪造 — 空/隐式 Intent 的 PendingIntent 可被恶意应用利用",
+      "display": {
+        "path": "cn/sharesdk/tencent/qzone/utils/b.java",
+        "line": 648,
+        "method_signature": "a(Intent intent)"
+      }
+    },
+    "sink": {
+      "method_signature": "a(Intent intent)",
+      "engine_anchor": "llm:PendingIntent 伪造 — 空/隐式 Intent 的 PendingIntent 可被恶意应用利用",
+      "display": {
+        "path": "cn/sharesdk/tencent/qzone/utils/b.java",
+        "line": 648,
+        "method_signature": "a(Intent intent)"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.pending-intent",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "The Intent has setPackage(\"com.tencent.mobileqq\") constraining resolution, and for SDK>=23 the flags include FLAG_IMMUTABLE. However, the Intent is not fully explicit (no component set), and on SDK<23 the PendingIntent is always mutable.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.pending-intent/llm/response.json",
+      "stage/android.pending-intent/llm/intermediate-context.json"
+    ],
+    "title": "In cn/sharesdk/tencent/qzone/utils/b.java, the method `a(Intent intent)` creates a PendingIntent using an implicit Intent (ACTION_VIEW with setPackage but no explicit component) and hands it to another application (QQ/Qzone) via QzoneShareImgArrayActivity. For SDK < 23, FLAG_IMMUTABLE is unavailable so the PendingIntent is always mutable. For SDK >= 23, the flag value 0x44000000 includes FLAG_IMMUTABLE (0x04000000), but the underlying Intent is still not fully explicit (no component set via setComponent/setClass). A malicious app could potentially intercept the PendingIntent on older Android versions and modify the implicit intent to redirect it to an attacker-controlled component. The Intent should use an explicit component target in addition to FLAG_IMMUTABLE.",
+    "remediation": "1. Make the Intent fully explicit by using setComponent() or setClass() instead of relying on ACTION_VIEW with setPackage. 2. Ensure FLAG_IMMUTABLE is always set for SDK>=23 (already done). 3. For SDK<23, consider using an explicit Intent to prevent hijacking. 4. Avoid passing PendingIntents to third-party apps when possible; if necessary, use an explicit Intent targeting a specific internal component that validates the action before forwarding.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "PendingIntent 伪造 — 空/隐式 Intent 的 PendingIntent 可被恶意应用利用",
+        "confidence": "medium",
+        "severity": "medium",
+        "taint_flow_description": "The caller in method `a(String[] strArr, ...)` constructs an implicit Intent with ACTION_VIEW and setPackage(\"com.tencent.mobileqq\") with a custom mqqapi:// URI. This Intent is passed to `a(Intent intent)` which creates a PendingIntent via PendingIntent.getActivity(). The resulting PendingIntent is stored as an extra (key_extra_pending_intent) in another Intent, which is then passed to QzoneShareImgArrayActivity.show() — effectively handing the PendingIntent to the QQ application. On SDK<23, the PendingIntent is mutable and the Intent is not fully explicit, allowing potential interception and modification by a malicious app.",
+        "guard_analysis": {
+          "status": "seen_not_proven",
+          "guard_seen": true,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "The Intent has setPackage(\"com.tencent.mobileqq\") constraining resolution, and for SDK>=23 the flags include FLAG_IMMUTABLE. However, the Intent is not fully explicit (no component set), and on SDK<23 the PendingIntent is always mutable.",
+          "limitations": [
+            "setPackage constrains Intent resolution to the specified package on Android 5.0+, partially mitigating the implicit Intent risk",
+            "For SDK>=23, FLAG_IMMUTABLE is set preventing modification of the PendingIntent by the receiving app",
+            "On SDK<23, FLAG_IMMUTABLE does not exist as an API, so all PendingIntents are inherently mutable",
+            "The exact risk depends on Android version and whether the QzoneShareImgArrayActivity mechanism exposes the PendingIntent to apps other than QQ"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "cn/sharesdk/tencent/qzone/utils/b.java",
+            "provided_line": 648,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/sharesdk/tencent/qzone/utils/b.java",
+            "line_text": "return PendingIntent.getActivity(MobSDK.getContext(), 10104, intent, 1140850688);"
+          },
+          "sink": {
+            "provided_path": "cn/sharesdk/tencent/qzone/utils/b.java",
+            "provided_line": 648,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/sharesdk/tencent/qzone/utils/b.java",
+            "line_text": "return PendingIntent.getActivity(MobSDK.getContext(), 10104, intent, 1140850688);"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  }
+]

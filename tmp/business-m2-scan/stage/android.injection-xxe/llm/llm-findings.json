@@ -1,0 +1,267 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_96d7a32156686ba5ce9f",
+    "scenario_id": "android.injection-xxe",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:XXE 漏洞 — XML 解析未禁用外部实体",
+      "display": {
+        "path": "com/litepal_n/parser/LitePalParser.java",
+        "line": 82,
+        "method_signature": "useSAXParser"
+      }
+    },
+    "sink": {
+      "method_signature": "useSAXParser",
+      "engine_anchor": "llm:XXE 漏洞 — XML 解析未禁用外部实体",
+      "display": {
+        "path": "com/litepal_n/parser/LitePalParser.java",
+        "line": 84,
+        "method_signature": "useSAXParser"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.injection-xxe",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No setFeature() calls are made on the SAXParserFactory or XMLReader to disable external entities. The recommended guard setFeature('http://apache.org/xml/features/disallow-doctype-decl', true) is entirely absent.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.injection-xxe/llm/response.json",
+      "stage/android.injection-xxe/llm/intermediate-context.json"
+    ],
+    "title": "LitePalParser.useSAXParser() creates a SAXParserFactory via SAXParserFactory.newInstance() without calling setFeature() to disable external entities. The resulting XMLReader is used to parse XML input with no XXE protections whatsoever — no disallow-doctype-decl, no external-general-entities=false, no external-parameter-entities=false. Although the XML input originates from the app's assets (not directly attacker-controlled), and the method is currently dead code (parseLitePalConfiguration() calls usePullParse() instead), the vulnerable pattern exists in the codebase and could be invoked in future changes.",
+    "remediation": "Add setFeature('http://apache.org/xml/features/disallow-doctype-decl', true) to the SAXParserFactory before creating the parser. Alternatively, use the SAXParserFactorySecurity.getInstance() wrapper from the Huawei security library which disables external-general-entities and external-parameter-entities.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "XXE 漏洞 — XML 解析未禁用外部实体",
+        "confidence": "high",
+        "severity": "medium",
+        "taint_flow_description": "SAXParserFactory.newInstance() at line 82 creates an unconfigured factory with default (insecure) settings. The factory is immediately used to create a SAXParser and then an XMLReader. The XMLReader.parse() at line 84 processes XML from getConfigInputStream() without any XXE protections enabled on the parser.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No setFeature() calls are made on the SAXParserFactory or XMLReader to disable external entities. The recommended guard setFeature('http://apache.org/xml/features/disallow-doctype-decl', true) is entirely absent.",
+          "limitations": [
+            "The XML input comes from app assets via getConfigInputStream(), which limits direct attacker control",
+            "The useSAXParser() method appears to be dead code — parseLitePalConfiguration() calls usePullParse() instead"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "com/litepal_n/parser/LitePalParser.java",
+            "provided_line": 82,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/litepal_n/parser/LitePalParser.java",
+            "line_text": "XMLReader xMLReader = SAXParserFactory.newInstance().newSAXParser().getXMLReader();"
+          },
+          "sink": {
+            "provided_path": "com/litepal_n/parser/LitePalParser.java",
+            "provided_line": 84,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/litepal_n/parser/LitePalParser.java",
+            "line_text": "xMLReader.parse(new InputSource(getConfigInputStream()));"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_516c9d8c11d925ad3b74",
+    "scenario_id": "android.injection-xxe",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:XXE 漏洞 — XML 解析未禁用外部实体",
+      "display": {
+        "path": "com/huawei/secure/android/common/xml/DocumentBuilderFactorySecurity.java",
+        "line": 9,
+        "method_signature": "getInstance"
+      }
+    },
+    "sink": {
+      "method_signature": "getInstance",
+      "engine_anchor": "llm:XXE 漏洞 — XML 解析未禁用外部实体",
+      "display": {
+        "path": "com/huawei/secure/android/common/xml/DocumentBuilderFactorySecurity.java",
+        "line": 13,
+        "method_signature": "getInstance"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.injection-xxe",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "A partial guard exists: setExpandEntityReferences(false) is called, which provides some protection on certain parser implementations. However, the recommended and most reliable guard — setFeature('disallow-doctype-decl', true) — is absent. No setFeature calls disable external-general-entities or external-parameter-entities.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.injection-xxe/llm/response.json",
+      "stage/android.injection-xxe/llm/intermediate-context.json"
+    ],
+    "title": "DocumentBuilderFactorySecurity.getInstance() creates a DocumentBuilderFactory and configures it with setExpandEntityReferences(false) and some SAX features, but does NOT set the recommended disallow-doctype-decl feature to true. setExpandEntityReferences(false) alone is not sufficient to prevent XXE attacks on all Java XML parser implementations. The factory is missing the critical setFeature('http://apache.org/xml/features/disallow-doctype-decl', true) guard and does not disable external-general-entities or external-parameter-entities via setFeature.",
+    "remediation": "Add documentBuilderFactoryNewInstance.setFeature('http://apache.org/xml/features/disallow-doctype-decl', true) to the getInstance() method. Also add setFeature('http://xml.org/sax/features/external-general-entities', false) and setFeature('http://xml.org/sax/features/external-parameter-entities', false) for defense-in-depth.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "XXE 漏洞 — XML 解析未禁用外部实体",
+        "confidence": "high",
+        "severity": "medium",
+        "taint_flow_description": "DocumentBuilderFactory.newInstance() at line 9 creates a factory with default (insecure) settings. Partial hardening is applied (setExpandEntityReferences(false), namespaces, validation features), but the factory is returned at line 13 without the disallow-doctype-decl guard or external entity feature guards. Any caller using this factory to parse untrusted XML remains vulnerable to XXE.",
+        "guard_analysis": {
+          "status": "seen_not_proven",
+          "guard_seen": true,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "A partial guard exists: setExpandEntityReferences(false) is called, which provides some protection on certain parser implementations. However, the recommended and most reliable guard — setFeature('disallow-doctype-decl', true) — is absent. No setFeature calls disable external-general-entities or external-parameter-entities.",
+          "limitations": [
+            "setExpandEntityReferences(false) provides partial protection on some but not all JVM/parser implementations",
+            "This is a security utility class intended to be the safe wrapper — callers trust it to be fully secure"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "com/huawei/secure/android/common/xml/DocumentBuilderFactorySecurity.java",
+            "provided_line": 9,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/huawei/secure/android/common/xml/DocumentBuilderFactorySecurity.java",
+            "line_text": "DocumentBuilderFactory documentBuilderFactoryNewInstance = DocumentBuilderFactory.newInstance();"
+          },
+          "sink": {
+            "provided_path": "com/huawei/secure/android/common/xml/DocumentBuilderFactorySecurity.java",
+            "provided_line": 13,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/huawei/secure/android/common/xml/DocumentBuilderFactorySecurity.java",
+            "line_text": "return documentBuilderFactoryNewInstance;"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_9a9ab609e68cd399f4a0",
+    "scenario_id": "android.injection-xxe",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:XXE 漏洞 — XML 解析未禁用外部实体",
+      "display": {
+        "path": "com/huawei/secure/android/common/xml/SAXParserFactorySecurity.java",
+        "line": 11,
+        "method_signature": "getInstance"
+      }
+    },
+    "sink": {
+      "method_signature": "getInstance",
+      "engine_anchor": "llm:XXE 漏洞 — XML 解析未禁用外部实体",
+      "display": {
+        "path": "com/huawei/secure/android/common/xml/SAXParserFactorySecurity.java",
+        "line": 17,
+        "method_signature": "getInstance"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.injection-xxe",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "A partial guard exists: setFeature('external-general-entities', false) and setFeature('external-parameter-entities', false) are set at lines 15-16, which disables external entity resolution. However, the most robust guard — setFeature('disallow-doctype-decl', true) — is not present.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.injection-xxe/llm/response.json",
+      "stage/android.injection-xxe/llm/intermediate-context.json"
+    ],
+    "title": "SAXParserFactorySecurity.getInstance() creates a SAXParserFactory and configures it with external-general-entities=false and external-parameter-entities=false, which provides substantial XXE protection. However, it does NOT set the recommended disallow-doctype-decl feature to true, which is the most robust and complete guard against XXE. The existing feature-based protections may be bypassed on certain parser implementations where those features are not recognized or honored.",
+    "remediation": "Add sAXParserFactoryNewInstance.setFeature('http://apache.org/xml/features/disallow-doctype-decl', true) to the getInstance() method as the first and most robust line of defense, keeping the existing external-entity feature disables as defense-in-depth.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "XXE 漏洞 — XML 解析未禁用外部实体",
+        "confidence": "high",
+        "severity": "low",
+        "taint_flow_description": "SAXParserFactory.newInstance() at line 11 creates a factory with default settings. Partial hardening is applied (external-general-entities=false, external-parameter-entities=false, plus other features), but the factory is returned at line 17 without the disallow-doctype-decl guard. The existing external-entity protections are effective on most standard parsers but may not be recognized by all implementations.",
+        "guard_analysis": {
+          "status": "seen_not_proven",
+          "guard_seen": true,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "A partial guard exists: setFeature('external-general-entities', false) and setFeature('external-parameter-entities', false) are set at lines 15-16, which disables external entity resolution. However, the most robust guard — setFeature('disallow-doctype-decl', true) — is not present.",
+          "limitations": [
+            "External entity features are disabled, providing substantial protection against XXE",
+            "The disallow-doctype-decl feature is the most robust and complete guard as recommended by OWASP and is still missing",
+            "This is a security utility class that callers trust for complete protection"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "com/huawei/secure/android/common/xml/SAXParserFactorySecurity.java",
+            "provided_line": 11,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/huawei/secure/android/common/xml/SAXParserFactorySecurity.java",
+            "line_text": "SAXParserFactory sAXParserFactoryNewInstance = SAXParserFactory.newInstance();"
+          },
+          "sink": {
+            "provided_path": "com/huawei/secure/android/common/xml/SAXParserFactorySecurity.java",
+            "provided_line": 17,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/huawei/secure/android/common/xml/SAXParserFactorySecurity.java",
+            "line_text": "sAXParserFactoryNewInstance.setFeature(\"http://xml.org/sax/features/string-interning\", true);"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  }
+]

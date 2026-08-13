@@ -1,0 +1,12 @@
+{
+  "scenario_id": "android.deeplink-webview",
+  "model": "glm-4.5-air",
+  "analysis_type": "gap",
+  "raw_response": "```json\n{\n  \"findings\": [\n    {\n      \"vulnerability_type\": \"Security Bypass - Ignored Security Check\",\n      \"severity\": \"high\",\n      \"confidence\": \"high\",\n      \"description\": \"The application performs a security check using isAllowed() but completely ignores its return value, allowing any URL to be loaded into the WebView regardless of whether it passes validation.\",\n      \"gap_reason\": \"Pattern-based tools likely recognized the presence of a security check but didn't verify if the return value was actually used to control the dangerous operation. They may have seen the guard call and assumed it was effective.\",\n      \"source_location\": {\"file\": \"dev/ampkit/fixture/guardignored/MainActivity.java\", \"line\": 25, \"method\": \"onCreate\"},\n      \"sink_location\": {\"file\": \"dev/ampkit/fixture/guardignored/MainActivity.java\", \"line\": 30, \"method\": \"onCreate\"},\n      \"guard_found\": true,\n      \"guard_description\": \"The isAllowed() method checks if the URL uses 'https' scheme and 'allowed.invalid' host, but its return value is not used to control the flow.\",\n      \"taint_flow_description\": \"DeepLink URL parameter is extracted via data.getQueryParameter('url'), passed to isAllowed() (but return value ignored), and then directly passed to webView.loadUrl() without any validation.\",\n      \"remediation\": \"Use the return value of isAllowed() to conditionally load the URL: if (isAllowed(queryParameter)) { webView.loadUrl(queryParameter); }\"\n    }\n  ]\n}\n```",
+  "usage": {
+    "input_tokens": 1830,
+    "output_tokens": 1819
+  },
+  "findings_parsed": 1,
+  "existing_findings_count": 2
+}

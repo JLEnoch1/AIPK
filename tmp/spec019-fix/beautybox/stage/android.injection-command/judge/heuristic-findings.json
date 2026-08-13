@@ -1,0 +1,104 @@
+[
+  {
+    "artifact_sha256": "39161ffa49cb22d334e8899a2727467de7cee94af74c953fcd9a1746f22dbcac",
+    "confidence": "medium",
+    "coverage_gaps": [],
+    "entry": {
+      "package": "com.secret.prettyhezi"
+    },
+    "evidence_level": "static_heuristic",
+    "evidence_refs": [
+      "stage/semgrep/results.json"
+    ],
+    "evidence_type": "static_heuristic_no_taint_path",
+    "finding_id": "fnd_e4d6b25ded5b30928925",
+    "guard": {
+      "policy": "android.injection-command",
+      "status": "heuristic"
+    },
+    "location": {
+      "file": "androidx/core/content/FileProvider.java",
+      "line": 275,
+      "method_signature": null,
+      "precision": "exact"
+    },
+    "remediation": "对命令输入进行白名单验证；避免使用 shell 命令执行。",
+    "scenario_id": "android.injection-command",
+    "schema_version": "finding/v2",
+    "sink": {
+      "display": {
+        "column": 33,
+        "engine": "semgrep",
+        "line": 275,
+        "path": "androidx/core/content/FileProvider.java",
+        "rule_id": "rules.semgrep.ampkit.android.injection-command.source"
+      },
+      "engine_anchor": null,
+      "method_signature": ""
+    },
+    "source": {
+      "display": {
+        "column": 33,
+        "engine": "semgrep",
+        "line": 275,
+        "path": "androidx/core/content/FileProvider.java",
+        "rule_id": "rules.semgrep.ampkit.android.injection-command.source"
+      },
+      "engine_anchor": null
+    },
+    "taint_path": null,
+    "title": "外部数据用于命令执行 — 可能允许命令注入",
+    "verdict": "needs_review"
+  },
+  {
+    "artifact_sha256": "39161ffa49cb22d334e8899a2727467de7cee94af74c953fcd9a1746f22dbcac",
+    "confidence": "medium",
+    "coverage_gaps": [],
+    "entry": {
+      "package": "com.secret.prettyhezi"
+    },
+    "evidence_level": "static_heuristic",
+    "evidence_refs": [
+      "stage/semgrep/results.json"
+    ],
+    "evidence_type": "static_heuristic_no_taint_path",
+    "finding_id": "fnd_ab6f44e4b780a4b9f03c",
+    "guard": {
+      "policy": "android.injection-command",
+      "status": "heuristic"
+    },
+    "location": {
+      "file": "p0/b.java",
+      "line": 60,
+      "method_signature": null,
+      "precision": "exact"
+    },
+    "remediation": "使用白名单验证命令参数；避免使用 shell 命令；使用 ProcessBuilder 构建命令。",
+    "scenario_id": "android.injection-command",
+    "schema_version": "finding/v2",
+    "sink": {
+      "display": {
+        "column": 27,
+        "engine": "semgrep",
+        "line": 60,
+        "path": "p0/b.java",
+        "rule_id": "rules.semgrep.ampkit.android.injection-command.sink"
+      },
+      "engine_anchor": null,
+      "method_signature": ""
+    },
+    "source": {
+      "display": {
+        "column": 27,
+        "engine": "semgrep",
+        "line": 60,
+        "path": "p0/b.java",
+        "rule_id": "rules.semgrep.ampkit.android.injection-command.sink"
+      },
+      "engine_anchor": null
+    },
+    "taint_path": null,
+    "title": "Runtime.exec / ProcessBuilder — 可能允许命令注入",
+    "verdict": "actionable_static"
+  }
+]

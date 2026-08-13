@@ -1,0 +1,12 @@
+{
+  "scenario_id": "android.deeplink-webview",
+  "model": "glm-4.5-air",
+  "analysis_type": "gap",
+  "raw_response": "```json\n{\n  \"findings\": [\n    {\n      \"vulnerability_type\": \"Insecure Intent Forwarding\",\n      \"severity\": \"high\",\n      \"confidence\": \"medium\",\n      \"description\": \"JumpActivity starts a new activity with the unvalidated incoming intent, potentially allowing malicious data to propagate through the application flow and eventually reach a WebView.loadUrl call.\",\n      \"gap_reason\": \"Pattern-based tools might miss this vulnerability because they don't recognize the startActivity(getIntent()) pattern as a security risk without seeing the complete chain of how data eventually reaches WebView.loadUrl.\",\n      \"source_location\": {\"file\": \"dev/ampkit/fixture/vulnerable/JumpActivity.java\", \"line\": 10, \"method\": \"onCreate\"},\n      \"sink_location\": {\"file\": \"unknown\", \"line\": 0, \"method\": \"unknown\"},\n      \"guard_found\": false,\n      \"guard_description\": \"No validation or sanitization is performed on the incoming intent before forwarding it.\",\n      \"taint_flow_description\": \"The untrusted intent (potentially containing data from external sources) is passed directly to startActivity() without any validation. This intent may eventually be used to load content in a WebView elsewhere in the application.\",\n      \"remediation\": \"Add validation to the incoming intent in JumpActivity to only allow safe actions and parameters. Explicitly filter out potentially dangerous values before forwarding the intent to another activity.\"\n    }\n  ]\n}\n```",
+  "usage": {
+    "input_tokens": 1300,
+    "output_tokens": 7241
+  },
+  "findings_parsed": 1,
+  "existing_findings_count": 0
+}

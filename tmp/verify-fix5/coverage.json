@@ -1,0 +1,23 @@
+{
+  "gaps": [
+    {
+      "errors": [],
+      "stage": "jadx"
+    }
+  ],
+  "scenario_ids": [
+    "android.deeplink-webview",
+    "android.intent-redirect",
+    "android.code-security",
+    "android.config-risk",
+    "android.provider-risk"
+  ],
+  "schema_version": "coverage/v1",
+  "scope": "android.deeplink-webview: 外部 DeepLink 数据到达 WebView.loadUrl; android.intent-redirect: 外部 Intent 对象通过 startActivity 传递到非预期组件; android.code-security: 代码级安全风险：硬编码密钥、明文凭证、SQL拼接、敏感日志; android.config-risk: 配置级安全风险：allowBackup、debuggable、HTTP、SSL绕过、JS注入; android.provider-risk: 导出 Content Provider SQL 注入与数据泄露",
+  "stages": {
+    "android.deeplink-webview/appshark": "complete",
+    "jadx": "degraded",
+    "manifest": "complete",
+    "semgrep": "complete"
+  }
+}

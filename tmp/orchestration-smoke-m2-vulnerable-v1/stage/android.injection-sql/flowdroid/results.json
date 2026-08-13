@@ -1,0 +1,155 @@
+{
+  "cgalgo": "CHA",
+  "diagnostics": {
+    "analysis_started": true,
+    "attempts": [
+      {
+        "algorithm": "CHA",
+        "callgraph_edge_count": 46,
+        "elapsed_ms": 1137,
+        "exit_code": 0,
+        "oom": false,
+        "outcome": "paths_found",
+        "runtime_sink_count": 1,
+        "runtime_source_count": 4,
+        "solver_exception": false,
+        "timed_out": false,
+        "type_error": false,
+        "zero_path_reason": null
+      }
+    ],
+    "callgraph_edge_count": 46,
+    "configured_sink_count": 28,
+    "configured_source_count": 18,
+    "definition_inventory": {
+      "custom_sink_count": 0,
+      "custom_source_count": 0,
+      "framework_api_sink_count": 28,
+      "framework_api_source_count": 18,
+      "sink_count": 28,
+      "sinks": [
+        "<android.webkit.WebView: void loadUrl(java.lang.String)>",
+        "<android.webkit.WebView: void loadUrl(java.lang.String,java.util.Map)>",
+        "<android.content.Context: void startActivity(android.content.Intent)>",
+        "<android.app.Activity: void startActivity(android.content.Intent)>",
+        "<android.content.Context: android.content.ComponentName startService(android.content.Intent)>",
+        "<android.content.Context: void sendBroadcast(android.content.Intent)>",
+        "<android.content.Context: void sendOrderedBroadcast(android.content.Intent,java.lang.String)>",
+        "<android.database.sqlite.SQLiteDatabase: android.database.Cursor rawQuery(java.lang.String,java.lang.String[])>",
+        "<android.database.sqlite.SQLiteDatabase: void execSQL(java.lang.String)>",
+        "<android.database.sqlite.SQLiteDatabase: android.database.Cursor query(java.lang.String,java.lang.String[],java.lang.String,java.lang.String[],java.lang.String,java.lang.String,java.lang.String)>",
+        "<java.io.File: void <init>(java.lang.String)>",
+        "<java.io.File: void <init>(java.io.File,java.lang.String)>",
+        "<java.io.FileOutputStream: void <init>(java.io.File)>",
+        "<android.os.ParcelFileDescriptor: android.os.ParcelFileDescriptor open(java.io.File,int)>",
+        "<java.lang.Runtime: java.lang.Process exec(java.lang.String)>",
+        "<java.lang.Runtime: java.lang.Process exec(java.lang.String[])>",
+        "<java.lang.ProcessBuilder: void <init>(java.lang.String[])>",
+        "<java.lang.ProcessBuilder: java.lang.Process start()>",
+        "<java.lang.Class: java.lang.Class forName(java.lang.String)>",
+        "<java.lang.ClassLoader: java.lang.Class loadClass(java.lang.String)>",
+        "<java.lang.Class: java.lang.reflect.Method getMethod(java.lang.String,java.lang.Class[])>",
+        "<java.lang.Class: java.lang.reflect.Method getDeclaredMethod(java.lang.String,java.lang.Class[])>",
+        "<java.io.ObjectInputStream: void <init>(java.io.InputStream)>",
+        "<java.io.ObjectInputStream: java.lang.Object readObject()>",
+        "<javax.xml.parsers.DocumentBuilder: org.w3c.dom.Document parse(java.io.InputStream)>",
+        "<javax.xml.parsers.DocumentBuilder: org.w3c.dom.Document parse(java.lang.String)>",
+        "<javax.xml.parsers.SAXParser: void parse(java.io.InputStream,org.xml.sax.helpers.DefaultHandler)>",
+        "<javax.xml.stream.XMLInputFactory: javax.xml.stream.XMLStreamReader createXMLStreamReader(java.io.InputStream)>"
+      ],
+      "source_count": 18,
+      "sources": [
+        "<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)>",
+        "<android.content.Intent: android.net.Uri getData()>",
+        "<android.app.Activity: android.content.Intent getIntent()>",
+        "<android.content.ContentValues: java.lang.String getAsString(java.lang.String)>",
+        "<android.content.SharedPreferences: java.lang.String getString(java.lang.String,java.lang.String)>",
+        "<android.telephony.TelephonyManager: java.lang.String getDeviceId()>",
+        "<android.telephony.TelephonyManager: java.lang.String getImei()>",
+        "<android.location.Location: double getLatitude()>",
+        "<android.location.Location: double getLongitude()>",
+        "<android.content.Intent: android.content.Intent parseUri(java.lang.String,int)>",
+        "<android.net.Uri: java.lang.String getPath()>",
+        "<android.net.Uri: java.lang.String getLastPathSegment()>",
+        "<android.content.Intent: java.lang.String getStringExtra(java.lang.String)>",
+        "<android.os.Bundle: java.lang.String getString(java.lang.String)>",
+        "<android.content.Intent: java.io.Serializable getSerializableExtra(java.lang.String)>",
+        "<java.net.URL: java.io.InputStream openStream()>",
+        "<java.net.HttpURLConnection: java.io.InputStream getInputStream()>",
+        "<java.util.zip.ZipEntry: java.lang.String getName()>"
+      ]
+    },
+    "entrypoint_component_count": 1,
+    "oom": false,
+    "runtime_sink_count": 1,
+    "runtime_source_count": 4,
+    "solver_exception": false,
+    "timed_out": false,
+    "type_error": false,
+    "zero_path_reason": null
+  },
+  "elapsed_ms": 1137,
+  "normalized_count": 2,
+  "paths": [
+    {
+      "path": [
+        {
+          "access_path": "$r4",
+          "method": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+          "statement": "$r4 = virtualinvoke $r2.<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)>(\"url\")"
+        },
+        {
+          "access_path": "$r4",
+          "method": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+          "statement": "virtualinvoke $r7.<android.webkit.WebView: void loadUrl(java.lang.String)>($r4)"
+        }
+      ],
+      "sink": {
+        "access_path": "$r4",
+        "method": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+        "statement": "virtualinvoke $r7.<android.webkit.WebView: void loadUrl(java.lang.String)>($r4)"
+      },
+      "source": {
+        "access_path": "$r4",
+        "method": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+        "statement": "$r4 = virtualinvoke $r2.<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)>(\"url\")"
+      }
+    },
+    {
+      "path": [
+        {
+          "access_path": "$r2",
+          "method": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+          "statement": "$r2 = virtualinvoke $r1.<android.content.Intent: android.net.Uri getData()>()"
+        },
+        {
+          "access_path": "",
+          "method": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+          "statement": "if $r2 == null goto $r5 = new java.lang.StringBuilder"
+        },
+        {
+          "access_path": "$r4",
+          "method": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+          "statement": "$r4 = virtualinvoke $r2.<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)>(\"url\")"
+        },
+        {
+          "access_path": "$r4",
+          "method": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+          "statement": "virtualinvoke $r7.<android.webkit.WebView: void loadUrl(java.lang.String)>($r4)"
+        }
+      ],
+      "sink": {
+        "access_path": "$r4",
+        "method": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+        "statement": "virtualinvoke $r7.<android.webkit.WebView: void loadUrl(java.lang.String)>($r4)"
+      },
+      "source": {
+        "access_path": "$r2",
+        "method": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+        "statement": "$r2 = virtualinvoke $r1.<android.content.Intent: android.net.Uri getData()>()"
+      }
+    }
+  ],
+  "version": "2.15.1-patched",
+  "xmx": "10g"
+}

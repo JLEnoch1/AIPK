@@ -1,0 +1,2440 @@
+public abstract class g.j$s0 extends java.lang.Object implements g.j$x3
+{
+    private static final g.j$T0 a;
+    private static final g.j$y0 b;
+    private static final g.j$z0 c;
+    private static final g.j$x0 d;
+    private static final 'int'[] e;
+    private static final 'long'[] f;
+    private static final 'double'[] g;
+
+    static 'void' <clinit>()
+    {
+        g.j$T0 $r3;
+        g.j$S0 $r5;
+        'long'[] $r1;
+        g.j$R0 $r4;
+        'int'[] $r0;
+        'double'[] $r2;
+        g.j$Q0 $r6;
+
+        $r3 = new g.j$T0;
+
+        specialinvoke $r3.<g.j$T0: 'void' <init>()>();
+
+        <g.j$s0: g.j$T0 a> = $r3;
+
+        $r4 = new g.j$R0;
+
+        specialinvoke $r4.<g.j$R0: 'void' <init>()>();
+
+        <g.j$s0: g.j$y0 b> = $r4;
+
+        $r5 = new g.j$S0;
+
+        specialinvoke $r5.<g.j$S0: 'void' <init>()>();
+
+        <g.j$s0: g.j$z0 c> = $r5;
+
+        $r6 = new g.j$Q0;
+
+        specialinvoke $r6.<g.j$Q0: 'void' <init>()>();
+
+        <g.j$s0: g.j$x0 d> = $r6;
+
+        $r0 = newarray ('int')[0];
+
+        <g.j$s0: 'int'[] e> = $r0;
+
+        $r1 = newarray ('long')[0];
+
+        <g.j$s0: 'long'[] f> = $r1;
+
+        $r2 = newarray ('double')[0];
+
+        <g.j$s0: 'double'[] g> = $r2;
+
+        return;
+    }
+
+    public 'void' <init>()
+    {
+        g.j$s0 this;
+
+        this := @this: g.j$s0;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        return;
+    }
+
+    public 'void' <init>('int')
+    {
+        'int' $i0;
+        g.j$s0 this;
+
+        this := @this: g.j$s0;
+
+        $i0 := @parameter0: 'int';
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        return;
+    }
+
+    public static 'void' A(g.j$z0, f.j$e)
+    {
+        e.j$H $r3;
+        e.j$F $r4;
+        g.j$z0 $r0;
+        java.lang.NullPointerException $r6;
+        f.j$e $r1;
+        f.j$E $r2;
+        java.lang.Class $r5;
+        'boolean' $z0, $z0;
+
+        $r0 := @parameter0: g.j$z0;
+
+        $r1 := @parameter1: f.j$e;
+
+        $z0 = $r1 instanceof f.j$E;
+
+        if $z0 == 0 goto label1;
+
+        $r2 = (f.j$E) $r1;
+
+        interfaceinvoke $r0.<g.j$A0: 'void' l(java.lang.Object)>($r2);
+
+        return;
+
+     label1:
+        $z0 = <g.j$A3: 'boolean' a>;
+
+        if $z0 != 0 goto label2;
+
+        $r3 = interfaceinvoke $r0.<g.j$A0: e.j$H spliterator()>();
+
+        $r4 = (e.j$F) $r3;
+
+        interfaceinvoke $r4.<e.j$F: 'void' b(f.j$e)>($r1);
+
+        return;
+
+     label2:
+        $r5 = virtualinvoke $r0.<java.lang.Object: java.lang.Class getClass()>();
+
+        staticinvoke <g.j$A3: 'void' a(java.lang.Class,java.lang.String)>($r5, "{0} calling Node.OfLong.forEachRemaining(Consumer)");
+
+        $r6 = new java.lang.NullPointerException;
+
+        specialinvoke $r6.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r6;
+    }
+
+    public static g.j$x0 B(g.j$x0, 'long', 'long')
+    {
+        'long' $l1, $l2, $l4, $l2, $l4, $l1;
+        g.j$f3 $r4;
+        'int' $i3, $i3, $i3, $i5, $i0, $i0;
+        e.j$B $r2;
+        'boolean' $z0, $z0;
+        e.j$H $r1;
+        g.j$t0 $r3;
+        g.j$x0 $r0, $r0;
+
+        $r0 := @parameter0: g.j$x0;
+
+        $l1 := @parameter1: 'long';
+
+        $l2 := @parameter2: 'long';
+
+        $i3 = $l1 cmp 0L;
+
+        if $i3 != 0 goto label1;
+
+        $l4 = interfaceinvoke $r0.<g.j$B0: 'long' count()>();
+
+        $i3 = $l2 cmp $l4;
+
+        if $i3 != 0 goto label1;
+
+        return $r0;
+
+     label1:
+        $l2 = $l2 - $l1;
+
+        $r1 = interfaceinvoke $r0.<g.j$A0: e.j$H spliterator()>();
+
+        $r2 = (e.j$B) $r1;
+
+        $r3 = staticinvoke <g.j$s0: g.j$t0 T('long')>($l2);
+
+        interfaceinvoke $r3.<g.j$b2: 'void' i('long')>($l2);
+
+        $i3 = 0;
+
+        $i5 = 0;
+
+     label2:
+        $l4 = ('long') $i5;
+
+        $i0 = $l4 cmp $l1;
+
+        if $i0 >= 0 goto label3;
+
+        $r4 = new g.j$f3;
+
+        specialinvoke $r4.<g.j$f3: 'void' <init>('int')>(1);
+
+        $z0 = interfaceinvoke $r2.<e.j$B: 'boolean' n(f.j$i)>($r4);
+
+        if $z0 == 0 goto label3;
+
+        $i5 = $i5 + 1;
+
+        goto label2;
+
+     label3:
+        $l1 = ('long') $i3;
+
+        $i0 = $l1 cmp $l2;
+
+        if $i0 >= 0 goto label4;
+
+        $z0 = interfaceinvoke $r2.<e.j$B: 'boolean' n(f.j$i)>($r3);
+
+        if $z0 == 0 goto label4;
+
+        $i3 = $i3 + 1;
+
+        goto label3;
+
+     label4:
+        interfaceinvoke $r3.<g.j$b2: 'void' h()>();
+
+        $r0 = interfaceinvoke $r3.<g.j$t0: g.j$x0 a()>();
+
+        return $r0;
+    }
+
+    public static g.j$y0 C(g.j$y0, 'long', 'long')
+    {
+        g.j$u0 $r3;
+        g.j$y0 $r0, $r0;
+        'long' $l1, $l2, $l4, $l2, $l4, $l1;
+        g.j$h3 $r4;
+        'int' $i3, $i3, $i3, $i5, $i0, $i0;
+        'boolean' $z0, $z0;
+        e.j$H $r1;
+        e.j$D $r2;
+
+        $r0 := @parameter0: g.j$y0;
+
+        $l1 := @parameter1: 'long';
+
+        $l2 := @parameter2: 'long';
+
+        $i3 = $l1 cmp 0L;
+
+        if $i3 != 0 goto label1;
+
+        $l4 = interfaceinvoke $r0.<g.j$B0: 'long' count()>();
+
+        $i3 = $l2 cmp $l4;
+
+        if $i3 != 0 goto label1;
+
+        return $r0;
+
+     label1:
+        $l2 = $l2 - $l1;
+
+        $r1 = interfaceinvoke $r0.<g.j$A0: e.j$H spliterator()>();
+
+        $r2 = (e.j$D) $r1;
+
+        $r3 = staticinvoke <g.j$s0: g.j$u0 d0('long')>($l2);
+
+        interfaceinvoke $r3.<g.j$b2: 'void' i('long')>($l2);
+
+        $i3 = 0;
+
+        $i5 = 0;
+
+     label2:
+        $l4 = ('long') $i5;
+
+        $i0 = $l4 cmp $l1;
+
+        if $i0 >= 0 goto label3;
+
+        $r4 = new g.j$h3;
+
+        specialinvoke $r4.<g.j$h3: 'void' <init>('int')>(1);
+
+        $z0 = interfaceinvoke $r2.<e.j$D: 'boolean' g(f.j$t)>($r4);
+
+        if $z0 == 0 goto label3;
+
+        $i5 = $i5 + 1;
+
+        goto label2;
+
+     label3:
+        $l1 = ('long') $i3;
+
+        $i0 = $l1 cmp $l2;
+
+        if $i0 >= 0 goto label4;
+
+        $z0 = interfaceinvoke $r2.<e.j$D: 'boolean' g(f.j$t)>($r3);
+
+        if $z0 == 0 goto label4;
+
+        $i3 = $i3 + 1;
+
+        goto label3;
+
+     label4:
+        interfaceinvoke $r3.<g.j$b2: 'void' h()>();
+
+        $r0 = interfaceinvoke $r3.<g.j$u0: g.j$y0 a()>();
+
+        return $r0;
+    }
+
+    public static g.j$z0 D(g.j$z0, 'long', 'long')
+    {
+        'long' $l1, $l2, $l4, $l2, $l4, $l1;
+        g.j$j3 $r4;
+        'int' $i3, $i3, $i3, $i5, $i0, $i0;
+        'boolean' $z0, $z0;
+        e.j$H $r1;
+        e.j$F $r2;
+        g.j$v0 $r3;
+        g.j$z0 $r0, $r0;
+
+        $r0 := @parameter0: g.j$z0;
+
+        $l1 := @parameter1: 'long';
+
+        $l2 := @parameter2: 'long';
+
+        $i3 = $l1 cmp 0L;
+
+        if $i3 != 0 goto label1;
+
+        $l4 = interfaceinvoke $r0.<g.j$B0: 'long' count()>();
+
+        $i3 = $l2 cmp $l4;
+
+        if $i3 != 0 goto label1;
+
+        return $r0;
+
+     label1:
+        $l2 = $l2 - $l1;
+
+        $r1 = interfaceinvoke $r0.<g.j$A0: e.j$H spliterator()>();
+
+        $r2 = (e.j$F) $r1;
+
+        $r3 = staticinvoke <g.j$s0: g.j$v0 f0('long')>($l2);
+
+        interfaceinvoke $r3.<g.j$b2: 'void' i('long')>($l2);
+
+        $i3 = 0;
+
+        $i5 = 0;
+
+     label2:
+        $l4 = ('long') $i5;
+
+        $i0 = $l4 cmp $l1;
+
+        if $i0 >= 0 goto label3;
+
+        $r4 = new g.j$j3;
+
+        specialinvoke $r4.<g.j$j3: 'void' <init>('int')>(1);
+
+        $z0 = interfaceinvoke $r2.<e.j$F: 'boolean' p(f.j$E)>($r4);
+
+        if $z0 == 0 goto label3;
+
+        $i5 = $i5 + 1;
+
+        goto label2;
+
+     label3:
+        $l1 = ('long') $i3;
+
+        $i0 = $l1 cmp $l2;
+
+        if $i0 >= 0 goto label4;
+
+        $z0 = interfaceinvoke $r2.<e.j$F: 'boolean' p(f.j$E)>($r3);
+
+        if $z0 == 0 goto label4;
+
+        $i3 = $i3 + 1;
+
+        goto label3;
+
+     label4:
+        interfaceinvoke $r3.<g.j$b2: 'void' h()>();
+
+        $r0 = interfaceinvoke $r3.<g.j$v0: g.j$z0 a()>();
+
+        return $r0;
+    }
+
+    public static g.j$B0 E(g.j$B0, 'long', 'long', f.j$v)
+    {
+        g.j$w0 $r3;
+        f.j$v $r1;
+        'long' $l1, $l2, $l4, $l2, $l4, $l1;
+        g.j$S $r4;
+        'int' $i3, $i3, $i3, $i5, $i0, $i0;
+        'boolean' $z0, $z0;
+        e.j$J $r2;
+        g.j$B0 $r0, $r0;
+
+        $r0 := @parameter0: g.j$B0;
+
+        $l1 := @parameter1: 'long';
+
+        $l2 := @parameter2: 'long';
+
+        $r1 := @parameter3: f.j$v;
+
+        $i3 = $l1 cmp 0L;
+
+        if $i3 != 0 goto label1;
+
+        $l4 = interfaceinvoke $r0.<g.j$B0: 'long' count()>();
+
+        $i3 = $l2 cmp $l4;
+
+        if $i3 != 0 goto label1;
+
+        return $r0;
+
+     label1:
+        $r2 = interfaceinvoke $r0.<g.j$B0: e.j$J spliterator()>();
+
+        $l2 = $l2 - $l1;
+
+        $r3 = staticinvoke <g.j$s0: g.j$w0 L('long',f.j$v)>($l2, $r1);
+
+        interfaceinvoke $r3.<g.j$b2: 'void' i('long')>($l2);
+
+        $i3 = 0;
+
+        $i5 = 0;
+
+     label2:
+        $l4 = ('long') $i5;
+
+        $i0 = $l4 cmp $l1;
+
+        if $i0 >= 0 goto label3;
+
+        $r4 = new g.j$S;
+
+        specialinvoke $r4.<g.j$S: 'void' <init>('int')>(9);
+
+        $z0 = interfaceinvoke $r2.<e.j$J: 'boolean' r(f.j$e)>($r4);
+
+        if $z0 == 0 goto label3;
+
+        $i5 = $i5 + 1;
+
+        goto label2;
+
+     label3:
+        $l1 = ('long') $i3;
+
+        $i0 = $l1 cmp $l2;
+
+        if $i0 >= 0 goto label4;
+
+        $z0 = interfaceinvoke $r2.<e.j$J: 'boolean' r(f.j$e)>($r3);
+
+        if $z0 == 0 goto label4;
+
+        $i3 = $i3 + 1;
+
+        goto label3;
+
+     label4:
+        interfaceinvoke $r3.<g.j$b2: 'void' h()>();
+
+        $r0 = interfaceinvoke $r3.<g.j$w0: g.j$B0 a()>();
+
+        return $r0;
+    }
+
+    static 'long' F('long', 'long')
+    {
+        'int' $i0, $i0;
+        'long' $l2, $l1, $l1;
+
+        $l1 := @parameter0: 'long';
+
+        $l2 := @parameter1: 'long';
+
+        $i0 = $l2 cmp 0L;
+
+        if $i0 < 0 goto label1;
+
+        $l1 = $l1 + $l2;
+
+        goto label2;
+
+     label1:
+        $l1 = 9223372036854775807L;
+
+     label2:
+        $i0 = $l1 cmp 0L;
+
+        if $i0 < 0 goto label3;
+
+        return $l1;
+
+     label3:
+        return 9223372036854775807L;
+    }
+
+    static e.j$J G('int', e.j$J, 'long', 'long')
+    {
+        java.lang.IllegalStateException $r7;
+        'long' $l1, $l2, $l2;
+        java.lang.NullPointerException $r11;
+        'int' $i0, $i3, $i3, $i3;
+        e.j$B $r1;
+        java.lang.String $r3, $r2, $r2;
+        e.j$J $r0;
+        e.j$D $r5;
+        e.j$F $r4;
+        g.j$g3 $r6;
+        g.j$k3 $r8;
+        g.j$i3 $r9;
+        g.j$m3 $r10;
+
+        $i0 := @parameter0: 'int';
+
+        $r0 := @parameter1: e.j$J;
+
+        $l1 := @parameter2: 'long';
+
+        $l2 := @parameter3: 'long';
+
+        $i3 = $l2 cmp 0L;
+
+        if $i3 < 0 goto label1;
+
+        $l2 = $l1 + $l2;
+
+        goto label2;
+
+     label1:
+        $l2 = 9223372036854775807L;
+
+     label2:
+        $i3 = $l2 cmp 0L;
+
+        if $i3 >= 0 goto label3;
+
+        $l2 = 9223372036854775807L;
+
+     label3:
+        if $i0 == 0 goto label8;
+
+        $i3 = $i0 + -1;
+
+        if $i3 == 0 goto label7;
+
+        if $i3 == 1 goto label6;
+
+        if $i3 == 2 goto label5;
+
+        if $i3 != 3 goto label4;
+
+        $r6 = new g.j$g3;
+
+        $r1 = (e.j$B) $r0;
+
+        specialinvoke $r6.<g.j$g3: 'void' <init>(e.j$B,'long','long')>($r1, $l1, $l2);
+
+        return $r6;
+
+     label4:
+        $r7 = new java.lang.IllegalStateException;
+
+        $r2 = staticinvoke <g.j$Q2: java.lang.String a('int')>($i0);
+
+        $r3 = "Unknown shape ";
+
+        $r2 = virtualinvoke $r3.<java.lang.String: java.lang.String concat(java.lang.String)>($r2);
+
+        specialinvoke $r7.<java.lang.IllegalStateException: 'void' <init>(java.lang.String)>($r2);
+
+        throw $r7;
+
+     label5:
+        $r8 = new g.j$k3;
+
+        $r4 = (e.j$F) $r0;
+
+        specialinvoke $r8.<g.j$k3: 'void' <init>(e.j$F,'long','long')>($r4, $l1, $l2);
+
+        return $r8;
+
+     label6:
+        $r9 = new g.j$i3;
+
+        $r5 = (e.j$D) $r0;
+
+        specialinvoke $r9.<g.j$i3: 'void' <init>(e.j$D,'long','long')>($r5, $l1, $l2);
+
+        return $r9;
+
+     label7:
+        $r10 = new g.j$m3;
+
+        specialinvoke $r10.<g.j$m3: 'void' <init>(e.j$J,'long','long')>($r0, $l1, $l2);
+
+        return $r10;
+
+     label8:
+        $r11 = new java.lang.NullPointerException;
+
+        specialinvoke $r11.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r11;
+    }
+
+    static 'long' H('long', 'long', 'long')
+    {
+        'int' $i2;
+        'long' $l0, $l1, $l3, $l3, $l3, $l3;
+
+        $l3 := @parameter0: 'long';
+
+        $l0 := @parameter1: 'long';
+
+        $l1 := @parameter2: 'long';
+
+        $i2 = $l3 cmp 0L;
+
+        if $i2 < 0 goto label1;
+
+        $l3 = $l3 - $l0;
+
+        $l3 = staticinvoke <java.lang.Math: 'long' min('long','long')>($l3, $l1);
+
+        $l3 = staticinvoke <java.lang.Math: 'long' max('long','long')>(-1L, $l3);
+
+        return $l3;
+
+     label1:
+        return -1L;
+    }
+
+    static 'int'[] I()
+    {
+        'int'[] r0;
+
+        r0 = <g.j$s0: 'int'[] e>;
+
+        return r0;
+    }
+
+    static 'long'[] J()
+    {
+        'long'[] r0;
+
+        r0 = <g.j$s0: 'long'[] f>;
+
+        return r0;
+    }
+
+    static 'double'[] K()
+    {
+        'double'[] r0;
+
+        r0 = <g.j$s0: 'double'[] g>;
+
+        return r0;
+    }
+
+    static g.j$w0 L('long', f.j$v)
+    {
+        f.j$v $r0;
+        g.j$V0 $r1;
+        g.j$n1 $r2;
+        'int' $i1, $i1;
+        'long' $l0;
+
+        $l0 := @parameter0: 'long';
+
+        $r0 := @parameter1: f.j$v;
+
+        $i1 = $l0 cmp 0L;
+
+        if $i1 < 0 goto label1;
+
+        $i1 = $l0 cmp 2147483639L;
+
+        if $i1 >= 0 goto label1;
+
+        $r1 = new g.j$V0;
+
+        specialinvoke $r1.<g.j$V0: 'void' <init>('long',f.j$v)>($l0, $r0);
+
+        return $r1;
+
+     label1:
+        $r2 = new g.j$n1;
+
+        specialinvoke $r2.<g.j$n1: 'void' <init>()>();
+
+        return $r2;
+    }
+
+    public static g.j$B0 M(g.j$s0, e.j$J, 'boolean', f.j$v)
+    {
+        g.j$s0 $r0;
+        java.lang.Object[] $r4;
+        f.j$v $r2;
+        'long' $l1;
+        g.j$G0 $r9;
+        'int' $i0, $i0, $i0;
+        g.j$l1 $r6;
+        'boolean' $z0, $z1;
+        e.j$J $r1;
+        java.lang.IllegalArgumentException $r8;
+        g.j$D0 $r7;
+        g.j$B0 $r5;
+        java.lang.Object $r3, $r3;
+
+        $r0 := @parameter0: g.j$s0;
+
+        $r1 := @parameter1: e.j$J;
+
+        $z0 := @parameter2: 'boolean';
+
+        $r2 := @parameter3: f.j$v;
+
+        $l1 = virtualinvoke $r0.<g.j$s0: 'long' W(e.j$J)>($r1);
+
+        $i0 = $l1 cmp 0L;
+
+        if $i0 < 0 goto label2;
+
+        $z1 = interfaceinvoke $r1.<e.j$J: 'boolean' hasCharacteristics('int')>(16384);
+
+        if $z1 == 0 goto label2;
+
+        $i0 = $l1 cmp 2147483639L;
+
+        if $i0 >= 0 goto label1;
+
+        $i0 = ('int') $l1;
+
+        $r3 = interfaceinvoke $r2.<f.j$v: java.lang.Object r('int')>($i0);
+
+        $r4 = (java.lang.Object[]) $r3;
+
+        $r6 = new g.j$l1;
+
+        specialinvoke $r6.<g.j$l1: 'void' <init>(e.j$J,g.j$s0,java.lang.Object[])>($r1, $r0, $r4);
+
+        virtualinvoke $r6.<java.util.concurrent.ForkJoinTask: java.lang.Object invoke()>();
+
+        $r7 = new g.j$D0;
+
+        specialinvoke $r7.<g.j$D0: 'void' <init>(java.lang.Object[])>($r4);
+
+        return $r7;
+
+     label1:
+        $r8 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $r8.<java.lang.IllegalArgumentException: 'void' <init>(java.lang.String)>("Stream size exceeds max array size");
+
+        throw $r8;
+
+     label2:
+        $r9 = new g.j$G0;
+
+        specialinvoke $r9.<g.j$G0: 'void' <init>(e.j$J,f.j$v,g.j$s0)>($r1, $r2, $r0);
+
+        $r3 = virtualinvoke $r9.<java.util.concurrent.ForkJoinTask: java.lang.Object invoke()>();
+
+        $r5 = (g.j$B0) $r3;
+
+        if $z0 == 0 goto label3;
+
+        $r5 = staticinvoke <g.j$s0: g.j$B0 Y(g.j$B0,f.j$v)>($r5, $r2);
+
+     label3:
+        return $r5;
+    }
+
+    public static g.j$x0 N(g.j$s0, e.j$J, 'boolean')
+    {
+        g.j$s0 $r0;
+        e.j$J $r1;
+        g.j$x0 $r4;
+        'double'[] $r2;
+        'long' $l1;
+        java.lang.IllegalArgumentException $r7;
+        g.j$i1 $r5;
+        g.j$G0 $r8;
+        'int' $i0, $i0, $i0;
+        java.lang.Object $r3;
+        'boolean' $z0, $z1;
+        g.j$N0 $r6;
+
+        $r0 := @parameter0: g.j$s0;
+
+        $r1 := @parameter1: e.j$J;
+
+        $z0 := @parameter2: 'boolean';
+
+        $l1 = virtualinvoke $r0.<g.j$s0: 'long' W(e.j$J)>($r1);
+
+        $i0 = $l1 cmp 0L;
+
+        if $i0 < 0 goto label2;
+
+        $z1 = interfaceinvoke $r1.<e.j$J: 'boolean' hasCharacteristics('int')>(16384);
+
+        if $z1 == 0 goto label2;
+
+        $i0 = $l1 cmp 2147483639L;
+
+        if $i0 >= 0 goto label1;
+
+        $i0 = ('int') $l1;
+
+        $r2 = newarray ('double')[$i0];
+
+        $r5 = new g.j$i1;
+
+        specialinvoke $r5.<g.j$i1: 'void' <init>(e.j$J,g.j$s0,'double'[])>($r1, $r0, $r2);
+
+        virtualinvoke $r5.<java.util.concurrent.ForkJoinTask: java.lang.Object invoke()>();
+
+        $r6 = new g.j$N0;
+
+        specialinvoke $r6.<g.j$N0: 'void' <init>('double'[])>($r2);
+
+        return $r6;
+
+     label1:
+        $r7 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $r7.<java.lang.IllegalArgumentException: 'void' <init>(java.lang.String)>("Stream size exceeds max array size");
+
+        throw $r7;
+
+     label2:
+        $r8 = new g.j$G0;
+
+        specialinvoke $r8.<g.j$G0: 'void' <init>('int',e.j$J,g.j$s0)>(0, $r1, $r0);
+
+        $r3 = virtualinvoke $r8.<java.util.concurrent.ForkJoinTask: java.lang.Object invoke()>();
+
+        $r4 = (g.j$x0) $r3;
+
+        if $z0 == 0 goto label3;
+
+        $r4 = staticinvoke <g.j$s0: g.j$x0 Z(g.j$x0)>($r4);
+
+     label3:
+        return $r4;
+    }
+
+    public static g.j$y0 O(g.j$s0, e.j$J, 'boolean')
+    {
+        g.j$s0 $r0;
+        e.j$J $r1;
+        g.j$y0 $r4;
+        g.j$W0 $r6;
+        'long' $l1;
+        java.lang.IllegalArgumentException $r7;
+        g.j$j1 $r5;
+        'int'[] $r2;
+        g.j$G0 $r8;
+        'int' $i0, $i0, $i0;
+        java.lang.Object $r3;
+        'boolean' $z0, $z1;
+
+        $r0 := @parameter0: g.j$s0;
+
+        $r1 := @parameter1: e.j$J;
+
+        $z0 := @parameter2: 'boolean';
+
+        $l1 = virtualinvoke $r0.<g.j$s0: 'long' W(e.j$J)>($r1);
+
+        $i0 = $l1 cmp 0L;
+
+        if $i0 < 0 goto label2;
+
+        $z1 = interfaceinvoke $r1.<e.j$J: 'boolean' hasCharacteristics('int')>(16384);
+
+        if $z1 == 0 goto label2;
+
+        $i0 = $l1 cmp 2147483639L;
+
+        if $i0 >= 0 goto label1;
+
+        $i0 = ('int') $l1;
+
+        $r2 = newarray ('int')[$i0];
+
+        $r5 = new g.j$j1;
+
+        specialinvoke $r5.<g.j$j1: 'void' <init>(e.j$J,g.j$s0,'int'[])>($r1, $r0, $r2);
+
+        virtualinvoke $r5.<java.util.concurrent.ForkJoinTask: java.lang.Object invoke()>();
+
+        $r6 = new g.j$W0;
+
+        specialinvoke $r6.<g.j$W0: 'void' <init>('int'[])>($r2);
+
+        return $r6;
+
+     label1:
+        $r7 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $r7.<java.lang.IllegalArgumentException: 'void' <init>(java.lang.String)>("Stream size exceeds max array size");
+
+        throw $r7;
+
+     label2:
+        $r8 = new g.j$G0;
+
+        specialinvoke $r8.<g.j$G0: 'void' <init>('int',e.j$J,g.j$s0)>(1, $r1, $r0);
+
+        $r3 = virtualinvoke $r8.<java.util.concurrent.ForkJoinTask: java.lang.Object invoke()>();
+
+        $r4 = (g.j$y0) $r3;
+
+        if $z0 == 0 goto label3;
+
+        $r4 = staticinvoke <g.j$s0: g.j$y0 a0(g.j$y0)>($r4);
+
+     label3:
+        return $r4;
+    }
+
+    public static g.j$z0 P(g.j$s0, e.j$J, 'boolean')
+    {
+        g.j$s0 $r0;
+        e.j$J $r1;
+        'long' $l1;
+        g.j$z0 $r4;
+        java.lang.IllegalArgumentException $r7;
+        g.j$f1 $r6;
+        'long'[] $r2;
+        g.j$G0 $r8;
+        'int' $i0, $i0, $i0;
+        java.lang.Object $r3;
+        g.j$k1 $r5;
+        'boolean' $z0, $z1;
+
+        $r0 := @parameter0: g.j$s0;
+
+        $r1 := @parameter1: e.j$J;
+
+        $z0 := @parameter2: 'boolean';
+
+        $l1 = virtualinvoke $r0.<g.j$s0: 'long' W(e.j$J)>($r1);
+
+        $i0 = $l1 cmp 0L;
+
+        if $i0 < 0 goto label2;
+
+        $z1 = interfaceinvoke $r1.<e.j$J: 'boolean' hasCharacteristics('int')>(16384);
+
+        if $z1 == 0 goto label2;
+
+        $i0 = $l1 cmp 2147483639L;
+
+        if $i0 >= 0 goto label1;
+
+        $i0 = ('int') $l1;
+
+        $r2 = newarray ('long')[$i0];
+
+        $r5 = new g.j$k1;
+
+        specialinvoke $r5.<g.j$k1: 'void' <init>(e.j$J,g.j$s0,'long'[])>($r1, $r0, $r2);
+
+        virtualinvoke $r5.<java.util.concurrent.ForkJoinTask: java.lang.Object invoke()>();
+
+        $r6 = new g.j$f1;
+
+        specialinvoke $r6.<g.j$f1: 'void' <init>('long'[])>($r2);
+
+        return $r6;
+
+     label1:
+        $r7 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $r7.<java.lang.IllegalArgumentException: 'void' <init>(java.lang.String)>("Stream size exceeds max array size");
+
+        throw $r7;
+
+     label2:
+        $r8 = new g.j$G0;
+
+        specialinvoke $r8.<g.j$G0: 'void' <init>('int',e.j$J,g.j$s0)>(2, $r1, $r0);
+
+        $r3 = virtualinvoke $r8.<java.util.concurrent.ForkJoinTask: java.lang.Object invoke()>();
+
+        $r4 = (g.j$z0) $r3;
+
+        if $z0 == 0 goto label3;
+
+        $r4 = staticinvoke <g.j$s0: g.j$z0 b0(g.j$z0)>($r4);
+
+     label3:
+        return $r4;
+    }
+
+    static g.j$C0 Q('int', g.j$B0, g.j$B0)
+    {
+        java.lang.IllegalStateException $r11;
+        g.j$y0 $r8, $r9;
+        java.lang.NullPointerException $r15;
+        g.j$I0 $r10;
+        'int' $i0, $i1;
+        g.j$M0 $r14;
+        g.j$K0 $r12;
+        java.lang.String $r5, $r4, $r4;
+        g.j$x0 $r2, $r3;
+        g.j$z0 $r6, $r7;
+        g.j$B0 $r0, $r1;
+        g.j$J0 $r13;
+
+        $i1 := @parameter0: 'int';
+
+        $r0 := @parameter1: g.j$B0;
+
+        $r1 := @parameter2: g.j$B0;
+
+        if $i1 == 0 goto label5;
+
+        $i0 = $i1 + -1;
+
+        if $i0 == 0 goto label4;
+
+        if $i0 == 1 goto label3;
+
+        if $i0 == 2 goto label2;
+
+        if $i0 != 3 goto label1;
+
+        $r10 = new g.j$I0;
+
+        $r2 = (g.j$x0) $r0;
+
+        $r3 = (g.j$x0) $r1;
+
+        specialinvoke $r10.<g.j$I0: 'void' <init>(g.j$x0,g.j$x0)>($r2, $r3);
+
+        return $r10;
+
+     label1:
+        $r11 = new java.lang.IllegalStateException;
+
+        $r4 = staticinvoke <g.j$Q2: java.lang.String a('int')>($i1);
+
+        $r5 = "Unknown shape ";
+
+        $r4 = virtualinvoke $r5.<java.lang.String: java.lang.String concat(java.lang.String)>($r4);
+
+        specialinvoke $r11.<java.lang.IllegalStateException: 'void' <init>(java.lang.String)>($r4);
+
+        throw $r11;
+
+     label2:
+        $r12 = new g.j$K0;
+
+        $r6 = (g.j$z0) $r0;
+
+        $r7 = (g.j$z0) $r1;
+
+        specialinvoke $r12.<g.j$K0: 'void' <init>(g.j$z0,g.j$z0)>($r6, $r7);
+
+        return $r12;
+
+     label3:
+        $r13 = new g.j$J0;
+
+        $r8 = (g.j$y0) $r0;
+
+        $r9 = (g.j$y0) $r1;
+
+        specialinvoke $r13.<g.j$J0: 'void' <init>(g.j$y0,g.j$y0)>($r8, $r9);
+
+        return $r13;
+
+     label4:
+        $r14 = new g.j$M0;
+
+        specialinvoke $r14.<g.j$M0: 'void' <init>(g.j$B0,g.j$B0)>($r0, $r1);
+
+        return $r14;
+
+     label5:
+        $r15 = new java.lang.NullPointerException;
+
+        specialinvoke $r15.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r15;
+    }
+
+    static g.j$t0 T('long')
+    {
+        'int' $i1, $i1;
+        'long' $l0;
+        g.j$P0 $r1;
+        g.j$O0 $r0;
+
+        $l0 := @parameter0: 'long';
+
+        $i1 = $l0 cmp 0L;
+
+        if $i1 < 0 goto label1;
+
+        $i1 = $l0 cmp 2147483639L;
+
+        if $i1 >= 0 goto label1;
+
+        $r0 = new g.j$O0;
+
+        specialinvoke $r0.<g.j$O0: 'void' <init>('long')>($l0);
+
+        return $r0;
+
+     label1:
+        $r1 = new g.j$P0;
+
+        specialinvoke $r1.<g.j$P0: 'void' <init>()>();
+
+        return $r1;
+    }
+
+    public static g.j$C U(e.j$B)
+    {
+        'int' $i0;
+        e.j$B $r0;
+        g.j$x $r1;
+
+        $r0 := @parameter0: e.j$B;
+
+        $r1 = new g.j$x;
+
+        $i0 = staticinvoke <g.j$P2: 'int' c(e.j$J)>($r0);
+
+        specialinvoke $r1.<g.j$x: 'void' <init>(e.j$J,'int')>($r0, $i0);
+
+        return $r1;
+    }
+
+    static g.j$U0 V('int')
+    {
+        g.j$U0 $r0;
+        g.j$T0 r3;
+        java.lang.IllegalStateException $r5;
+        g.j$A0 $r4;
+        java.lang.NullPointerException $r6;
+        'int' $i0, $i1;
+        java.lang.String $r2, $r1, $r1;
+
+        $i0 := @parameter0: 'int';
+
+        if $i0 == 0 goto label6;
+
+        $i1 = $i0 + -1;
+
+        if $i1 == 0 goto label5;
+
+        if $i1 == 1 goto label4;
+
+        if $i1 == 2 goto label3;
+
+        if $i1 != 3 goto label2;
+
+        $r4 = <g.j$s0: g.j$x0 d>;
+
+     label1:
+        $r0 = (g.j$U0) $r4;
+
+        return $r0;
+
+     label2:
+        $r5 = new java.lang.IllegalStateException;
+
+        $r1 = staticinvoke <g.j$Q2: java.lang.String a('int')>($i0);
+
+        $r2 = "Unknown shape ";
+
+        $r1 = virtualinvoke $r2.<java.lang.String: java.lang.String concat(java.lang.String)>($r1);
+
+        specialinvoke $r5.<java.lang.IllegalStateException: 'void' <init>(java.lang.String)>($r1);
+
+        throw $r5;
+
+     label3:
+        $r4 = <g.j$s0: g.j$z0 c>;
+
+        goto label1;
+
+     label4:
+        $r4 = <g.j$s0: g.j$y0 b>;
+
+        goto label1;
+
+     label5:
+        r3 = <g.j$s0: g.j$T0 a>;
+
+        return r3;
+
+     label6:
+        $r6 = new java.lang.NullPointerException;
+
+        specialinvoke $r6.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r6;
+    }
+
+    private static 'int' X('long')
+    {
+        'int' $i0, $i1, $i1, $i0;
+        'long' $l2;
+
+        $l2 := @parameter0: 'long';
+
+        $i0 = <g.j$P2: 'int' y>;
+
+        $i1 = $l2 cmp -1L;
+
+        if $i1 == 0 goto label1;
+
+        $i1 = <g.j$P2: 'int' z>;
+
+        goto label2;
+
+     label1:
+        $i1 = 0;
+
+     label2:
+        $i0 = $i1 | $i0;
+
+        return $i0;
+    }
+
+    public static g.j$B0 Y(g.j$B0, f.j$v)
+    {
+        java.lang.Object[] $r3;
+        f.j$v $r1;
+        'long' $l1;
+        java.lang.IllegalArgumentException $r6;
+        g.j$D0 $r5;
+        g.j$B0 $r0;
+        'int' $i0, $i0, $i0;
+        java.lang.Object $r2;
+        g.j$p1 $r4;
+
+        $r0 := @parameter0: g.j$B0;
+
+        $r1 := @parameter1: f.j$v;
+
+        $i0 = interfaceinvoke $r0.<g.j$B0: 'int' t()>();
+
+        if $i0 <= 0 goto label2;
+
+        $l1 = interfaceinvoke $r0.<g.j$B0: 'long' count()>();
+
+        $i0 = $l1 cmp 2147483639L;
+
+        if $i0 >= 0 goto label1;
+
+        $i0 = ('int') $l1;
+
+        $r2 = interfaceinvoke $r1.<f.j$v: java.lang.Object r('int')>($i0);
+
+        $r3 = (java.lang.Object[]) $r2;
+
+        $r4 = new g.j$p1;
+
+        specialinvoke $r4.<g.j$p1: 'void' <init>(g.j$B0,java.lang.Object[])>($r0, $r3);
+
+        virtualinvoke $r4.<java.util.concurrent.ForkJoinTask: java.lang.Object invoke()>();
+
+        $r5 = new g.j$D0;
+
+        specialinvoke $r5.<g.j$D0: 'void' <init>(java.lang.Object[])>($r3);
+
+        return $r5;
+
+     label1:
+        $r6 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $r6.<java.lang.IllegalArgumentException: 'void' <init>(java.lang.String)>("Stream size exceeds max array size");
+
+        throw $r6;
+
+     label2:
+        return $r0;
+    }
+
+    public static g.j$x0 Z(g.j$x0)
+    {
+        g.j$x0 $r0;
+        'double'[] $r1;
+        'long' $l1;
+        java.lang.IllegalArgumentException $r4;
+        'int' $i0, $i0, $i0;
+        g.j$o1 $r2;
+        g.j$N0 $r3;
+
+        $r0 := @parameter0: g.j$x0;
+
+        $i0 = interfaceinvoke $r0.<g.j$B0: 'int' t()>();
+
+        if $i0 <= 0 goto label2;
+
+        $l1 = interfaceinvoke $r0.<g.j$B0: 'long' count()>();
+
+        $i0 = $l1 cmp 2147483639L;
+
+        if $i0 >= 0 goto label1;
+
+        $i0 = ('int') $l1;
+
+        $r1 = newarray ('double')[$i0];
+
+        $r2 = new g.j$o1;
+
+        specialinvoke $r2.<g.j$o1: 'void' <init>(g.j$x0,'double'[])>($r0, $r1);
+
+        virtualinvoke $r2.<java.util.concurrent.ForkJoinTask: java.lang.Object invoke()>();
+
+        $r3 = new g.j$N0;
+
+        specialinvoke $r3.<g.j$N0: 'void' <init>('double'[])>($r1);
+
+        return $r3;
+
+     label1:
+        $r4 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $r4.<java.lang.IllegalArgumentException: 'void' <init>(java.lang.String)>("Stream size exceeds max array size");
+
+        throw $r4;
+
+     label2:
+        return $r0;
+    }
+
+    public static g.j$y0 a0(g.j$y0)
+    {
+        g.j$y0 $r0;
+        g.j$W0 $r3;
+        'long' $l1;
+        java.lang.IllegalArgumentException $r4;
+        'int'[] $r1;
+        'int' $i0, $i0, $i0;
+        g.j$o1 $r2;
+
+        $r0 := @parameter0: g.j$y0;
+
+        $i0 = interfaceinvoke $r0.<g.j$B0: 'int' t()>();
+
+        if $i0 <= 0 goto label2;
+
+        $l1 = interfaceinvoke $r0.<g.j$B0: 'long' count()>();
+
+        $i0 = $l1 cmp 2147483639L;
+
+        if $i0 >= 0 goto label1;
+
+        $i0 = ('int') $l1;
+
+        $r1 = newarray ('int')[$i0];
+
+        $r2 = new g.j$o1;
+
+        specialinvoke $r2.<g.j$o1: 'void' <init>(g.j$y0,'int'[])>($r0, $r1);
+
+        virtualinvoke $r2.<java.util.concurrent.ForkJoinTask: java.lang.Object invoke()>();
+
+        $r3 = new g.j$W0;
+
+        specialinvoke $r3.<g.j$W0: 'void' <init>('int'[])>($r1);
+
+        return $r3;
+
+     label1:
+        $r4 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $r4.<java.lang.IllegalArgumentException: 'void' <init>(java.lang.String)>("Stream size exceeds max array size");
+
+        throw $r4;
+
+     label2:
+        return $r0;
+    }
+
+    public static g.j$z0 b0(g.j$z0)
+    {
+        'long' $l1;
+        g.j$z0 $r0;
+        java.lang.IllegalArgumentException $r4;
+        g.j$f1 $r3;
+        'long'[] $r1;
+        'int' $i0, $i0, $i0;
+        g.j$o1 $r2;
+
+        $r0 := @parameter0: g.j$z0;
+
+        $i0 = interfaceinvoke $r0.<g.j$B0: 'int' t()>();
+
+        if $i0 <= 0 goto label2;
+
+        $l1 = interfaceinvoke $r0.<g.j$B0: 'long' count()>();
+
+        $i0 = $l1 cmp 2147483639L;
+
+        if $i0 >= 0 goto label1;
+
+        $i0 = ('int') $l1;
+
+        $r1 = newarray ('long')[$i0];
+
+        $r2 = new g.j$o1;
+
+        specialinvoke $r2.<g.j$o1: 'void' <init>(g.j$z0,'long'[])>($r0, $r1);
+
+        virtualinvoke $r2.<java.util.concurrent.ForkJoinTask: java.lang.Object invoke()>();
+
+        $r3 = new g.j$f1;
+
+        specialinvoke $r3.<g.j$f1: 'void' <init>('long'[])>($r1);
+
+        return $r3;
+
+     label1:
+        $r4 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $r4.<java.lang.IllegalArgumentException: 'void' <init>(java.lang.String)>("Stream size exceeds max array size");
+
+        throw $r4;
+
+     label2:
+        return $r0;
+    }
+
+    static g.j$u0 d0('long')
+    {
+        g.j$Y0 $r1;
+        g.j$X0 $r0;
+        'int' $i1, $i1;
+        'long' $l0;
+
+        $l0 := @parameter0: 'long';
+
+        $i1 = $l0 cmp 0L;
+
+        if $i1 < 0 goto label1;
+
+        $i1 = $l0 cmp 2147483639L;
+
+        if $i1 >= 0 goto label1;
+
+        $r0 = new g.j$X0;
+
+        specialinvoke $r0.<g.j$X0: 'void' <init>('long')>($l0);
+
+        return $r0;
+
+     label1:
+        $r1 = new g.j$Y0;
+
+        specialinvoke $r1.<g.j$Y0: 'void' <init>()>();
+
+        return $r1;
+    }
+
+    public static g.j$b0 e0(e.j$D)
+    {
+        'int' $i0;
+        e.j$D $r0;
+        g.j$W $r1;
+
+        $r0 := @parameter0: e.j$D;
+
+        $r1 = new g.j$W;
+
+        $i0 = staticinvoke <g.j$P2: 'int' c(e.j$J)>($r0);
+
+        specialinvoke $r1.<g.j$W: 'void' <init>(e.j$J,'int')>($r0, $i0);
+
+        return $r1;
+    }
+
+    static g.j$v0 f0('long')
+    {
+        g.j$h1 $r1;
+        g.j$g1 $r0;
+        'int' $i1, $i1;
+        'long' $l0;
+
+        $l0 := @parameter0: 'long';
+
+        $i1 = $l0 cmp 0L;
+
+        if $i1 < 0 goto label1;
+
+        $i1 = $l0 cmp 2147483639L;
+
+        if $i1 >= 0 goto label1;
+
+        $r0 = new g.j$g1;
+
+        specialinvoke $r0.<g.j$g1: 'void' <init>('long')>($l0);
+
+        return $r0;
+
+     label1:
+        $r1 = new g.j$h1;
+
+        specialinvoke $r1.<g.j$h1: 'void' <init>()>();
+
+        return $r1;
+    }
+
+    public static g.j$j0 g0(e.j$F)
+    {
+        'int' $i0;
+        g.j$e0 $r1;
+        e.j$F $r0;
+
+        $r0 := @parameter0: e.j$F;
+
+        $r1 = new g.j$e0;
+
+        $i0 = staticinvoke <g.j$P2: 'int' c(e.j$J)>($r0);
+
+        specialinvoke $r1.<g.j$e0: 'void' <init>(e.j$J,'int')>($r0, $i0);
+
+        return $r1;
+    }
+
+    public static g.j$C h0(g.j$A, 'long', 'long')
+    {
+        g.j$A $r0;
+        'long' $l1, $l2;
+        java.lang.IllegalArgumentException $r4;
+        g.j$j2 $r2;
+        'int' $i0, $i0;
+        java.lang.StringBuilder $r3;
+        java.lang.String $r1;
+
+        $r0 := @parameter0: g.j$A;
+
+        $l1 := @parameter1: 'long';
+
+        $l2 := @parameter2: 'long';
+
+        $i0 = $l1 cmp 0L;
+
+        if $i0 < 0 goto label1;
+
+        $r2 = new g.j$j2;
+
+        $i0 = staticinvoke <g.j$s0: 'int' X('long')>($l2);
+
+        specialinvoke $r2.<g.j$j2: 'void' <init>(g.j$A,'int','long','long')>($r0, $i0, $l1, $l2);
+
+        return $r2;
+
+     label1:
+        $r4 = new java.lang.IllegalArgumentException;
+
+        $r3 = new java.lang.StringBuilder;
+
+        specialinvoke $r3.<java.lang.StringBuilder: 'void' <init>(java.lang.String)>("Skip must be non-negative: ");
+
+        virtualinvoke $r3.<java.lang.StringBuilder: java.lang.StringBuilder append('long')>($l1);
+
+        $r1 = virtualinvoke $r3.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        specialinvoke $r4.<java.lang.IllegalArgumentException: 'void' <init>(java.lang.String)>($r1);
+
+        throw $r4;
+    }
+
+    public static g.j$q0 i0(f.j$l, g.j$p0)
+    {
+        f.j$l $r1;
+        g.j$l $r2;
+        g.j$q0 $r3;
+        g.j$p0 $r0;
+
+        $r1 := @parameter0: f.j$l;
+
+        $r0 := @parameter1: g.j$p0;
+
+        virtualinvoke $r1.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r3 = new g.j$q0;
+
+        $r2 = new g.j$l;
+
+        specialinvoke $r2.<g.j$l: 'void' <init>('int',java.lang.Object,java.lang.Object)>(3, $r0, $r1);
+
+        specialinvoke $r3.<g.j$q0: 'void' <init>('int',g.j$p0,g.j$l)>(4, $r0, $r2);
+
+        return $r3;
+    }
+
+    public static 'void' j()
+    {
+        java.lang.IllegalStateException $r0;
+
+        $r0 = new java.lang.IllegalStateException;
+
+        specialinvoke $r0.<java.lang.IllegalStateException: 'void' <init>(java.lang.String)>("called wrong accept method");
+
+        throw $r0;
+    }
+
+    public static g.j$b0 j0(g.j$Z, 'long', 'long')
+    {
+        'long' $l1, $l2;
+        java.lang.IllegalArgumentException $r4;
+        g.j$f2 $r2;
+        g.j$Z $r0;
+        'int' $i0, $i0;
+        java.lang.StringBuilder $r3;
+        java.lang.String $r1;
+
+        $r0 := @parameter0: g.j$Z;
+
+        $l1 := @parameter1: 'long';
+
+        $l2 := @parameter2: 'long';
+
+        $i0 = $l1 cmp 0L;
+
+        if $i0 < 0 goto label1;
+
+        $r2 = new g.j$f2;
+
+        $i0 = staticinvoke <g.j$s0: 'int' X('long')>($l2);
+
+        specialinvoke $r2.<g.j$f2: 'void' <init>(g.j$Z,'int','long','long')>($r0, $i0, $l1, $l2);
+
+        return $r2;
+
+     label1:
+        $r4 = new java.lang.IllegalArgumentException;
+
+        $r3 = new java.lang.StringBuilder;
+
+        specialinvoke $r3.<java.lang.StringBuilder: 'void' <init>(java.lang.String)>("Skip must be non-negative: ");
+
+        virtualinvoke $r3.<java.lang.StringBuilder: java.lang.StringBuilder append('long')>($l1);
+
+        $r1 = virtualinvoke $r3.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        specialinvoke $r4.<java.lang.IllegalArgumentException: 'void' <init>(java.lang.String)>($r1);
+
+        throw $r4;
+    }
+
+    public static g.j$q0 k0(f.j$w, g.j$p0)
+    {
+        f.j$w $r1;
+        g.j$l $r2;
+        g.j$q0 $r3;
+        g.j$p0 $r0;
+
+        $r1 := @parameter0: f.j$w;
+
+        $r0 := @parameter1: g.j$p0;
+
+        virtualinvoke $r1.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r3 = new g.j$q0;
+
+        $r2 = new g.j$l;
+
+        specialinvoke $r2.<g.j$l: 'void' <init>('int',java.lang.Object,java.lang.Object)>(1, $r0, $r1);
+
+        specialinvoke $r3.<g.j$q0: 'void' <init>('int',g.j$p0,g.j$l)>(2, $r0, $r2);
+
+        return $r3;
+    }
+
+    public static g.j$j0 l0(g.j$h0, 'long', 'long')
+    {
+        'long' $l1, $l2;
+        java.lang.IllegalArgumentException $r4;
+        g.j$h0 $r0;
+        g.j$h2 $r2;
+        'int' $i0, $i0;
+        java.lang.StringBuilder $r3;
+        java.lang.String $r1;
+
+        $r0 := @parameter0: g.j$h0;
+
+        $l1 := @parameter1: 'long';
+
+        $l2 := @parameter2: 'long';
+
+        $i0 = $l1 cmp 0L;
+
+        if $i0 < 0 goto label1;
+
+        $r2 = new g.j$h2;
+
+        $i0 = staticinvoke <g.j$s0: 'int' X('long')>($l2);
+
+        specialinvoke $r2.<g.j$h2: 'void' <init>(g.j$h0,'int','long','long')>($r0, $i0, $l1, $l2);
+
+        return $r2;
+
+     label1:
+        $r4 = new java.lang.IllegalArgumentException;
+
+        $r3 = new java.lang.StringBuilder;
+
+        specialinvoke $r3.<java.lang.StringBuilder: 'void' <init>(java.lang.String)>("Skip must be non-negative: ");
+
+        virtualinvoke $r3.<java.lang.StringBuilder: java.lang.StringBuilder append('long')>($l1);
+
+        $r1 = virtualinvoke $r3.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        specialinvoke $r4.<java.lang.IllegalArgumentException: 'void' <init>(java.lang.String)>($r1);
+
+        throw $r4;
+    }
+
+    public static 'void' m(g.j$Y1, java.lang.Double)
+    {
+        g.j$Y1 $r0;
+        java.lang.Double $r1;
+        java.lang.Class $r2;
+        java.lang.NullPointerException $r3;
+        'boolean' $z0;
+        'double' $d0;
+
+        $r0 := @parameter0: g.j$Y1;
+
+        $r1 := @parameter1: java.lang.Double;
+
+        $z0 = <g.j$A3: 'boolean' a>;
+
+        if $z0 != 0 goto label1;
+
+        $d0 = virtualinvoke $r1.<java.lang.Double: 'double' doubleValue()>();
+
+        interfaceinvoke $r0.<g.j$Y1: 'void' d('double')>($d0);
+
+        return;
+
+     label1:
+        $r2 = virtualinvoke $r0.<java.lang.Object: java.lang.Class getClass()>();
+
+        staticinvoke <g.j$A3: 'void' a(java.lang.Class,java.lang.String)>($r2, "{0} calling Sink.OfDouble.accept(Double)");
+
+        $r3 = new java.lang.NullPointerException;
+
+        specialinvoke $r3.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r3;
+    }
+
+    public static g.j$q0 m0(f.j$H, g.j$p0)
+    {
+        f.j$H $r1;
+        g.j$l $r2;
+        g.j$q0 $r3;
+        g.j$p0 $r0;
+
+        $r1 := @parameter0: f.j$H;
+
+        $r0 := @parameter1: g.j$p0;
+
+        virtualinvoke $r1.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r3 = new g.j$q0;
+
+        $r2 = new g.j$l;
+
+        specialinvoke $r2.<g.j$l: 'void' <init>('int',java.lang.Object,java.lang.Object)>(4, $r0, $r1);
+
+        specialinvoke $r3.<g.j$q0: 'void' <init>('int',g.j$p0,g.j$l)>(3, $r0, $r2);
+
+        return $r3;
+    }
+
+    public static volatile 'void' n(g.j$Y1, java.lang.Object)
+    {
+        java.lang.Object $r1;
+        g.j$Y1 $r0;
+        java.lang.Double $r2;
+
+        $r0 := @parameter0: g.j$Y1;
+
+        $r1 := @parameter1: java.lang.Object;
+
+        $r2 = (java.lang.Double) $r1;
+
+        interfaceinvoke $r0.<g.j$Y1: 'void' s(java.lang.Double)>($r2);
+
+        return;
+    }
+
+    public static 'void' o(g.j$Z1, java.lang.Integer)
+    {
+        g.j$Z1 $r0;
+        'int' $i0;
+        java.lang.Class $r2;
+        java.lang.Integer $r1;
+        java.lang.NullPointerException $r3;
+        'boolean' $z0;
+
+        $r0 := @parameter0: g.j$Z1;
+
+        $r1 := @parameter1: java.lang.Integer;
+
+        $z0 = <g.j$A3: 'boolean' a>;
+
+        if $z0 != 0 goto label1;
+
+        $i0 = virtualinvoke $r1.<java.lang.Integer: 'int' intValue()>();
+
+        interfaceinvoke $r0.<g.j$Z1: 'void' e('int')>($i0);
+
+        return;
+
+     label1:
+        $r2 = virtualinvoke $r0.<java.lang.Object: java.lang.Class getClass()>();
+
+        staticinvoke <g.j$A3: 'void' a(java.lang.Class,java.lang.String)>($r2, "{0} calling Sink.OfInt.accept(Integer)");
+
+        $r3 = new java.lang.NullPointerException;
+
+        specialinvoke $r3.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r3;
+    }
+
+    public static g.j$q0 o0(f.j$S, g.j$p0)
+    {
+        f.j$S $r1;
+        g.j$l $r2;
+        g.j$q0 $r3;
+        g.j$p0 $r0;
+
+        $r1 := @parameter0: f.j$S;
+
+        $r0 := @parameter1: g.j$p0;
+
+        virtualinvoke $r1.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r3 = new g.j$q0;
+
+        $r2 = new g.j$l;
+
+        specialinvoke $r2.<g.j$l: 'void' <init>('int',java.lang.Object,java.lang.Object)>(2, $r0, $r1);
+
+        specialinvoke $r3.<g.j$q0: 'void' <init>('int',g.j$p0,g.j$l)>(1, $r0, $r2);
+
+        return $r3;
+    }
+
+    public static volatile 'void' p(g.j$Z1, java.lang.Object)
+    {
+        java.lang.Object $r1;
+        g.j$Z1 $r0;
+        java.lang.Integer $r2;
+
+        $r0 := @parameter0: g.j$Z1;
+
+        $r1 := @parameter1: java.lang.Object;
+
+        $r2 = (java.lang.Integer) $r1;
+
+        interfaceinvoke $r0.<g.j$Z1: 'void' m(java.lang.Integer)>($r2);
+
+        return;
+    }
+
+    public static g.j$M2 p0(g.j$T1, 'long', 'long')
+    {
+        g.j$T1 $r0;
+        'long' $l1, $l2;
+        java.lang.IllegalArgumentException $r4;
+        g.j$d2 $r2;
+        'int' $i0, $i0;
+        java.lang.StringBuilder $r3;
+        java.lang.String $r1;
+
+        $r0 := @parameter0: g.j$T1;
+
+        $l1 := @parameter1: 'long';
+
+        $l2 := @parameter2: 'long';
+
+        $i0 = $l1 cmp 0L;
+
+        if $i0 < 0 goto label1;
+
+        $r2 = new g.j$d2;
+
+        $i0 = staticinvoke <g.j$s0: 'int' X('long')>($l2);
+
+        specialinvoke $r2.<g.j$d2: 'void' <init>(g.j$T1,'int','long','long')>($r0, $i0, $l1, $l2);
+
+        return $r2;
+
+     label1:
+        $r4 = new java.lang.IllegalArgumentException;
+
+        $r3 = new java.lang.StringBuilder;
+
+        specialinvoke $r3.<java.lang.StringBuilder: 'void' <init>(java.lang.String)>("Skip must be non-negative: ");
+
+        virtualinvoke $r3.<java.lang.StringBuilder: java.lang.StringBuilder append('long')>($l1);
+
+        $r1 = virtualinvoke $r3.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        specialinvoke $r4.<java.lang.IllegalArgumentException: 'void' <init>(java.lang.String)>($r1);
+
+        throw $r4;
+    }
+
+    public static 'void' q(g.j$a2, java.lang.Long)
+    {
+        java.lang.Long $r1;
+        'long' $l0;
+        java.lang.Class $r2;
+        g.j$a2 $r0;
+        java.lang.NullPointerException $r3;
+        'boolean' $z0;
+
+        $r0 := @parameter0: g.j$a2;
+
+        $r1 := @parameter1: java.lang.Long;
+
+        $z0 = <g.j$A3: 'boolean' a>;
+
+        if $z0 != 0 goto label1;
+
+        $l0 = virtualinvoke $r1.<java.lang.Long: 'long' longValue()>();
+
+        interfaceinvoke $r0.<g.j$a2: 'void' f('long')>($l0);
+
+        return;
+
+     label1:
+        $r2 = virtualinvoke $r0.<java.lang.Object: java.lang.Class getClass()>();
+
+        staticinvoke <g.j$A3: 'void' a(java.lang.Class,java.lang.String)>($r2, "{0} calling Sink.OfLong.accept(Long)");
+
+        $r3 = new java.lang.NullPointerException;
+
+        specialinvoke $r3.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r3;
+    }
+
+    public static volatile 'void' r(g.j$a2, java.lang.Object)
+    {
+        java.lang.Object $r1;
+        java.lang.Long $r2;
+        g.j$a2 $r0;
+
+        $r0 := @parameter0: g.j$a2;
+
+        $r1 := @parameter1: java.lang.Object;
+
+        $r2 = (java.lang.Long) $r1;
+
+        interfaceinvoke $r0.<g.j$a2: 'void' q(java.lang.Long)>($r2);
+
+        return;
+    }
+
+    public static g.j$M2 r0(e.j$J, 'boolean')
+    {
+        e.j$J $r0;
+        'int' $i0;
+        g.j$Q1 $r1;
+        'boolean' $z0;
+
+        $r0 := @parameter0: e.j$J;
+
+        $z0 := @parameter1: 'boolean';
+
+        virtualinvoke $r0.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r1 = new g.j$Q1;
+
+        $i0 = staticinvoke <g.j$P2: 'int' c(e.j$J)>($r0);
+
+        specialinvoke $r1.<g.j$Q1: 'void' <init>(e.j$J,'int','boolean')>($r0, $i0, false);
+
+        return $r1;
+    }
+
+    public static 'void' s()
+    {
+        java.lang.IllegalStateException $r0;
+
+        $r0 = new java.lang.IllegalStateException;
+
+        specialinvoke $r0.<java.lang.IllegalStateException: 'void' <init>(java.lang.String)>("called wrong accept method");
+
+        throw $r0;
+    }
+
+    public static 'void' t()
+    {
+        java.lang.IllegalStateException $r0;
+
+        $r0 = new java.lang.IllegalStateException;
+
+        specialinvoke $r0.<java.lang.IllegalStateException: 'void' <init>(java.lang.String)>("called wrong accept method");
+
+        throw $r0;
+    }
+
+    public static java.lang.Object[] u(g.j$A0, f.j$v)
+    {
+        java.lang.Object[] $r3;
+        f.j$v $r1;
+        'long' $l1, $l1;
+        g.j$A0 $r0;
+        java.lang.IllegalArgumentException $r5;
+        java.lang.NullPointerException $r6;
+        'int' $i0, $i0;
+        java.lang.Object $r2;
+        java.lang.Class $r4;
+        'boolean' $z0;
+
+        $r0 := @parameter0: g.j$A0;
+
+        $r1 := @parameter1: f.j$v;
+
+        $z0 = <g.j$A3: 'boolean' a>;
+
+        if $z0 != 0 goto label2;
+
+        $l1 = interfaceinvoke $r0.<g.j$B0: 'long' count()>();
+
+        $i0 = $l1 cmp 2147483639L;
+
+        if $i0 >= 0 goto label1;
+
+        $l1 = interfaceinvoke $r0.<g.j$B0: 'long' count()>();
+
+        $i0 = ('int') $l1;
+
+        $r2 = interfaceinvoke $r1.<f.j$v: java.lang.Object r('int')>($i0);
+
+        $r3 = (java.lang.Object[]) $r2;
+
+        interfaceinvoke $r0.<g.j$B0: 'void' p(java.lang.Object[],'int')>($r3, 0);
+
+        return $r3;
+
+     label1:
+        $r5 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $r5.<java.lang.IllegalArgumentException: 'void' <init>(java.lang.String)>("Stream size exceeds max array size");
+
+        throw $r5;
+
+     label2:
+        $r4 = virtualinvoke $r0.<java.lang.Object: java.lang.Class getClass()>();
+
+        staticinvoke <g.j$A3: 'void' a(java.lang.Class,java.lang.String)>($r4, "{0} calling Node.OfPrimitive.asArray");
+
+        $r6 = new java.lang.NullPointerException;
+
+        specialinvoke $r6.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r6;
+    }
+
+    public static 'void' v(g.j$x0, java.lang.Double[], 'int')
+    {
+        g.j$x0 $r0;
+        java.lang.Double $r4;
+        java.lang.Double[] $r1;
+        'double'[] $r3;
+        java.lang.NullPointerException $r6;
+        'int' $i0, $i1, $i1, $i2;
+        java.lang.Object $r2;
+        java.lang.Class $r5;
+        'boolean' $z0;
+        'double' $d0;
+
+        $r0 := @parameter0: g.j$x0;
+
+        $r1 := @parameter1: java.lang.Double[];
+
+        $i0 := @parameter2: 'int';
+
+        $z0 = <g.j$A3: 'boolean' a>;
+
+        if $z0 != 0 goto label3;
+
+        $r2 = interfaceinvoke $r0.<g.j$A0: java.lang.Object k()>();
+
+        $r3 = ('double'[]) $r2;
+
+        $i2 = 0;
+
+     label1:
+        $i1 = lengthof $r3;
+
+        if $i2 >= $i1 goto label2;
+
+        $i1 = $i0 + $i2;
+
+        $d0 = $r3[$i2];
+
+        $r4 = staticinvoke <java.lang.Double: java.lang.Double valueOf('double')>($d0);
+
+        $r1[$i1] = $r4;
+
+        $i2 = $i2 + 1;
+
+        goto label1;
+
+     label2:
+        return;
+
+     label3:
+        $r5 = virtualinvoke $r0.<java.lang.Object: java.lang.Class getClass()>();
+
+        staticinvoke <g.j$A3: 'void' a(java.lang.Class,java.lang.String)>($r5, "{0} calling Node.OfDouble.copyInto(Double[], int)");
+
+        $r6 = new java.lang.NullPointerException;
+
+        specialinvoke $r6.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r6;
+    }
+
+    public static 'void' w(g.j$y0, java.lang.Integer[], 'int')
+    {
+        g.j$y0 $r0;
+        java.lang.Integer $r4;
+        java.lang.NullPointerException $r6;
+        'int'[] $r3;
+        'int' $i0, $i2, $i1, $i1, $i3;
+        java.lang.Object $r2;
+        java.lang.Class $r5;
+        java.lang.Integer[] $r1;
+        'boolean' $z0;
+
+        $r0 := @parameter0: g.j$y0;
+
+        $r1 := @parameter1: java.lang.Integer[];
+
+        $i0 := @parameter2: 'int';
+
+        $z0 = <g.j$A3: 'boolean' a>;
+
+        if $z0 != 0 goto label3;
+
+        $r2 = interfaceinvoke $r0.<g.j$A0: java.lang.Object k()>();
+
+        $r3 = ('int'[]) $r2;
+
+        $i3 = 0;
+
+     label1:
+        $i1 = lengthof $r3;
+
+        if $i3 >= $i1 goto label2;
+
+        $i1 = $i0 + $i3;
+
+        $i2 = $r3[$i3];
+
+        $r4 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf('int')>($i2);
+
+        $r1[$i1] = $r4;
+
+        $i3 = $i3 + 1;
+
+        goto label1;
+
+     label2:
+        return;
+
+     label3:
+        $r5 = virtualinvoke $r0.<java.lang.Object: java.lang.Class getClass()>();
+
+        staticinvoke <g.j$A3: 'void' a(java.lang.Class,java.lang.String)>($r5, "{0} calling Node.OfInt.copyInto(Integer[], int)");
+
+        $r6 = new java.lang.NullPointerException;
+
+        specialinvoke $r6.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r6;
+    }
+
+    public static 'void' x(g.j$z0, java.lang.Long[], 'int')
+    {
+        java.lang.Long[] $r1;
+        'long' $l2;
+        g.j$z0 $r0;
+        java.lang.NullPointerException $r6;
+        'long'[] $r3;
+        java.lang.Long $r4;
+        'int' $i0, $i1, $i1, $i3;
+        java.lang.Object $r2;
+        java.lang.Class $r5;
+        'boolean' $z0;
+
+        $r0 := @parameter0: g.j$z0;
+
+        $r1 := @parameter1: java.lang.Long[];
+
+        $i0 := @parameter2: 'int';
+
+        $z0 = <g.j$A3: 'boolean' a>;
+
+        if $z0 != 0 goto label3;
+
+        $r2 = interfaceinvoke $r0.<g.j$A0: java.lang.Object k()>();
+
+        $r3 = ('long'[]) $r2;
+
+        $i3 = 0;
+
+     label1:
+        $i1 = lengthof $r3;
+
+        if $i3 >= $i1 goto label2;
+
+        $i1 = $i0 + $i3;
+
+        $l2 = $r3[$i3];
+
+        $r4 = staticinvoke <java.lang.Long: java.lang.Long valueOf('long')>($l2);
+
+        $r1[$i1] = $r4;
+
+        $i3 = $i3 + 1;
+
+        goto label1;
+
+     label2:
+        return;
+
+     label3:
+        $r5 = virtualinvoke $r0.<java.lang.Object: java.lang.Class getClass()>();
+
+        staticinvoke <g.j$A3: 'void' a(java.lang.Class,java.lang.String)>($r5, "{0} calling Node.OfInt.copyInto(Long[], int)");
+
+        $r6 = new java.lang.NullPointerException;
+
+        specialinvoke $r6.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r6;
+    }
+
+    public static 'void' y(g.j$x0, f.j$e)
+    {
+        e.j$H $r3;
+        g.j$x0 $r0;
+        java.lang.NullPointerException $r6;
+        f.j$e $r1;
+        f.j$i $r2;
+        e.j$B $r4;
+        java.lang.Class $r5;
+        'boolean' $z0, $z0;
+
+        $r0 := @parameter0: g.j$x0;
+
+        $r1 := @parameter1: f.j$e;
+
+        $z0 = $r1 instanceof f.j$i;
+
+        if $z0 == 0 goto label1;
+
+        $r2 = (f.j$i) $r1;
+
+        interfaceinvoke $r0.<g.j$A0: 'void' l(java.lang.Object)>($r2);
+
+        return;
+
+     label1:
+        $z0 = <g.j$A3: 'boolean' a>;
+
+        if $z0 != 0 goto label2;
+
+        $r3 = interfaceinvoke $r0.<g.j$A0: e.j$H spliterator()>();
+
+        $r4 = (e.j$B) $r3;
+
+        interfaceinvoke $r4.<e.j$B: 'void' b(f.j$e)>($r1);
+
+        return;
+
+     label2:
+        $r5 = virtualinvoke $r0.<java.lang.Object: java.lang.Class getClass()>();
+
+        staticinvoke <g.j$A3: 'void' a(java.lang.Class,java.lang.String)>($r5, "{0} calling Node.OfLong.forEachRemaining(Consumer)");
+
+        $r6 = new java.lang.NullPointerException;
+
+        specialinvoke $r6.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r6;
+    }
+
+    public static 'void' z(g.j$y0, f.j$e)
+    {
+        e.j$H $r3;
+        f.j$t $r2;
+        g.j$y0 $r0;
+        e.j$D $r4;
+        java.lang.NullPointerException $r6;
+        f.j$e $r1;
+        java.lang.Class $r5;
+        'boolean' $z0, $z0;
+
+        $r0 := @parameter0: g.j$y0;
+
+        $r1 := @parameter1: f.j$e;
+
+        $z0 = $r1 instanceof f.j$t;
+
+        if $z0 == 0 goto label1;
+
+        $r2 = (f.j$t) $r1;
+
+        interfaceinvoke $r0.<g.j$A0: 'void' l(java.lang.Object)>($r2);
+
+        return;
+
+     label1:
+        $z0 = <g.j$A3: 'boolean' a>;
+
+        if $z0 != 0 goto label2;
+
+        $r3 = interfaceinvoke $r0.<g.j$A0: e.j$H spliterator()>();
+
+        $r4 = (e.j$D) $r3;
+
+        interfaceinvoke $r4.<e.j$D: 'void' b(f.j$e)>($r1);
+
+        return;
+
+     label2:
+        $r5 = virtualinvoke $r0.<java.lang.Object: java.lang.Class getClass()>();
+
+        staticinvoke <g.j$A3: 'void' a(java.lang.Class,java.lang.String)>($r5, "{0} calling Node.OfInt.forEachRemaining(Consumer)");
+
+        $r6 = new java.lang.NullPointerException;
+
+        specialinvoke $r6.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r6;
+    }
+
+    abstract 'void' R(e.j$J, g.j$b2);
+
+    abstract 'void' S(e.j$J, g.j$b2);
+
+    abstract 'long' W(e.j$J);
+
+    abstract 'int' c0();
+
+    public java.lang.Object g(g.j$s0, e.j$J)
+    {
+        g.j$s0 this, $r1;
+        e.j$J $r0;
+        java.lang.Object $r3;
+        g.j$K1 $r2;
+
+        this := @this: g.j$s0;
+
+        $r1 := @parameter0: g.j$s0;
+
+        $r0 := @parameter1: e.j$J;
+
+        $r2 = virtualinvoke this.<g.j$s0: g.j$K1 q0()>();
+
+        virtualinvoke $r1.<g.j$s0: g.j$b2 s0(e.j$J,g.j$b2)>($r0, $r2);
+
+        $r3 = interfaceinvoke $r2.<f.j$V: java.lang.Object get()>();
+
+        return $r3;
+    }
+
+    public 'int' k()
+    {
+        g.j$s0 this;
+
+        this := @this: g.j$s0;
+
+        return 0;
+    }
+
+    public java.lang.Object l(g.j$s0, e.j$J)
+    {
+        g.j$s0 this, $r1;
+        e.j$J $r0;
+        g.j$M1 $r4;
+        java.lang.Object $r2, $r2;
+        g.j$K1 $r3;
+
+        this := @this: g.j$s0;
+
+        $r1 := @parameter0: g.j$s0;
+
+        $r0 := @parameter1: e.j$J;
+
+        $r4 = new g.j$M1;
+
+        specialinvoke $r4.<g.j$M1: 'void' <init>(g.j$s0,g.j$s0,e.j$J)>(this, $r1, $r0);
+
+        $r2 = virtualinvoke $r4.<java.util.concurrent.ForkJoinTask: java.lang.Object invoke()>();
+
+        $r3 = (g.j$K1) $r2;
+
+        $r2 = interfaceinvoke $r3.<f.j$V: java.lang.Object get()>();
+
+        return $r2;
+    }
+
+    abstract g.j$w0 n0('long', f.j$v);
+
+    public abstract g.j$K1 q0();
+
+    abstract g.j$b2 s0(e.j$J, g.j$b2);
+
+    abstract g.j$b2 t0(g.j$b2);
+}

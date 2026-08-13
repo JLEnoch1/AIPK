@@ -1,0 +1,209 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_15f424b068778068728e",
+    "scenario_id": "android.permission-risk",
+    "verdict": "needs_review",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:android.permission-risk",
+      "display": {
+        "path": "androidx/core/content/UnusedAppRestrictionsBackportService.java",
+        "line": 27,
+        "method_signature": "onBind"
+      }
+    },
+    "sink": {
+      "method_signature": "isPermissionRevocationEnabledForApp",
+      "engine_anchor": "llm:android.permission-risk",
+      "display": {
+        "path": "androidx/core/content/UnusedAppRestrictionsBackportService.java",
+        "line": 21,
+        "method_signature": "isPermissionRevocationEnabledForApp"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.permission-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No permission check is performed in onBind() or in the Stub's isPermissionRevocationEnabledForApp() method before returning the binder or executing the callback. The null check on iUnusedAppRestrictionsBackportCallback is not a security guard.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.permission-risk/llm/response.json",
+      "stage/android.permission-risk/llm/intermediate-context.json"
+    ],
+    "title": "UnusedAppRestrictionsBackportService is an abstract service that returns an AIDL binder (mBinder) in onBind() without any caller permission verification. Any concrete subclass exported with the well-known action 'android.support.unusedapprestrictions.action.CustomUnusedAppRestrictionsBackportService' is bindable by any third-party app. The binder exposes isPermissionRevocationEnabledForApp(), allowing untrusted apps to query or influence the app's permission-revocation state. No signature-level or custom permission guards the service.",
+    "remediation": "Protect the concrete service in the manifest with a signature-level custom permission (e.g., <service android:permission=\"cn.gov.zcy.gpcclient.PERMISSION_INTERNAL\" ...>). Inside onBind(), verify the caller's identity using Binder.getCallingUid() and check that it matches the app's own UID or a trusted signer. Alternatively, set android:exported=\"false\" if the service is only intended for in-app use.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "android.permission-risk",
+        "confidence": "medium",
+        "severity": "medium",
+        "taint_flow_description": "An external app calls bindService() with action 'android.support.unusedapprestrictions.action.CustomUnusedAppRestrictionsBackportService' → Android delivers the binder returned by UnusedAppRestrictionsBackportService.onBind() → the external app calls isPermissionRevocationEnabledForApp() on the binder → the Stub invokes the abstract isPermissionRevocationEnabled() on the service implementation, with no identity or permission verification of the caller.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No permission check is performed in onBind() or in the Stub's isPermissionRevocationEnabledForApp() method before returning the binder or executing the callback. The null check on iUnusedAppRestrictionsBackportCallback is not a security guard.",
+          "limitations": [
+            "Abstract class — actual export status depends on the app's concrete subclass and manifest declaration",
+            "The public action constant makes the service discoverable by any app"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_8f47bd02cd70d3c41ac7",
+    "scenario_id": "android.permission-risk",
+    "verdict": "needs_review",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:android.permission-risk",
+      "display": {
+        "path": "androidx/appcompat/app/AppLocalesMetadataHolderService.java",
+        "line": 38,
+        "method_signature": "onBind"
+      }
+    },
+    "sink": {
+      "method_signature": "onBind",
+      "engine_anchor": "llm:android.permission-risk",
+      "display": {
+        "path": "androidx/appcompat/app/AppLocalesMetadataHolderService.java",
+        "line": 38,
+        "method_signature": "onBind"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.permission-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No permission guard is present. The UnsupportedOperationException in onBind() is not a security mechanism — it only prevents binding, not starting. The getServiceInfo() static method is used for configuration queries, not access control.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.permission-risk/llm/response.json",
+      "stage/android.permission-risk/llm/intermediate-context.json"
+    ],
+    "title": "AppLocalesMetadataHolderService is a concrete (non-abstract, final) Service from AndroidX AppCompat that is automatically merged into the app manifest. It throws UnsupportedOperationException in onBind(), but the service can still be started via startService()/startForegroundService() by any external app if it is exported. The service lacks any signature-level permission protection. Depending on the manifest merger configuration, the service may be exported by default if an intent-filter is present in the merged manifest.",
+    "remediation": "Ensure the merged manifest declares this service with android:exported=\"false\". If the service must be exported, protect it with a signature-level custom permission. Add a tools:replace=\"android:exported\" directive in the app manifest if the library's manifest sets exported=true.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "android.permission-risk",
+        "confidence": "medium",
+        "severity": "medium",
+        "taint_flow_description": "An external app calls startService() or startForegroundService() with an intent targeting AppLocalesMetadataHolderService → Android creates the service and calls onCreate() → the service runs without any caller verification, potentially consuming resources or interfering with the app's locale configuration state.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No permission guard is present. The UnsupportedOperationException in onBind() is not a security mechanism — it only prevents binding, not starting. The getServiceInfo() static method is used for configuration queries, not access control.",
+          "limitations": [
+            "Export status depends on the final merged manifest, which is not available in the source code",
+            "The UnsupportedOperationException prevents binding but not starting the service"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_973f3ebfa958e66daf35",
+    "scenario_id": "android.permission-risk",
+    "verdict": "needs_review",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:android.permission-risk",
+      "display": {
+        "path": "androidx/core/app/NotificationCompatSideChannelService.java",
+        "line": 52,
+        "method_signature": "onBind"
+      }
+    },
+    "sink": {
+      "method_signature": "checkPermission",
+      "engine_anchor": "llm:android.permission-risk",
+      "display": {
+        "path": "androidx/core/app/NotificationCompatSideChannelService.java",
+        "line": 37,
+        "method_signature": "checkPermission"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.permission-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "checkPermission() exists but only validates UID-to-package-name mapping, not signature. The onBind() method accidentally returns null, preventing the stub from ever being returned. The equals() call result is discarded — this is a dead-code bug, not a security check.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.permission-risk/llm/response.json",
+      "stage/android.permission-risk/llm/intermediate-context.json"
+    ],
+    "title": "NotificationCompatSideChannelService.onBind() contains a dead-code bug: the result of intent.getAction().equals(ACTION_BIND_SIDE_CHANNEL) is discarded (no if-statement), and the method unconditionally returns null. The NotificationSideChannelStub inner class implements checkPermission() using only UID-to-package-name mapping (not signature verification), which is a weak guard. If the onBind bug were fixed to return the stub binder, the checkPermission guard would be bypassable by any app that knows the target package name. The current null-return accidentally prevents the vulnerability, but the code pattern is fragile and the guard is weak.",
+    "remediation": "If the service must be exported, protect it with a signature-level custom permission in the manifest. Inside checkPermission(), add signature verification using PackageManager.getPackageInfo() with GET_SIGNATURES. Fix the onBind() dead-code bug to properly gate binder return on the action check.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "android.permission-risk",
+        "confidence": "high",
+        "severity": "low",
+        "taint_flow_description": "If onBind() were fixed to return the NotificationSideChannelStub → external app binds to the service and calls cancel/notify/cancelAll → checkPermission() is called → it only verifies that the calling UID owns the claimed package string, not that the caller is signed with the same key → a malicious app on a shared UID or a compromised UID could bypass the check.",
+        "guard_analysis": {
+          "status": "seen_not_proven",
+          "guard_seen": true,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "checkPermission() exists but only validates UID-to-package-name mapping, not signature. The onBind() method accidentally returns null, preventing the stub from ever being returned. The equals() call result is discarded — this is a dead-code bug, not a security check.",
+          "limitations": [
+            "The current null-return accidentally prevents exploitation, but this is fragile — a code fix to return the stub would expose the weak checkPermission guard",
+            "checkPermission's UID-to-package mapping is not signature-level protection"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  }
+]

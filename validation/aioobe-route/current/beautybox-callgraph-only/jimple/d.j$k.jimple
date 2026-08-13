@@ -1,0 +1,13 @@
+public interface  d.j$k extends java.lang.Object
+{
+
+    public abstract 'long' a(d.j$l);
+
+    public abstract d.j$q b(d.j$l);
+
+    public abstract java.lang.Object c(d.j$n);
+
+    public abstract 'boolean' d(d.j$l);
+
+    public abstract 'int' e(d.j$a);
+}

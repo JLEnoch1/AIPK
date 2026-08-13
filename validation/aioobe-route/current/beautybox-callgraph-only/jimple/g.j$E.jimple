@@ -1,0 +1,99 @@
+abstract class g.j$e extends java.lang.Object
+{
+    protected final 'int' a;
+    protected 'int' b;
+    protected 'int' c;
+    protected 'long'[] d;
+
+    protected 'void' <init>()
+    {
+        g.j$e this;
+
+        this := @this: g.j$e;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        this.<g.j$e: 'int' a> = 4;
+
+        return;
+    }
+
+    protected 'void' <init>('int')
+    {
+        g.j$e this;
+        java.lang.IllegalArgumentException $r2;
+        'int' $i0, $i0, $i0, $i0, $i0;
+        java.lang.StringBuilder $r1;
+        java.lang.String $r0;
+
+        this := @this: g.j$e;
+
+        $i0 := @parameter0: 'int';
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        if $i0 < 0 goto label1;
+
+        $i0 = $i0 + -1;
+
+        $i0 = staticinvoke <java.lang.Integer: 'int' numberOfLeadingZeros('int')>($i0);
+
+        $i0 = 32 - $i0;
+
+        $i0 = staticinvoke <java.lang.Math: 'int' max('int','int')>(4, $i0);
+
+        this.<g.j$e: 'int' a> = $i0;
+
+        return;
+
+     label1:
+        $r2 = new java.lang.IllegalArgumentException;
+
+        $r1 = new java.lang.StringBuilder;
+
+        specialinvoke $r1.<java.lang.StringBuilder: 'void' <init>(java.lang.String)>("Illegal Capacity: ");
+
+        virtualinvoke $r1.<java.lang.StringBuilder: java.lang.StringBuilder append('int')>($i0);
+
+        $r0 = virtualinvoke $r1.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        specialinvoke $r2.<java.lang.IllegalArgumentException: 'void' <init>(java.lang.String)>($r0);
+
+        throw $r2;
+    }
+
+    public abstract 'void' clear();
+
+    public final 'long' count()
+    {
+        g.j$e this;
+        'long' $l2, $l1, $l1, $l1;
+        'long'[] $r0;
+        'int' $i0, $i0, $i0;
+
+        this := @this: g.j$e;
+
+        $i0 = this.<g.j$e: 'int' c>;
+
+        if $i0 != 0 goto label1;
+
+        $i0 = this.<g.j$e: 'int' b>;
+
+        $l1 = ('long') $i0;
+
+        return $l1;
+
+     label1:
+        $r0 = this.<g.j$e: 'long'[] d>;
+
+        $l1 = $r0[$i0];
+
+        $i0 = this.<g.j$e: 'int' b>;
+
+        $l2 = ('long') $i0;
+
+        $l1 = $l1 + $l2;
+
+        return $l1;
+    }
+}

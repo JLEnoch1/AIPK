@@ -1,0 +1,104 @@
+[
+  {
+    "artifact_sha256": "39161ffa49cb22d334e8899a2727467de7cee94af74c953fcd9a1746f22dbcac",
+    "confidence": "medium",
+    "coverage_gaps": [],
+    "entry": {
+      "package": "com.secret.prettyhezi"
+    },
+    "evidence_level": "static_heuristic",
+    "evidence_refs": [
+      "stage/semgrep/results.json"
+    ],
+    "evidence_type": "static_heuristic_no_taint_path",
+    "finding_id": "fnd_97d6730747efaee4e2fc",
+    "guard": {
+      "policy": "android.implicit-intent",
+      "status": "heuristic"
+    },
+    "location": {
+      "file": "androidx/appcompat/widget/SearchView.java",
+      "line": 701,
+      "method_signature": null,
+      "precision": "exact"
+    },
+    "remediation": "使用显式 Intent（setPackage/setComponent）限定目标组件；或使用 LocalBroadcastManager。",
+    "scenario_id": "android.implicit-intent",
+    "schema_version": "finding/v2",
+    "sink": {
+      "display": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 701,
+        "path": "androidx/appcompat/widget/SearchView.java",
+        "rule_id": "rules.semgrep.ampkit.android.implicit-intent.source"
+      },
+      "engine_anchor": null,
+      "method_signature": ""
+    },
+    "source": {
+      "display": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 701,
+        "path": "androidx/appcompat/widget/SearchView.java",
+        "rule_id": "rules.semgrep.ampkit.android.implicit-intent.source"
+      },
+      "engine_anchor": null
+    },
+    "taint_path": null,
+    "title": "隐式 Intent 包含敏感数据 — 可能被其他应用截获",
+    "verdict": "needs_review"
+  },
+  {
+    "artifact_sha256": "39161ffa49cb22d334e8899a2727467de7cee94af74c953fcd9a1746f22dbcac",
+    "confidence": "medium",
+    "coverage_gaps": [],
+    "entry": {
+      "package": "com.secret.prettyhezi"
+    },
+    "evidence_level": "static_heuristic",
+    "evidence_refs": [
+      "stage/semgrep/results.json"
+    ],
+    "evidence_type": "static_heuristic_no_taint_path",
+    "finding_id": "fnd_9377e2255fb657ec8d2b",
+    "guard": {
+      "policy": "android.implicit-intent",
+      "status": "heuristic"
+    },
+    "location": {
+      "file": "com/secret/prettyhezi/Yclh4J3zF.java",
+      "line": 295,
+      "method_signature": null,
+      "precision": "exact"
+    },
+    "remediation": "使用 setPackage 限定广播目标；或使用 LocalBroadcastManager 替代全局广播。",
+    "scenario_id": "android.implicit-intent",
+    "schema_version": "finding/v2",
+    "sink": {
+      "display": {
+        "column": 25,
+        "engine": "semgrep",
+        "line": 295,
+        "path": "com/secret/prettyhezi/Yclh4J3zF.java",
+        "rule_id": "rules.semgrep.ampkit.android.implicit-intent.sink"
+      },
+      "engine_anchor": null,
+      "method_signature": ""
+    },
+    "source": {
+      "display": {
+        "column": 25,
+        "engine": "semgrep",
+        "line": 295,
+        "path": "com/secret/prettyhezi/Yclh4J3zF.java",
+        "rule_id": "rules.semgrep.ampkit.android.implicit-intent.sink"
+      },
+      "engine_anchor": null
+    },
+    "taint_path": null,
+    "title": "隐式 Intent 发送广播 — 其他应用可截获",
+    "verdict": "actionable_static"
+  }
+]

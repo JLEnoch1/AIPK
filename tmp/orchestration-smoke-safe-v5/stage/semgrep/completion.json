@@ -1,0 +1,18 @@
+{
+  "cache": {
+    "hit": false,
+    "key": "fa0a2871f8b8aac707b0"
+  },
+  "coverage": "complete",
+  "elapsed_ms": 2778,
+  "errors": [],
+  "fact_count": 17,
+  "parse_error_count": 0,
+  "peak_rss_kb": 96064,
+  "producer": {
+    "name": "semgrep",
+    "version": "1.171.0"
+  },
+  "stage": "semgrep",
+  "status": "complete"
+}

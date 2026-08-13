@@ -1,0 +1,11 @@
+public interface  g.j$j0 extends java.lang.Object implements g.j$h
+{
+
+    public abstract 'void' c(f.j$E);
+
+    public abstract 'void' f(f.j$D);
+
+    public abstract g.j$j0 parallel();
+
+    public abstract g.j$j0 sequential();
+}

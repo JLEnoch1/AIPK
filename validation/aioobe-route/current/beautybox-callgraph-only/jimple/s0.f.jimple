@@ -1,0 +1,17 @@
+public abstract class s0.f extends java.lang.Object
+{
+    public static final 'int' a;
+    public static final 'int' b;
+    public static final 'int' c;
+
+    public static 'void' <clinit>()
+    {
+        <s0.f: 'int' c> = 2131558430;
+
+        <s0.f: 'int' b> = 2131558429;
+
+        <s0.f: 'int' a> = 2131558428;
+
+        return;
+    }
+}

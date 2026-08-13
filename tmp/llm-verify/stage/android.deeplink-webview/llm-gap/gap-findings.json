@@ -1,0 +1,50 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_bf2bbbabb53d72c8a181",
+    "scenario_id": "android.deeplink-webview",
+    "verdict": "actionable_static",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "d0c6e694b121d808429da95b51120fe07a317c977471143a9fdf625326489686",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:Unsafe intent forwarding",
+      "display": {
+        "path": "dev/ampkit/fixture/vulnerable/JumpActivity.java",
+        "line": 10,
+        "method_signature": "onCreate"
+      }
+    },
+    "sink": {
+      "method_signature": "Unknown",
+      "engine_anchor": "llm:Unsafe intent forwarding",
+      "display": {
+        "path": "Unknown (second activity with WebView not provided)",
+        "line": 0,
+        "method_signature": "Unknown"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.deeplink-webview",
+      "llm_description": "No validation or sanitization of the intent data before passing it to another activity."
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "title": "JumpActivity receives a deep link intent and immediately forwards it to another activity without validation, potentially allowing untrusted data to reach a WebView.",
+    "remediation": "Add validation to JumpActivity.onCreate to check the intent data before passing it to another activity. Ensure only trusted URLs are allowed to be loaded in WebView.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "Unsafe intent forwarding",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "Deep link data flows from the intent received by JumpActivity.onCreate, which is then passed directly to startActivity() without any validation. This untrusted data could potentially reach a WebView.loadUrl() call in the launched activity.",
+        "model_used": "glm-4.5-air",
+        "analysis_type": "gap"
+      }
+    }
+  }
+]

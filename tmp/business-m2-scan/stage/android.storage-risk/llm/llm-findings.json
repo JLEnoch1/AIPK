@@ -1,0 +1,178 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_921b5d3d6c0e0b270b6b",
+    "scenario_id": "android.storage-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:数据存储安全风险：外部存储敏感数据",
+      "display": {
+        "path": "com/beizi/ad/DownloadService.java",
+        "line": 110,
+        "method_signature": "b"
+      }
+    },
+    "sink": {
+      "method_signature": "b",
+      "engine_anchor": "llm:数据存储安全风险：外部存储敏感数据",
+      "display": {
+        "path": "com/beizi/ad/DownloadService.java",
+        "line": 140,
+        "method_signature": "b"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.storage-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "An MD5 integrity check exists in the alternative download method c() via apkBean.getFileMD5() comparison, but the primary DownloadManager-based download path in b() has no such verification when installing pre-existing APK files. The c() method's MD5 check only applies to its own download path, not to the b() method's flow.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.storage-risk/llm/response.json",
+      "stage/android.storage-risk/llm/intermediate-context.json"
+    ],
+    "title": "DownloadService downloads APK files to a path specified by apkBean.getDownloadPath() and writes them to external storage using DownloadManager.Request.setDestinationUri(Uri.fromFile(file)). The app requests WRITE_EXTERNAL_STORAGE permission, strongly suggesting the download path is on external storage. Any app with storage permission can read or replace the downloaded APK before installation. Additionally, the b() method installs pre-existing APK files from this path without integrity verification (no MD5 check), while the alternative c() download path does perform MD5 verification. This means a malicious app could replace the APK on external storage, and the app would install the tampered version.",
+    "remediation": "1) Use internal storage (e.g., context.getFilesDir() or context.getCodeCacheDir()) for downloading APK files instead of external storage. 2) If external storage must be used, apply file integrity verification (MD5/hash check) before installing any APK, including pre-existing ones. 3) Replace DownloadManager.Request.setDestinationUri(Uri.fromFile(file)) with setDestinationInExternalFilesDir() to store files in the app's private external directory. 4) Set proper file permissions on downloaded files. 5) Consider using a tamper-evident storage mechanism or verify APK signature before installation.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "数据存储安全风险：外部存储敏感数据",
+        "confidence": "medium",
+        "severity": "high",
+        "taint_flow_description": "1) apkBean.getDownloadPath() provides the download directory path (likely external storage). 2) File file = new File(apkBean.getDownloadPath(), apkBean.getPkgName() + \".zip\") creates a file reference on external storage. 3) DownloadManager.Request.setDestinationUri(Uri.fromFile(file)) writes the downloaded APK to that external storage path. 4) File file2 = new File(apkBean.getDownloadPath(), apkBean.getApkName()) references the APK file on external storage. 5) If file2.exists(), the APK is installed directly without integrity verification. Any other app with WRITE_EXTERNAL_STORAGE can read or replace the APK file between download and installation.",
+        "guard_analysis": {
+          "status": "seen_not_proven",
+          "guard_seen": true,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "An MD5 integrity check exists in the alternative download method c() via apkBean.getFileMD5() comparison, but the primary DownloadManager-based download path in b() has no such verification when installing pre-existing APK files. The c() method's MD5 check only applies to its own download path, not to the b() method's flow.",
+          "limitations": [
+            "The exact value of apkBean.getDownloadPath() is not available in the decompiled source — it is determined at runtime by the ApkBean object. The WRITE_EXTERNAL_STORAGE permission and Uri.fromFile() usage strongly suggest external storage.",
+            "The MD5 check in method a() (called from c()) provides partial protection only for the alternative download mechanism, not for the primary DownloadManager flow in b()."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "com/beizi/ad/DownloadService.java",
+            "provided_line": 110,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/beizi/ad/DownloadService.java",
+            "line_text": "DownloadService.this.a(context, Long.valueOf(longExtra), apkBean);"
+          },
+          "sink": {
+            "provided_path": "com/beizi/ad/DownloadService.java",
+            "provided_line": 140,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/beizi/ad/DownloadService.java",
+            "line_text": "a();"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_8acce663f9d85573f96c",
+    "scenario_id": "android.storage-risk",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:数据存储安全风险：外部存储敏感数据",
+      "display": {
+        "path": "com/example/flutter_official_webview/activity/DocumentActivity.java",
+        "line": 80,
+        "method_signature": "r"
+      }
+    },
+    "sink": {
+      "method_signature": "F",
+      "engine_anchor": "llm:数据存储安全风险：外部存储敏感数据",
+      "display": {
+        "path": "com/example/flutter_official_webview/activity/DocumentActivity.java",
+        "line": 95,
+        "method_signature": "F"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.storage-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No guard is present to ensure the download path is internal storage or to encrypt sensitive data before writing to external storage. The WRITE_EXTERNAL_STORAGE permission is requested but no validation of the storage location is performed.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.storage-risk/llm/response.json",
+      "stage/android.storage-risk/llm/intermediate-context.json"
+    ],
+    "title": "DocumentActivity downloads files to a path specified by the 'FILE_DOWNLOAD_PATH' intent extra and requests WRITE_EXTERNAL_STORAGE permission. The download path (this.d) comes from untrusted intent extras and is used as the storage location for downloaded files. If the path is on external storage, any app with storage permission can read the downloaded documents, which may contain sensitive government data (the app is cn.gov.zcy.gpcclient — a government procurement client).",
+    "remediation": "1) Use internal storage (context.getFilesDir()) for downloading and storing sensitive documents. 2) If external storage is necessary, use app-private directories (context.getExternalFilesDir()) which are not accessible to other apps on Android 4.4+. 3) Do not accept download paths from untrusted intent extras — validate and restrict paths to internal or app-private directories. 4) Encrypt sensitive files before writing to external storage.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "数据存储安全风险：外部存储敏感数据",
+        "confidence": "medium",
+        "severity": "medium",
+        "taint_flow_description": "1) Intent extras contain 'FILE_DOWNLOAD_PATH' key. 2) In r(), this.d = String.valueOf(bundle.getString(FILE_DOWNLOAD_PATH)) extracts the download path. 3) In s(), WRITE_EXTERNAL_STORAGE permission is requested. 4) In H(), the download path this.d is passed to F() which calls c.b(this, str, str2, str3, new b(z)) to download the file. 5) The downloaded file is stored at the specified path, which is likely on external storage given the WRITE_EXTERNAL_STORAGE permission request.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No guard is present to ensure the download path is internal storage or to encrypt sensitive data before writing to external storage. The WRITE_EXTERNAL_STORAGE permission is requested but no validation of the storage location is performed.",
+          "limitations": [
+            "The implementation of c.b() (the download method) is not available in the decompiled source, so the exact storage mechanism cannot be fully confirmed.",
+            "The actual value of FILE_DOWNLOAD_PATH is determined at runtime by the caller."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "com/example/flutter_official_webview/activity/DocumentActivity.java",
+            "provided_line": 80,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/example/flutter_official_webview/activity/DocumentActivity.java",
+            "line_text": "bundle.putString(a(), str);"
+          },
+          "sink": {
+            "provided_path": "com/example/flutter_official_webview/activity/DocumentActivity.java",
+            "provided_line": 95,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/example/flutter_official_webview/activity/DocumentActivity.java",
+            "line_text": "this.f8960b = z;"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  }
+]

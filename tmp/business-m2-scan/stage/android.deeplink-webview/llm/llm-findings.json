@@ -1,0 +1,120 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_f557e7eddd36172f6092",
+    "scenario_id": "android.deeplink-webview",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:外部 DeepLink 数据到达 WebView.loadUrl",
+      "display": {
+        "path": "cn/gov/zcy/gpcclient/ui/activity/AppLinksActivity.java",
+        "line": 46,
+        "method_signature": "onCreate"
+      }
+    },
+    "sink": {
+      "method_signature": "s",
+      "engine_anchor": "llm:外部 DeepLink 数据到达 WebView.loadUrl",
+      "display": {
+        "path": "cn/gov/zcy/gpcclient/ui/fragments/ZcyWebViewFragment.java",
+        "line": 141,
+        "method_signature": "s"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.deeplink-webview",
+      "proven": false,
+      "proof_obligations": {
+        "same_tainted_value": false,
+        "https_allowlist": false,
+        "host_allowlist": false,
+        "fail_closed": true,
+        "dominates_sink": true,
+        "not_reassigned": false
+      },
+      "llm_obligation_evidence": {
+        "same_tainted_value": "The guard checks uri.getHost() but then passes uri.toString() to q(). The full URI string includes the scheme, path, query, and fragment, which are not validated. The guard only validates the host component, not the full URI that reaches loadUrl().",
+        "https_allowlist": "No scheme check exists in AppLinksActivity.r(). The code only checks uri.getHost() against the configured host. There is no validation that uri.getScheme() equals 'https'. A URI like 'javascript://evil.host/path' would pass the host check if the host matched, or 'file://configured.host/...' could be constructed.",
+        "host_allowlist": "The host check uses pn1.a(Uri.parse(APPConfig.INSTANCE.getBuildConfig().getHost()).getHost(), host) which is a single-host exact-match check. However, the configured host is a runtime value from APPConfig whose content cannot be verified from decompiled code. The check is against a single dynamically configured host, not a hardcoded allowlist of known-good hosts. This is a partial host check but not a true allowlist.",
+        "fail_closed": "If the host does not match (pn1.a returns false), the method r() returns without calling q(), and no URL is loaded. The if-block containing q(string) is only entered when the host matches. This is fail-closed for the host check.",
+        "dominates_sink": "The host check in r() at the if-statement guards all paths to q(), which is the only method that creates the H5Activity intent. Without passing the host check, the URI string cannot reach loadUrl().",
+        "not_reassigned": "The variable 'string' in r() is assigned as uri.toString() after the host check passes. This is the same value that flows to q(string) and eventually to loadUrl(). However, the guard validated the host component of the URI, not the full string value. The full URI string is what gets passed to loadUrl(), and it includes unvalidated components (scheme, query, fragment)."
+      },
+      "llm_description": "In AppLinksActivity.r(), the host extracted from the incoming URI is compared against the host from APPConfig.INSTANCE.getBuildConfig().getHost() using pn1.a() (equals check). If the host does not match, the method returns without loading anything (fail-closed). However, the scheme is not validated, and the full URI string including query parameters is forwarded.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.deeplink-webview/llm/response.json",
+      "stage/android.deeplink-webview/llm/intermediate-context.json"
+    ],
+    "title": "AppLinksActivity is an exported Activity with BROWSABLE intent-filter. It receives external URI data via getIntent().getData(), checks the host against a configured host, and if the host matches, passes the full URI string (including query parameters) to H5Activity which loads it into a ZcyWebViewFragment that calls WebView.loadUrl(). The guard only validates the host component but does not validate the scheme (e.g., https vs javascript/file), and the full uri.toString() is passed to the WebView, not just the validated host portion. An attacker could craft a deeplink with a matching host but a dangerous scheme or malicious query parameters that could lead to XSS or local file access.",
+    "remediation": "1. Add an explicit scheme validation in AppLinksActivity.r() to ensure only 'https' scheme URIs are allowed: if (!'https'.equals(uri.getScheme())) { return; }. 2. Use a hardcoded allowlist of known-good hosts instead of a runtime-configured value. 3. Pass only the validated URL components (scheme + host + path) to the WebView, rather than the raw uri.toString() which includes unvalidated query parameters. 4. Disable dangerous WebView settings in ZcyWebView: setAllowFileAccessFromFileURLs(false), setAllowUniversalAccessFromFileURLs(false), setAllowFileAccess(false). 5. Consider using WebResourceRequest interception to validate URLs before loading.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "外部 DeepLink 数据到达 WebView.loadUrl",
+        "confidence": "medium",
+        "severity": "high",
+        "taint_flow_description": "1. External app sends an Intent with a BROWSABLE URI to AppLinksActivity (exported with BROWSABLE intent-filter). 2. AppLinksActivity.onCreate() calls getIntent().getData() at line 46, extracting the attacker-controlled URI. 3. r(data) is called, which extracts the host via uri.getHost() and compares it against the configured host from APPConfig. 4. If the host matches, uri.toString() (the full URI string) is passed to q(string). 5. q() creates a new Intent targeting H5Activity, puts the URL string in the 'url' extra of a Bundle, and starts the activity. 6. H5Activity.onCreate() extracts the 'url' extra from the intent and creates a ZcyWebViewFragment via ZcyWebViewFragment.j.a(string, false). 7. ZcyWebViewFragment.onCreate() stores the URL in this.d. 8. ZcyWebViewFragment.onActivityCreated() posts a Runnable that calls s(), which calls zcyWebView2.loadUrl(str) at line 141, loading the attacker-influenced URL into the WebView.",
+        "guard_analysis": {
+          "status": "seen_not_proven",
+          "guard_seen": true,
+          "proof_obligations": {
+            "same_tainted_value": false,
+            "https_allowlist": false,
+            "host_allowlist": false,
+            "fail_closed": true,
+            "dominates_sink": true,
+            "not_reassigned": false
+          },
+          "obligation_evidence": {
+            "same_tainted_value": "The guard checks uri.getHost() but then passes uri.toString() to q(). The full URI string includes the scheme, path, query, and fragment, which are not validated. The guard only validates the host component, not the full URI that reaches loadUrl().",
+            "https_allowlist": "No scheme check exists in AppLinksActivity.r(). The code only checks uri.getHost() against the configured host. There is no validation that uri.getScheme() equals 'https'. A URI like 'javascript://evil.host/path' would pass the host check if the host matched, or 'file://configured.host/...' could be constructed.",
+            "host_allowlist": "The host check uses pn1.a(Uri.parse(APPConfig.INSTANCE.getBuildConfig().getHost()).getHost(), host) which is a single-host exact-match check. However, the configured host is a runtime value from APPConfig whose content cannot be verified from decompiled code. The check is against a single dynamically configured host, not a hardcoded allowlist of known-good hosts. This is a partial host check but not a true allowlist.",
+            "fail_closed": "If the host does not match (pn1.a returns false), the method r() returns without calling q(), and no URL is loaded. The if-block containing q(string) is only entered when the host matches. This is fail-closed for the host check.",
+            "dominates_sink": "The host check in r() at the if-statement guards all paths to q(), which is the only method that creates the H5Activity intent. Without passing the host check, the URI string cannot reach loadUrl().",
+            "not_reassigned": "The variable 'string' in r() is assigned as uri.toString() after the host check passes. This is the same value that flows to q(string) and eventually to loadUrl(). However, the guard validated the host component of the URI, not the full string value. The full URI string is what gets passed to loadUrl(), and it includes unvalidated components (scheme, query, fragment)."
+          },
+          "all_obligations_claimed_satisfied": false,
+          "description": "In AppLinksActivity.r(), the host extracted from the incoming URI is compared against the host from APPConfig.INSTANCE.getBuildConfig().getHost() using pn1.a() (equals check). If the host does not match, the method returns without loading anything (fail-closed). However, the scheme is not validated, and the full URI string including query parameters is forwarded.",
+          "limitations": [
+            "Host check uses a runtime-configured value from APPConfig, not a hardcoded allowlist",
+            "Scheme is not validated - an attacker could potentially use javascript: or file: schemes",
+            "The full URI string including query parameters is forwarded to WebView, not just the validated host",
+            "ZcyWebView enables JavaScript and file access (setJavaScriptEnabled(true), setAllowFileAccess(true), setAllowFileAccessFromFileURLs(true), setAllowUniversalAccessFromFileURLs(true)), amplifying the impact of any URL that reaches loadUrl()"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "cn/gov/zcy/gpcclient/ui/activity/AppLinksActivity.java",
+            "provided_line": 46,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/gov/zcy/gpcclient/ui/activity/AppLinksActivity.java",
+            "line_text": "String queryParameter = uri.getQueryParameter((String) obj);"
+          },
+          "sink": {
+            "provided_path": "cn/gov/zcy/gpcclient/ui/fragments/ZcyWebViewFragment.java",
+            "provided_line": 141,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/gov/zcy/gpcclient/ui/fragments/ZcyWebViewFragment.java",
+            "line_text": "zcyWebView2.loadUrl(str);"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  }
+]

@@ -1,0 +1,100 @@
+public final class f.j$B extends java.lang.Object implements f.j$C
+{
+    public final java.util.function.LongBinaryOperator a;
+
+    private 'void' <init>(java.util.function.LongBinaryOperator)
+    {
+        f.j$B this;
+        java.util.function.LongBinaryOperator $r0;
+
+        this := @this: f.j$B;
+
+        $r0 := @parameter0: java.util.function.LongBinaryOperator;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        this.<f.j$B: java.util.function.LongBinaryOperator a> = $r0;
+
+        return;
+    }
+
+    public static f.j$B a(java.util.function.LongBinaryOperator)
+    {
+        f.j$B $r1;
+        java.util.function.LongBinaryOperator $r0;
+
+        $r0 := @parameter0: java.util.function.LongBinaryOperator;
+
+        if $r0 != null goto label1;
+
+        return null;
+
+     label1:
+        $r1 = new f.j$B;
+
+        specialinvoke $r1.<f.j$B: 'void' <init>(java.util.function.LongBinaryOperator)>($r0);
+
+        return $r1;
+    }
+
+    public final 'boolean' equals(java.lang.Object)
+    {
+        f.j$B this, $r0;
+        java.util.function.LongBinaryOperator $r1;
+        java.lang.Object $r2;
+        'boolean' $z0, $z0;
+
+        this := @this: f.j$B;
+
+        $r2 := @parameter0: java.lang.Object;
+
+        $z0 = $r2 instanceof f.j$B;
+
+        if $z0 == 0 goto label1;
+
+        $r0 = (f.j$B) $r2;
+
+        $r2 = $r0.<f.j$B: java.util.function.LongBinaryOperator a>;
+
+     label1:
+        $r1 = this.<f.j$B: java.util.function.LongBinaryOperator a>;
+
+        $z0 = virtualinvoke $r1.<java.lang.Object: 'boolean' equals(java.lang.Object)>($r2);
+
+        return $z0;
+    }
+
+    public final 'int' hashCode()
+    {
+        'int' $i0;
+        f.j$B this;
+        java.util.function.LongBinaryOperator $r0;
+
+        this := @this: f.j$B;
+
+        $r0 = this.<f.j$B: java.util.function.LongBinaryOperator a>;
+
+        $i0 = virtualinvoke $r0.<java.lang.Object: 'int' hashCode()>();
+
+        return $i0;
+    }
+
+    public final 'long' k('long', 'long')
+    {
+        f.j$B this;
+        java.util.function.LongBinaryOperator $r0;
+        'long' $l0, $l1, $l1;
+
+        this := @this: f.j$B;
+
+        $l1 := @parameter0: 'long';
+
+        $l0 := @parameter1: 'long';
+
+        $r0 = this.<f.j$B: java.util.function.LongBinaryOperator a>;
+
+        $l1 = interfaceinvoke $r0.<java.util.function.LongBinaryOperator: 'long' applyAsLong('long','long')>($l1, $l0);
+
+        return $l1;
+    }
+}

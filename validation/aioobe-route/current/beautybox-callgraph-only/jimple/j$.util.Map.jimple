@@ -1,0 +1,25 @@
+public interface  j$.util.Map extends java.lang.Object
+{
+
+    public abstract java.lang.Object compute(java.lang.Object, j$.util.function.BiFunction);
+
+    public abstract java.lang.Object computeIfAbsent(java.lang.Object, j$.util.function.Function);
+
+    public abstract java.lang.Object computeIfPresent(java.lang.Object, j$.util.function.BiFunction);
+
+    public abstract 'void' forEach(j$.util.function.BiConsumer);
+
+    public abstract java.lang.Object getOrDefault(java.lang.Object, java.lang.Object);
+
+    public abstract java.lang.Object merge(java.lang.Object, java.lang.Object, j$.util.function.BiFunction);
+
+    public abstract java.lang.Object putIfAbsent(java.lang.Object, java.lang.Object);
+
+    public abstract 'boolean' remove(java.lang.Object, java.lang.Object);
+
+    public abstract java.lang.Object replace(java.lang.Object, java.lang.Object);
+
+    public abstract 'boolean' replace(java.lang.Object, java.lang.Object, java.lang.Object);
+
+    public abstract 'void' replaceAll(j$.util.function.BiFunction);
+}

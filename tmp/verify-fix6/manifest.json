@@ -1,0 +1,135 @@
+{
+  "command": [
+    "./ampkit",
+    "scan",
+    "/Users/zcy/Documents/AIPK/prototype/intent-redirect/apks/vulnerable.apk",
+    "--profile",
+    "static-m1",
+    "--output",
+    "/Users/zcy/Documents/AIPK/tmp/verify-fix6"
+  ],
+  "exit_code": 0,
+  "files": [
+    {
+      "bytes": 791,
+      "path": "candidates.jsonl",
+      "sha256": "592f6321ee33ff186b039849595c9740c74eb656cfb71db23ed2c240c60cb00b"
+    },
+    {
+      "bytes": 4220,
+      "path": "coverage.json",
+      "sha256": "ea7edfe47f8fc14cf064095ff10c8385ff0be0ea5eff75175c8c212ea33839bb"
+    },
+    {
+      "bytes": 1366,
+      "path": "facts.jsonl",
+      "sha256": "310d4026f093d75d1704eb00676248528cb94fca4e3501049a3ff7d671b57f78"
+    },
+    {
+      "bytes": 6091,
+      "path": "findings-raw.json",
+      "sha256": "1ce4746c32a9496730287d71f64d7fcb430de3bd9117bd59c107891316212032"
+    },
+    {
+      "bytes": 6091,
+      "path": "findings.json",
+      "sha256": "1ce4746c32a9496730287d71f64d7fcb430de3bd9117bd59c107891316212032"
+    },
+    {
+      "bytes": 2443,
+      "path": "report.md",
+      "sha256": "6e5e368360f3b6eaa1071f257608ef97d202c6d63ce74e8ebd5fc8d21ad5ae10"
+    },
+    {
+      "bytes": 8212,
+      "path": "run.json",
+      "sha256": "54a45c37547023b701a951fbdbd6aeade47dcfe8d9818a580d204db176d063f3"
+    },
+    {
+      "bytes": 3,
+      "path": "stage/android.deeplink-webview/judge/guard-traces.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 329,
+      "path": "stage/android.intent-redirect/appshark/completion.json",
+      "sha256": "15c64b237169e93060a67cb9a19f98bf73869e0c2056f7d1fa918570f655169a"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/android.intent-redirect/appshark/main.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1266,
+      "path": "stage/android.intent-redirect/appshark/results.json",
+      "sha256": "e9e9000ab3d0d3befed6eedc6445109a71167223e7c04bab3186976cf11fc999"
+    },
+    {
+      "bytes": 2486,
+      "path": "stage/android.intent-redirect/flowdroid/SourcesAndSinks.txt",
+      "sha256": "cb44f316f921e82b3a424b5128dd3698b8b15912d0e35446e3c7a6563ec54d54"
+    },
+    {
+      "bytes": 1923,
+      "path": "stage/android.intent-redirect/flowdroid/flowdroid_results.xml",
+      "sha256": "5ec1186dd8207d16bc0a5b4235a6b5eba3a512c1d557293292973fb37cfefa45"
+    },
+    {
+      "bytes": 693,
+      "path": "stage/android.intent-redirect/flowdroid/results.json",
+      "sha256": "218bd5b1d5cded1b2a462828d1ef6a608cb2c7abe0b042b78479b3af7081e45e"
+    },
+    {
+      "bytes": 7304,
+      "path": "stage/android.intent-redirect/flowdroid/stderr.txt",
+      "sha256": "70f6ad4c49ece7a9d5d419ae5f379c2fd2b878b2dbffba4b60e9be735b6f2cfc"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/android.intent-redirect/flowdroid/stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 730,
+      "path": "stage/android.intent-redirect/judge/guard-traces.json",
+      "sha256": "3659090f91416740cbe1e74cc39d8e031d9441a40395bb416aaeb1dea951bfbf"
+    },
+    {
+      "bytes": 342,
+      "path": "stage/android.intent-redirect/judge/source/2a97d76be789a68c5d15-JumpActivity.java",
+      "sha256": "6f62a2687cb1edc2098bc8c3803232054062b457aeb009972e81f1825d5e5fe6"
+    },
+    {
+      "bytes": 1498,
+      "path": "stage/manifest/manifest_xmltree.txt",
+      "sha256": "025af100de12b7455e6a63190d1e59b534f4a8ea3ea15ceb45705359b80aa5ed"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/manifest/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4310,
+      "path": "stage/semgrep/results.json",
+      "sha256": "8c594d7aeab568989e5b2bd794b65a486970084e3d6d58e25ee94edd1d420846"
+    }
+  ],
+  "host": {
+    "cpu_count": 8,
+    "machine": "arm64",
+    "platform": "macOS-14.7.6-arm64-arm-64bit",
+    "python": "3.12.13"
+  },
+  "input_sha256": "d0c6e694b121d808429da95b51120fe07a317c977471143a9fdf625326489686",
+  "observed_at": "2026-07-30T13:13:10+08:00",
+  "purpose": "SCN-STATIC-001 scan evidence bundle",
+  "run_id": "scan-20260730T131306+0800",
+  "schema_version": "evidence-manifest/v1",
+  "tool_lock": {
+    "ampkit": "0.1.0",
+    "appshark_commit": "60ab8911eabd6b93c0967dbcf634468d274402b0",
+    "scenario_pack": "static-m2@2.0.0"
+  }
+}

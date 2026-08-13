@@ -1,0 +1,11 @@
+{
+  "scenario_id": "android.permission-risk",
+  "model": "glm-4.5-air",
+  "api": "anthropic",
+  "raw_response": "```json\n{\n  \"findings\": [\n    {\n      \"vulnerability_type\": \"导出组件无签名级权限保护\",\n      \"severity\": \"high\",\n      \"confidence\": \"high\",\n      \"description\": \"多个导出的组件（BroadcastReceiver、Service和Activity）没有签名级权限保护，任何应用都可以访问这些组件，可能导致安全风险。\",\n      \"source_location\": {\"file\": \"AndroidManifest.xml\", \"line\": N, \"method\": \"N/A\"},\n      \"sink_location\": {\"file\": \"N/A\", \"line\": N, \"method\": \"N/A\"},\n      \"guard_found\": false,\n      \"guard_description\": \"N/A\",\n      \"taint_flow_description\": \"导出的组件没有施加任何权限保护，攻击者应用可以直接调用这些组件的功能。\",\n      \"remediation\": \"为所有导出的组件添加android:permission属性，使用签名级权限（如permission=\\\"android.permission.PERMISSION\\\"）或自定义签名级权限来限制访问。对于不需要导出的组件，设置android:exported=\\\"false\\\"。\"\n    }\n  ]\n}\n```",
+  "usage": {
+    "input_tokens": 240662,
+    "output_tokens": 1047
+  },
+  "findings_parsed": 0
+}

@@ -1,0 +1,53 @@
+[
+  {
+    "artifact_sha256": "39161ffa49cb22d334e8899a2727467de7cee94af74c953fcd9a1746f22dbcac",
+    "confidence": "medium",
+    "coverage_gaps": [],
+    "entry": {
+      "package": "com.secret.prettyhezi"
+    },
+    "evidence_level": "static_heuristic",
+    "evidence_refs": [
+      "stage/semgrep/results.json"
+    ],
+    "evidence_type": "static_heuristic_no_taint_path",
+    "finding_id": "fnd_000b19cf3cefaafba8f4",
+    "guard": {
+      "policy": "android.config-risk",
+      "status": "heuristic"
+    },
+    "location": {
+      "file": "com/secret/prettyhezi/T02FXV.java",
+      "line": 46,
+      "method_signature": null,
+      "precision": "exact"
+    },
+    "remediation": "仅在必要时启用 JS；对外部加载的 WebView 内容考虑禁用 JS 或使用安全沙箱。",
+    "scenario_id": "android.config-risk",
+    "schema_version": "finding/v2",
+    "sink": {
+      "display": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 46,
+        "path": "com/secret/prettyhezi/T02FXV.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+      },
+      "engine_anchor": null,
+      "method_signature": ""
+    },
+    "source": {
+      "display": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 46,
+        "path": "com/secret/prettyhezi/T02FXV.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+      },
+      "engine_anchor": null
+    },
+    "taint_path": null,
+    "title": "WebView 启用了 JavaScript",
+    "verdict": "needs_review"
+  }
+]

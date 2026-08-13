@@ -1,0 +1,12 @@
+{
+  "scenario_id": "android.provider-grant-uri",
+  "model": "glm-5.1",
+  "analysis_type": "gap",
+  "raw_response": "```json\n{\"findings\": []}\n```",
+  "usage": {
+    "input_tokens": 130096,
+    "output_tokens": 4178
+  },
+  "findings_parsed": 0,
+  "existing_findings_count": 6
+}

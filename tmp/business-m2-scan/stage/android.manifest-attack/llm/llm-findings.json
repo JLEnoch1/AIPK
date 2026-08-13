@@ -1,0 +1,90 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_52bdeef746b5d6272216",
+    "scenario_id": "android.manifest-attack",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:Manifest attack surface: missing networkSecurityConfig",
+      "display": {
+        "path": "AndroidManifest.xml",
+        "line": 0,
+        "method_signature": "N/A"
+      }
+    },
+    "sink": {
+      "method_signature": "N/A",
+      "engine_anchor": "llm:Manifest attack surface: missing networkSecurityConfig",
+      "display": {
+        "path": "AndroidManifest.xml",
+        "line": 0,
+        "method_signature": "N/A"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.manifest-attack",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No networkSecurityConfig is defined in the manifest. The manifest fact has_network_security_config is False. The app also does not set android:usesCleartextTraffic='true', but this is not a substitute for an explicit NSC. The valid guard would be a network_security_config.xml with cleartextTrafficPermitted=false.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [
+      "LLM source/sink location was not fully verified against JADX"
+    ],
+    "evidence_refs": [
+      "stage/android.manifest-attack/llm/response.json",
+      "stage/android.manifest-attack/llm/intermediate-context.json"
+    ],
+    "title": "The application does not define a networkSecurityConfig in its manifest. While android:usesCleartextTraffic is not explicitly set to true, the absence of an explicit NSC means there is no authoritative cleartext traffic restriction, no certificate pinning, and no domain-specific security policy. The app holds android.permission.INTERNET, has multiple WebView-based activities (H5Activity, AppLinksActivity, SchemaActivity, BeiZiDownloadDialogActivity, BeiZiNewInterstitialActivity, BeiZiNewRewardVideoActivity) that load arbitrary URLs, and a DownloadService that downloads APKs over HTTP. Without an NSC, cleartext traffic may be permitted on older Android versions (pre-7.0) or when the default behavior is overridden by other configuration.",
+    "remediation": "Add a network_security_config.xml resource file with cleartextTrafficPermitted=false and reference it in the manifest via android:networkSecurityConfig='@xml/network_security_config'. For any domains that legitimately require cleartext (e.g., legacy servers), add domain-specific exceptions with <domain-config cleartextTrafficPermitted='true'>. Example NSC:\n\n<network-security-config>\n  <base-config cleartextTrafficPermitted=\"false\">\n    <trust-anchors>\n      <certificates src=\"system\" />\n    </trust-anchors>\n  </base-config>\n</network-security-config>\n\nThen in AndroidManifest.xml <application> tag:\nandroid:networkSecurityConfig=\"@xml/network_security_config\"",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "Manifest attack surface: missing networkSecurityConfig",
+        "confidence": "low",
+        "severity": "medium",
+        "taint_flow_description": "N/A - This is a manifest-level configuration vulnerability, not a data flow issue. The absence of networkSecurityConfig means the application lacks explicit network security policies. The app performs network operations (WebView URL loading in H5Activity, AppLinksActivity, SchemaActivity; APK downloads in DownloadService; ad SDK network calls) without a defined NSC, potentially allowing cleartext traffic on devices running older Android versions or with non-default configurations.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No networkSecurityConfig is defined in the manifest. The manifest fact has_network_security_config is False. The app also does not set android:usesCleartextTraffic='true', but this is not a substitute for an explicit NSC. The valid guard would be a network_security_config.xml with cleartextTrafficPermitted=false.",
+          "limitations": [
+            "The manifest fact uses_cleartext_traffic=False indicates android:usesCleartextTraffic is not set to true, which on Android 7+ (API 24+) defaults to blocking cleartext. However, this is a default behavior, not an explicit guard, and does not apply consistently on older API levels or when the app targets older SDKs.",
+            "The app's WebView activities (H5Activity, AppLinksActivity, BeiZiDownloadDialogActivity, etc.) load externally-provided URLs which could be HTTP endpoints, making the absence of an explicit NSC more impactful.",
+            "The DownloadService in com.beizi.ad.DownloadService falls back to opening browser URLs via intent when DownloadManager fails, and the fallback URL check only verifies it 'contains http', potentially allowing cleartext downloads."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "AndroidManifest.xml",
+            "provided_line": 0,
+            "status": "file_not_found",
+            "verified": false
+          },
+          "sink": {
+            "provided_path": "AndroidManifest.xml",
+            "provided_line": 0,
+            "status": "file_not_found",
+            "verified": false
+          },
+          "all_required_locations_verified": false,
+          "semantic_accuracy_proven": false
+        }
+      }
+    },
+    "confidence": "low"
+  }
+]

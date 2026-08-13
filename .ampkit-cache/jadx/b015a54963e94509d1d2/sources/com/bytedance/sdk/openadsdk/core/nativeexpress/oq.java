@@ -1,6 +1,7 @@
 package com.bytedance.sdk.openadsdk.core.nativeexpress;
 
 import com.bytedance.sdk.openadsdk.core.tj.n;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 /* JADX INFO: loaded from: classes3.dex */
@@ -21,7 +22,7 @@ public class oq implements com.bytedance.adsdk.ugeno.cw.f, com.bytedance.sdk.com
     }
 
     @Override // com.bytedance.sdk.component.adexpress.xt.g
-    public void ae() {
+    public void ae() throws JSONException {
         com.bytedance.sdk.openadsdk.az.tl tlVar = this.ae;
         if (tlVar == null) {
             return;
@@ -81,7 +82,7 @@ public class oq implements com.bytedance.adsdk.ugeno.cw.f, com.bytedance.sdk.com
     }
 
     @Override // com.bytedance.sdk.component.adexpress.xt.g
-    public void tl() {
+    public void tl() throws JSONException {
         this.j.xt();
         com.bytedance.sdk.openadsdk.az.tl tlVar = this.ae;
         if (tlVar == null) {
@@ -123,7 +124,7 @@ public class oq implements com.bytedance.adsdk.ugeno.cw.f, com.bytedance.sdk.com
     }
 
     @Override // com.bytedance.sdk.component.adexpress.xt.g
-    public void j(int i, String str) {
+    public void j(int i, String str) throws JSONException {
         this.j.j(i, str);
         g.j(i, this.xt, this.r, this.cw);
         com.bytedance.sdk.openadsdk.az.tl tlVar = this.ae;

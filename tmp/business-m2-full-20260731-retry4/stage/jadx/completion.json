@@ -1,0 +1,20 @@
+{
+  "cache": {
+    "hit": false,
+    "key": "b015a54963e94509d1d2"
+  },
+  "coverage": "complete",
+  "elapsed_ms": 100314,
+  "errors": [
+    "ess: 11794 of 17355 (67%)\nINFO  - progress: 11859 of 17355 (68%)\nINFO  - progress: 11947 of 17355 (68%)\nINFO  - progress: 12042 of 17355 (69%)\nINFO  - progress: 12092 of 17355 (69%)\nINFO  - progress: 12216 of 17355 (70%)\nINFO  - progress: 12310 of 17355 (70%)\nINFO  - progress: 12408 of 17355 (71%)\nINFO  - progress: 12462 of 17355 (71%)\nINFO  - progress: 12554 of 17355 (72%)\nINFO  - progress: 12623 of 17355 (72%)\nINFO  - progress: 12747 of 17355 (73%)\nINFO  - progress: 12850 of 17355 (74%)\nINFO  - progress: 13088 of 17355 (75%)\nINFO  - progress: 13224 of 17355 (76%)\nINFO  - progress: 13343 of 17355 (76%)\nINFO  - progress: 13556 of 17355 (78%)\nINFO  - progress: 13714 of 17355 (79%)\nINFO  - progress: 13871 of 17355 (79%)\nINFO  - progress: 14053 of 17355 (80%)\nINFO  - progress: 14226 of 17355 (81%)\nINFO  - progress: 14377 of 17355 (82%)\nINFO  - progress: 14521 of 17355 (83%)\nINFO  - progress: 14648 of 17355 (84%)\nINFO  - progress: 14772 of 17355 (85%)\nINFO  - progress: 14969 of 17355 (86%)\nINFO  - progress: 15132 of 17355 (87%)\nINFO  - progress: 15250 of 17355 (87%)\nINFO  - progress: 15372 of 17355 (88%)\nINFO  - progress: 15457 of 17355 (89%)\nINFO  - progress: 15569 of 17355 (89%)\nINFO  - progress: 15653 of 17355 (90%)\nINFO  - progress: 15706 of 17355 (90%)\nINFO  - progress: 15844 of 17355 (91%)\nINFO  - progress: 16027 of 17355 (92%)\nINFO  - progress: 16190 of 17355 (93%)\nINFO  - progress: 16344 of 17355 (94%)\nINFO  - progress: 16443 of 17355 (94%)\nINFO  - progress: 16539 of 17355 (95%)\nINFO  - progress: 16649 of 17355 (95%)\nINFO  - progress: 16745 of 17355 (96%)\nINFO  - progress: 16788 of 17355 (96%)\nINFO  - progress: 16872 of 17355 (97%)\nINFO  - progress: 16914 of 17355 (97%)\nINFO  - progress: 16979 of 17355 (97%)\nINFO  - progress: 17053 of 17355 (98%)\nINFO  - progress: 17154 of 17355 (98%)\nINFO  - progress: 17258 of 17355 (99%)\nINFO  - progress: 17301 of 17355 (99%)\n                                                             \nERROR - finished with errors, count: 85\n"
+  ],
+  "peak_rss_kb": 1663056,
+  "producer": {
+    "name": "jadx",
+    "version": "1.5.5"
+  },
+  "source_files": 27703,
+  "stage": "jadx",
+  "status": "degraded",
+  "warning_count": 0
+}

@@ -1,0 +1,268 @@
+final class g.j$f2 extends g.j$X
+{
+    public static final 'int' v;
+    final 'long' t;
+    final 'long' u;
+
+    'void' <init>(g.j$Z, 'int', 'long', 'long')
+    {
+        g.j$f2 this;
+        g.j$Z $r0;
+        'int' $i0;
+        'long' $l1, $l2;
+
+        this := @this: g.j$f2;
+
+        $r0 := @parameter0: g.j$Z;
+
+        $i0 := @parameter1: 'int';
+
+        $l1 := @parameter2: 'long';
+
+        $l2 := @parameter3: 'long';
+
+        this.<g.j$f2: 'long' t> = $l1;
+
+        this.<g.j$f2: 'long' u> = $l2;
+
+        specialinvoke this.<g.j$X: 'void' <init>(g.j$Z,'int')>($r0, $i0);
+
+        return;
+    }
+
+    static e.j$D T0(e.j$D, 'long', 'long', 'long')
+    {
+        e.j$D $r0;
+        'long' $l2, $l0, $l1, $l0;
+        g.j$p3 $r1;
+        'int' $i3, $i3;
+
+        $r0 := @parameter0: e.j$D;
+
+        $l0 := @parameter1: 'long';
+
+        $l1 := @parameter2: 'long';
+
+        $l2 := @parameter3: 'long';
+
+        $i3 = $l0 cmp $l2;
+
+        if $i3 > 0 goto label2;
+
+        $i3 = $l1 cmp 0L;
+
+        $l0 = $l2 - $l0;
+
+        if $i3 < 0 goto label1;
+
+        $l0 = staticinvoke <java.lang.Math: 'long' min('long','long')>($l1, $l0);
+
+     label1:
+        $l1 = $l0;
+
+        $l0 = 0L;
+
+     label2:
+        $r1 = new g.j$p3;
+
+        specialinvoke $r1.<g.j$p3: 'void' <init>(e.j$D,'long','long')>($r0, $l0, $l1);
+
+        return $r1;
+    }
+
+    final g.j$B0 E0(e.j$J, f.j$v, g.j$c)
+    {
+        g.j$y0 $r3, $r3;
+        f.j$v $r1;
+        'long' $l3, $l0, $l0, $l2, $l2, $l2, $l0;
+        g.j$f2 this;
+        'int' $i1, $i1, $i1;
+        'boolean' $z0, $z0;
+        e.j$J $r0, $r0, $r0;
+        g.j$c $r2;
+        e.j$D $r5, $r5;
+        g.j$B0 $r7;
+        g.j$k2 $r8;
+        java.lang.Object $r6;
+        g.j$P2 $r4;
+
+        this := @this: g.j$f2;
+
+        $r0 := @parameter0: e.j$J;
+
+        $r1 := @parameter1: f.j$v;
+
+        $r2 := @parameter2: g.j$c;
+
+        $l0 = virtualinvoke $r2.<g.j$c: 'long' W(e.j$J)>($r0);
+
+        $i1 = $l0 cmp 0L;
+
+        if $i1 <= 0 goto label1;
+
+        $z0 = interfaceinvoke $r0.<e.j$J: 'boolean' hasCharacteristics('int')>(16384);
+
+        if $z0 == 0 goto label1;
+
+        $i1 = virtualinvoke $r2.<g.j$c: 'int' A0()>();
+
+        $l0 = this.<g.j$f2: 'long' t>;
+
+        $l2 = this.<g.j$f2: 'long' u>;
+
+        $r0 = staticinvoke <g.j$s0: e.j$J G('int',e.j$J,'long','long')>($i1, $r0, $l0, $l2);
+
+        $r3 = staticinvoke <g.j$s0: g.j$y0 O(g.j$s0,e.j$J,'boolean')>($r2, $r0, true);
+
+        return $r3;
+
+     label1:
+        $r4 = <g.j$P2: g.j$P2 h>;
+
+        $i1 = virtualinvoke $r2.<g.j$c: 'int' c0()>();
+
+        $z0 = virtualinvoke $r4.<g.j$P2: 'boolean' d('int')>($i1);
+
+        if $z0 != 0 goto label2;
+
+        $r0 = virtualinvoke $r2.<g.j$c: e.j$J N0(e.j$J)>($r0);
+
+        $r5 = (e.j$D) $r0;
+
+        $l2 = this.<g.j$f2: 'long' t>;
+
+        $l3 = this.<g.j$f2: 'long' u>;
+
+        $r5 = staticinvoke <g.j$f2: e.j$D T0(e.j$D,'long','long','long')>($r5, $l2, $l3, $l0);
+
+        $r3 = staticinvoke <g.j$s0: g.j$y0 O(g.j$s0,e.j$J,'boolean')>(this, $r5, true);
+
+        return $r3;
+
+     label2:
+        $r8 = new g.j$k2;
+
+        $l2 = this.<g.j$f2: 'long' t>;
+
+        $l0 = this.<g.j$f2: 'long' u>;
+
+        specialinvoke $r8.<g.j$k2: 'void' <init>(g.j$c,g.j$c,e.j$J,f.j$v,'long','long')>(this, $r2, $r0, $r1, $l2, $l0);
+
+        $r6 = virtualinvoke $r8.<java.util.concurrent.ForkJoinTask: java.lang.Object invoke()>();
+
+        $r7 = (g.j$B0) $r6;
+
+        return $r7;
+    }
+
+    final e.j$J F0(g.j$c, e.j$J)
+    {
+        'long' $l3, $l0, $l0, $l2, $l2, $l2, $l0, $l2;
+        g.j$f2 this;
+        'int' $i1, $i1;
+        'boolean' $z0, $z0;
+        e.j$J $r0, $r0, $r0, $r0;
+        g.j$c $r1;
+        e.j$D $r2, $r2, $r2;
+        g.j$B0 $r5;
+        g.j$k2 $r8;
+        g.j$i3 $r6;
+        g.j$F0 $r7;
+        java.lang.Object $r4;
+        g.j$P2 $r3;
+
+        this := @this: g.j$f2;
+
+        $r1 := @parameter0: g.j$c;
+
+        $r0 := @parameter1: e.j$J;
+
+        $l0 = virtualinvoke $r1.<g.j$c: 'long' W(e.j$J)>($r0);
+
+        $i1 = $l0 cmp 0L;
+
+        if $i1 <= 0 goto label1;
+
+        $z0 = interfaceinvoke $r0.<e.j$J: 'boolean' hasCharacteristics('int')>(16384);
+
+        if $z0 == 0 goto label1;
+
+        $r6 = new g.j$i3;
+
+        $r0 = virtualinvoke $r1.<g.j$c: e.j$J N0(e.j$J)>($r0);
+
+        $r2 = (e.j$D) $r0;
+
+        $l0 = this.<g.j$f2: 'long' t>;
+
+        $l2 = this.<g.j$f2: 'long' u>;
+
+        $l2 = staticinvoke <g.j$s0: 'long' F('long','long')>($l0, $l2);
+
+        specialinvoke $r6.<g.j$i3: 'void' <init>(e.j$D,'long','long')>($r2, $l0, $l2);
+
+        return $r6;
+
+     label1:
+        $r3 = <g.j$P2: g.j$P2 h>;
+
+        $i1 = virtualinvoke $r1.<g.j$c: 'int' c0()>();
+
+        $z0 = virtualinvoke $r3.<g.j$P2: 'boolean' d('int')>($i1);
+
+        if $z0 != 0 goto label2;
+
+        $r0 = virtualinvoke $r1.<g.j$c: e.j$J N0(e.j$J)>($r0);
+
+        $r2 = (e.j$D) $r0;
+
+        $l2 = this.<g.j$f2: 'long' t>;
+
+        $l3 = this.<g.j$f2: 'long' u>;
+
+        $r2 = staticinvoke <g.j$f2: e.j$D T0(e.j$D,'long','long','long')>($r2, $l2, $l3, $l0);
+
+        return $r2;
+
+     label2:
+        $r8 = new g.j$k2;
+
+        $r7 = new g.j$F0;
+
+        specialinvoke $r7.<g.j$F0: 'void' <init>('int')>(9);
+
+        $l0 = this.<g.j$f2: 'long' t>;
+
+        $l2 = this.<g.j$f2: 'long' u>;
+
+        specialinvoke $r8.<g.j$k2: 'void' <init>(g.j$c,g.j$c,e.j$J,f.j$v,'long','long')>(this, $r1, $r0, $r7, $l0, $l2);
+
+        $r4 = virtualinvoke $r8.<java.util.concurrent.ForkJoinTask: java.lang.Object invoke()>();
+
+        $r5 = (g.j$B0) $r4;
+
+        $r0 = interfaceinvoke $r5.<g.j$B0: e.j$J spliterator()>();
+
+        return $r0;
+    }
+
+    final g.j$b2 H0('int', g.j$b2)
+    {
+        g.j$f2 this;
+        g.j$e2 $r1;
+        'int' $i0;
+        g.j$b2 $r0;
+
+        this := @this: g.j$f2;
+
+        $i0 := @parameter0: 'int';
+
+        $r0 := @parameter1: g.j$b2;
+
+        $r1 = new g.j$e2;
+
+        specialinvoke $r1.<g.j$e2: 'void' <init>(g.j$f2,g.j$b2)>(this, $r0);
+
+        return $r1;
+    }
+}

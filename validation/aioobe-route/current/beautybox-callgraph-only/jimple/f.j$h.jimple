@@ -1,0 +1,81 @@
+public final class f.j$H extends java.lang.Object
+{
+    public final java.util.function.LongPredicate a;
+
+    private 'void' <init>(java.util.function.LongPredicate)
+    {
+        java.util.function.LongPredicate $r0;
+        f.j$H this;
+
+        this := @this: f.j$H;
+
+        $r0 := @parameter0: java.util.function.LongPredicate;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        this.<f.j$H: java.util.function.LongPredicate a> = $r0;
+
+        return;
+    }
+
+    public static f.j$H a(java.util.function.LongPredicate)
+    {
+        java.util.function.LongPredicate $r0;
+        f.j$H $r1;
+
+        $r0 := @parameter0: java.util.function.LongPredicate;
+
+        if $r0 != null goto label1;
+
+        return null;
+
+     label1:
+        $r1 = new f.j$H;
+
+        specialinvoke $r1.<f.j$H: 'void' <init>(java.util.function.LongPredicate)>($r0);
+
+        return $r1;
+    }
+
+    public final 'boolean' equals(java.lang.Object)
+    {
+        f.j$H this, $r0;
+        java.lang.Object $r2;
+        java.util.function.LongPredicate $r1;
+        'boolean' $z0, $z0;
+
+        this := @this: f.j$H;
+
+        $r2 := @parameter0: java.lang.Object;
+
+        $z0 = $r2 instanceof f.j$H;
+
+        if $z0 == 0 goto label1;
+
+        $r0 = (f.j$H) $r2;
+
+        $r2 = $r0.<f.j$H: java.util.function.LongPredicate a>;
+
+     label1:
+        $r1 = this.<f.j$H: java.util.function.LongPredicate a>;
+
+        $z0 = virtualinvoke $r1.<java.lang.Object: 'boolean' equals(java.lang.Object)>($r2);
+
+        return $z0;
+    }
+
+    public final 'int' hashCode()
+    {
+        'int' $i0;
+        java.util.function.LongPredicate $r0;
+        f.j$H this;
+
+        this := @this: f.j$H;
+
+        $r0 = this.<f.j$H: java.util.function.LongPredicate a>;
+
+        $i0 = virtualinvoke $r0.<java.lang.Object: 'int' hashCode()>();
+
+        return $i0;
+    }
+}

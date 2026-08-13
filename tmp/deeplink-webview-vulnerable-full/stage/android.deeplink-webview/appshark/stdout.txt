@@ -1,0 +1,30 @@
+this message should only appear in test case
+[0m2026-08-07 16:51:18:303:welcome to appshark 0.1.2
+[0m2026-08-07 16:51:18:314:started...
+[0m2026-08-07 16:51:18:339:loadNecessaryClasses
+[0m2026-08-07 16:51:19:254:loadNecessaryClasses Done classes=6281
+[0m2026-08-07 16:51:19:254:soot init done
+[0m2026-08-07 16:51:19:255:[/Users/zcy/Documents/AIPK/.tools/appshark/config/tools/ApkName.sh, /Users/zcy/Documents/AIPK/prototype/falsification-001/apks/vulnerable.apk]
+[0m2026-08-07 16:51:19:325:apk parse done
+[0m2026-08-07 16:51:19:326:Load config file /Users/zcy/Documents/AIPK/rules/appshark/DeepLinkWebView.json
+[0m2026-08-07 16:51:19:346:Load config file /Users/zcy/Documents/AIPK/rules/appshark/IntentRedirect.json
+[0m2026-08-07 16:51:19:348:rules loaded
+[0m2026-08-07 16:51:19:356:Load config file /Users/zcy/Documents/AIPK/.tools/appshark/config/EngineConfig.json5
+[0m2026-08-07 16:51:19:383:processMethods........
+[0m2026-08-07 16:51:19:458:exportActivities=[dev.ampkit.fixture.vulnerable.MainActivity]
+[0m2026-08-07 16:51:19:458:entryMethod addMethod <CustomClass: void Main_Entry_dev_ampkit_fixture_vulnerable_MainActivity()>
+[0m2026-08-07 16:51:19:462:net.bytedance.security.app.ruleprocessor.SliceModeProcessor process rule IntentRedirect
+[0m2026-08-07 16:51:19:462:net.bytedance.security.app.ruleprocessor.SliceModeProcessor process rule DeepLinkWebView
+[0m2026-08-07 16:51:19:466:parseRules: rule IntentRedirect failed due to SignatureParseError: <android.content.Context: void sendOrderedBroadcast(android.content.Intent, java.lang.String)>
+[0m2026-08-07 16:51:19:468:DeepLinkWebView collected 2 analyzers
+[0m2026-08-07 16:51:19:468:analyzers: 2
+[0m2026-08-07 16:51:19:475:entryMethod addMethod <CustomClass: void Main_Entry_CustomClass()>
+[0m2026-08-07 16:51:19:478:<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>- DeepLinkWebView fistStageAnalyze finished
+[0m2026-08-07 16:51:19:481:<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>- DeepLinkWebView secondStageAnalyze finished, 
+baseInfo=rm=11,
+pointerToObjectSet={33},
+pointerFlowGraph={31},
+taintPtrFlowGraph={43},
+objects=18,
+pointers=62
+[0m2026-08-07 16:51:19:507:SliceAnalyzeWrapper finished 1/1 (failed: 0)

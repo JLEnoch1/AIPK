@@ -1,0 +1,17 @@
+{
+  "cgalgo": "CHA",
+  "diagnostics": {
+    "attempts": [
+      {
+        "algorithm": "CHA",
+        "outcome": "callgraph_only"
+      }
+    ],
+    "callgraph_only": true
+  },
+  "elapsed_ms": 29904,
+  "normalized_count": 0,
+  "paths": [],
+  "version": "2.15.1-patched",
+  "xmx": "10g"
+}

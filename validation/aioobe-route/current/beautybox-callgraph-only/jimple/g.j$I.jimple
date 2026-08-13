@@ -1,0 +1,89 @@
+public final enum class g.j$i extends java.lang.Enum
+{
+    public static final enum g.j$i a;
+    public static final enum g.j$i b;
+    public static final enum g.j$i c;
+    private static final g.j$i[] d;
+
+    static 'void' <clinit>()
+    {
+        g.j$i[] $r2;
+        g.j$i $r0, $r1, $r3;
+
+        $r3 = new g.j$i;
+
+        specialinvoke $r3.<g.j$i: 'void' <init>(java.lang.String,'int')>("CONCURRENT", 0);
+
+        <g.j$i: g.j$i a> = $r3;
+
+        $r0 = new g.j$i;
+
+        specialinvoke $r0.<g.j$i: 'void' <init>(java.lang.String,'int')>("UNORDERED", 1);
+
+        <g.j$i: g.j$i b> = $r0;
+
+        $r1 = new g.j$i;
+
+        specialinvoke $r1.<g.j$i: 'void' <init>(java.lang.String,'int')>("IDENTITY_FINISH", 2);
+
+        <g.j$i: g.j$i c> = $r1;
+
+        $r2 = newarray (g.j$i)[3];
+
+        $r2[0] = $r3;
+
+        $r2[1] = $r0;
+
+        $r2[2] = $r1;
+
+        <g.j$i: g.j$i[] d> = $r2;
+
+        return;
+    }
+
+    private 'void' <init>(java.lang.String, 'int')
+    {
+        'int' $i0;
+        g.j$i this;
+        java.lang.String $r0;
+
+        this := @this: g.j$i;
+
+        $r0 := @parameter0: java.lang.String;
+
+        $i0 := @parameter1: 'int';
+
+        specialinvoke this.<java.lang.Enum: 'void' <init>(java.lang.String,'int')>($r0, $i0);
+
+        return;
+    }
+
+    public static g.j$i valueOf(java.lang.String)
+    {
+        g.j$i $r2;
+        java.lang.String $r1;
+        java.lang.Enum $r0;
+
+        $r1 := @parameter0: java.lang.String;
+
+        $r0 = staticinvoke <java.lang.Enum: java.lang.Enum valueOf(java.lang.Class,java.lang.String)>(class "Lg/j$i;", $r1);
+
+        $r2 = (g.j$i) $r0;
+
+        return $r2;
+    }
+
+    public static g.j$i[] values()
+    {
+        java.lang.Object $r0;
+        g.j$i[] $r1, $r1;
+
+        $r1 = <g.j$i: g.j$i[] d>;
+
+        $r0 = virtualinvoke $r1.<java.lang.Object: java.lang.Object clone()>();
+
+        $r1 = (g.j$i[]) $r0;
+
+        return $r1;
+    }
+}

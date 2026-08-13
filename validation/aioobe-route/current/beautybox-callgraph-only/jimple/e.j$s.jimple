@@ -1,0 +1,130 @@
+final class e.j$S extends e.j$a implements e.j$F
+{
+
+    'void' <init>()
+    {
+        e.j$S this;
+
+        this := @this: e.j$S;
+
+        specialinvoke this.<e.j$a: 'void' <init>()>();
+
+        return;
+    }
+
+    public final 'void' b(f.j$e)
+    {
+        f.j$e $r0;
+        e.j$S this;
+
+        this := @this: e.j$S;
+
+        $r0 := @parameter0: f.j$e;
+
+        staticinvoke <e.j$a: 'void' f(e.j$F,f.j$e)>(this, $r0);
+
+        return;
+    }
+
+    public final 'void' c(f.j$E)
+    {
+        f.j$E $r0;
+        e.j$S this;
+
+        this := @this: e.j$S;
+
+        $r0 := @parameter0: f.j$E;
+
+        virtualinvoke $r0.<java.lang.Object: java.lang.Class getClass()>();
+
+        return;
+    }
+
+    public final java.util.Comparator getComparator()
+    {
+        java.lang.IllegalStateException $r0;
+        e.j$S this;
+
+        this := @this: e.j$S;
+
+        $r0 = new java.lang.IllegalStateException;
+
+        specialinvoke $r0.<java.lang.IllegalStateException: 'void' <init>()>();
+
+        throw $r0;
+    }
+
+    public final 'long' getExactSizeIfKnown()
+    {
+        'long' $l0;
+        e.j$S this;
+
+        this := @this: e.j$S;
+
+        $l0 = staticinvoke <e.j$a: 'long' h(e.j$J)>(this);
+
+        return $l0;
+    }
+
+    public final 'boolean' hasCharacteristics('int')
+    {
+        'int' $i0;
+        e.j$S this;
+        'boolean' $z0;
+
+        this := @this: e.j$S;
+
+        $i0 := @parameter0: 'int';
+
+        $z0 = staticinvoke <e.j$a: 'boolean' i(e.j$J,'int')>(this, $i0);
+
+        return $z0;
+    }
+
+    public final 'boolean' p(f.j$E)
+    {
+        f.j$E $r0;
+        e.j$S this;
+
+        this := @this: e.j$S;
+
+        $r0 := @parameter0: f.j$E;
+
+        virtualinvoke $r0.<java.lang.Object: java.lang.Class getClass()>();
+
+        return 0;
+    }
+
+    public final 'boolean' r(f.j$e)
+    {
+        f.j$e $r0;
+        e.j$S this;
+        'boolean' $z0;
+
+        this := @this: e.j$S;
+
+        $r0 := @parameter0: f.j$e;
+
+        $z0 = staticinvoke <e.j$a: 'boolean' s(e.j$F,f.j$e)>(this, $r0);
+
+        return $z0;
+    }
+
+    public final volatile e.j$F trySplit()
+    {
+        e.j$S this;
+
+        this := @this: e.j$S;
+
+        return null;
+    }
+
+    public final volatile e.j$H trySplit()
+    {
+        e.j$S this;
+
+        this := @this: e.j$S;
+
+        return null;
+    }
+}

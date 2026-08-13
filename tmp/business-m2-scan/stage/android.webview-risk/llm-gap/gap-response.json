@@ -1,0 +1,12 @@
+{
+  "scenario_id": "android.webview-risk",
+  "model": "glm-5.1",
+  "analysis_type": "gap",
+  "raw_response": "```json\n{\n  \"findings\": []\n}\n```",
+  "usage": {
+    "input_tokens": 129815,
+    "output_tokens": 13353
+  },
+  "findings_parsed": 0,
+  "existing_findings_count": 3
+}

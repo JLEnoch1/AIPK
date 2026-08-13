@@ -1,0 +1,63 @@
+public final class g.j$c0 extends java.lang.Object implements f.j$E
+{
+    public final 'int' a;
+    public final g.j$b2 b;
+
+    public 'void' <init>('int', g.j$b2)
+    {
+        'int' $i0;
+        g.j$c0 this;
+        g.j$b2 $r0;
+
+        this := @this: g.j$c0;
+
+        $i0 := @parameter0: 'int';
+
+        $r0 := @parameter1: g.j$b2;
+
+        this.<g.j$c0: 'int' a> = $i0;
+
+        this.<g.j$c0: g.j$b2 b> = $r0;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        return;
+    }
+
+    public final 'void' f('long')
+    {
+        g.j$d0 $r1;
+        g.j$c0 this;
+        'int' $i1;
+        'long' $l0;
+        g.j$b2 $r0, $r0;
+
+        this := @this: g.j$c0;
+
+        $l0 := @parameter0: 'long';
+
+        $i1 = this.<g.j$c0: 'int' a>;
+
+        $r0 = this.<g.j$c0: g.j$b2 b>;
+
+        lookupswitch($i1)
+        {
+            case 0: goto label1;
+            default: goto label2;
+        };
+
+     label1:
+        interfaceinvoke $r0.<g.j$b2: 'void' f('long')>($l0);
+
+        return;
+
+     label2:
+        $r1 = (g.j$d0) $r0;
+
+        $r0 = $r1.<g.j$W1: g.j$b2 a>;
+
+        interfaceinvoke $r0.<g.j$b2: 'void' f('long')>($l0);
+
+        return;
+    }
+}

@@ -1,0 +1,357 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_efb824b0c28052e77e1c",
+    "scenario_id": "android.implicit-intent",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:隐式 Intent 数据泄露",
+      "display": {
+        "path": "androidx/appcompat/widget/SearchView.java",
+        "line": 512,
+        "method_signature": "<init>"
+      }
+    },
+    "sink": {
+      "method_signature": "onVoiceClicked",
+      "engine_anchor": "llm:隐式 Intent 数据泄露",
+      "display": {
+        "path": "androidx/appcompat/widget/SearchView.java",
+        "line": 569,
+        "method_signature": "onVoiceClicked"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.implicit-intent",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No setPackage() or LocalBroadcastManager guard is applied to the voice recognition Intent. The Intent is created with an action string only and sent via startActivity().",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.implicit-intent/llm/response.json",
+      "stage/android.implicit-intent/llm/intermediate-context.json"
+    ],
+    "title": "SearchView.createVoiceAppSearchIntent() creates an implicit Intent with action ACTION_RECOGNIZE_SPEECH without calling setPackage(). The Intent carries a PendingIntent (android.speech.extra.RESULTS_PENDINGINTENT) and app data bundle (android.speech.extra.RESULTS_PENDINGINTENT_BUNDLE) as extras. A malicious app registering for this action can intercept the PendingIntent and use it to perform actions as the originating app, which is a privilege escalation risk. The Intent is sent via startActivity() in onVoiceClicked().",
+    "remediation": "Use setPackage() on the voice search Intent to restrict it to a specific package (e.g., the system speech recognizer), or use Intent.createChooser() to let the user pick the handler. Avoid including a PendingIntent in the implicit Intent; instead, use a callback mechanism that doesn't grant the receiver the ability to act as the originating app.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "隐式 Intent 数据泄露",
+        "confidence": "medium",
+        "severity": "high",
+        "taint_flow_description": "In the SearchView constructor, mVoiceAppSearchIntent is created as new Intent(\"android.speech.action.RECOGNIZE_SPEECH\") (implicit, no setPackage). In createVoiceAppSearchIntent(), a PendingIntent is created from an ACTION_SEARCH intent targeting the app's search activity, and putExtra(\"android.speech.extra.RESULTS_PENDINGINTENT\", pendingIntent) is called along with putExtra(\"android.speech.extra.RESULTS_PENDINGINTENT_BUNDLE\", bundle) containing mAppSearchData. In onVoiceClicked(), getContext().startActivity(createVoiceAppSearchIntent(...)) sends this implicit Intent. Any app declaring an intent-filter for ACTION_RECOGNIZE_SPEECH can intercept it and obtain the PendingIntent and data.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No setPackage() or LocalBroadcastManager guard is applied to the voice recognition Intent. The Intent is created with an action string only and sent via startActivity().",
+          "limitations": [
+            "The PendingIntent is the most sensitive data item; a malicious recipient could invoke it to execute code as the originating app.",
+            "The calling_package extra also leaks the app's component name.",
+            "The app_data bundle (mAppSearchData) may contain sensitive application-specific data."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "androidx/appcompat/widget/SearchView.java",
+            "provided_line": 512,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "androidx/appcompat/widget/SearchView.java",
+            "line_text": "intent.putExtra(\"app_data\", bundle);"
+          },
+          "sink": {
+            "provided_path": "androidx/appcompat/widget/SearchView.java",
+            "provided_line": 569,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "androidx/appcompat/widget/SearchView.java",
+            "line_text": "intent3.putExtra(\"android.speech.extra.LANGUAGE_MODEL\", string);"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_354582afef02b2ab8008",
+    "scenario_id": "android.implicit-intent",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:隐式 Intent 数据泄露",
+      "display": {
+        "path": "androidx/activity/result/contract/ActivityResultContracts.java",
+        "line": 872,
+        "method_signature": "TakePicture.createIntent"
+      }
+    },
+    "sink": {
+      "method_signature": "onLaunch",
+      "engine_anchor": "llm:隐式 Intent 数据泄露",
+      "display": {
+        "path": "androidx/activity/ComponentActivity.java",
+        "line": 328,
+        "method_signature": "onLaunch"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.implicit-intent",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No setPackage() is called on the Intent created by TakePicture.createIntent(). The Intent is sent directly via ActivityCompat.startActivityForResult() without any package restriction.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.implicit-intent/llm/response.json",
+      "stage/android.implicit-intent/llm/intermediate-context.json"
+    ],
+    "title": "ActivityResultContracts.TakePicture.createIntent() creates an implicit Intent with action ACTION_IMAGE_CAPTURE and includes the output URI via putExtra(\"output\", uri). This Intent is launched via ActivityCompat.startActivityForResult() in ComponentActivity.mActivityResultRegistry.onLaunch(). A malicious app that registers an intent-filter for ACTION_IMAGE_CAPTURE can intercept the Intent and receive the output URI, which grants write access to the location where the captured photo will be stored.",
+    "remediation": "Use setPackage() to restrict the Intent to a trusted camera app package, or use Intent.createChooser() to let the user select the camera app. Consider using the system photo picker (ACTION_PICK_IMAGES) on API 33+ which is more secure.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "隐式 Intent 数据泄露",
+        "confidence": "high",
+        "severity": "medium",
+        "taint_flow_description": "TakePicture.createIntent() creates new Intent(\"android.media.action.IMAGE_CAPTURE\").putExtra(\"output\", uri) — an implicit Intent with the output URI. This Intent is returned to ComponentActivity.mActivityResultRegistry.onLaunch(), where it is sent via ActivityCompat.startActivityForResult(componentActivity, intentCreateIntent, i, bundle). Any app declaring an intent-filter for ACTION_IMAGE_CAPTURE can intercept and receive the output URI.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No setPackage() is called on the Intent created by TakePicture.createIntent(). The Intent is sent directly via ActivityCompat.startActivityForResult() without any package restriction.",
+          "limitations": [
+            "The output URI is passed as an extra in the implicit Intent, allowing any app that handles ACTION_IMAGE_CAPTURE to receive it.",
+            "Similar vulnerability exists for CaptureVideo and TakeVideo which also use ACTION_VIDEO_CAPTURE with an output URI extra."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "androidx/activity/result/contract/ActivityResultContracts.java",
+            "provided_line": 872,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "androidx/activity/result/contract/ActivityResultContracts.java",
+            "line_text": "Intent intentPutExtra = new Intent(\"android.media.action.VIDEO_CAPTURE\").putExtra(\"output\", uri);"
+          },
+          "sink": {
+            "provided_path": "androidx/activity/ComponentActivity.java",
+            "provided_line": 328,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "androidx/activity/ComponentActivity.java",
+            "line_text": "dispatchResult(i, 0, new Intent().setAction(ActivityResultContracts.StartIntentSenderForResult.ACTION_INTENT_SENDER_REQUEST).putExtra(ActivityResultContracts.StartIntentSenderForResult.EXTRA_SEND_INTENT_EXCEPTION, e));"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_5bee120d98fde8daa0ca",
+    "scenario_id": "android.implicit-intent",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:隐式 Intent 数据泄露",
+      "display": {
+        "path": "androidx/core/content/pm/ShortcutManagerCompat.java",
+        "line": 283,
+        "method_signature": "requestPinShortcut"
+      }
+    },
+    "sink": {
+      "method_signature": "requestPinShortcut",
+      "engine_anchor": "llm:隐式 Intent 数据泄露",
+      "display": {
+        "path": "androidx/core/content/pm/ShortcutManagerCompat.java",
+        "line": 283,
+        "method_signature": "requestPinShortcut"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.implicit-intent",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "On API < 26, the Intent is created as new Intent(ACTION_INSTALL_SHORTCUT) without setPackage() and sent via context.sendBroadcast() or context.sendOrderedBroadcast(). No package restriction is applied. On API 26+, the system ShortcutManager.requestPinShortcut() is used instead, which is safe.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.implicit-intent/llm/response.json",
+      "stage/android.implicit-intent/llm/intermediate-context.json"
+    ],
+    "title": "ShortcutManagerCompat.requestPinShortcut() sends an implicit broadcast with action ACTION_INSTALL_SHORTCUT (\"com.android.launcher.action.INSTALL_SHORTCUT\") containing the shortcut's Intent, label, and icon data. Any app can register a BroadcastReceiver for this action and intercept the shortcut data including the embedded shortcut Intent which may contain sensitive parameters.",
+    "remediation": "Use setPackage() on the broadcast Intent to target a specific launcher package. Alternatively, on API 26+ the system ShortcutManager is already used, so ensure the API level check is correct. For backward compatibility, query for the default launcher and set its package on the Intent.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "隐式 Intent 数据泄露",
+        "confidence": "high",
+        "severity": "medium",
+        "taint_flow_description": "In requestPinShortcut(), for API < 26, shortcutInfoCompat.addToIntent(new Intent(ACTION_INSTALL_SHORTCUT)) creates an implicit broadcast Intent containing the shortcut's Intent (via putExtra(\"android.intent.extra.shortcut.INTENT\", ...)), label (via putExtra(\"android.intent.extra.shortcut.NAME\", ...)), and icon. This is then sent via context.sendBroadcast(intentAddToIntent) or context.sendOrderedBroadcast(intentAddToIntent, null, ...). Any app registering for ACTION_INSTALL_SHORTCUT can receive the shortcut data.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "On API < 26, the Intent is created as new Intent(ACTION_INSTALL_SHORTCUT) without setPackage() and sent via context.sendBroadcast() or context.sendOrderedBroadcast(). No package restriction is applied. On API 26+, the system ShortcutManager.requestPinShortcut() is used instead, which is safe.",
+          "limitations": [
+            "This vulnerability only affects devices running API < 26.",
+            "The shortcut data includes the shortcut Intent (mIntents), label (mLabel), and icon, all of which could contain sensitive information.",
+            "The isRequestPinShortcutSupported() check verifies the launcher can handle the broadcast but does not restrict which app receives it."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "androidx/core/content/pm/ShortcutManagerCompat.java",
+            "provided_line": 283,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "androidx/core/content/pm/ShortcutManagerCompat.java",
+            "line_text": "return getShortcutInfoSaverInstance(context).getShortcuts();"
+          },
+          "sink": {
+            "provided_path": "androidx/core/content/pm/ShortcutManagerCompat.java",
+            "provided_line": 283,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "androidx/core/content/pm/ShortcutManagerCompat.java",
+            "line_text": "return getShortcutInfoSaverInstance(context).getShortcuts();"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_e820a85d57726d182cd0",
+    "scenario_id": "android.implicit-intent",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:隐式 Intent 数据泄露",
+      "display": {
+        "path": "androidx/core/app/ShareCompat.java",
+        "line": 93,
+        "method_signature": "IntentBuilder.<init>"
+      }
+    },
+    "sink": {
+      "method_signature": "IntentBuilder.startChooser",
+      "engine_anchor": "llm:隐式 Intent 数据泄露",
+      "display": {
+        "path": "androidx/core/app/ShareCompat.java",
+        "line": 93,
+        "method_signature": "IntentBuilder.startChooser"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.implicit-intent",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "The startChooser() method uses Intent.createChooser() which is a partial guard — it forces a chooser dialog. However, getIntent() returns the raw implicit Intent without any guard, and there is no guarantee that callers will use startChooser() instead of sending the raw Intent directly.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.implicit-intent/llm/response.json",
+      "stage/android.implicit-intent/llm/intermediate-context.json"
+    ],
+    "title": "ShareCompat.IntentBuilder creates an implicit Intent with ACTION_SEND without setPackage(). User-supplied data (text, HTML text, streams, email addresses, subject) is added via putExtra(). While startChooser() safely wraps the Intent in Intent.createChooser(), the getIntent() method returns the raw implicit Intent that could be sent directly via startActivity(), allowing any app with a matching intent-filter to intercept the shared data.",
+    "remediation": "Always use Intent.createChooser() or startChooser() when sharing data. Consider deprecating or restricting getIntent() to discourage direct sending of the implicit Intent. Add setPackage() if the target app is known.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "隐式 Intent 数据泄露",
+        "confidence": "medium",
+        "severity": "medium",
+        "taint_flow_description": "ShareCompat.IntentBuilder constructor creates new Intent().setAction(\"android.intent.action.SEND\") — an implicit Intent. Callers add data via setText(), setStream(), setEmailTo(), setEmailCc(), setEmailBcc(), setSubject(), setHtmlText(). The calling package is auto-added via putExtra(EXTRA_CALLING_PACKAGE, context.getPackageName()). If startChooser() is used, Intent.createChooser() wraps it (safe). But getIntent() returns the raw implicit Intent, which could be sent directly via startActivity() without a chooser, allowing interception.",
+        "guard_analysis": {
+          "status": "seen_not_proven",
+          "guard_seen": true,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "The startChooser() method uses Intent.createChooser() which is a partial guard — it forces a chooser dialog. However, getIntent() returns the raw implicit Intent without any guard, and there is no guarantee that callers will use startChooser() instead of sending the raw Intent directly.",
+          "limitations": [
+            "The chooser guard only applies when startChooser() is used.",
+            "The calling package name is always included in the Intent extras (EXTRA_CALLING_PACKAGE), which leaks app identity.",
+            "Text, streams, and email addresses added via setters are all stored in the implicit Intent."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "androidx/core/app/ShareCompat.java",
+            "provided_line": 93,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "androidx/core/app/ShareCompat.java",
+            "line_text": "action.putExtra(ShareCompat.EXTRA_CALLING_PACKAGE, context.getPackageName());"
+          },
+          "sink": {
+            "provided_path": "androidx/core/app/ShareCompat.java",
+            "provided_line": 93,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "androidx/core/app/ShareCompat.java",
+            "line_text": "action.putExtra(ShareCompat.EXTRA_CALLING_PACKAGE, context.getPackageName());"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  }
+]

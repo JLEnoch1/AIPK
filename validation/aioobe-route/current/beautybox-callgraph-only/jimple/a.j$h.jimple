@@ -1,0 +1,105 @@
+public abstract class a.j$h extends java.lang.Object implements java.io.Serializable
+{
+
+    static 'void' <clinit>()
+    {
+        java.util.HashMap $r0;
+
+        $r0 = new java.util.HashMap;
+
+        specialinvoke $r0.<java.util.HashMap: 'void' <init>('int')>(64);
+
+        virtualinvoke $r0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("ACT", "Australia/Darwin");
+
+        virtualinvoke $r0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("AET", "Australia/Sydney");
+
+        virtualinvoke $r0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("AGT", "America/Argentina/Buenos_Aires");
+
+        virtualinvoke $r0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("ART", "Africa/Cairo");
+
+        virtualinvoke $r0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("AST", "America/Anchorage");
+
+        virtualinvoke $r0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("BET", "America/Sao_Paulo");
+
+        virtualinvoke $r0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("BST", "Asia/Dhaka");
+
+        virtualinvoke $r0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("CAT", "Africa/Harare");
+
+        virtualinvoke $r0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("CNT", "America/St_Johns");
+
+        virtualinvoke $r0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("CST", "America/Chicago");
+
+        virtualinvoke $r0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("CTT", "Asia/Shanghai");
+
+        virtualinvoke $r0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("EAT", "Africa/Addis_Ababa");
+
+        virtualinvoke $r0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("ECT", "Europe/Paris");
+
+        virtualinvoke $r0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("IET", "America/Indiana/Indianapolis");
+
+        virtualinvoke $r0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("IST", "Asia/Kolkata");
+
+        virtualinvoke $r0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("JST", "Asia/Tokyo");
+
+        virtualinvoke $r0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("MIT", "Pacific/Apia");
+
+        virtualinvoke $r0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("NET", "Asia/Yerevan");
+
+        virtualinvoke $r0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("NST", "Pacific/Auckland");
+
+        virtualinvoke $r0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("PLT", "Asia/Karachi");
+
+        virtualinvoke $r0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("PNT", "America/Phoenix");
+
+        virtualinvoke $r0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("PRT", "America/Puerto_Rico");
+
+        virtualinvoke $r0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("PST", "America/Los_Angeles");
+
+        virtualinvoke $r0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("SST", "Pacific/Guadalcanal");
+
+        virtualinvoke $r0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("VST", "Asia/Ho_Chi_Minh");
+
+        virtualinvoke $r0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("EST", "-05:00");
+
+        virtualinvoke $r0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("MST", "-07:00");
+
+        virtualinvoke $r0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("HST", "-10:00");
+
+        staticinvoke <java.util.Collections: java.util.Map unmodifiableMap(java.util.Map)>($r0);
+
+        return;
+    }
+
+    'void' <init>()
+    {
+        java.lang.Class $r0, $r0;
+        java.lang.AssertionError $r1;
+        a.j$h this;
+
+        this := @this: a.j$h;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        $r0 = virtualinvoke this.<java.lang.Object: java.lang.Class getClass()>();
+
+        if $r0 == class "La/j$i;" goto label2;
+
+        $r0 = virtualinvoke this.<java.lang.Object: java.lang.Class getClass()>();
+
+        if $r0 != class "La/j$j;" goto label1;
+
+        return;
+
+     label1:
+        $r1 = new java.lang.AssertionError;
+
+        specialinvoke $r1.<java.lang.AssertionError: 'void' <init>(java.lang.Object)>("Invalid subclass");
+
+        throw $r1;
+
+     label2:
+        return;
+    }
+
+    public abstract java.lang.String f();
+}

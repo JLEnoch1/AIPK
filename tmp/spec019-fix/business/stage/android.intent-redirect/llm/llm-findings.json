@@ -1,0 +1,143 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_798ccb77af5daf34c7ff",
+    "scenario_id": "android.intent-redirect",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+      "display": {
+        "path": "androidx/appcompat/view/menu/MenuItemImpl.java",
+        "line": 447,
+        "method_signature": "invoke"
+      }
+    },
+    "sink": {
+      "method_signature": "invoke",
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+      "display": {
+        "path": "androidx/appcompat/view/menu/MenuItemImpl.java",
+        "line": 453,
+        "method_signature": "invoke"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.intent-redirect",
+      "llm_description": "No guard found. The Intent is passed directly to startActivity() without setPackage(), setComponent(), or permission protection."
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "title": "In MenuItemImpl.java, the invoke() method passes an Intent to startActivity() without constraining the target component. The Intent is set through setIntent() without validation or sanitization.",
+    "remediation": "Add validation to the Intent before passing it to startActivity(). Use setPackage() with a compile-time constant package name, or add signature-level permission checks to restrict which components can be launched.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "外部 Intent 对象通过 startActivity 传递到非预期组件",
+        "confidence": "medium",
+        "severity": "high",
+        "taint_flow_description": "An attacker can create a malicious Intent and set it via setIntent(). When the menu item is invoked, the malicious Intent is passed to startActivity() without any validation, potentially launching any component.",
+        "model_used": "glm-4.5-air"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_5d0f5739e935a1cc4a4b",
+    "scenario_id": "android.intent-redirect",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+      "display": {
+        "path": "androidx/appcompat/view/menu/ActionMenuItem.java",
+        "line": 89,
+        "method_signature": "invoke"
+      }
+    },
+    "sink": {
+      "method_signature": "invoke",
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+      "display": {
+        "path": "androidx/appcompat/view/menu/ActionMenuItem.java",
+        "line": 96,
+        "method_signature": "invoke"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.intent-redirect",
+      "llm_description": "No guard found. The Intent is passed directly to startActivity() without setPackage(), setComponent(), or permission protection."
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "title": "In ActionMenuItem.java, the invoke() method passes an Intent to startActivity() without constraining the target component. The Intent is set through the constructor or setIntent() without validation or sanitization.",
+    "remediation": "Add validation to the Intent before passing it to startActivity(). Use setPackage() with a compile-time constant package name, or add signature-level permission checks to restrict which components can be launched.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "外部 Intent 对象通过 startActivity 传递到非预期组件",
+        "confidence": "medium",
+        "severity": "high",
+        "taint_flow_description": "An attacker can create a malicious Intent and set it via the constructor or setIntent(). When the menu item is invoked, the malicious Intent is passed to startActivity() without any validation, potentially launching any component.",
+        "model_used": "glm-4.5-air"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_ccb316552c7e2b7bf8b9",
+    "scenario_id": "android.intent-redirect",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+      "display": {
+        "path": "androidx/appcompat/widget/ActivityChooserView.java",
+        "line": 366,
+        "method_signature": "onItemClick"
+      }
+    },
+    "sink": {
+      "method_signature": "onItemClick",
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+      "display": {
+        "path": "androidx/appcompat/widget/ActivityChooserView.java",
+        "line": 373,
+        "method_signature": "onItemClick"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.intent-redirect",
+      "llm_description": "No guard found. The Intent is passed directly to startActivity() without setPackage(), setComponent(), or permission protection."
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "title": "In ActivityChooserView.java, the onItemClick() method passes an Intent from ActivityChooserModel to startActivity() without constraining the target component.",
+    "remediation": "Add validation to the Intent from ActivityChooserModel before passing it to startActivity(). Use setPackage() with a compile-time constant package name, or add signature-level permission checks.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "外部 Intent 对象通过 startActivity 传递到非预期组件",
+        "confidence": "medium",
+        "severity": "medium",
+        "taint_flow_description": "An attacker can influence the Intent created by ActivityChooserModel.chooseActivity(). When the list item is clicked, the potentially malicious Intent is passed to startActivity() without any validation.",
+        "model_used": "glm-4.5-air"
+      }
+    }
+  }
+]

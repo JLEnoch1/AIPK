@@ -1,0 +1,11 @@
+{
+  "scenario_id": "android.sdk-risk",
+  "model": "glm-4.5-air",
+  "api": "anthropic",
+  "raw_response": "```json\n{\n  \"findings\": []\n}\n```",
+  "usage": {
+    "input_tokens": 59552,
+    "output_tokens": 948
+  },
+  "findings_parsed": 0
+}

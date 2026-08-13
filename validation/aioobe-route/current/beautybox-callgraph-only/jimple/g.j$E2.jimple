@@ -1,0 +1,138 @@
+final class g.j$e2 extends g.j$V1
+{
+    'long' b;
+    'long' c;
+    final g.j$f2 d;
+
+    'void' <init>(g.j$f2, g.j$b2)
+    {
+        g.j$f2 $r1;
+        g.j$e2 this;
+        'int' $i0;
+        'long' $l1, $l1;
+        g.j$b2 $r0;
+
+        this := @this: g.j$e2;
+
+        $r1 := @parameter0: g.j$f2;
+
+        $r0 := @parameter1: g.j$b2;
+
+        this.<g.j$e2: g.j$f2 d> = $r1;
+
+        specialinvoke this.<g.j$V1: 'void' <init>(g.j$b2)>($r0);
+
+        $l1 = $r1.<g.j$f2: 'long' t>;
+
+        this.<g.j$e2: 'long' b> = $l1;
+
+        $l1 = $r1.<g.j$f2: 'long' u>;
+
+        $i0 = $l1 cmp 0L;
+
+        if $i0 >= 0 goto label1;
+
+        $l1 = 9223372036854775807L;
+
+     label1:
+        this.<g.j$e2: 'long' c> = $l1;
+
+        return;
+    }
+
+    public final 'void' e('int')
+    {
+        'long' $l1, $l1, $l1, $l1;
+        g.j$b2 $r0;
+        g.j$e2 this;
+        'int' $i0, $i2, $i2;
+
+        this := @this: g.j$e2;
+
+        $i0 := @parameter0: 'int';
+
+        $l1 = this.<g.j$e2: 'long' b>;
+
+        $i2 = $l1 cmp 0L;
+
+        if $i2 != 0 goto label1;
+
+        $l1 = this.<g.j$e2: 'long' c>;
+
+        $i2 = $l1 cmp 0L;
+
+        if $i2 <= 0 goto label2;
+
+        $l1 = $l1 - 1L;
+
+        this.<g.j$e2: 'long' c> = $l1;
+
+        $r0 = this.<g.j$V1: g.j$b2 a>;
+
+        interfaceinvoke $r0.<g.j$b2: 'void' e('int')>($i0);
+
+        return;
+
+     label1:
+        $l1 = $l1 - 1L;
+
+        this.<g.j$e2: 'long' b> = $l1;
+
+     label2:
+        return;
+    }
+
+    public final 'void' i('long')
+    {
+        g.j$f2 $r0;
+        g.j$e2 this;
+        'long' $l0, $l1, $l2, $l2;
+        g.j$b2 $r1;
+
+        this := @this: g.j$e2;
+
+        $l2 := @parameter0: 'long';
+
+        $r0 = this.<g.j$e2: g.j$f2 d>;
+
+        $l0 = $r0.<g.j$f2: 'long' t>;
+
+        $l1 = this.<g.j$e2: 'long' c>;
+
+        $l2 = staticinvoke <g.j$s0: 'long' H('long','long','long')>($l2, $l0, $l1);
+
+        $r1 = this.<g.j$V1: g.j$b2 a>;
+
+        interfaceinvoke $r1.<g.j$b2: 'void' i('long')>($l2);
+
+        return;
+    }
+
+    public final 'boolean' o()
+    {
+        g.j$e2 this;
+        'int' $i0;
+        'long' $l1;
+        g.j$b2 $r0;
+        'boolean' $z0;
+
+        this := @this: g.j$e2;
+
+        $l1 = this.<g.j$e2: 'long' c>;
+
+        $i0 = $l1 cmp 0L;
+
+        if $i0 == 0 goto label1;
+
+        $r0 = this.<g.j$V1: g.j$b2 a>;
+
+        $z0 = interfaceinvoke $r0.<g.j$b2: 'boolean' o()>();
+
+        if $z0 != 0 goto label1;
+
+        return 0;
+
+     label1:
+        return 1;
+    }
+}

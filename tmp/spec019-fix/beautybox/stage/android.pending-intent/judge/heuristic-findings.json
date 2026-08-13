@@ -1,0 +1,104 @@
+[
+  {
+    "artifact_sha256": "39161ffa49cb22d334e8899a2727467de7cee94af74c953fcd9a1746f22dbcac",
+    "confidence": "medium",
+    "coverage_gaps": [],
+    "entry": {
+      "package": "com.secret.prettyhezi"
+    },
+    "evidence_level": "static_heuristic",
+    "evidence_refs": [
+      "stage/semgrep/results.json"
+    ],
+    "evidence_type": "static_heuristic_no_taint_path",
+    "finding_id": "fnd_7072abbba72e03fd2a6c",
+    "guard": {
+      "policy": "android.pending-intent",
+      "status": "heuristic"
+    },
+    "location": {
+      "file": "androidx/appcompat/widget/SearchView.java",
+      "line": 755,
+      "method_signature": null,
+      "precision": "exact"
+    },
+    "remediation": "使用显式 Intent（setPackage/setComponent）+ FLAG_IMMUTABLE 创建 PendingIntent。",
+    "scenario_id": "android.pending-intent",
+    "schema_version": "finding/v2",
+    "sink": {
+      "display": {
+        "column": 34,
+        "engine": "semgrep",
+        "line": 755,
+        "path": "androidx/appcompat/widget/SearchView.java",
+        "rule_id": "rules.semgrep.ampkit.android.pending-intent.source"
+      },
+      "engine_anchor": null,
+      "method_signature": ""
+    },
+    "source": {
+      "display": {
+        "column": 34,
+        "engine": "semgrep",
+        "line": 755,
+        "path": "androidx/appcompat/widget/SearchView.java",
+        "rule_id": "rules.semgrep.ampkit.android.pending-intent.source"
+      },
+      "engine_anchor": null
+    },
+    "taint_path": null,
+    "title": "PendingIntent 使用空/隐式 Intent — 可被恶意应用篡改",
+    "verdict": "actionable_static"
+  },
+  {
+    "artifact_sha256": "39161ffa49cb22d334e8899a2727467de7cee94af74c953fcd9a1746f22dbcac",
+    "confidence": "medium",
+    "coverage_gaps": [],
+    "entry": {
+      "package": "com.secret.prettyhezi"
+    },
+    "evidence_level": "static_heuristic",
+    "evidence_refs": [
+      "stage/semgrep/results.json"
+    ],
+    "evidence_type": "static_heuristic_no_taint_path",
+    "finding_id": "fnd_1342d8a63e1ca3a641d0",
+    "guard": {
+      "policy": "android.pending-intent",
+      "status": "heuristic"
+    },
+    "location": {
+      "file": "androidx/recyclerview/widget/StaggeredGridLayoutManager.java",
+      "line": 1234,
+      "method_signature": null,
+      "precision": "exact"
+    },
+    "remediation": "确保 PendingIntent 使用 FLAG_IMMUTABLE；使用显式 Intent 限定目标。",
+    "scenario_id": "android.pending-intent",
+    "schema_version": "finding/v2",
+    "sink": {
+      "display": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 1234,
+        "path": "androidx/recyclerview/widget/StaggeredGridLayoutManager.java",
+        "rule_id": "rules.semgrep.ampkit.android.pending-intent.sink"
+      },
+      "engine_anchor": null,
+      "method_signature": ""
+    },
+    "source": {
+      "display": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 1234,
+        "path": "androidx/recyclerview/widget/StaggeredGridLayoutManager.java",
+        "rule_id": "rules.semgrep.ampkit.android.pending-intent.sink"
+      },
+      "engine_anchor": null
+    },
+    "taint_path": null,
+    "title": "PendingIntent 传递给外部组件 — 可能被伪造",
+    "verdict": "needs_review"
+  }
+]

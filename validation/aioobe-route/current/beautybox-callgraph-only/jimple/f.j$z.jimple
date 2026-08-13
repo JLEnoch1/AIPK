@@ -1,0 +1,5 @@
+public interface  f.j$z extends java.lang.Object
+{
+
+    public abstract 'long' h('int');
+}

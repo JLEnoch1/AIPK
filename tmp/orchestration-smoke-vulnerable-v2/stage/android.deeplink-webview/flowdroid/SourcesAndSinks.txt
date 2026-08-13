@@ -1,0 +1,5 @@
+<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)> -> _SOURCE_
+<android.content.Intent: android.net.Uri getData()> -> _SOURCE_
+<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)> -> _SOURCE_
+<android.webkit.WebView: void loadUrl(java.lang.String)> -> _SINK_
+<android.webkit.WebView: void loadUrl(java.lang.String,java.util.Map)> -> _SINK_

@@ -1,0 +1,138 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_dba3c84739304088cd1d",
+    "scenario_id": "android.webview-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:android.webview-risk",
+      "display": {
+        "path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+        "line": -1,
+        "method_signature": "onCreate / onNewIntent (inferred - intent data extraction)"
+      }
+    },
+    "sink": {
+      "method_signature": "loadUrl (inferred - WebView loading with file access + universal access enabled)",
+      "engine_anchor": "llm:android.webview-risk",
+      "display": {
+        "path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+        "line": 100,
+        "method_signature": "loadUrl (inferred - WebView loading with file access + universal access enabled)"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.webview-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No URL validation guard observed on the intent data path. The initial scan only flagged the permissive WebView settings themselves, not the absence of URL scheme validation on the intent data that feeds into loadUrl().",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "title": "Exported browsable WebView activity enables intent-based URL injection. The initial scan reported individual WebView misconfigurations (file access, universal file access, mixed content) as isolated findings, but missed the combined attack chain: the activity is both exported and browsable (manifest: exported_browsable=True, exported_activity=True). A third-party app can craft an intent with a file:// URI pointing to a malicious HTML file, which the WebView loads with file access and universal access enabled. JavaScript on that page can then read arbitrary local files (e.g., /data/data/cn.gov.zcy.gpcclient/shared_prefs/) via XMLHttpRequest and exfiltrate them. The individual findings' severity is escalated from informational to actively exploitable due to the exported intent surface.",
+    "remediation": "1. If the WebView activity does not need to be externally accessible, set exported=false or remove the browsable intent-filter. 2. If the activity must remain exported, add strict URL scheme validation on all intent-derived URLs: reject file://, javascript:, and data: schemes; only allow https:// with a whitelist of allowed hosts. 3. Regardless, set setAllowFileAccess(false), setAllowUniversalAccessFromFileURLs(false), and setAllowFileAccessFromFileURLs(false). 4. Set setMixedContentMode(MIXED_CONTENT_NEVER_ALLOW). 5. Implement shouldOverrideUrlLoading to enforce URL validation on all navigation events.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "android.webview-risk",
+        "confidence": "medium",
+        "severity": "high",
+        "taint_flow_description": "1. Third-party app sends an intent to the exported browsable activity (cn.gov.zcy.gpcclient/.ZcyWebView or similar) with a file:// URI in the intent data field. 2. The activity reads the URI via getIntent().getData() or getIntent().getStringExtra() without scheme validation. 3. The URI is passed to WebView.loadUrl(). 4. WebView loads the file:// URL with setAllowFileAccess(true) and setAllowUniversalAccessFromFileURLs(true). 5. JavaScript on the loaded page can use XMLHttpRequest to read arbitrary local files (e.g., app private data, shared preferences, databases) and exfiltrate them via network requests (mixed content is also allowed).",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No URL validation guard observed on the intent data path. The initial scan only flagged the permissive WebView settings themselves, not the absence of URL scheme validation on the intent data that feeds into loadUrl().",
+          "limitations": [
+            "ZcyWebView.java source not provided in the analysis set; intent-data-to-loadUrl data flow is inferred from the exported+browsable manifest facts and the initial findings' line numbers",
+            "Cannot confirm whether shouldOverrideUrlLoading or other WebViewClient callbacks implement URL validation guards"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_6e9467917479b76fb599",
+    "scenario_id": "android.webview-risk",
+    "verdict": "needs_review",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:android.webview-risk",
+      "display": {
+        "path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+        "line": -1,
+        "method_signature": "WebView configuration (inferred - absence of explicit setAllowFileAccessFromFileURLs(false)"
+      }
+    },
+    "sink": {
+      "method_signature": "loadUrl (inferred)",
+      "engine_anchor": "llm:android.webview-risk",
+      "display": {
+        "path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+        "line": -1,
+        "method_signature": "loadUrl (inferred)"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.webview-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No explicit setAllowFileAccessFromFileURLs(false) call was reported by the initial scan. On API < 16, this defaults to true, allowing file-scope cross-origin access.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "title": "setAllowFileAccessFromFileURLs was not flagged by the initial scan. The initial scan reported setAllowUniversalAccessFromFileURLs(true) at line 102, but the complementary setting setAllowFileAccessFromFileURLs was not mentioned. If setAllowFileAccessFromFileURLs is also true (it defaults to true on API < 16), then file:// pages loaded in the WebView can use XMLHttpRequest to read other file:// URLs even without universal access. This is a separate but related risk that may have been missed because the scanner only checked for the more dangerous universal access setting.",
+    "remediation": "Explicitly call setAllowFileAccessFromFileURLs(false) in the WebView configuration, regardless of the target API level, to ensure defense-in-depth against file-scope cross-origin access.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "android.webview-risk",
+        "confidence": "medium",
+        "severity": "medium",
+        "taint_flow_description": "If setAllowFileAccessFromFileURLs is true (default on API < 16), a file:// URL loaded in the WebView can use XMLHttpRequest to read other file:// URLs. While less powerful than setAllowUniversalAccessFromFileURLs, this still allows a malicious file:// page to read other local files within the file:// origin, potentially accessing app data stored in accessible directories.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No explicit setAllowFileAccessFromFileURLs(false) call was reported by the initial scan. On API < 16, this defaults to true, allowing file-scope cross-origin access.",
+          "limitations": [
+            "Cannot confirm the absence of the call without the full ZcyWebView.java source",
+            "On API >= 16, the default is false, so the risk depends on the app's minSdkVersion"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  }
+]

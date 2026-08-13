@@ -1,0 +1,153 @@
+final class g.j$q2 extends g.j$m2
+{
+    private g.j$F2 c;
+
+    'void' <init>(g.j$b2)
+    {
+        g.j$b2 $r0;
+        g.j$q2 this;
+
+        this := @this: g.j$q2;
+
+        $r0 := @parameter0: g.j$b2;
+
+        specialinvoke this.<g.j$m2: 'void' <init>(g.j$b2)>($r0);
+
+        return;
+    }
+
+    public final 'void' e('int')
+    {
+        'int' $i0;
+        g.j$F2 $r0;
+        g.j$q2 this;
+
+        this := @this: g.j$q2;
+
+        $i0 := @parameter0: 'int';
+
+        $r0 = this.<g.j$q2: g.j$F2 c>;
+
+        virtualinvoke $r0.<g.j$F2: 'void' e('int')>($i0);
+
+        return;
+    }
+
+    public final 'void' h()
+    {
+        'long' $l1;
+        g.j$b2 $r0;
+        g.j$F2 $r1;
+        'int'[] $r3;
+        'int' $i0, $i0, $i2, $i3, $i2, $i0, $i3;
+        java.lang.Object $r2;
+        g.j$q2 this;
+        'boolean' $z0, $z0;
+
+        this := @this: g.j$q2;
+
+        $r1 = this.<g.j$q2: g.j$F2 c>;
+
+        $r2 = virtualinvoke $r1.<g.j$J2: java.lang.Object k()>();
+
+        $r3 = ('int'[]) $r2;
+
+        staticinvoke <java.util.Arrays: 'void' sort('int'[])>($r3);
+
+        $i0 = lengthof $r3;
+
+        $l1 = ('long') $i0;
+
+        $r0 = this.<g.j$V1: g.j$b2 a>;
+
+        interfaceinvoke $r0.<g.j$b2: 'void' i('long')>($l1);
+
+        $z0 = this.<g.j$m2: 'boolean' b>;
+
+        $i0 = 0;
+
+        $i3 = 0;
+
+        if $z0 != 0 goto label2;
+
+        $i0 = lengthof $r3;
+
+     label1:
+        if $i3 >= $i0 goto label4;
+
+        $i2 = $r3[$i3];
+
+        interfaceinvoke $r0.<g.j$b2: 'void' e('int')>($i2);
+
+        $i3 = $i3 + 1;
+
+        goto label1;
+
+     label2:
+        $i3 = lengthof $r3;
+
+     label3:
+        if $i0 >= $i3 goto label4;
+
+        $i2 = $r3[$i0];
+
+        $z0 = interfaceinvoke $r0.<g.j$b2: 'boolean' o()>();
+
+        if $z0 != 0 goto label4;
+
+        interfaceinvoke $r0.<g.j$b2: 'void' e('int')>($i2);
+
+        $i0 = $i0 + 1;
+
+        goto label3;
+
+     label4:
+        interfaceinvoke $r0.<g.j$b2: 'void' h()>();
+
+        return;
+    }
+
+    public final 'void' i('long')
+    {
+        g.j$F2 $r0;
+        'int' $i1, $i1, $i1;
+        'long' $l0;
+        java.lang.IllegalArgumentException $r1;
+        g.j$q2 this;
+
+        this := @this: g.j$q2;
+
+        $l0 := @parameter0: 'long';
+
+        $i1 = $l0 cmp 2147483639L;
+
+        if $i1 >= 0 goto label3;
+
+        $i1 = $l0 cmp 0L;
+
+        $r0 = new g.j$F2;
+
+        if $i1 <= 0 goto label1;
+
+        $i1 = ('int') $l0;
+
+        specialinvoke $r0.<g.j$F2: 'void' <init>('int')>($i1);
+
+        goto label2;
+
+     label1:
+        specialinvoke $r0.<g.j$F2: 'void' <init>()>();
+
+     label2:
+        this.<g.j$q2: g.j$F2 c> = $r0;
+
+        return;
+
+     label3:
+        $r1 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $r1.<java.lang.IllegalArgumentException: 'void' <init>(java.lang.String)>("Stream size exceeds max array size");
+
+        throw $r1;
+    }
+}

@@ -1,0 +1,56 @@
+[
+  {
+    "path_identity": "180f7a7128fd187a0f22",
+    "policy": "deeplink-webview-allowlist/v1",
+    "proof_obligations": {
+      "dominates_sink": false,
+      "fail_closed": false,
+      "host_allowlist": false,
+      "https_allowlist": false,
+      "not_reassigned": false,
+      "same_tainted_value": false
+    },
+    "proven": false,
+    "source_file": null,
+    "status": "not_proven",
+    "trace": [
+      "JADX display source unavailable"
+    ]
+  },
+  {
+    "path_identity": "7e6535459615a44a3dbc",
+    "policy": "deeplink-webview-allowlist/v1",
+    "proof_obligations": {
+      "dominates_sink": false,
+      "fail_closed": false,
+      "host_allowlist": false,
+      "https_allowlist": false,
+      "not_reassigned": false,
+      "same_tainted_value": false
+    },
+    "proven": false,
+    "source_file": null,
+    "status": "not_proven",
+    "trace": [
+      "JADX display source unavailable"
+    ]
+  },
+  {
+    "path_identity": "c5fe76cc384300d266c4",
+    "policy": "deeplink-webview-allowlist/v1",
+    "proof_obligations": {
+      "dominates_sink": false,
+      "fail_closed": false,
+      "host_allowlist": false,
+      "https_allowlist": false,
+      "not_reassigned": false,
+      "same_tainted_value": false
+    },
+    "proven": false,
+    "source_file": null,
+    "status": "not_proven",
+    "trace": [
+      "JADX display source unavailable"
+    ]
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "scenario_id": "android.deeplink-webview",
+  "model": "glm-4.5-air",
+  "api": "anthropic",
+  "raw_response": "```json\n{\n  \"findings\": [\n    {\n      \"vulnerability_type\": \"外部 DeepLink 数据到达 WebView.loadUrl\",\n      \"severity\": \"high\",\n      \"confidence\": \"high\",\n      \"description\": \"An exported Activity with BROWSABLE intent-filter receives external data via DeepLink URI and passes it directly to WebView.loadUrl() without proper validation, allowing arbitrary URL loading.\",\n      \"source_location\": {\"file\": \"dev/ampkit/fixture/vulnerable/MainActivity.java\", \"line\": 12, \"method\": \"onCreate\"},\n      \"sink_location\": {\"file\": \"dev/ampkit/fixture/vulnerable/MainActivity.java\", \"line\": 24, \"method\": \"onCreate\"},\n      \"guard_found\": false,\n      \"guard_description\": \"No guard or sanitizer found\",\n      \"taint_flow_description\": \"The intent data (Uri) from getIntent().getData() is tainted. The queryParameter2 variable is extracted using data.getQueryParameter('url'), which contains untrusted data from the DeepLink. This value is directly passed to webView.loadUrl() without validation.\",\n      \"remediation\": \"Implement proper URL validation before passing to WebView.loadUrl(). Use a fail-closed approach with an allowlist that only allows HTTPS scheme and specific trusted hosts. For example: if (queryParameter2 != null && queryParameter2.startsWith(\\\"https://trusted-domain.com/\\\")) { webView.loadUrl(queryParameter2); }\"\n    }\n  ]\n}\n```",
+  "usage": {
+    "input_tokens": 2023,
+    "output_tokens": 940
+  },
+  "findings_parsed": 1
+}

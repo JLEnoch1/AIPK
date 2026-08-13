@@ -1,0 +1,72 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_c4ace7249609c79dd738",
+    "scenario_id": "android.injection-reflection",
+    "verdict": "needs_review",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:android.injection-reflection",
+      "display": {
+        "path": "android/support/v4/media/MediaBrowserCompat.java",
+        "line": 67,
+        "method_signature": "CallbackHandler.handleMessage"
+      }
+    },
+    "sink": {
+      "method_signature": "CallbackHandler.handleMessage",
+      "engine_anchor": "llm:android.injection-reflection",
+      "display": {
+        "path": "android/support/v4/media/MediaBrowserCompat.java",
+        "line": 81,
+        "method_signature": "CallbackHandler.handleMessage"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.injection-reflection",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "MediaSessionCompat.ensureClassLoader(data) is called on the Bundle before deserialization. This appears to be a guard but is actually a functionality fix that sets the classloader to the app's classloader, making deserialization MORE permissive rather than restricting it.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "title": "IPC-driven Parcelable deserialization via Messenger/Handler acts as implicit reflection injection. In CallbackHandler.handleMessage(), a Message received from a potentially malicious remote media service (via Messenger IPC) is deserialized. The call to data.getParcelable() triggers internal Class.forName() to instantiate the class named in the Parcel data. While ensureClassLoader() is called beforehand, it actually widens the attack surface by setting the classloader to the app's classloader, allowing any Parcelable class in the app's classpath to be instantiated by the remote service. The cast to MediaSessionCompat.Token occurs AFTER instantiation, so the class's static initializer and CREATOR.createFromParcel() execute first. A malicious media service app could craft a Parcel referencing any Parcelable class in the victim app, causing arbitrary class loading and instantiation.",
+    "remediation": "Validate the source of the Messenger before processing messages. Check that the sending Binder matches the expected service. Consider using a restricted classloader or validating Parcelable class names against a whitelist before deserialization. Use Bundle.setClassLoader() with a custom classloader that only allows expected classes. Alternatively, catch ClassCastException and reject unexpected Parcelable types.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "android.injection-reflection",
+        "confidence": "medium",
+        "severity": "medium",
+        "taint_flow_description": "1. App binds to a media browser service via bindService (MediaBrowserImplBase.connect() or MediaBrowserImplApi21.connect()) → 2. Remote service sends a Message via Messenger IPC → 3. CallbackHandler.handleMessage() receives the Message → 4. message.getData() extracts the Bundle from the IPC message → 5. MediaSessionCompat.ensureClassLoader(data) sets the app classloader on the Bundle (widening attack surface) → 6. data.getParcelable(MediaBrowserProtocol.DATA_MEDIA_SESSION_TOKEN) triggers internal Class.forName() with the class name embedded in the Parcel data by the remote service → 7. Arbitrary Parcelable class from the app's classpath is instantiated via CREATOR.createFromParcel() → 8. The cast to MediaSessionCompat.Token happens after the object is already created",
+        "guard_analysis": {
+          "status": "seen_not_proven",
+          "guard_seen": true,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "MediaSessionCompat.ensureClassLoader(data) is called on the Bundle before deserialization. This appears to be a guard but is actually a functionality fix that sets the classloader to the app's classloader, making deserialization MORE permissive rather than restricting it.",
+          "limitations": [
+            "ensureClassLoader is a functionality fix, not a security guard",
+            "No class name whitelist or validation on the Parcel data",
+            "BadParcelableException catch only handles malformed Parcel data, not malicious class names",
+            "The app binds to media services that may be provided by malicious apps"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  }
+]

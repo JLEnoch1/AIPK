@@ -292,7 +292,7 @@ public class tl {
         this.az = new xt(this, this.p);
         this.g = new Runnable() { // from class: com.bytedance.sdk.openadsdk.az.tl.3
             @Override // java.lang.Runnable
-            public void run() {
+            public void run() throws JSONException {
                 if (tl.this.v) {
                     tl.this.v = false;
                     tl.this.tl.removeCallbacks(tl.this.oq);
@@ -302,7 +302,7 @@ public class tl {
         };
         this.oq = new Runnable() { // from class: com.bytedance.sdk.openadsdk.az.tl.4
             @Override // java.lang.Runnable
-            public void run() {
+            public void run() throws JSONException {
                 if (tl.this.v) {
                     tl.this.v = false;
                     tl.this.tl.removeCallbacks(tl.this.g);
@@ -342,7 +342,7 @@ public class tl {
         };
         this.qv = new Runnable() { // from class: com.bytedance.sdk.openadsdk.az.tl.7
             @Override // java.lang.Runnable
-            public void run() {
+            public void run() throws JSONException {
                 if (tl.this.aq <= 0) {
                     tl.this.xt(1, "点击热区卡死");
                 } else {
@@ -862,7 +862,7 @@ public class tl {
         return this;
     }
 
-    public void m(String str) {
+    public void m(String str) throws JSONException {
         int i;
         int i2;
         this.pz = 1;
@@ -1087,7 +1087,7 @@ public class tl {
         return this.ll;
     }
 
-    public void cw(JSONObject jSONObject) throws Throwable {
+    public void cw(JSONObject jSONObject) {
         com.bytedance.sdk.openadsdk.az.j jVar = this.y;
         if (jVar == null || jVar.j(jSONObject) || jSONObject == null) {
             return;
@@ -1175,7 +1175,7 @@ public class tl {
         return this;
     }
 
-    public void ae(String str) {
+    public void ae(String str) throws JSONException {
         com.bytedance.sdk.component.jy.cw cwVar;
         this.pz = 2;
         this.qo = str;
@@ -1212,7 +1212,7 @@ public class tl {
         return this;
     }
 
-    public tl xt(boolean z) {
+    public tl xt(boolean z) throws JSONException {
         if (this.rs == z) {
             return this;
         }
@@ -1364,7 +1364,7 @@ public class tl {
         return intent;
     }
 
-    public void cw(String str, JSONObject jSONObject) {
+    public void cw(String str, JSONObject jSONObject) throws JSONException {
         if (TextUtils.isEmpty(str)) {
             return;
         }
@@ -1463,7 +1463,7 @@ public class tl {
         }
     }
 
-    protected void j(int i, String str) {
+    protected void j(int i, String str) throws JSONException {
         la();
         cw(i, str);
         JSONObject jSONObject = new JSONObject();
@@ -1489,7 +1489,7 @@ public class tl {
         }
     }
 
-    public void j(int i, String str, String str2) {
+    public void j(int i, String str, String str2) throws JSONException {
         this.pz = -1;
         this.qo = str2;
         JSONObject jSONObject = new JSONObject();
@@ -1528,7 +1528,7 @@ public class tl {
         return this;
     }
 
-    public void j(boolean z, String str, int i) {
+    public void j(boolean z, String str, int i) throws JSONException {
         if (z) {
             this.pz = -1;
             this.qo = str;
@@ -1550,7 +1550,7 @@ public class tl {
         }
     }
 
-    public void xt(int i, String str) {
+    public void xt(int i, String str) throws JSONException {
         this.e = i;
         if (this.rr == null) {
             this.rr = new JSONObject();

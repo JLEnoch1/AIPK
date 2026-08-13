@@ -1,0 +1,93 @@
+final class e.j$K extends java.lang.Object implements java.util.Iterator, f.j$e
+{
+    'boolean' a;
+    java.lang.Object b;
+    final e.j$J c;
+
+    'void' <init>(e.j$J)
+    {
+        e.j$J $r0;
+        e.j$K this;
+
+        this := @this: e.j$K;
+
+        $r0 := @parameter0: e.j$J;
+
+        this.<e.j$K: e.j$J c> = $r0;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        this.<e.j$K: 'boolean' a> = false;
+
+        return;
+    }
+
+    public final 'boolean' hasNext()
+    {
+        e.j$J $r0;
+        e.j$K this;
+        'boolean' $z0, $z0;
+
+        this := @this: e.j$K;
+
+        $z0 = this.<e.j$K: 'boolean' a>;
+
+        if $z0 != 0 goto label1;
+
+        $r0 = this.<e.j$K: e.j$J c>;
+
+        interfaceinvoke $r0.<e.j$J: 'boolean' r(f.j$e)>(this);
+
+     label1:
+        $z0 = this.<e.j$K: 'boolean' a>;
+
+        return $z0;
+    }
+
+    public final 'void' j(java.lang.Object)
+    {
+        java.lang.Object $r0;
+        e.j$K this;
+
+        this := @this: e.j$K;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        this.<e.j$K: 'boolean' a> = true;
+
+        this.<e.j$K: java.lang.Object b> = $r0;
+
+        return;
+    }
+
+    public final java.lang.Object next()
+    {
+        java.lang.Object r0;
+        java.util.NoSuchElementException $r1;
+        e.j$K this;
+        'boolean' $z0, $z0;
+
+        this := @this: e.j$K;
+
+        $z0 = this.<e.j$K: 'boolean' a>;
+
+        if $z0 != 0 goto label1;
+
+        $z0 = virtualinvoke this.<e.j$K: 'boolean' hasNext()>();
+
+        if $z0 != 0 goto label1;
+
+        $r1 = new java.util.NoSuchElementException;
+
+        specialinvoke $r1.<java.util.NoSuchElementException: 'void' <init>()>();
+
+        throw $r1;
+
+     label1:
+        this.<e.j$K: 'boolean' a> = false;
+
+        r0 = this.<e.j$K: java.lang.Object b>;
+
+        return r0;
+    }
+}

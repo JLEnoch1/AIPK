@@ -1,0 +1,112 @@
+public final class j$.util.function.Function$VivifiedWrapper extends java.lang.Object implements j$.util.function.Function
+{
+    public final java.util.function.Function a;
+
+    private 'void' <init>(java.util.function.Function)
+    {
+        j$.util.function.Function$VivifiedWrapper this;
+        java.util.function.Function $r0;
+
+        this := @this: j$.util.function.Function$VivifiedWrapper;
+
+        $r0 := @parameter0: java.util.function.Function;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        this.<j$.util.function.Function$VivifiedWrapper: java.util.function.Function a> = $r0;
+
+        return;
+    }
+
+    public static j$.util.function.Function convert(java.util.function.Function)
+    {
+        j$.util.function.Function$VivifiedWrapper $r3;
+        f.j$W $r0;
+        java.util.function.UnaryOperator $r2;
+        java.util.function.Function $r1;
+        'boolean' $z0;
+
+        $r1 := @parameter0: java.util.function.Function;
+
+        if $r1 != null goto label1;
+
+        return null;
+
+     label1:
+        $z0 = $r1 instanceof java.util.function.UnaryOperator;
+
+        if $z0 == 0 goto label2;
+
+        $r2 = (java.util.function.UnaryOperator) $r1;
+
+        $r0 = staticinvoke <f.j$W: f.j$W b(java.util.function.UnaryOperator)>($r2);
+
+        return $r0;
+
+     label2:
+        $r3 = new j$.util.function.Function$VivifiedWrapper;
+
+        specialinvoke $r3.<j$.util.function.Function$VivifiedWrapper: 'void' <init>(java.util.function.Function)>($r1);
+
+        return $r3;
+    }
+
+    public final java.lang.Object a(java.lang.Object)
+    {
+        j$.util.function.Function$VivifiedWrapper this;
+        java.lang.Object $r1, $r1;
+        java.util.function.Function $r0;
+
+        this := @this: j$.util.function.Function$VivifiedWrapper;
+
+        $r1 := @parameter0: java.lang.Object;
+
+        $r0 = this.<j$.util.function.Function$VivifiedWrapper: java.util.function.Function a>;
+
+        $r1 = interfaceinvoke $r0.<java.util.function.Function: java.lang.Object apply(java.lang.Object)>($r1);
+
+        return $r1;
+    }
+
+    public final 'boolean' equals(java.lang.Object)
+    {
+        j$.util.function.Function$VivifiedWrapper this, $r0;
+        java.lang.Object $r2;
+        java.util.function.Function $r1;
+        'boolean' $z0, $z0;
+
+        this := @this: j$.util.function.Function$VivifiedWrapper;
+
+        $r2 := @parameter0: java.lang.Object;
+
+        $z0 = $r2 instanceof j$.util.function.Function$VivifiedWrapper;
+
+        if $z0 == 0 goto label1;
+
+        $r0 = (j$.util.function.Function$VivifiedWrapper) $r2;
+
+        $r2 = $r0.<j$.util.function.Function$VivifiedWrapper: java.util.function.Function a>;
+
+     label1:
+        $r1 = this.<j$.util.function.Function$VivifiedWrapper: java.util.function.Function a>;
+
+        $z0 = virtualinvoke $r1.<java.lang.Object: 'boolean' equals(java.lang.Object)>($r2);
+
+        return $z0;
+    }
+
+    public final 'int' hashCode()
+    {
+        j$.util.function.Function$VivifiedWrapper this;
+        'int' $i0;
+        java.util.function.Function $r0;
+
+        this := @this: j$.util.function.Function$VivifiedWrapper;
+
+        $r0 = this.<j$.util.function.Function$VivifiedWrapper: java.util.function.Function a>;
+
+        $i0 = virtualinvoke $r0.<java.lang.Object: 'int' hashCode()>();
+
+        return $i0;
+    }
+}

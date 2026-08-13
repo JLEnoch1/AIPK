@@ -1,0 +1,330 @@
+final class g.j$g1 extends g.j$f1 implements g.j$v0
+{
+
+    'void' <init>('long')
+    {
+        'long' $l0;
+        g.j$g1 this;
+
+        this := @this: g.j$g1;
+
+        $l0 := @parameter0: 'long';
+
+        specialinvoke this.<g.j$f1: 'void' <init>('long')>($l0);
+
+        return;
+    }
+
+    public final volatile g.j$B0 a()
+    {
+        g.j$g1 this;
+
+        this := @this: g.j$g1;
+
+        virtualinvoke this.<g.j$g1: g.j$z0 a()>();
+
+        return this;
+    }
+
+    public final g.j$z0 a()
+    {
+        java.lang.IllegalStateException $r4;
+        java.lang.Object[] $r1;
+        java.lang.Integer $r2, $r2;
+        'long'[] $r0;
+        g.j$g1 this;
+        'int' $i1, $i0, $i0, $i0;
+        java.lang.String $r3;
+
+        this := @this: g.j$g1;
+
+        $i0 = this.<g.j$f1: 'int' b>;
+
+        $r0 = this.<g.j$f1: 'long'[] a>;
+
+        $i1 = lengthof $r0;
+
+        if $i0 < $i1 goto label1;
+
+        return this;
+
+     label1:
+        $r4 = new java.lang.IllegalStateException;
+
+        $r1 = newarray (java.lang.Object)[2];
+
+        $i0 = this.<g.j$f1: 'int' b>;
+
+        $r2 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf('int')>($i0);
+
+        $r1[0] = $r2;
+
+        $i0 = lengthof $r0;
+
+        $r2 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf('int')>($i0);
+
+        $r1[1] = $r2;
+
+        $r3 = staticinvoke <java.lang.String: java.lang.String format(java.lang.String,java.lang.Object[])>("Current size %d is less than fixed size %d", $r1);
+
+        specialinvoke $r4.<java.lang.IllegalStateException: 'void' <init>(java.lang.String)>($r3);
+
+        throw $r4;
+    }
+
+    public final 'void' d('double')
+    {
+        java.lang.NullPointerException $r0;
+        g.j$g1 this;
+        'double' $d0;
+
+        this := @this: g.j$g1;
+
+        $d0 := @parameter0: 'double';
+
+        staticinvoke <g.j$s0: 'void' j()>();
+
+        $r0 = new java.lang.NullPointerException;
+
+        specialinvoke $r0.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r0;
+    }
+
+    public final 'void' e('int')
+    {
+        'int' $i0;
+        java.lang.NullPointerException $r0;
+        g.j$g1 this;
+
+        this := @this: g.j$g1;
+
+        $i0 := @parameter0: 'int';
+
+        staticinvoke <g.j$s0: 'void' s()>();
+
+        $r0 = new java.lang.NullPointerException;
+
+        specialinvoke $r0.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r0;
+    }
+
+    public final 'void' f('long')
+    {
+        java.lang.IllegalStateException $r4;
+        java.lang.Object[] $r1;
+        'long' $l0;
+        java.lang.Integer $r2;
+        'long'[] $r0;
+        g.j$g1 this;
+        'int' $i1, $i2, $i2, $i1;
+        java.lang.String $r3;
+
+        this := @this: g.j$g1;
+
+        $l0 := @parameter0: 'long';
+
+        $i1 = this.<g.j$f1: 'int' b>;
+
+        $r0 = this.<g.j$f1: 'long'[] a>;
+
+        $i2 = lengthof $r0;
+
+        if $i1 >= $i2 goto label1;
+
+        $i2 = $i1 + 1;
+
+        this.<g.j$f1: 'int' b> = $i2;
+
+        $r0[$i1] = $l0;
+
+        return;
+
+     label1:
+        $r4 = new java.lang.IllegalStateException;
+
+        $r1 = newarray (java.lang.Object)[1];
+
+        $i1 = lengthof $r0;
+
+        $r2 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf('int')>($i1);
+
+        $r1[0] = $r2;
+
+        $r3 = staticinvoke <java.lang.String: java.lang.String format(java.lang.String,java.lang.Object[])>("Accept exceeded fixed size of %d", $r1);
+
+        specialinvoke $r4.<java.lang.IllegalStateException: 'void' <init>(java.lang.String)>($r3);
+
+        throw $r4;
+    }
+
+    public final 'void' h()
+    {
+        java.lang.IllegalStateException $r4;
+        java.lang.Object[] $r1;
+        java.lang.Integer $r2, $r2;
+        'long'[] $r0;
+        g.j$g1 this;
+        'int' $i1, $i0, $i0, $i0;
+        java.lang.String $r3;
+
+        this := @this: g.j$g1;
+
+        $i0 = this.<g.j$f1: 'int' b>;
+
+        $r0 = this.<g.j$f1: 'long'[] a>;
+
+        $i1 = lengthof $r0;
+
+        if $i0 < $i1 goto label1;
+
+        return;
+
+     label1:
+        $r4 = new java.lang.IllegalStateException;
+
+        $r1 = newarray (java.lang.Object)[2];
+
+        $i0 = this.<g.j$f1: 'int' b>;
+
+        $r2 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf('int')>($i0);
+
+        $r1[0] = $r2;
+
+        $i0 = lengthof $r0;
+
+        $r2 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf('int')>($i0);
+
+        $r1[1] = $r2;
+
+        $r3 = staticinvoke <java.lang.String: java.lang.String format(java.lang.String,java.lang.Object[])>("End size %d is less than fixed size %d", $r1);
+
+        specialinvoke $r4.<java.lang.IllegalStateException: 'void' <init>(java.lang.String)>($r3);
+
+        throw $r4;
+    }
+
+    public final 'void' i('long')
+    {
+        java.lang.IllegalStateException $r5;
+        java.lang.Object[] $r1;
+        'long' $l1, $l2;
+        java.lang.Integer $r3;
+        'long'[] $r0;
+        java.lang.Long $r2;
+        g.j$g1 this;
+        'int' $i0, $i0, $i0;
+        java.lang.String $r4;
+
+        this := @this: g.j$g1;
+
+        $l1 := @parameter0: 'long';
+
+        $r0 = this.<g.j$f1: 'long'[] a>;
+
+        $i0 = lengthof $r0;
+
+        $l2 = ('long') $i0;
+
+        $i0 = $l1 cmp $l2;
+
+        if $i0 != 0 goto label1;
+
+        this.<g.j$f1: 'int' b> = 0;
+
+        return;
+
+     label1:
+        $r5 = new java.lang.IllegalStateException;
+
+        $r1 = newarray (java.lang.Object)[2];
+
+        $r2 = staticinvoke <java.lang.Long: java.lang.Long valueOf('long')>($l1);
+
+        $r1[0] = $r2;
+
+        $i0 = lengthof $r0;
+
+        $r3 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf('int')>($i0);
+
+        $r1[1] = $r3;
+
+        $r4 = staticinvoke <java.lang.String: java.lang.String format(java.lang.String,java.lang.Object[])>("Begin size %d is not equal to fixed size %d", $r1);
+
+        specialinvoke $r5.<java.lang.IllegalStateException: 'void' <init>(java.lang.String)>($r4);
+
+        throw $r5;
+    }
+
+    public final volatile 'void' j(java.lang.Object)
+    {
+        java.lang.Object $r0;
+        g.j$g1 this;
+
+        this := @this: g.j$g1;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        staticinvoke <g.j$s0: 'void' r(g.j$a2,java.lang.Object)>(this, $r0);
+
+        return;
+    }
+
+    public final 'boolean' o()
+    {
+        g.j$g1 this;
+
+        this := @this: g.j$g1;
+
+        return 0;
+    }
+
+    public final 'void' q(java.lang.Long)
+    {
+        java.lang.Long $r0;
+        g.j$g1 this;
+
+        this := @this: g.j$g1;
+
+        $r0 := @parameter0: java.lang.Long;
+
+        staticinvoke <g.j$s0: 'void' q(g.j$a2,java.lang.Long)>(this, $r0);
+
+        return;
+    }
+
+    public final java.lang.String toString()
+    {
+        java.lang.Object[] $r0;
+        java.lang.Integer $r2;
+        'long'[] $r1;
+        g.j$g1 this;
+        'int' $i1, $i0, $i0;
+        java.lang.String $r3, $r3;
+
+        this := @this: g.j$g1;
+
+        $r0 = newarray (java.lang.Object)[2];
+
+        $r1 = this.<g.j$f1: 'long'[] a>;
+
+        $i0 = lengthof $r1;
+
+        $i1 = this.<g.j$f1: 'int' b>;
+
+        $i0 = $i0 - $i1;
+
+        $r2 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf('int')>($i0);
+
+        $r0[0] = $r2;
+
+        $r3 = staticinvoke <java.util.Arrays: java.lang.String toString('long'[])>($r1);
+
+        $r0[1] = $r3;
+
+        $r3 = staticinvoke <java.lang.String: java.lang.String format(java.lang.String,java.lang.Object[])>("LongFixedNodeBuilder[%d][%s]", $r0);
+
+        return $r3;
+    }
+}

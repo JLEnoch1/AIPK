@@ -1,0 +1,264 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_632b21cc8208904d269b",
+    "scenario_id": "android.implicit-intent",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:隐式 Intent 数据泄露",
+      "display": {
+        "path": "androidx/appcompat/widget/SearchView.java",
+        "line": 512,
+        "method_signature": "createVoiceAppSearchIntent"
+      }
+    },
+    "sink": {
+      "method_signature": "onVoiceClicked",
+      "engine_anchor": "llm:隐式 Intent 数据泄露",
+      "display": {
+        "path": "androidx/appcompat/widget/SearchView.java",
+        "line": 570,
+        "method_signature": "onVoiceClicked"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.implicit-intent",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No setPackage() or LocalBroadcastManager guard is applied to the voice search intents. The createIntent() method used for search queries does set a component explicitly, but the voice search path does not use this method.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.implicit-intent/llm/response.json",
+      "stage/android.implicit-intent/llm/intermediate-context.json"
+    ],
+    "title": "SearchView.createVoiceAppSearchIntent() creates an implicit Intent with action 'android.speech.action.RECOGNIZE_SPEECH' without calling setPackage(). It adds sensitive data via putExtra including the calling package name, a PendingIntent (android.speech.extra.RESULTS_PENDINGINTENT), and an app_data Bundle (android.speech.extra.RESULTS_PENDINGINTENT_BUNDLE). This Intent is sent via startActivity() in onVoiceClicked(). Any app registering an intent-filter for this action can intercept the PendingIntent and app_data, potentially performing actions on behalf of the originating app or accessing sensitive application data.",
+    "remediation": "Call setPackage() on the voice search Intent to restrict it to a specific app, or use Intent.createChooser() to let the user select the handler. Alternatively, verify the target app's identity before sending the PendingIntent.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "隐式 Intent 数据泄露",
+        "confidence": "medium",
+        "severity": "high",
+        "taint_flow_description": "In SearchView's constructor, mVoiceAppSearchIntent is created as new Intent('android.speech.action.RECOGNIZE_SPEECH') with no setPackage(). In createVoiceAppSearchIntent(), a new Intent is created from this base intent, then putExtra() adds 'calling_package' (the search activity ComponentName), 'android.speech.extra.RESULTS_PENDINGINTENT' (a PendingIntent targeting the app's search activity), and 'android.speech.extra.RESULTS_PENDINGINTENT_BUNDLE' (containing app_data from mAppSearchData). In onVoiceClicked(), getContext().startActivity() sends this implicit Intent. Any malicious app with a matching intent-filter can intercept the PendingIntent and app_data.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No setPackage() or LocalBroadcastManager guard is applied to the voice search intents. The createIntent() method used for search queries does set a component explicitly, but the voice search path does not use this method.",
+          "limitations": [
+            "No guard policy was configured for this scenario; the absence of setPackage() or LocalBroadcastManager is the vulnerability itself."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "androidx/appcompat/widget/SearchView.java",
+            "provided_line": 512,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "androidx/appcompat/widget/SearchView.java",
+            "line_text": "intent.putExtra(\"app_data\", bundle);"
+          },
+          "sink": {
+            "provided_path": "androidx/appcompat/widget/SearchView.java",
+            "provided_line": 570,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "androidx/appcompat/widget/SearchView.java",
+            "line_text": "intent3.putExtra(\"android.speech.extra.PROMPT\", string2);"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_c91a3d5b036724e3440f",
+    "scenario_id": "android.implicit-intent",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:隐式 Intent 数据泄露",
+      "display": {
+        "path": "androidx/appcompat/widget/SearchView.java",
+        "line": 503,
+        "method_signature": "createVoiceWebSearchIntent"
+      }
+    },
+    "sink": {
+      "method_signature": "onVoiceClicked",
+      "engine_anchor": "llm:隐式 Intent 数据泄露",
+      "display": {
+        "path": "androidx/appcompat/widget/SearchView.java",
+        "line": 569,
+        "method_signature": "onVoiceClicked"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.implicit-intent",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No setPackage() or LocalBroadcastManager guard is applied to the voice web search intent.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.implicit-intent/llm/response.json",
+      "stage/android.implicit-intent/llm/intermediate-context.json"
+    ],
+    "title": "SearchView.createVoiceWebSearchIntent() creates an implicit Intent with action 'android.speech.action.WEB_SEARCH' without calling setPackage(). It adds the calling package name via putExtra('calling_package'). This Intent is sent via startActivity() in onVoiceClicked(). Any app registering an intent-filter for this action can intercept the package name information.",
+    "remediation": "Call setPackage() on the voice web search Intent to restrict it to a specific speech recognition app, or use Intent.createChooser().",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "隐式 Intent 数据泄露",
+        "confidence": "medium",
+        "severity": "medium",
+        "taint_flow_description": "In SearchView's constructor, mVoiceWebSearchIntent is created as new Intent('android.speech.action.WEB_SEARCH') with no setPackage(). In createVoiceWebSearchIntent(), a new Intent is derived from this base intent, and putExtra('calling_package', searchActivity.flattenToShortString()) adds the app's component name. In onVoiceClicked(), getContext().startActivity() sends this implicit Intent. Any app with a matching intent-filter can intercept the calling package information.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No setPackage() or LocalBroadcastManager guard is applied to the voice web search intent.",
+          "limitations": [
+            "No guard policy was configured for this scenario."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "androidx/appcompat/widget/SearchView.java",
+            "provided_line": 503,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "androidx/appcompat/widget/SearchView.java",
+            "line_text": "intent.putExtra(\"user_query\", this.mUserQuery);"
+          },
+          "sink": {
+            "provided_path": "androidx/appcompat/widget/SearchView.java",
+            "provided_line": 569,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "androidx/appcompat/widget/SearchView.java",
+            "line_text": "intent3.putExtra(\"android.speech.extra.LANGUAGE_MODEL\", string);"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_b71fe5d6bd8605cbf350",
+    "scenario_id": "android.implicit-intent",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:隐式 Intent 数据泄露",
+      "display": {
+        "path": "androidx/core/content/pm/ShortcutManagerCompat.java",
+        "line": 348,
+        "method_signature": "requestPinShortcut"
+      }
+    },
+    "sink": {
+      "method_signature": "requestPinShortcut",
+      "engine_anchor": "llm:隐式 Intent 数据泄露",
+      "display": {
+        "path": "androidx/core/content/pm/ShortcutManagerCompat.java",
+        "line": 353,
+        "method_signature": "requestPinShortcut"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.implicit-intent",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "On API 26+, the system ShortcutManager.requestPinShortcut() API is used instead, which is secure. However, on pre-API 26 devices, the implicit broadcast path has no setPackage() guard. The isRequestPinShortcutSupported() check only verifies that a launcher with the permission exists, not that the broadcast is secure.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.implicit-intent/llm/response.json",
+      "stage/android.implicit-intent/llm/intermediate-context.json"
+    ],
+    "title": "ShortcutManagerCompat.requestPinShortcut() creates an implicit Intent with action 'com.android.launcher.action.INSTALL_SHORTCUT' without calling setPackage(). It adds shortcut data via addToIntent() including the shortcut's internal Intent ('android.intent.extra.shortcut.INTENT') and label ('android.intent.extra.shortcut.NAME'). This Intent is sent via sendBroadcast() or sendOrderedBroadcast(). On pre-API 26 devices, any app with a matching intent-filter can intercept the broadcast and obtain the shortcut's internal Intent, which may contain sensitive navigation data, URIs, or extras.",
+    "remediation": "Call setPackage() on the broadcast Intent to target a specific launcher app. On pre-API 26 devices, query for the default launcher and set its package explicitly. Alternatively, use a custom permission to protect the broadcast.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "隐式 Intent 数据泄露",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "In requestPinShortcut(), when Build.VERSION.SDK_INT < 26, an implicit Intent is created with action ACTION_INSTALL_SHORTCUT ('com.android.launcher.action.INSTALL_SHORTCUT'). The shortcutInfoCompat.addToIntent() method adds the shortcut's internal Intent (via putExtra('android.intent.extra.shortcut.INTENT', ...)) and the shortcut label (via putExtra('android.intent.extra.shortcut.NAME', ...)). This Intent is then sent via context.sendBroadcast() or context.sendOrderedBroadcast(). Any app registering a BroadcastReceiver for this action can intercept the shortcut data.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "On API 26+, the system ShortcutManager.requestPinShortcut() API is used instead, which is secure. However, on pre-API 26 devices, the implicit broadcast path has no setPackage() guard. The isRequestPinShortcutSupported() check only verifies that a launcher with the permission exists, not that the broadcast is secure.",
+          "limitations": [
+            "The API 26+ path is safe, but the legacy broadcast path on older devices is vulnerable.",
+            "No guard policy was configured for this scenario."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "androidx/core/content/pm/ShortcutManagerCompat.java",
+            "provided_line": 348,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "androidx/core/content/pm/ShortcutManagerCompat.java",
+            "line_text": "return false;"
+          },
+          "sink": {
+            "provided_path": "androidx/core/content/pm/ShortcutManagerCompat.java",
+            "provided_line": 353,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "androidx/core/content/pm/ShortcutManagerCompat.java",
+            "line_text": "}"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  }
+]

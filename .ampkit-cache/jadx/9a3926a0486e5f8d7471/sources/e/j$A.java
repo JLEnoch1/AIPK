@@ -55,7 +55,7 @@ public final /* synthetic */ class j$A implements Spliterator.OfDouble {
     @Override // java.util.Spliterator.OfDouble
     /* JADX INFO: renamed from: forEachRemaining, reason: avoid collision after fix types in other method */
     public final /* synthetic */ void forEachRemaining2(DoubleConsumer doubleConsumer) {
-        this.f9443a.k(C0260j$h.b(doubleConsumer));
+        this.f9443a.forEachRemaining(C0260j$h.b(doubleConsumer));
     }
 
     @Override // java.util.Spliterator
@@ -90,7 +90,7 @@ public final /* synthetic */ class j$A implements Spliterator.OfDouble {
     @Override // java.util.Spliterator.OfDouble
     /* JADX INFO: renamed from: tryAdvance, reason: avoid collision after fix types in other method */
     public final /* synthetic */ boolean tryAdvance2(DoubleConsumer doubleConsumer) {
-        return this.f9443a.n(C0260j$h.b(doubleConsumer));
+        return this.f9443a.tryAdvance(C0260j$h.b(doubleConsumer));
     }
 
     @Override // java.util.Spliterator.OfDouble, java.util.Spliterator.OfPrimitive, java.util.Spliterator

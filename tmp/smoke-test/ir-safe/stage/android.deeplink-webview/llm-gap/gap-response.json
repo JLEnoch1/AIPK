@@ -1,0 +1,12 @@
+{
+  "scenario_id": "android.deeplink-webview",
+  "model": "glm-4.5-air",
+  "analysis_type": "gap",
+  "raw_response": "```json\n{\n  \"findings\": [\n    {\n      \"vulnerability_type\": \"Improper Verification of Intent Data\",\n      \"severity\": \"high\",\n      \"confidence\": \"high\",\n      \"description\": \"The SafeJumpActivity does not properly validate the intent data before starting another activity. The isTargetAllowed method only checks if the package is not null, but the code sets the package to a trusted package before the check, making the security check ineffective. This could allow external deep link data to reach WebView.loadUrl if the intent started from this activity eventually leads to a WebView loading a URL.\",\n      \"gap_reason\": \"This vulnerability involves a complex data flow where the intent's data starts from a deep link, goes through the SafeJumpActivity, and eventually reaches a WebView. Pattern-based tools might miss this because the security check appears to be validating the package, but it's actually ineffective due to the order of operations.\",\n      \"source_location\": {\"file\": \"dev/ampkit/fixture/safe/SafeJumpActivity.java\", \"line\": 11, \"method\": \"onCreate\"},\n      \"sink_location\": {\"file\": \"dev/ampkit/fixture/safe/SafeJumpActivity.java\", \"line\": 16, \"method\": \"startActivity\"},\n      \"guard_found\": true,\n      \"guard_description\": \"The isTargetAllowed method checks if the intent's package is not null, but this check is ineffective because the package is set to a trusted value before the check.\",\n      \"taint_flow_description\": \"The intent's data comes from an external deep link, flows through the SafeJumpActivity, and is eventually passed to another activity. The security check is ineffective because the package is set to a trusted value before the check, allowing malicious data to pass through. If the intent started from this activity eventually leads to a WebView loading a URL, this could lead to security issues like XSS or phishing attacks.\",\n      \"remediation\": \"Remove the line that sets the package to a trusted value, and perform a proper validation of the intent's data before starting another activity. For example, verify that the package of the incoming intent matches the expected trusted package, rather than setting it to a trusted package.\"\n    }\n  ]\n}\n```",
+  "usage": {
+    "input_tokens": 1470,
+    "output_tokens": 20963
+  },
+  "findings_parsed": 1,
+  "existing_findings_count": 0
+}

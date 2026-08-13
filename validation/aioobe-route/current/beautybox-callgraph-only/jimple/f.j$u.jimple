@@ -1,0 +1,96 @@
+public final class f.j$U extends java.lang.Object implements f.j$V
+{
+    public final java.util.function.Supplier a;
+
+    private 'void' <init>(java.util.function.Supplier)
+    {
+        f.j$U this;
+        java.util.function.Supplier $r0;
+
+        this := @this: f.j$U;
+
+        $r0 := @parameter0: java.util.function.Supplier;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        this.<f.j$U: java.util.function.Supplier a> = $r0;
+
+        return;
+    }
+
+    public static f.j$U a(java.util.function.Supplier)
+    {
+        f.j$U $r1;
+        java.util.function.Supplier $r0;
+
+        $r0 := @parameter0: java.util.function.Supplier;
+
+        if $r0 != null goto label1;
+
+        return null;
+
+     label1:
+        $r1 = new f.j$U;
+
+        specialinvoke $r1.<f.j$U: 'void' <init>(java.util.function.Supplier)>($r0);
+
+        return $r1;
+    }
+
+    public final 'boolean' equals(java.lang.Object)
+    {
+        f.j$U this, $r0;
+        java.lang.Object $r2;
+        java.util.function.Supplier $r1;
+        'boolean' $z0, $z0;
+
+        this := @this: f.j$U;
+
+        $r2 := @parameter0: java.lang.Object;
+
+        $z0 = $r2 instanceof f.j$U;
+
+        if $z0 == 0 goto label1;
+
+        $r0 = (f.j$U) $r2;
+
+        $r2 = $r0.<f.j$U: java.util.function.Supplier a>;
+
+     label1:
+        $r1 = this.<f.j$U: java.util.function.Supplier a>;
+
+        $z0 = virtualinvoke $r1.<java.lang.Object: 'boolean' equals(java.lang.Object)>($r2);
+
+        return $z0;
+    }
+
+    public final java.lang.Object get()
+    {
+        f.j$U this;
+        java.lang.Object $r0;
+        java.util.function.Supplier $r1;
+
+        this := @this: f.j$U;
+
+        $r1 = this.<f.j$U: java.util.function.Supplier a>;
+
+        $r0 = interfaceinvoke $r1.<java.util.function.Supplier: java.lang.Object get()>();
+
+        return $r0;
+    }
+
+    public final 'int' hashCode()
+    {
+        f.j$U this;
+        'int' $i0;
+        java.util.function.Supplier $r0;
+
+        this := @this: f.j$U;
+
+        $r0 = this.<f.j$U: java.util.function.Supplier a>;
+
+        $i0 = virtualinvoke $r0.<java.lang.Object: 'int' hashCode()>();
+
+        return $i0;
+    }
+}

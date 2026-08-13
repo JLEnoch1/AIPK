@@ -1,0 +1,378 @@
+public final enum class com.google.zxing.qrcode.decoder.h extends java.lang.Enum
+{
+    private static final com.google.zxing.qrcode.decoder.h[] $VALUES;
+    public static final enum com.google.zxing.qrcode.decoder.h ALPHANUMERIC;
+    public static final enum com.google.zxing.qrcode.decoder.h BYTE;
+    public static final enum com.google.zxing.qrcode.decoder.h ECI;
+    public static final enum com.google.zxing.qrcode.decoder.h FNC1_FIRST_POSITION;
+    public static final enum com.google.zxing.qrcode.decoder.h FNC1_SECOND_POSITION;
+    public static final enum com.google.zxing.qrcode.decoder.h HANZI;
+    public static final enum com.google.zxing.qrcode.decoder.h KANJI;
+    public static final enum com.google.zxing.qrcode.decoder.h NUMERIC;
+    public static final enum com.google.zxing.qrcode.decoder.h STRUCTURED_APPEND;
+    public static final enum com.google.zxing.qrcode.decoder.h TERMINATOR;
+    private final 'int' bits;
+    private final 'int'[] characterCountBitsForVersions;
+
+    static 'void' <clinit>()
+    {
+        'int'[] $r1, $r1, $r1, $r1, $r1, $r1, $r1, $r1, $r1, $r1;
+        com.google.zxing.qrcode.decoder.h $r2, $r0, $r2, $r0, $r2, $r0, $r2, $r0, $r2, $r0;
+        com.google.zxing.qrcode.decoder.h[] $r3;
+
+        $r2 = new com.google.zxing.qrcode.decoder.h;
+
+        $r3 = newarray (com.google.zxing.qrcode.decoder.h)[10];
+
+        $r3[0] = $r2;
+
+        $r1 = newarray ('int')[3];
+
+        $r1[0] = 0;
+
+        $r1[1] = 0;
+
+        $r1[2] = 0;
+
+        specialinvoke $r2.<com.google.zxing.qrcode.decoder.h: 'void' <init>(java.lang.String,'int','int'[],'int')>("TERMINATOR", 0, $r1, 0);
+
+        <com.google.zxing.qrcode.decoder.h: com.google.zxing.qrcode.decoder.h TERMINATOR> = $r2;
+
+        $r0 = new com.google.zxing.qrcode.decoder.h;
+
+        $r3[1] = $r0;
+
+        $r1 = newarray ('int')[3];
+
+        $r1[0] = 10;
+
+        $r1[1] = 12;
+
+        $r1[2] = 14;
+
+        specialinvoke $r0.<com.google.zxing.qrcode.decoder.h: 'void' <init>(java.lang.String,'int','int'[],'int')>("NUMERIC", 1, $r1, 1);
+
+        <com.google.zxing.qrcode.decoder.h: com.google.zxing.qrcode.decoder.h NUMERIC> = $r0;
+
+        $r2 = new com.google.zxing.qrcode.decoder.h;
+
+        $r3[2] = $r2;
+
+        $r1 = newarray ('int')[3];
+
+        $r1[0] = 9;
+
+        $r1[1] = 11;
+
+        $r1[2] = 13;
+
+        specialinvoke $r2.<com.google.zxing.qrcode.decoder.h: 'void' <init>(java.lang.String,'int','int'[],'int')>("ALPHANUMERIC", 2, $r1, 2);
+
+        <com.google.zxing.qrcode.decoder.h: com.google.zxing.qrcode.decoder.h ALPHANUMERIC> = $r2;
+
+        $r0 = new com.google.zxing.qrcode.decoder.h;
+
+        $r3[3] = $r0;
+
+        $r1 = newarray ('int')[3];
+
+        $r1[0] = 0;
+
+        $r1[1] = 0;
+
+        $r1[2] = 0;
+
+        specialinvoke $r0.<com.google.zxing.qrcode.decoder.h: 'void' <init>(java.lang.String,'int','int'[],'int')>("STRUCTURED_APPEND", 3, $r1, 3);
+
+        <com.google.zxing.qrcode.decoder.h: com.google.zxing.qrcode.decoder.h STRUCTURED_APPEND> = $r0;
+
+        $r2 = new com.google.zxing.qrcode.decoder.h;
+
+        $r3[4] = $r2;
+
+        $r1 = newarray ('int')[3];
+
+        $r1[0] = 8;
+
+        $r1[1] = 16;
+
+        $r1[2] = 16;
+
+        specialinvoke $r2.<com.google.zxing.qrcode.decoder.h: 'void' <init>(java.lang.String,'int','int'[],'int')>("BYTE", 4, $r1, 4);
+
+        <com.google.zxing.qrcode.decoder.h: com.google.zxing.qrcode.decoder.h BYTE> = $r2;
+
+        $r0 = new com.google.zxing.qrcode.decoder.h;
+
+        $r3[5] = $r0;
+
+        $r1 = newarray ('int')[3];
+
+        $r1[0] = 0;
+
+        $r1[1] = 0;
+
+        $r1[2] = 0;
+
+        specialinvoke $r0.<com.google.zxing.qrcode.decoder.h: 'void' <init>(java.lang.String,'int','int'[],'int')>("ECI", 5, $r1, 7);
+
+        <com.google.zxing.qrcode.decoder.h: com.google.zxing.qrcode.decoder.h ECI> = $r0;
+
+        $r2 = new com.google.zxing.qrcode.decoder.h;
+
+        $r3[6] = $r2;
+
+        $r1 = newarray ('int')[3];
+
+        $r1[0] = 8;
+
+        $r1[1] = 10;
+
+        $r1[2] = 12;
+
+        specialinvoke $r2.<com.google.zxing.qrcode.decoder.h: 'void' <init>(java.lang.String,'int','int'[],'int')>("KANJI", 6, $r1, 8);
+
+        <com.google.zxing.qrcode.decoder.h: com.google.zxing.qrcode.decoder.h KANJI> = $r2;
+
+        $r0 = new com.google.zxing.qrcode.decoder.h;
+
+        $r3[7] = $r0;
+
+        $r1 = newarray ('int')[3];
+
+        $r1[0] = 0;
+
+        $r1[1] = 0;
+
+        $r1[2] = 0;
+
+        specialinvoke $r0.<com.google.zxing.qrcode.decoder.h: 'void' <init>(java.lang.String,'int','int'[],'int')>("FNC1_FIRST_POSITION", 7, $r1, 5);
+
+        <com.google.zxing.qrcode.decoder.h: com.google.zxing.qrcode.decoder.h FNC1_FIRST_POSITION> = $r0;
+
+        $r2 = new com.google.zxing.qrcode.decoder.h;
+
+        $r3[8] = $r2;
+
+        $r1 = newarray ('int')[3];
+
+        $r1[0] = 0;
+
+        $r1[1] = 0;
+
+        $r1[2] = 0;
+
+        specialinvoke $r2.<com.google.zxing.qrcode.decoder.h: 'void' <init>(java.lang.String,'int','int'[],'int')>("FNC1_SECOND_POSITION", 8, $r1, 9);
+
+        <com.google.zxing.qrcode.decoder.h: com.google.zxing.qrcode.decoder.h FNC1_SECOND_POSITION> = $r2;
+
+        $r0 = new com.google.zxing.qrcode.decoder.h;
+
+        $r3[9] = $r0;
+
+        $r1 = newarray ('int')[3];
+
+        $r1[0] = 8;
+
+        $r1[1] = 10;
+
+        $r1[2] = 12;
+
+        specialinvoke $r0.<com.google.zxing.qrcode.decoder.h: 'void' <init>(java.lang.String,'int','int'[],'int')>("HANZI", 9, $r1, 13);
+
+        <com.google.zxing.qrcode.decoder.h: com.google.zxing.qrcode.decoder.h HANZI> = $r0;
+
+        <com.google.zxing.qrcode.decoder.h: com.google.zxing.qrcode.decoder.h[] $VALUES> = $r3;
+
+        return;
+    }
+
+    private 'void' <init>(java.lang.String, 'int', 'int'[], 'int')
+    {
+        com.google.zxing.qrcode.decoder.h this;
+        'int'[] $r1;
+        'int' $i0, $i1;
+        java.lang.String $r0;
+
+        this := @this: com.google.zxing.qrcode.decoder.h;
+
+        $r0 := @parameter0: java.lang.String;
+
+        $i0 := @parameter1: 'int';
+
+        $r1 := @parameter2: 'int'[];
+
+        $i1 := @parameter3: 'int';
+
+        specialinvoke this.<java.lang.Enum: 'void' <init>(java.lang.String,'int')>($r0, $i0);
+
+        this.<com.google.zxing.qrcode.decoder.h: 'int'[] characterCountBitsForVersions> = $r1;
+
+        this.<com.google.zxing.qrcode.decoder.h: 'int' bits> = $i1;
+
+        return;
+    }
+
+    public static com.google.zxing.qrcode.decoder.h forBits('int')
+    {
+        com.google.zxing.qrcode.decoder.h r0, r0, r0, r0, r0, r0, r0, r0, r0, r0;
+        java.lang.IllegalArgumentException $r1;
+        'int' $i0;
+
+        $i0 := @parameter0: 'int';
+
+        if $i0 == 0 goto label10;
+
+        if $i0 == 1 goto label09;
+
+        if $i0 == 2 goto label08;
+
+        if $i0 == 3 goto label07;
+
+        if $i0 == 4 goto label06;
+
+        if $i0 == 5 goto label05;
+
+        if $i0 == 7 goto label04;
+
+        if $i0 == 8 goto label03;
+
+        if $i0 == 9 goto label02;
+
+        if $i0 != 13 goto label01;
+
+        r0 = <com.google.zxing.qrcode.decoder.h: com.google.zxing.qrcode.decoder.h HANZI>;
+
+        return r0;
+
+     label01:
+        $r1 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $r1.<java.lang.IllegalArgumentException: 'void' <init>()>();
+
+        throw $r1;
+
+     label02:
+        r0 = <com.google.zxing.qrcode.decoder.h: com.google.zxing.qrcode.decoder.h FNC1_SECOND_POSITION>;
+
+        return r0;
+
+     label03:
+        r0 = <com.google.zxing.qrcode.decoder.h: com.google.zxing.qrcode.decoder.h KANJI>;
+
+        return r0;
+
+     label04:
+        r0 = <com.google.zxing.qrcode.decoder.h: com.google.zxing.qrcode.decoder.h ECI>;
+
+        return r0;
+
+     label05:
+        r0 = <com.google.zxing.qrcode.decoder.h: com.google.zxing.qrcode.decoder.h FNC1_FIRST_POSITION>;
+
+        return r0;
+
+     label06:
+        r0 = <com.google.zxing.qrcode.decoder.h: com.google.zxing.qrcode.decoder.h BYTE>;
+
+        return r0;
+
+     label07:
+        r0 = <com.google.zxing.qrcode.decoder.h: com.google.zxing.qrcode.decoder.h STRUCTURED_APPEND>;
+
+        return r0;
+
+     label08:
+        r0 = <com.google.zxing.qrcode.decoder.h: com.google.zxing.qrcode.decoder.h ALPHANUMERIC>;
+
+        return r0;
+
+     label09:
+        r0 = <com.google.zxing.qrcode.decoder.h: com.google.zxing.qrcode.decoder.h NUMERIC>;
+
+        return r0;
+
+     label10:
+        r0 = <com.google.zxing.qrcode.decoder.h: com.google.zxing.qrcode.decoder.h TERMINATOR>;
+
+        return r0;
+    }
+
+    public static com.google.zxing.qrcode.decoder.h valueOf(java.lang.String)
+    {
+        java.lang.String $r1;
+        com.google.zxing.qrcode.decoder.h $r2;
+        java.lang.Enum $r0;
+
+        $r1 := @parameter0: java.lang.String;
+
+        $r0 = staticinvoke <java.lang.Enum: java.lang.Enum valueOf(java.lang.Class,java.lang.String)>(class "Lcom/google/zxing/qrcode/decoder/h;", $r1);
+
+        $r2 = (com.google.zxing.qrcode.decoder.h) $r0;
+
+        return $r2;
+    }
+
+    public static com.google.zxing.qrcode.decoder.h[] values()
+    {
+        com.google.zxing.qrcode.decoder.h[] $r1, $r1;
+        java.lang.Object $r0;
+
+        $r1 = <com.google.zxing.qrcode.decoder.h: com.google.zxing.qrcode.decoder.h[] $VALUES>;
+
+        $r0 = virtualinvoke $r1.<java.lang.Object: java.lang.Object clone()>();
+
+        $r1 = (com.google.zxing.qrcode.decoder.h[]) $r0;
+
+        return $r1;
+    }
+
+    public 'int' getBits()
+    {
+        'int' i0;
+        com.google.zxing.qrcode.decoder.h this;
+
+        this := @this: com.google.zxing.qrcode.decoder.h;
+
+        i0 = this.<com.google.zxing.qrcode.decoder.h: 'int' bits>;
+
+        return i0;
+    }
+
+    public 'int' getCharacterCountBits(com.google.zxing.qrcode.decoder.j)
+    {
+        com.google.zxing.qrcode.decoder.j $r0;
+        com.google.zxing.qrcode.decoder.h this;
+        'int'[] $r1;
+        'int' $i0, $i0, $i0;
+
+        this := @this: com.google.zxing.qrcode.decoder.h;
+
+        $r0 := @parameter0: com.google.zxing.qrcode.decoder.j;
+
+        $i0 = virtualinvoke $r0.<com.google.zxing.qrcode.decoder.j: 'int' j()>();
+
+        if $i0 > 9 goto label1;
+
+        $i0 = 0;
+
+        goto label3;
+
+     label1:
+        if $i0 > 26 goto label2;
+
+        $i0 = 1;
+
+        goto label3;
+
+     label2:
+        $i0 = 2;
+
+     label3:
+        $r1 = this.<com.google.zxing.qrcode.decoder.h: 'int'[] characterCountBitsForVersions>;
+
+        $i0 = $r1[$i0];
+
+        return $i0;
+    }
+}

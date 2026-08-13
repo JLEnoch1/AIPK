@@ -1,0 +1,489 @@
+public final class a.j$i extends a.j$h implements d.j$k, java.lang.Comparable
+{
+    private static final j$.util.concurrent.ConcurrentHashMap c;
+    private static final j$.util.concurrent.ConcurrentHashMap d;
+    public static final a.j$i e;
+    private final 'int' a;
+    private final transient java.lang.String b;
+
+    static 'void' <clinit>()
+    {
+        a.j$i $r0;
+        j$.util.concurrent.ConcurrentHashMap $r1, $r1;
+
+        $r1 = new j$.util.concurrent.ConcurrentHashMap;
+
+        specialinvoke $r1.<j$.util.concurrent.ConcurrentHashMap: 'void' <init>('int','float','int')>(16, 0.75F, 4);
+
+        <a.j$i: j$.util.concurrent.ConcurrentHashMap c> = $r1;
+
+        $r1 = new j$.util.concurrent.ConcurrentHashMap;
+
+        specialinvoke $r1.<j$.util.concurrent.ConcurrentHashMap: 'void' <init>('int','float','int')>(16, 0.75F, 4);
+
+        <a.j$i: j$.util.concurrent.ConcurrentHashMap d> = $r1;
+
+        $r0 = staticinvoke <a.j$i: a.j$i h('int')>(0);
+
+        <a.j$i: a.j$i e> = $r0;
+
+        staticinvoke <a.j$i: a.j$i h('int')>(-64800);
+
+        staticinvoke <a.j$i: a.j$i h('int')>(64800);
+
+        return;
+    }
+
+    private 'void' <init>('int')
+    {
+        a.j$i this;
+        'int' $i1, $i2, $i0, $i3, $i3, $i0;
+        java.lang.StringBuilder $r2;
+        java.lang.String $r0, $r0, $r0, $r0, $r1;
+
+        this := @this: a.j$i;
+
+        $i0 := @parameter0: 'int';
+
+        specialinvoke this.<a.j$h: 'void' <init>()>();
+
+        this.<a.j$i: 'int' a> = $i0;
+
+        if $i0 != 0 goto label01;
+
+        $r0 = "Z";
+
+        goto label10;
+
+     label01:
+        $i1 = staticinvoke <java.lang.Math: 'int' abs('int')>($i0);
+
+        $r2 = new java.lang.StringBuilder;
+
+        specialinvoke $r2.<java.lang.StringBuilder: 'void' <init>()>();
+
+        $i2 = $i1 / 3600;
+
+        $i3 = $i1 / 60;
+
+        $i3 = $i3 % 60;
+
+        if $i0 >= 0 goto label02;
+
+        $r0 = "-";
+
+        goto label03;
+
+     label02:
+        $r0 = "+";
+
+     label03:
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($r0);
+
+        if $i2 >= 10 goto label04;
+
+        $r0 = "0";
+
+        goto label05;
+
+     label04:
+        $r0 = "";
+
+     label05:
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($r0);
+
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append('int')>($i2);
+
+        $r0 = ":0";
+
+        if $i3 >= 10 goto label06;
+
+        $r1 = ":0";
+
+        goto label07;
+
+     label06:
+        $r1 = ":";
+
+     label07:
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($r1);
+
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append('int')>($i3);
+
+        $i0 = $i1 % 60;
+
+        if $i0 == 0 goto label09;
+
+        if $i0 < 10 goto label08;
+
+        $r0 = ":";
+
+     label08:
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($r0);
+
+        virtualinvoke $r2.<java.lang.StringBuilder: java.lang.StringBuilder append('int')>($i0);
+
+     label09:
+        $r0 = virtualinvoke $r2.<java.lang.StringBuilder: java.lang.String toString()>();
+
+     label10:
+        this.<a.j$i: java.lang.String b> = $r0;
+
+        return;
+    }
+
+    public static a.j$i h('int')
+    {
+        j$.util.concurrent.ConcurrentHashMap $r0, $r0;
+        java.lang.Integer $r1;
+        a.j$i $r3, $r3, $r3, $r3;
+        a.j$b $r5;
+        'int' $i0, $i1;
+        java.lang.Object $r2, $r2;
+        java.lang.String $r4;
+
+        $i0 := @parameter0: 'int';
+
+        if $i0 < -64800 goto label2;
+
+        if $i0 > 64800 goto label2;
+
+        $i1 = $i0 % 900;
+
+        if $i1 != 0 goto label1;
+
+        $r1 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf('int')>($i0);
+
+        $r0 = <a.j$i: j$.util.concurrent.ConcurrentHashMap c>;
+
+        $r2 = interfaceinvoke $r0.<java.util.Map: java.lang.Object get(java.lang.Object)>($r1);
+
+        $r3 = (a.j$i) $r2;
+
+        if $r3 != null goto label3;
+
+        $r3 = new a.j$i;
+
+        specialinvoke $r3.<a.j$i: 'void' <init>('int')>($i0);
+
+        virtualinvoke $r0.<j$.util.concurrent.ConcurrentHashMap: java.lang.Object putIfAbsent(java.lang.Object,java.lang.Object)>($r1, $r3);
+
+        $r2 = interfaceinvoke $r0.<java.util.Map: java.lang.Object get(java.lang.Object)>($r1);
+
+        $r3 = (a.j$i) $r2;
+
+        $r0 = <a.j$i: j$.util.concurrent.ConcurrentHashMap d>;
+
+        $r4 = $r3.<a.j$i: java.lang.String b>;
+
+        virtualinvoke $r0.<j$.util.concurrent.ConcurrentHashMap: java.lang.Object putIfAbsent(java.lang.Object,java.lang.Object)>($r4, $r3);
+
+        return $r3;
+
+     label1:
+        $r3 = new a.j$i;
+
+        specialinvoke $r3.<a.j$i: 'void' <init>('int')>($i0);
+
+        return $r3;
+
+     label2:
+        $r5 = new a.j$b;
+
+        specialinvoke $r5.<a.j$b: 'void' <init>(java.lang.String)>("Zone offset not in valid range: -18:00 to +18:00");
+
+        throw $r5;
+
+     label3:
+        return $r3;
+    }
+
+    public final 'long' a(d.j$l)
+    {
+        d.j$a $r1;
+        'long' $l1, $l1;
+        a.j$i this;
+        'int' $i0;
+        java.lang.StringBuilder $r3;
+        java.lang.String $r2;
+        d.j$p $r4;
+        d.j$l $r0;
+        'boolean' $z0;
+
+        this := @this: a.j$i;
+
+        $r0 := @parameter0: d.j$l;
+
+        $r1 = <d.j$a: d.j$a A>;
+
+        if $r0 != $r1 goto label1;
+
+        $i0 = this.<a.j$i: 'int' a>;
+
+        $l1 = ('long') $i0;
+
+        return $l1;
+
+     label1:
+        $z0 = $r0 instanceof d.j$a;
+
+        if $z0 != 0 goto label2;
+
+        $l1 = interfaceinvoke $r0.<d.j$l: 'long' a(d.j$k)>(this);
+
+        return $l1;
+
+     label2:
+        $r4 = new d.j$p;
+
+        $r3 = new java.lang.StringBuilder;
+
+        specialinvoke $r3.<java.lang.StringBuilder: 'void' <init>(java.lang.String)>("Unsupported field: ");
+
+        virtualinvoke $r3.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.Object)>($r0);
+
+        $r2 = virtualinvoke $r3.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        specialinvoke $r4.<d.j$p: 'void' <init>(java.lang.String)>($r2);
+
+        throw $r4;
+    }
+
+    public final d.j$q b(d.j$l)
+    {
+        d.j$q $r0;
+        a.j$i this;
+        d.j$l $r1;
+
+        this := @this: a.j$i;
+
+        $r1 := @parameter0: d.j$l;
+
+        $r0 = staticinvoke <d.j$j: d.j$q c(d.j$k,d.j$l)>(this, $r1);
+
+        return $r0;
+    }
+
+    public final java.lang.Object c(d.j$n)
+    {
+        java.lang.Object $r2;
+        d.j$n $r0;
+        d.j$m $r1, $r1;
+        a.j$i this;
+
+        this := @this: a.j$i;
+
+        $r0 := @parameter0: d.j$n;
+
+        $r1 = staticinvoke <d.j$j: d.j$m g()>();
+
+        if $r0 == $r1 goto label2;
+
+        $r1 = staticinvoke <d.j$j: d.j$m i()>();
+
+        if $r0 != $r1 goto label1;
+
+        return this;
+
+     label1:
+        $r2 = staticinvoke <d.j$j: java.lang.Object b(d.j$k,d.j$n)>(this, $r0);
+
+        return $r2;
+
+     label2:
+        return this;
+    }
+
+    public final 'int' compareTo(java.lang.Object)
+    {
+        'int' $i1, $i0, $i0;
+        java.lang.Object $r0;
+        a.j$i this, $r1;
+
+        this := @this: a.j$i;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        $r1 = (a.j$i) $r0;
+
+        $i1 = $r1.<a.j$i: 'int' a>;
+
+        $i0 = this.<a.j$i: 'int' a>;
+
+        $i0 = $i1 - $i0;
+
+        return $i0;
+    }
+
+    public final 'boolean' d(d.j$l)
+    {
+        d.j$a $r1;
+        a.j$i this;
+        d.j$l $r0;
+        'boolean' $z0, $z0;
+
+        this := @this: a.j$i;
+
+        $r0 := @parameter0: d.j$l;
+
+        $z0 = $r0 instanceof d.j$a;
+
+        if $z0 == 0 goto label2;
+
+        $r1 = <d.j$a: d.j$a A>;
+
+        if $r0 != $r1 goto label1;
+
+        return 1;
+
+     label1:
+        return 0;
+
+     label2:
+        if $r0 == null goto label3;
+
+        $z0 = interfaceinvoke $r0.<d.j$l: 'boolean' c(d.j$k)>(this);
+
+        if $z0 == 0 goto label3;
+
+        return 1;
+
+     label3:
+        return 0;
+    }
+
+    public final 'int' e(d.j$a)
+    {
+        d.j$a $r0, $r1;
+        'long' $l0;
+        a.j$i this;
+        'int' $i1, $i1;
+        d.j$q $r2;
+        java.lang.StringBuilder $r4;
+        java.lang.String $r3;
+        d.j$p $r5;
+        'boolean' $z0;
+
+        this := @this: a.j$i;
+
+        $r0 := @parameter0: d.j$a;
+
+        $r1 = <d.j$a: d.j$a A>;
+
+        if $r0 != $r1 goto label1;
+
+        $i1 = this.<a.j$i: 'int' a>;
+
+        return $i1;
+
+     label1:
+        $z0 = $r0 instanceof d.j$a;
+
+        if $z0 != 0 goto label2;
+
+        $r2 = staticinvoke <d.j$j: d.j$q c(d.j$k,d.j$l)>(this, $r0);
+
+        $l0 = virtualinvoke this.<a.j$i: 'long' a(d.j$l)>($r0);
+
+        $i1 = virtualinvoke $r2.<d.j$q: 'int' a('long',d.j$l)>($l0, $r0);
+
+        return $i1;
+
+     label2:
+        $r5 = new d.j$p;
+
+        $r4 = new java.lang.StringBuilder;
+
+        specialinvoke $r4.<java.lang.StringBuilder: 'void' <init>(java.lang.String)>("Unsupported field: ");
+
+        virtualinvoke $r4.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.Object)>($r0);
+
+        $r3 = virtualinvoke $r4.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        specialinvoke $r5.<d.j$p: 'void' <init>(java.lang.String)>($r3);
+
+        throw $r5;
+    }
+
+    public final 'boolean' equals(java.lang.Object)
+    {
+        'int' $i0, $i1;
+        java.lang.Object $r0;
+        'boolean' $z0;
+        a.j$i this, this;
+
+        this := @this: a.j$i;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        if this != $r0 goto label1;
+
+        return 1;
+
+     label1:
+        $z0 = $r0 instanceof a.j$i;
+
+        if $z0 == 0 goto label2;
+
+        $i0 = this.<a.j$i: 'int' a>;
+
+        this = (a.j$i) $r0;
+
+        $i1 = this.<a.j$i: 'int' a>;
+
+        if $i0 != $i1 goto label2;
+
+        return 1;
+
+     label2:
+        return 0;
+    }
+
+    public final java.lang.String f()
+    {
+        java.lang.String r0;
+        a.j$i this;
+
+        this := @this: a.j$i;
+
+        r0 = this.<a.j$i: java.lang.String b>;
+
+        return r0;
+    }
+
+    public final 'int' g()
+    {
+        'int' i0;
+        a.j$i this;
+
+        this := @this: a.j$i;
+
+        i0 = this.<a.j$i: 'int' a>;
+
+        return i0;
+    }
+
+    public final 'int' hashCode()
+    {
+        'int' i0;
+        a.j$i this;
+
+        this := @this: a.j$i;
+
+        i0 = this.<a.j$i: 'int' a>;
+
+        return i0;
+    }
+
+    public final java.lang.String toString()
+    {
+        java.lang.String r0;
+        a.j$i this;
+
+        this := @this: a.j$i;
+
+        r0 = this.<a.j$i: java.lang.String b>;
+
+        return r0;
+    }
+}

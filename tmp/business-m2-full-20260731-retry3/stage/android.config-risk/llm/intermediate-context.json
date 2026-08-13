@@ -1,0 +1,625 @@
+{
+  "analysis_requirement": "pattern_or_configuration",
+  "appshark": {
+    "coverage": "not_applicable",
+    "errors": [],
+    "ran_for_scenario": false,
+    "rule": null,
+    "rule_processed": false,
+    "scenario_path_count": 0,
+    "status": "not_run"
+  },
+  "flowdroid": {
+    "configured_sink": null,
+    "coverage": "not_applicable",
+    "diagnostics": {},
+    "ran_for_scenario": false,
+    "scenario_path_count": 0,
+    "status": "not_run",
+    "zero_path_reason": "not_run_for_scenario"
+  },
+  "selector": {
+    "coverage_complete": true,
+    "reason": "no_heuristic_fact",
+    "required_manifest_all": [],
+    "required_manifest_any": [
+      "allow_backup_risk",
+      "debuggable"
+    ],
+    "required_semgrep_kinds": [
+      "ssl-bypass",
+      "http-communication",
+      "js-injection",
+      "js-enabled"
+    ],
+    "selected": false,
+    "skip_deep": true
+  },
+  "semgrep_facts": [
+    {
+      "anchor": {
+        "column": 17,
+        "engine": "semgrep",
+        "line": 55,
+        "path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.webview-ssl-bypass"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_0215fe279cf340684b9b",
+      "kind": "ssl-bypass",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.webview-ssl-bypass"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 93,
+        "path": "cn/gov/zcy/gpcclient/views/ZcyWebView.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_8e18289493522cc3de6f",
+      "kind": "js-enabled",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 277,
+        "path": "cn/sharesdk/framework/authorize/g.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_1c7488281e2dde78bf55",
+      "kind": "js-enabled",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+    },
+    {
+      "anchor": {
+        "column": 21,
+        "engine": "semgrep",
+        "line": 107,
+        "path": "cn/sharesdk/framework/g.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.webview-ssl-bypass"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_da2bcbe932e596eaaa32",
+      "kind": "ssl-bypass",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.webview-ssl-bypass"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 344,
+        "path": "com/baidu/location/b/n.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-injection"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_a18049f39649ea9e1f4b",
+      "kind": "js-injection",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-injection"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 356,
+        "path": "com/baidu/location/b/n.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_20e262b643bb7a963622",
+      "kind": "js-enabled",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 198,
+        "path": "com/beizi/ad/internal/activity/a.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_a9b5b7c017333ba8f89e",
+      "kind": "js-enabled",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 30,
+        "path": "com/beizi/ad/internal/download/BeiZiWebView.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_5a9bbe5ab206c0cc8d1a",
+      "kind": "js-enabled",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 23,
+        "path": "com/beizi/ad/internal/h/x.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_c0c2c74d23af45c7f264",
+      "kind": "js-enabled",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 865,
+        "path": "com/beizi/ad/internal/view/AdWebView.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_fc2846f684d59d5374f4",
+      "kind": "js-enabled",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 55,
+        "path": "com/beizi/fusion/widget/JSView.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_7320dbaf9ee0bacd62ba",
+      "kind": "js-enabled",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 52,
+        "path": "com/beizi/fusion/widget/LandingView.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_75f8383b07c99775520f",
+      "kind": "js-enabled",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 173,
+        "path": "com/bytedance/sdk/component/adexpress/up/up.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-injection"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_d6a14b8c780905abdb0e",
+      "kind": "js-injection",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-injection"
+    },
+    {
+      "anchor": {
+        "column": 17,
+        "engine": "semgrep",
+        "line": 202,
+        "path": "com/bytedance/sdk/component/adexpress/up/up.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-injection"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_4ae4ed9df909673863b9",
+      "kind": "js-injection",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-injection"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 26,
+        "path": "com/bytedance/sdk/component/j/ch.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-injection"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_3e53bf1c35c7e5e3bd80",
+      "kind": "js-injection",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-injection"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 35,
+        "path": "com/bytedance/sdk/component/widget/web/BizWebView.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-injection"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_d4f6665d640e8acd4175",
+      "kind": "js-injection",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-injection"
+    },
+    {
+      "anchor": {
+        "column": 25,
+        "engine": "semgrep",
+        "line": 41,
+        "path": "com/bytedance/sdk/component/widget/web/BizWebView.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-injection"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_a8945c162d93bb9235d6",
+      "kind": "js-injection",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-injection"
+    },
+    {
+      "anchor": {
+        "column": 21,
+        "engine": "semgrep",
+        "line": 392,
+        "path": "com/bytedance/sdk/component/widget/web/MultiWebview.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-injection"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_efcdf34fc3836b56e3df",
+      "kind": "js-injection",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-injection"
+    },
+    {
+      "anchor": {
+        "column": 21,
+        "engine": "semgrep",
+        "line": 63,
+        "path": "com/bytedance/sdk/component/widget/web/WebViewImpl.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-injection"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_e5609812624560ceeff9",
+      "kind": "js-injection",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-injection"
+    },
+    {
+      "anchor": {
+        "column": 17,
+        "engine": "semgrep",
+        "line": 1040,
+        "path": "com/bytedance/sdk/component/widget/web/WebViewImpl.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_e49da170c798244ff7c7",
+      "kind": "js-enabled",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+    },
+    {
+      "anchor": {
+        "column": 21,
+        "engine": "semgrep",
+        "line": 1110,
+        "path": "com/bytedance/sdk/component/widget/web/WebViewImpl.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_caa7b5e83114fdfe948e",
+      "kind": "js-enabled",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 10,
+        "path": "com/bytedance/sdk/openadsdk/az/g.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_4b992155d46fdd6e4bc7",
+      "kind": "js-enabled",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 461,
+        "path": "com/bytedance/sdk/openadsdk/core/activity/base/TTVideoWebPageActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-injection"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_ee9be084920cc2799942",
+      "kind": "js-injection",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-injection"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 342,
+        "path": "com/bytedance/sdk/openadsdk/core/activity/base/TTWebPageActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-injection"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_d6c2af8222c2bc9d315e",
+      "kind": "js-injection",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-injection"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 113,
+        "path": "com/bytedance/sdk/openadsdk/core/jy/r.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-injection"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_302b70e6e0a886cbec45",
+      "kind": "js-injection",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-injection"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 360,
+        "path": "com/bytedance/sdk/openadsdk/core/nativeexpress/s.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_c483b95205d24170d0ac",
+      "kind": "js-enabled",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 46,
+        "path": "com/bytedance/sdk/openadsdk/core/ugeno/component/interact/InteractWebView.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_2bc89c5ccc1a3f152a7e",
+      "kind": "js-enabled",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 461,
+        "path": "com/bytedance/sdk/openadsdk/core/ugeno/component/interact/PlayableFeedWebView.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_97caa75c78a6fbdc8599",
+      "kind": "js-enabled",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 234,
+        "path": "com/bytedance/sdk/openadsdk/core/widget/g.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_afb839518ed85bed380b",
+      "kind": "js-enabled",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 73,
+        "path": "com/bytedance/sdk/openadsdk/core/widget/j/xt.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_a6aaaaa98862e9a9a918",
+      "kind": "js-enabled",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 133,
+        "path": "com/bytedance/sdk/openadsdk/core/widget/qv.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_c536406b2283dbe1e3bb",
+      "kind": "js-enabled",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 94,
+        "path": "com/bytedance/sdk/openadsdk/core/widget/r.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_9c87df6a59f7ad7ff206",
+      "kind": "js-enabled",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 255,
+        "path": "com/bytedance/sdk/openadsdk/core/widget/up.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_1f48aabf4d0158e84aed",
+      "kind": "js-enabled",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 592,
+        "path": "com/bytedance/sdk/openadsdk/core/widget/xt.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_73117953903ef3b5d109",
+      "kind": "js-enabled",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+    },
+    {
+      "anchor": {
+        "column": 17,
+        "engine": "semgrep",
+        "line": 33,
+        "path": "com/huawei/secure/android/common/ssl/WebViewSSLCheck.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.webview-ssl-bypass"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_59150f8bc79e242eaa6b",
+      "kind": "ssl-bypass",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.webview-ssl-bypass"
+    },
+    {
+      "anchor": {
+        "column": 17,
+        "engine": "semgrep",
+        "line": 100,
+        "path": "com/huawei/secure/android/common/ssl/WebViewSSLCheckThread.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.webview-ssl-bypass"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_e1e99cd923563f3d01d2",
+      "kind": "ssl-bypass",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.webview-ssl-bypass"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 129,
+        "path": "com/huawei/secure/android/common/ssl/WebViewSSLCheckThread.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.webview-ssl-bypass"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_04280ae50fd61bac7271",
+      "kind": "ssl-bypass",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.webview-ssl-bypass"
+    },
+    {
+      "anchor": {
+        "column": 13,
+        "engine": "semgrep",
+        "line": 72,
+        "path": "com/huawei/secure/android/common/webview/SafeWebView.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.webview-ssl-bypass"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_a99c9bfd5e081ac9a4b9",
+      "kind": "ssl-bypass",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.webview-ssl-bypass"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 192,
+        "path": "com/icinfo/hxcertcore/activity/HXCertCoreActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_df85aeba9af2a95ba56d",
+      "kind": "js-enabled",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 64,
+        "path": "com/icinfo/hxcertcore/hxJSBridge/HXBridgeWebView.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_c5a7a9dafe22f9d5d81e",
+      "kind": "js-enabled",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 80,
+        "path": "com/icinfo/hxcertcore/webview/HXWebViewClient.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.webview-ssl-bypass"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_b95640a9003ecd754cf2",
+      "kind": "ssl-bypass",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.webview-ssl-bypass"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 179,
+        "path": "com/sina/weibo/sdk/web/WebActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_75a9d7f6f454c8d0dcbe",
+      "kind": "js-enabled",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 129,
+        "path": "com/ss/android/downloadlib/addownload/compliance/AppPrivacyPolicyActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_357980c98be2d9a90de5",
+      "kind": "js-enabled",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 181,
+        "path": "io/flutter/plugins/webviewflutter/WebViewHostApiImpl.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-injection"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_7195c9ab524de23a4e05",
+      "kind": "js-injection",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-injection"
+    },
+    {
+      "anchor": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 67,
+        "path": "xyz/adscope/amps/tool/widget/AMPSCustomWebView.java",
+        "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+      },
+      "evidence_ref": "stage/semgrep/results.json",
+      "fact_id": "fact_8901b8b61ad539a1f885",
+      "kind": "js-enabled",
+      "rule_id": "rules.semgrep.ampkit.android.config-risk.js-enabled"
+    }
+  ]
+}

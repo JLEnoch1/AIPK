@@ -1,0 +1,412 @@
+abstract class g.j$e1 extends java.lang.Object implements e.j$J
+{
+    g.j$B0 a;
+    'int' b;
+    e.j$J c;
+    e.j$J d;
+    java.util.Deque e;
+
+    'void' <init>(g.j$B0)
+    {
+        g.j$e1 this;
+        g.j$B0 $r0;
+
+        this := @this: g.j$e1;
+
+        $r0 := @parameter0: g.j$B0;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        this.<g.j$e1: g.j$B0 a> = $r0;
+
+        return;
+    }
+
+    protected static g.j$B0 a(java.util.Deque)
+    {
+        'long' $l1;
+        java.util.Deque $r0;
+        g.j$B0 $r3, $r4;
+        'int' $i0, $i0, $i0;
+        java.lang.Object $r2;
+        java.util.ArrayDeque $r1;
+
+        $r0 := @parameter0: java.util.Deque;
+
+     label1:
+        $r1 = (java.util.ArrayDeque) $r0;
+
+        $r2 = virtualinvoke $r1.<java.util.ArrayDeque: java.lang.Object pollFirst()>();
+
+        $r3 = (g.j$B0) $r2;
+
+        if $r3 == null goto label4;
+
+        $i0 = interfaceinvoke $r3.<g.j$B0: 'int' t()>();
+
+        if $i0 != 0 goto label2;
+
+        $l1 = interfaceinvoke $r3.<g.j$B0: 'long' count()>();
+
+        $i0 = $l1 cmp 0L;
+
+        if $i0 <= 0 goto label1;
+
+        return $r3;
+
+     label2:
+        $i0 = interfaceinvoke $r3.<g.j$B0: 'int' t()>();
+
+     label3:
+        $i0 = $i0 + -1;
+
+        if $i0 < 0 goto label1;
+
+        $r4 = interfaceinvoke $r3.<g.j$B0: g.j$B0 c('int')>($i0);
+
+        interfaceinvoke $r1.<java.util.Deque: 'void' addFirst(java.lang.Object)>($r4);
+
+        goto label3;
+
+     label4:
+        return null;
+    }
+
+    public final 'int' characteristics()
+    {
+        g.j$e1 this;
+
+        this := @this: g.j$e1;
+
+        return 64;
+    }
+
+    protected final java.util.Deque d()
+    {
+        g.j$e1 this;
+        g.j$B0 $r0, $r0, $r0;
+        'int' $i0, $i0, $i1;
+        java.util.ArrayDeque $r1;
+
+        this := @this: g.j$e1;
+
+        $r1 = new java.util.ArrayDeque;
+
+        specialinvoke $r1.<java.util.ArrayDeque: 'void' <init>('int')>(8);
+
+        $r0 = this.<g.j$e1: g.j$B0 a>;
+
+        $i0 = interfaceinvoke $r0.<g.j$B0: 'int' t()>();
+
+        $i1 = $i0 + -1;
+
+     label1:
+        $i0 = this.<g.j$e1: 'int' b>;
+
+        if $i1 < $i0 goto label2;
+
+        $r0 = this.<g.j$e1: g.j$B0 a>;
+
+        $r0 = interfaceinvoke $r0.<g.j$B0: g.j$B0 c('int')>($i1);
+
+        virtualinvoke $r1.<java.util.ArrayDeque: 'void' addFirst(java.lang.Object)>($r0);
+
+        $i1 = $i1 + -1;
+
+        goto label1;
+
+     label2:
+        return $r1;
+    }
+
+    protected final 'boolean' e()
+    {
+        g.j$e1 this;
+        e.j$J $r1, $r1;
+        g.j$B0 $r0, $r0;
+        java.util.Deque $r2;
+
+        this := @this: g.j$e1;
+
+        $r0 = this.<g.j$e1: g.j$B0 a>;
+
+        if $r0 != null goto label1;
+
+        return 0;
+
+     label1:
+        $r1 = this.<g.j$e1: e.j$J d>;
+
+        if $r1 != null goto label4;
+
+        $r1 = this.<g.j$e1: e.j$J c>;
+
+        if $r1 != null goto label3;
+
+        $r2 = virtualinvoke this.<g.j$e1: java.util.Deque d()>();
+
+        this.<g.j$e1: java.util.Deque e> = $r2;
+
+        $r0 = staticinvoke <g.j$e1: g.j$B0 a(java.util.Deque)>($r2);
+
+        if $r0 == null goto label2;
+
+        $r1 = interfaceinvoke $r0.<g.j$B0: e.j$J spliterator()>();
+
+        goto label3;
+
+     label2:
+        this.<g.j$e1: g.j$B0 a> = null;
+
+        return 0;
+
+     label3:
+        this.<g.j$e1: e.j$J d> = $r1;
+
+     label4:
+        return 1;
+    }
+
+    public final 'long' estimateSize()
+    {
+        e.j$J $r1;
+        'long' $l0, $l0, $l2;
+        g.j$e1 this;
+        g.j$B0 $r0, $r0, $r0, $r0;
+        'int' $i1, $i3;
+
+        this := @this: g.j$e1;
+
+        $r0 = this.<g.j$e1: g.j$B0 a>;
+
+        $l2 = 0L;
+
+        if $r0 != null goto label1;
+
+        return 0L;
+
+     label1:
+        $r1 = this.<g.j$e1: e.j$J c>;
+
+        if $r1 == null goto label2;
+
+        $l0 = interfaceinvoke $r1.<e.j$J: 'long' estimateSize()>();
+
+        return $l0;
+
+     label2:
+        $i3 = this.<g.j$e1: 'int' b>;
+
+     label3:
+        $r0 = this.<g.j$e1: g.j$B0 a>;
+
+        $i1 = interfaceinvoke $r0.<g.j$B0: 'int' t()>();
+
+        if $i3 >= $i1 goto label4;
+
+        $r0 = this.<g.j$e1: g.j$B0 a>;
+
+        $r0 = interfaceinvoke $r0.<g.j$B0: g.j$B0 c('int')>($i3);
+
+        $l0 = interfaceinvoke $r0.<g.j$B0: 'long' count()>();
+
+        $l2 = $l2 + $l0;
+
+        $i3 = $i3 + 1;
+
+        goto label3;
+
+     label4:
+        return $l2;
+    }
+
+    public final java.util.Comparator getComparator()
+    {
+        g.j$e1 this;
+        java.lang.IllegalStateException $r0;
+
+        this := @this: g.j$e1;
+
+        $r0 = new java.lang.IllegalStateException;
+
+        specialinvoke $r0.<java.lang.IllegalStateException: 'void' <init>()>();
+
+        throw $r0;
+    }
+
+    public final 'long' getExactSizeIfKnown()
+    {
+        g.j$e1 this;
+        'long' $l0;
+
+        this := @this: g.j$e1;
+
+        $l0 = staticinvoke <e.j$a: 'long' h(e.j$J)>(this);
+
+        return $l0;
+    }
+
+    public final 'boolean' hasCharacteristics('int')
+    {
+        'int' $i0;
+        g.j$e1 this;
+        'boolean' $z0;
+
+        this := @this: g.j$e1;
+
+        $i0 := @parameter0: 'int';
+
+        $z0 = staticinvoke <e.j$a: 'boolean' i(e.j$J,'int')>(this, $i0);
+
+        return $z0;
+    }
+
+    public volatile e.j$B trySplit()
+    {
+        g.j$e1 this;
+        e.j$J $r0;
+        e.j$B $r1;
+
+        this := @this: g.j$e1;
+
+        $r0 = virtualinvoke this.<g.j$e1: e.j$J trySplit()>();
+
+        $r1 = (e.j$B) $r0;
+
+        return $r1;
+    }
+
+    public volatile e.j$D trySplit()
+    {
+        g.j$e1 this;
+        e.j$J $r0;
+        e.j$D $r1;
+
+        this := @this: g.j$e1;
+
+        $r0 = virtualinvoke this.<g.j$e1: e.j$J trySplit()>();
+
+        $r1 = (e.j$D) $r0;
+
+        return $r1;
+    }
+
+    public volatile e.j$F trySplit()
+    {
+        g.j$e1 this;
+        e.j$J $r0;
+        e.j$F $r1;
+
+        this := @this: g.j$e1;
+
+        $r0 = virtualinvoke this.<g.j$e1: e.j$J trySplit()>();
+
+        $r1 = (e.j$F) $r0;
+
+        return $r1;
+    }
+
+    public volatile e.j$H trySplit()
+    {
+        e.j$H $r1;
+        g.j$e1 this;
+        e.j$J $r0;
+
+        this := @this: g.j$e1;
+
+        $r0 = virtualinvoke this.<g.j$e1: e.j$J trySplit()>();
+
+        $r1 = (e.j$H) $r0;
+
+        return $r1;
+    }
+
+    public final e.j$J trySplit()
+    {
+        'int' $i0, $i1, $i1, $i0, $i1, $i0, $i0;
+        e.j$J $r1, $r1, $r1, $r1, $r1, $r1, $r1;
+        g.j$e1 this;
+        g.j$B0 $r0, $r0, $r0, $r0, $r0, $r0, $r0, $r0;
+
+        this := @this: g.j$e1;
+
+        $r0 = this.<g.j$e1: g.j$B0 a>;
+
+        if $r0 == null goto label5;
+
+        $r1 = this.<g.j$e1: e.j$J d>;
+
+        if $r1 == null goto label1;
+
+        goto label5;
+
+     label1:
+        $r1 = this.<g.j$e1: e.j$J c>;
+
+        if $r1 == null goto label2;
+
+        $r1 = interfaceinvoke $r1.<e.j$J: e.j$J trySplit()>();
+
+        return $r1;
+
+     label2:
+        $i0 = this.<g.j$e1: 'int' b>;
+
+        $i1 = interfaceinvoke $r0.<g.j$B0: 'int' t()>();
+
+        $i1 = $i1 + -1;
+
+        if $i0 >= $i1 goto label3;
+
+        $r0 = this.<g.j$e1: g.j$B0 a>;
+
+        $i0 = this.<g.j$e1: 'int' b>;
+
+        $i1 = $i0 + 1;
+
+        this.<g.j$e1: 'int' b> = $i1;
+
+        $r0 = interfaceinvoke $r0.<g.j$B0: g.j$B0 c('int')>($i0);
+
+        $r1 = interfaceinvoke $r0.<g.j$B0: e.j$J spliterator()>();
+
+        return $r1;
+
+     label3:
+        $r0 = this.<g.j$e1: g.j$B0 a>;
+
+        $i0 = this.<g.j$e1: 'int' b>;
+
+        $r0 = interfaceinvoke $r0.<g.j$B0: g.j$B0 c('int')>($i0);
+
+        this.<g.j$e1: g.j$B0 a> = $r0;
+
+        $i0 = interfaceinvoke $r0.<g.j$B0: 'int' t()>();
+
+        if $i0 != 0 goto label4;
+
+        $r0 = this.<g.j$e1: g.j$B0 a>;
+
+        $r1 = interfaceinvoke $r0.<g.j$B0: e.j$J spliterator()>();
+
+        this.<g.j$e1: e.j$J c> = $r1;
+
+        $r1 = interfaceinvoke $r1.<e.j$J: e.j$J trySplit()>();
+
+        return $r1;
+
+     label4:
+        $r0 = this.<g.j$e1: g.j$B0 a>;
+
+        this.<g.j$e1: 'int' b> = 1;
+
+        $r0 = interfaceinvoke $r0.<g.j$B0: g.j$B0 c('int')>(0);
+
+        $r1 = interfaceinvoke $r0.<g.j$B0: e.j$J spliterator()>();
+
+        return $r1;
+
+     label5:
+        return null;
+    }
+}

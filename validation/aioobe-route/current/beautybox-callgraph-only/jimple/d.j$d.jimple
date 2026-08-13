@@ -1,0 +1,97 @@
+final enum class d.j$d extends d.j$g
+{
+
+    'void' <init>()
+    {
+        d.j$d this;
+
+        this := @this: d.j$d;
+
+        specialinvoke this.<d.j$g: 'void' <init>(java.lang.String,'int')>("QUARTER_OF_YEAR", 1);
+
+        return;
+    }
+
+    public final 'long' a(d.j$k)
+    {
+        d.j$a $r1;
+        'long' $l0, $l0, $l0;
+        d.j$k $r0;
+        d.j$d this;
+        d.j$p $r2;
+        'boolean' $z0;
+
+        this := @this: d.j$d;
+
+        $r0 := @parameter0: d.j$k;
+
+        $z0 = virtualinvoke this.<d.j$d: 'boolean' c(d.j$k)>($r0);
+
+        if $z0 == 0 goto label1;
+
+        $r1 = <d.j$a: d.j$a u>;
+
+        $l0 = interfaceinvoke $r0.<d.j$k: 'long' a(d.j$l)>($r1);
+
+        $l0 = $l0 + 2L;
+
+        $l0 = $l0 / 3L;
+
+        return $l0;
+
+     label1:
+        $r2 = new d.j$p;
+
+        specialinvoke $r2.<d.j$p: 'void' <init>(java.lang.String)>("Unsupported field: QuarterOfYear");
+
+        throw $r2;
+    }
+
+    public final d.j$q b()
+    {
+        d.j$q $r0;
+        d.j$d this;
+
+        this := @this: d.j$d;
+
+        $r0 = staticinvoke <d.j$q: d.j$q i('long','long')>(1L, 4L);
+
+        return $r0;
+    }
+
+    public final 'boolean' c(d.j$k)
+    {
+        d.j$k $r0;
+        d.j$d this;
+        d.j$a $r1;
+        'boolean' $z0, $z0;
+
+        this := @this: d.j$d;
+
+        $r0 := @parameter0: d.j$k;
+
+        $r1 = <d.j$a: d.j$a u>;
+
+        $z0 = interfaceinvoke $r0.<d.j$k: 'boolean' d(d.j$l)>($r1);
+
+        if $z0 == 0 goto label1;
+
+        $z0 = staticinvoke <d.j$g: 'boolean' g(d.j$k)>($r0);
+
+        if $z0 == 0 goto label1;
+
+        return 1;
+
+     label1:
+        return 0;
+    }
+
+    public final java.lang.String toString()
+    {
+        d.j$d this;
+
+        this := @this: d.j$d;
+
+        return "QuarterOfYear";
+    }
+}

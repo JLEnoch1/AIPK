@@ -1,0 +1,554 @@
+[
+  {
+    "analysis_state": {
+      "engines": [
+        "flowdroid",
+        "appshark"
+      ],
+      "machine_path_confirmed": true,
+      "path_node_count": 4,
+      "reachability": "path_confirmed"
+    },
+    "artifact_sha256": "342215e533d58ee22d1a4e2e053ac07644992d522048749a5dea678e74b3069b",
+    "confidence": "high",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "advisory_only": true,
+      "confidence": "n/a",
+      "judgment": "not_applicable",
+      "reasoning": "single bounded semantic reviewer already consumed deterministic evidence"
+    },
+    "engines": [
+      "flowdroid",
+      "appshark"
+    ],
+    "entry": {
+      "exported_browsable": true,
+      "method": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+      "package": "dev.ampkit.fixture.vulnerable"
+    },
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['flowdroid', 'appshark'] engine(s)",
+        "engines": [
+          "flowdroid",
+          "appshark"
+        ],
+        "evidence_level": "static_taint_path",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": [
+          "$r2 = virtualinvoke $r1.<android.content.Intent: android.net.Uri getData()>()",
+          "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+          "$r2"
+        ],
+        "location": {
+          "line": 18,
+          "method_signature": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+          "path": "dev/ampkit/fixture/vulnerable/MainActivity.java",
+          "precision": "statement",
+          "statement": "$r2 = virtualinvoke $r1.<android.content.Intent: android.net.Uri getData()>()"
+        },
+        "step": "source"
+      },
+      {
+        "description": "Data flows through 4 intermediate step(s)",
+        "path": [
+          "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>->$r2",
+          "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+          "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>->$r4",
+          "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>->$r4"
+        ],
+        "path_available": true,
+        "path_nodes": [
+          {
+            "access_path": "$r2",
+            "class_name": "dev.ampkit.fixture.vulnerable.MainActivity",
+            "index": 0,
+            "label": "Intent.getData()",
+            "method_name": "onCreate",
+            "method_signature": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+            "statement": "$r2 = virtualinvoke $r1.<android.content.Intent: android.net.Uri getData()>()"
+          },
+          {
+            "access_path": "",
+            "class_name": "dev.ampkit.fixture.vulnerable.MainActivity",
+            "index": 1,
+            "label": "branch",
+            "method_name": "onCreate",
+            "method_signature": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+            "statement": "if $r2 == null goto $r5 = new java.lang.StringBuilder"
+          },
+          {
+            "access_path": "$r4",
+            "class_name": "dev.ampkit.fixture.vulnerable.MainActivity",
+            "index": 2,
+            "label": "Uri.getQueryParameter()",
+            "method_name": "onCreate",
+            "method_signature": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+            "statement": "$r4 = virtualinvoke $r2.<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)>(\"url\")"
+          },
+          {
+            "access_path": "$r4",
+            "class_name": "dev.ampkit.fixture.vulnerable.MainActivity",
+            "index": 3,
+            "label": "WebView.loadUrl()",
+            "method_name": "onCreate",
+            "method_signature": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+            "statement": "virtualinvoke $r7.<android.webkit.WebView: void loadUrl(java.lang.String)>($r4)"
+          }
+        ],
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: <android.webkit.WebView: void loadUrl(java.lang.String)>",
+        "engine_anchor": [
+          "virtualinvoke $r7.<android.webkit.WebView: void loadUrl(java.lang.String)>($r4)",
+          "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+          "$r4"
+        ],
+        "location": {
+          "line": 26,
+          "method_signature": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+          "path": "dev/ampkit/fixture/vulnerable/MainActivity.java",
+          "precision": "statement",
+          "statement": "virtualinvoke $r7.<android.webkit.WebView: void loadUrl(java.lang.String)>($r4)"
+        },
+        "method_signature": "<android.webkit.WebView: void loadUrl(java.lang.String)>",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: not_seen (policy: deeplink-webview-allowlist/v1)",
+        "llm_description": "",
+        "policy": "deeplink-webview-allowlist/v1",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "not_seen",
+        "step": "guard"
+      },
+      {
+        "confidence": "n/a",
+        "description": "Cross-validation judgment: not_applicable",
+        "judgment": "not_applicable",
+        "reasoning": "single bounded semantic reviewer already consumed deterministic evidence",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "static_taint_path",
+    "evidence_refs": [
+      "stage/android.deeplink-webview/flowdroid/results.json",
+      "stage/semgrep/results.json",
+      "stage/android.deeplink-webview/judge/guard-traces.json"
+    ],
+    "evidence_type": "static_taint_path",
+    "finding_id": "fnd_ab74aee87312b9f4a754",
+    "guard": {
+      "evidence_ref": "stage/judge/guard-traces.json",
+      "policy": "deeplink-webview-allowlist/v1",
+      "status": "not_seen"
+    },
+    "location": {
+      "file": "dev/ampkit/fixture/vulnerable/MainActivity.java",
+      "line": 18,
+      "method_signature": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+      "precision": "statement"
+    },
+    "path_nodes": [
+      {
+        "access_path": "$r2",
+        "method": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+        "statement": "$r2 = virtualinvoke $r1.<android.content.Intent: android.net.Uri getData()>()"
+      },
+      {
+        "access_path": "",
+        "method": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+        "statement": "if $r2 == null goto $r5 = new java.lang.StringBuilder"
+      },
+      {
+        "access_path": "$r4",
+        "method": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+        "statement": "$r4 = virtualinvoke $r2.<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)>(\"url\")"
+      },
+      {
+        "access_path": "$r4",
+        "method": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+        "statement": "virtualinvoke $r7.<android.webkit.WebView: void loadUrl(java.lang.String)>($r4)"
+      }
+    ],
+    "remediation": "仅允许业务需要的 https host；校验失败立即返回，并复测本场景。",
+    "report": {
+      "cvss": {
+        "base_score": 5.4,
+        "rating": "Medium",
+        "rationale": "基于报告中的静态攻击前提和潜在技术影响计算；不代替环境风险评估。",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:N",
+        "version": "3.1"
+      },
+      "description": "外部 DeepLink 数据可能进入 WebView 加载流程，且未能证明存在完整的 scheme、host 与路径白名单约束。攻击者可构造链接诱导应用加载非预期页面。",
+      "evidence": {
+        "api_trace": [
+          "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+          "$r2 = virtualinvoke $r1.<android.content.Intent: android.net.Uri getData()>()",
+          "$r2",
+          "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>->$r2",
+          "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>->$r4",
+          "<android.webkit.WebView: void loadUrl(java.lang.String)>",
+          "virtualinvoke $r7.<android.webkit.WebView: void loadUrl(java.lang.String)>($r4)",
+          "$r4"
+        ],
+        "code_locations": [
+          {
+            "file": "dev/ampkit/fixture/vulnerable/MainActivity.java",
+            "label": "Source",
+            "line": 18,
+            "method_signature": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>"
+          },
+          {
+            "file": "dev/ampkit/fixture/vulnerable/MainActivity.java",
+            "label": "Sink",
+            "line": 26,
+            "method_signature": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>"
+          }
+        ],
+        "runtime_screenshots": []
+      },
+      "finding_id": "fnd_ab74aee87312b9f4a754",
+      "impact": "加载非预期 URL，导致钓鱼、脚本执行或敏感数据暴露。",
+      "owasp_mobile_top_10": [
+        {
+          "id": "M4",
+          "name": "Insufficient Input/Output Validation",
+          "version": "2024"
+        },
+        {
+          "id": "M8",
+          "name": "Security Misconfiguration",
+          "version": "2024"
+        }
+      ],
+      "remediation_steps": [
+        "确认报告中的代码锚点、攻击入口和受影响业务路径。",
+        "仅允许业务需要的 https host。",
+        "校验失败立即返回，并复测本场景。",
+        "新增正向、拒绝分支和绕过用例，验证修复在异常输入下保持 fail-closed。",
+        "重新构建 APK 并运行对应 AMPKIT 场景，确认 finding 消失或 Guard 被机器证据证明有效。"
+      ],
+      "severity": "Medium",
+      "title": "外部 DeepLink 数据到达 WebView.loadUrl"
+    },
+    "scenario_id": "android.deeplink-webview",
+    "schema_version": "finding/v2",
+    "sink": {
+      "display": {
+        "line": 26,
+        "method_signature": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+        "path": "dev/ampkit/fixture/vulnerable/MainActivity.java",
+        "precision": "statement",
+        "statement": "virtualinvoke $r7.<android.webkit.WebView: void loadUrl(java.lang.String)>($r4)"
+      },
+      "engine_anchor": [
+        "virtualinvoke $r7.<android.webkit.WebView: void loadUrl(java.lang.String)>($r4)",
+        "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+        "$r4"
+      ],
+      "method_signature": "<android.webkit.WebView: void loadUrl(java.lang.String)>"
+    },
+    "source": {
+      "display": {
+        "line": 18,
+        "method_signature": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+        "path": "dev/ampkit/fixture/vulnerable/MainActivity.java",
+        "precision": "statement",
+        "statement": "$r2 = virtualinvoke $r1.<android.content.Intent: android.net.Uri getData()>()"
+      },
+      "engine_anchor": [
+        "$r2 = virtualinvoke $r1.<android.content.Intent: android.net.Uri getData()>()",
+        "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+        "$r2"
+      ],
+      "method_signature": "<android.content.Intent: android.net.Uri getData()>"
+    },
+    "taint_path": [
+      "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>->$r2",
+      "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+      "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>->$r4",
+      "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>->$r4"
+    ],
+    "taint_path_mapped": [
+      {
+        "access_path": "$r2",
+        "class_name": "dev.ampkit.fixture.vulnerable.MainActivity",
+        "line_number": 18,
+        "method_name": "onCreate",
+        "method_signature": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+        "node": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>->$r2",
+        "precision": "statement",
+        "source_file": "dev/ampkit/fixture/vulnerable/MainActivity.java",
+        "source_file_path": "/Users/zcy/Documents/AIPK/.ampkit-cache/jadx/2497251b1fd736f13174/sources/dev/ampkit/fixture/vulnerable/MainActivity.java",
+        "statement": "$r2 = virtualinvoke $r1.<android.content.Intent: android.net.Uri getData()>()"
+      },
+      {
+        "access_path": "",
+        "class_name": "dev.ampkit.fixture.vulnerable.MainActivity",
+        "line_number": 14,
+        "method_name": "onCreate",
+        "method_signature": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+        "node": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+        "precision": "method",
+        "source_file": "dev/ampkit/fixture/vulnerable/MainActivity.java",
+        "source_file_path": "/Users/zcy/Documents/AIPK/.ampkit-cache/jadx/2497251b1fd736f13174/sources/dev/ampkit/fixture/vulnerable/MainActivity.java",
+        "statement": "if $r2 == null goto $r5 = new java.lang.StringBuilder"
+      },
+      {
+        "access_path": "$r4",
+        "class_name": "dev.ampkit.fixture.vulnerable.MainActivity",
+        "line_number": 20,
+        "method_name": "onCreate",
+        "method_signature": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+        "node": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>->$r4",
+        "precision": "statement",
+        "source_file": "dev/ampkit/fixture/vulnerable/MainActivity.java",
+        "source_file_path": "/Users/zcy/Documents/AIPK/.ampkit-cache/jadx/2497251b1fd736f13174/sources/dev/ampkit/fixture/vulnerable/MainActivity.java",
+        "statement": "$r4 = virtualinvoke $r2.<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)>(\"url\")"
+      },
+      {
+        "access_path": "$r4",
+        "class_name": "dev.ampkit.fixture.vulnerable.MainActivity",
+        "line_number": 26,
+        "method_name": "onCreate",
+        "method_signature": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>",
+        "node": "<dev.ampkit.fixture.vulnerable.MainActivity: void onCreate(android.os.Bundle)>->$r4",
+        "precision": "statement",
+        "source_file": "dev/ampkit/fixture/vulnerable/MainActivity.java",
+        "source_file_path": "/Users/zcy/Documents/AIPK/.ampkit-cache/jadx/2497251b1fd736f13174/sources/dev/ampkit/fixture/vulnerable/MainActivity.java",
+        "statement": "virtualinvoke $r7.<android.webkit.WebView: void loadUrl(java.lang.String)>($r4)"
+      }
+    ],
+    "title": "外部 DeepLink 数据到达 WebView.loadUrl",
+    "verdict": "proven",
+    "verdict_grading": {
+      "evidence_dimensions": {
+        "completeness": {
+          "max": 2,
+          "rationale": "complete: taint path + guard evaluated",
+          "score": 2
+        },
+        "dataflow": {
+          "max": 2,
+          "rationale": "taint path with 4 propagation steps",
+          "score": 2
+        },
+        "exposure": {
+          "max": 2,
+          "rationale": "exported_browsable=true",
+          "score": 2
+        },
+        "guard": {
+          "max": 2,
+          "rationale": "guard not seen",
+          "score": 2
+        }
+      },
+      "graded_verdict": "proven",
+      "grading_rules_applied": [
+        "R2: proven (exposure=2 dataflow=2 guard=2 completeness=2 total=8)"
+      ],
+      "max_score": 8,
+      "original_verdict": "actionable_static",
+      "total_score": 8
+    }
+  },
+  {
+    "artifact_sha256": "342215e533d58ee22d1a4e2e053ac07644992d522048749a5dea678e74b3069b",
+    "confidence": "low",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "advisory_only": true,
+      "confidence": "n/a",
+      "judgment": "not_applicable",
+      "reasoning": "single bounded semantic reviewer already consumed deterministic evidence"
+    },
+    "engines": [
+      "heuristic"
+    ],
+    "entry": {
+      "package": "dev.ampkit.fixture.vulnerable"
+    },
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['heuristic'] engine(s)",
+        "engines": [
+          "heuristic"
+        ],
+        "evidence_level": "static_heuristic",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": null,
+        "location": {
+          "column": 9,
+          "engine": "semgrep",
+          "line": 21,
+          "path": "dev/ampkit/fixture/vulnerable/MainActivity.java",
+          "rule_id": "rules.semgrep.ampkit.android.code-security.log-sensitive"
+        },
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches sink location",
+        "engine_anchor": null,
+        "location": {
+          "column": 9,
+          "engine": "semgrep",
+          "line": 21,
+          "path": "dev/ampkit/fixture/vulnerable/MainActivity.java",
+          "rule_id": "rules.semgrep.ampkit.android.code-security.log-sensitive"
+        },
+        "method_signature": "",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: heuristic (policy: android.code-security)",
+        "llm_description": "",
+        "policy": "android.code-security",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "heuristic",
+        "step": "guard"
+      },
+      {
+        "confidence": "n/a",
+        "description": "Cross-validation judgment: not_applicable",
+        "judgment": "not_applicable",
+        "reasoning": "single bounded semantic reviewer already consumed deterministic evidence",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "static_heuristic",
+    "evidence_refs": [
+      "stage/semgrep/results.json"
+    ],
+    "evidence_type": "static_heuristic_no_taint_path",
+    "finding_id": "fnd_8d3c169e70afd6835cc9",
+    "guard": {
+      "policy": "android.code-security",
+      "status": "heuristic"
+    },
+    "location": {
+      "file": "dev/ampkit/fixture/vulnerable/MainActivity.java",
+      "line": 21,
+      "method_signature": null,
+      "precision": "exact"
+    },
+    "remediation": "移除生产版本中的敏感日志输出；使用 ProGuard/R8 strip Log.d/Log.v；对日志参数做脱敏处理。",
+    "report": {
+      "cvss": {
+        "base_score": 5.5,
+        "rating": "Medium",
+        "rationale": "基于报告中的静态攻击前提和潜在技术影响计算；不代替环境风险评估。",
+        "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+        "version": "3.1"
+      },
+      "description": "代码将数据写入系统日志。若参数包含账号、令牌、身份信息或业务数据，日志读取方、调试工具或日志采集 SDK 可能获得这些内容。",
+      "evidence": {
+        "api_trace": [],
+        "code_locations": [
+          {
+            "file": "dev/ampkit/fixture/vulnerable/MainActivity.java",
+            "label": "Source",
+            "line": 21,
+            "method_signature": null
+          }
+        ],
+        "runtime_screenshots": []
+      },
+      "finding_id": "fnd_8d3c169e70afd6835cc9",
+      "impact": "敏感信息进入日志，并被调试、采集或读取。",
+      "owasp_mobile_top_10": [
+        {
+          "id": "M6",
+          "name": "Inadequate Privacy Controls",
+          "version": "2024"
+        }
+      ],
+      "remediation_steps": [
+        "确认报告中的代码锚点、攻击入口和受影响业务路径。",
+        "移除生产版本中的敏感日志输出。",
+        "使用 ProGuard/R8 strip Log.d/Log.v。",
+        "对日志参数做脱敏处理。",
+        "新增正向、拒绝分支和绕过用例，验证修复在异常输入下保持 fail-closed。",
+        "重新构建 APK 并运行对应 AMPKIT 场景，确认 finding 消失或 Guard 被机器证据证明有效。"
+      ],
+      "severity": "Medium",
+      "title": "潜在敏感数据被日志打印"
+    },
+    "scenario_id": "android.code-security",
+    "schema_version": "finding/v2",
+    "sink": {
+      "display": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 21,
+        "path": "dev/ampkit/fixture/vulnerable/MainActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.code-security.log-sensitive"
+      },
+      "engine_anchor": null,
+      "method_signature": ""
+    },
+    "source": {
+      "display": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 21,
+        "path": "dev/ampkit/fixture/vulnerable/MainActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.code-security.log-sensitive"
+      },
+      "engine_anchor": null
+    },
+    "taint_path": null,
+    "title": "潜在敏感数据被日志打印",
+    "verdict": "needs_review",
+    "verdict_grading": {
+      "evidence_dimensions": {
+        "completeness": {
+          "max": 2,
+          "rationale": "degraded: heuristic evidence + guard partially evaluated",
+          "score": 1
+        },
+        "dataflow": {
+          "max": 2,
+          "rationale": "heuristic: no taint path",
+          "score": 0
+        },
+        "exposure": {
+          "max": 2,
+          "rationale": "source location present but export status unknown",
+          "score": 1
+        },
+        "guard": {
+          "max": 2,
+          "rationale": "guard status: heuristic",
+          "score": 1
+        }
+      },
+      "graded_verdict": "needs_review",
+      "grading_rules_applied": [
+        "R4: needs_review (heuristic)"
+      ],
+      "max_score": 8,
+      "original_verdict": "needs_review",
+      "total_score": 3
+    }
+  }
+]

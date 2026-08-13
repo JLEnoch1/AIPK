@@ -1,0 +1,34 @@
+public class a.j$b extends java.lang.RuntimeException
+{
+
+    public 'void' <init>(java.lang.String)
+    {
+        java.lang.String $r0;
+        a.j$b this;
+
+        this := @this: a.j$b;
+
+        $r0 := @parameter0: java.lang.String;
+
+        specialinvoke this.<java.lang.RuntimeException: 'void' <init>(java.lang.String)>($r0);
+
+        return;
+    }
+
+    public 'void' <init>(java.lang.String, java.lang.Throwable)
+    {
+        java.lang.Throwable $r1;
+        java.lang.String $r0;
+        a.j$b this;
+
+        this := @this: a.j$b;
+
+        $r0 := @parameter0: java.lang.String;
+
+        $r1 := @parameter1: java.lang.Throwable;
+
+        specialinvoke this.<java.lang.RuntimeException: 'void' <init>(java.lang.String,java.lang.Throwable)>($r0, $r1);
+
+        return;
+    }
+}

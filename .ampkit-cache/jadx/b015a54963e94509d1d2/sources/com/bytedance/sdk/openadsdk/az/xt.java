@@ -2,6 +2,7 @@ package com.bytedance.sdk.openadsdk.az;
 
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import org.json.JSONException;
 
 /* JADX INFO: loaded from: classes3.dex */
 public class xt {
@@ -32,7 +33,7 @@ public class xt {
         this.j = scheduledExecutorServiceJ;
         scheduledExecutorServiceJ.scheduleAtFixedRate(new Runnable() { // from class: com.bytedance.sdk.openadsdk.az.xt.1
             @Override // java.lang.Runnable
-            public void run() {
+            public void run() throws JSONException {
                 System.currentTimeMillis();
                 if (System.currentTimeMillis() - xt.this.cw > xt.this.r) {
                     xt.this.j.shutdown();

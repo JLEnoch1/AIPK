@@ -1,0 +1,231 @@
+final enum class d.j$c extends d.j$g
+{
+
+    'void' <init>()
+    {
+        d.j$c this;
+
+        this := @this: d.j$c;
+
+        specialinvoke this.<d.j$g: 'void' <init>(java.lang.String,'int')>("DAY_OF_QUARTER", 0);
+
+        return;
+    }
+
+    public final 'long' a(d.j$k)
+    {
+        d.j$c this;
+        d.j$a $r2, $r2, $r2;
+        'long' $l2, $l2;
+        'int'[] $r3;
+        'int' $i0, $i1, $i1, $i1, $i1, $i1, $i0, $i3;
+        'boolean' $z0, $z0;
+        b.j$e $r0;
+        d.j$k $r1;
+        d.j$p $r4;
+
+        this := @this: d.j$c;
+
+        $r1 := @parameter0: d.j$k;
+
+        $z0 = virtualinvoke this.<d.j$c: 'boolean' c(d.j$k)>($r1);
+
+        if $z0 == 0 goto label3;
+
+        $r2 = <d.j$a: d.j$a s>;
+
+        $i0 = interfaceinvoke $r1.<d.j$k: 'int' e(d.j$a)>($r2);
+
+        $r2 = <d.j$a: d.j$a u>;
+
+        $i1 = interfaceinvoke $r1.<d.j$k: 'int' e(d.j$a)>($r2);
+
+        $r2 = <d.j$a: d.j$a x>;
+
+        $l2 = interfaceinvoke $r1.<d.j$k: 'long' a(d.j$l)>($r2);
+
+        $r3 = staticinvoke <d.j$g: 'int'[] h()>();
+
+        $i1 = $i1 + -1;
+
+        $i1 = $i1 / 3;
+
+        $r0 = <b.j$e: b.j$e a>;
+
+        virtualinvoke $r0.<java.lang.Object: java.lang.Class getClass()>();
+
+        $z0 = staticinvoke <b.j$e: 'boolean' a('long')>($l2);
+
+        if $z0 == 0 goto label1;
+
+        $i3 = 4;
+
+        goto label2;
+
+     label1:
+        $i3 = 0;
+
+     label2:
+        $i1 = $i1 + $i3;
+
+        $i1 = $r3[$i1];
+
+        $i0 = $i0 - $i1;
+
+        $l2 = ('long') $i0;
+
+        return $l2;
+
+     label3:
+        $r4 = new d.j$p;
+
+        specialinvoke $r4.<d.j$p: 'void' <init>(java.lang.String)>("Unsupported field: DayOfQuarter");
+
+        throw $r4;
+    }
+
+    public final d.j$q b()
+    {
+        d.j$c this;
+        d.j$q $r0;
+
+        this := @this: d.j$c;
+
+        $r0 = staticinvoke <d.j$q: d.j$q j('long','long')>(90L, 92L);
+
+        return $r0;
+    }
+
+    public final 'boolean' c(d.j$k)
+    {
+        d.j$c this;
+        d.j$a $r1, $r1, $r1;
+        d.j$k $r0;
+        'boolean' $z0, $z0, $z0, $z0;
+
+        this := @this: d.j$c;
+
+        $r0 := @parameter0: d.j$k;
+
+        $r1 = <d.j$a: d.j$a s>;
+
+        $z0 = interfaceinvoke $r0.<d.j$k: 'boolean' d(d.j$l)>($r1);
+
+        if $z0 == 0 goto label1;
+
+        $r1 = <d.j$a: d.j$a u>;
+
+        $z0 = interfaceinvoke $r0.<d.j$k: 'boolean' d(d.j$l)>($r1);
+
+        if $z0 == 0 goto label1;
+
+        $r1 = <d.j$a: d.j$a x>;
+
+        $z0 = interfaceinvoke $r0.<d.j$k: 'boolean' d(d.j$l)>($r1);
+
+        if $z0 == 0 goto label1;
+
+        $z0 = staticinvoke <d.j$g: 'boolean' g(d.j$k)>($r0);
+
+        if $z0 == 0 goto label1;
+
+        return 1;
+
+     label1:
+        return 0;
+    }
+
+    public final d.j$q f(d.j$k)
+    {
+        d.j$c this;
+        d.j$a $r2;
+        'long' $l0, $l0;
+        'int' $i1, $i1, $i1, $i1;
+        'boolean' $z0, $z0;
+        b.j$e $r3;
+        d.j$k $r0;
+        d.j$d $r1;
+        d.j$q $r4, $r4, $r4, $r4, $r4;
+        d.j$p $r5;
+
+        this := @this: d.j$c;
+
+        $r0 := @parameter0: d.j$k;
+
+        $z0 = virtualinvoke this.<d.j$c: 'boolean' c(d.j$k)>($r0);
+
+        if $z0 == 0 goto label5;
+
+        $r1 = <d.j$g: d.j$d a>;
+
+        $l0 = interfaceinvoke $r0.<d.j$k: 'long' a(d.j$l)>($r1);
+
+        $i1 = $l0 cmp 1L;
+
+        if $i1 != 0 goto label2;
+
+        $r2 = <d.j$a: d.j$a x>;
+
+        $l0 = interfaceinvoke $r0.<d.j$k: 'long' a(d.j$l)>($r2);
+
+        $r3 = <b.j$e: b.j$e a>;
+
+        virtualinvoke $r3.<java.lang.Object: java.lang.Class getClass()>();
+
+        $z0 = staticinvoke <b.j$e: 'boolean' a('long')>($l0);
+
+        if $z0 == 0 goto label1;
+
+        $r4 = staticinvoke <d.j$q: d.j$q i('long','long')>(1L, 91L);
+
+        return $r4;
+
+     label1:
+        $r4 = staticinvoke <d.j$q: d.j$q i('long','long')>(1L, 90L);
+
+        return $r4;
+
+     label2:
+        $i1 = $l0 cmp 2L;
+
+        if $i1 != 0 goto label3;
+
+        $r4 = staticinvoke <d.j$q: d.j$q i('long','long')>(1L, 91L);
+
+        return $r4;
+
+     label3:
+        $i1 = $l0 cmp 3L;
+
+        if $i1 == 0 goto label4;
+
+        $i1 = $l0 cmp 4L;
+
+        if $i1 == 0 goto label4;
+
+        $r4 = virtualinvoke this.<d.j$c: d.j$q b()>();
+
+        return $r4;
+
+     label4:
+        $r4 = staticinvoke <d.j$q: d.j$q i('long','long')>(1L, 92L);
+
+        return $r4;
+
+     label5:
+        $r5 = new d.j$p;
+
+        specialinvoke $r5.<d.j$p: 'void' <init>(java.lang.String)>("Unsupported field: DayOfQuarter");
+
+        throw $r5;
+    }
+
+    public final java.lang.String toString()
+    {
+        d.j$c this;
+
+        this := @this: d.j$c;
+
+        return "DayOfQuarter";
+    }
+}

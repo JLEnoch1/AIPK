@@ -1,0 +1,92 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_75e0e396f52524af1f29",
+    "scenario_id": "android.provider-call-abuse",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:Content Provider call() 方法滥用 — 可调用任意方法",
+      "display": {
+        "path": "defpackage/ls3.java",
+        "line": 133,
+        "method_signature": "call"
+      }
+    },
+    "sink": {
+      "method_signature": "unknown",
+      "engine_anchor": "llm:Content Provider call() 方法滥用 — 可调用任意方法",
+      "display": {
+        "path": "defpackage/io3.java",
+        "line": 557,
+        "method_signature": "unknown"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.provider-call-abuse",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No method name whitelist guard was detected. The Semgrep source/sink facts confirm the call() method is implemented and the method parameter is used to invoke operations. In xt.java and av.java (which have available source code), the call() methods use integer-based dispatch via if-else/switch statements, but these are not whitelist guards on the ContentProvider call() method name—they are internal dispatch logic. The base class wq.r that receives the ContentProvider call() method string performs no whitelist validation before routing to applyFunction/call.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.provider-call-abuse/llm/response.json",
+      "stage/android.provider-call-abuse/llm/intermediate-context.json"
+    ],
+    "title": "The application implements ContentProvider call() methods (detected by Semgrep in ls3.java and io3.java) that allow external apps to invoke arbitrary operations through the provider's call() interface. The Bytedance SDK's ContentProvider base class (wq.r) routes the ContentProvider.call(String method, String arg, Bundle extras) to applyFunction/call methods in subclasses. The ls3.java file contains multiple call() method implementations (source facts at lines 133, 300, 304), and io3.java contains a sink at line 557 where the method name/code is used to invoke arbitrary operations. No method name whitelist guard is present. Additionally, xt.java and av.java implement call() methods that dispatch to numerous SDK operations (ad interactions, downloads, installations) based on integer codes derived from the ContentProvider call() method name parameter, also without a whitelist guard.",
+    "remediation": "1. Implement a method name whitelist in the ContentProvider call() method that only allows specific, known-safe method names. 2. If the provider must be exported, restrict access using a signature-level permission so only apps signed with the same key can call it. 3. Validate and sanitize all parameters received through the call() method before using them. 4. Consider removing the exported flag if the provider does not need to be accessed by other apps. 5. For the Bytedance SDK providers specifically, apply a permission guard or set android:exported='false' if cross-process access is not required.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "Content Provider call() 方法滥用 — 可调用任意方法",
+        "confidence": "medium",
+        "severity": "high",
+        "taint_flow_description": "1. An external app invokes ContentProvider.call(String method, String arg, Bundle extras) on an exported Bytedance SDK ContentProvider (e.g., TTMultiProvider or the provider backed by wq.r). 2. The base class wq.r.call() parses the method string into an integer code and parameters. 3. applyFunction(int, PluginValueSet, Class) is called with the parsed data. 4. In xt.java (line 223), call() dispatches to operations like ay().g_(), ay().h_(), ay().j() based on integer codes 60004-60010. 5. In av.java (line 213), call() delegates to j(Class,int,Map) which has a 50+ case switch statement handling downloads, installations, URL opening, and other sensitive operations. 6. In ls3.java (lines 133, 300, 304), call() method implementations receive the method name parameter. 7. In io3.java (line 557), the method name/code is used as a sink to invoke arbitrary operations. No whitelist guard prevents unauthorized method invocations.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No method name whitelist guard was detected. The Semgrep source/sink facts confirm the call() method is implemented and the method parameter is used to invoke operations. In xt.java and av.java (which have available source code), the call() methods use integer-based dispatch via if-else/switch statements, but these are not whitelist guards on the ContentProvider call() method name—they are internal dispatch logic. The base class wq.r that receives the ContentProvider call() method string performs no whitelist validation before routing to applyFunction/call.",
+          "limitations": [
+            "Source code for ls3.java and io3.java was not provided; findings rely on Semgrep fact observations",
+            "The base class com.bytedance.sdk.openadsdk.core.wq.r was not available for review; its call() method implementation (which parses the ContentProvider call method string into integer codes) could not be analyzed",
+            "Without a machine taint path (FlowDroid/AppShark not run), propagation from ls3.java sources to io3.java sink is a semantic hypothesis based on pattern matching",
+            "The integer-based dispatch in xt.java/av.java may limit the set of invocable operations compared to string-based method name dispatch, but the integer codes are still attacker-controlled through the ContentProvider call() interface"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "defpackage/ls3.java",
+            "provided_line": 133,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "defpackage/ls3.java",
+            "line_text": "return call(callable, executor, null);"
+          },
+          "sink": {
+            "provided_path": "defpackage/io3.java",
+            "provided_line": 557,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "defpackage/io3.java",
+            "line_text": "if (str.equals(\"update\")) {"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  }
+]

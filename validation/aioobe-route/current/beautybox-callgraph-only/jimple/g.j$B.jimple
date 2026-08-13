@@ -1,0 +1,582 @@
+public final class g.j$b extends java.lang.Object implements f.j$v, f.j$N, j$.util.function.BiConsumer, f.j$o, f.j$V, j$.util.function.ToDoubleFunction, j$.util.function.ToIntFunction, f.j$z, f.j$r, f.j$P, f.j$L, j$.util.function.ToLongFunction, f.j$R, f.j$C, f.j$G
+{
+    public final 'int' a;
+
+    public 'void' <init>('int')
+    {
+        g.j$b this;
+        'int' $i0;
+
+        this := @this: g.j$b;
+
+        $i0 := @parameter0: 'int';
+
+        this.<g.j$b: 'int' a> = $i0;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        return;
+    }
+
+    public final 'int' a(java.lang.Object)
+    {
+        g.j$b this;
+        'int' $i0, $i0;
+        java.lang.Object $r0;
+        java.lang.Integer $r1;
+
+        this := @this: g.j$b;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        $r1 = (java.lang.Integer) $r0;
+
+        $i0 = <g.j$Z: 'int' s>;
+
+        $i0 = virtualinvoke $r1.<java.lang.Integer: 'int' intValue()>();
+
+        return $i0;
+    }
+
+    public final 'void' b(java.lang.Object, 'double')
+    {
+        g.j$b this;
+        'double'[] $r1, $r1;
+        'int' $i0, $i0, $i0;
+        java.lang.Object $r0;
+        'double' $d0, $d1, $d0, $d1, $d1, $d1, $d0;
+
+        this := @this: g.j$b;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        $d0 := @parameter1: 'double';
+
+        $i0 = this.<g.j$b: 'int' a>;
+
+        lookupswitch($i0)
+        {
+            case 2: goto label1;
+            default: goto label2;
+        };
+
+     label1:
+        $r1 = ('double'[]) $r0;
+
+        $i0 = <g.j$A: 'int' s>;
+
+        staticinvoke <g.j$k: 'void' a('double'[],'double')>($r1, $d0);
+
+        $d1 = $r1[2];
+
+        $d0 = $d1 + $d0;
+
+        $r1[2] = $d0;
+
+        return;
+
+     label2:
+        $r1 = ('double'[]) $r0;
+
+        $i0 = <g.j$A: 'int' s>;
+
+        $d1 = $r1[2];
+
+        $d1 = $d1 + 1.0;
+
+        $r1[2] = $d1;
+
+        staticinvoke <g.j$k: 'void' a('double'[],'double')>($r1, $d0);
+
+        $d1 = $r1[3];
+
+        $d0 = $d1 + $d0;
+
+        $r1[3] = $d0;
+
+        return;
+    }
+
+    public final 'long' c(java.lang.Object)
+    {
+        g.j$b this;
+        java.lang.Long $r1;
+        'int' $i1;
+        'long' $l0;
+        java.lang.Object $r0;
+
+        this := @this: g.j$b;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        $r1 = (java.lang.Long) $r0;
+
+        $i1 = <g.j$h0: 'int' s>;
+
+        $l0 = virtualinvoke $r1.<java.lang.Long: 'long' longValue()>();
+
+        return $l0;
+    }
+
+    public final 'long' d('double')
+    {
+        g.j$b this;
+        'int' $i0;
+        'double' $d0;
+
+        this := @this: g.j$b;
+
+        $d0 := @parameter0: 'double';
+
+        $i0 = <g.j$A: 'int' s>;
+
+        return 1L;
+    }
+
+    public final 'double' e(java.lang.Object)
+    {
+        g.j$b this;
+        java.lang.Double $r1;
+        'int' $i0;
+        java.lang.Object $r0;
+        'double' $d0;
+
+        this := @this: g.j$b;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        $r1 = (java.lang.Double) $r0;
+
+        $i0 = <g.j$A: 'int' s>;
+
+        $d0 = virtualinvoke $r1.<java.lang.Double: 'double' doubleValue()>();
+
+        return $d0;
+    }
+
+    public final 'long' f('long')
+    {
+        g.j$b this;
+        'int' $i1;
+        'long' $l0;
+
+        this := @this: g.j$b;
+
+        $l0 := @parameter0: 'long';
+
+        $i1 = <g.j$h0: 'int' s>;
+
+        return 1L;
+    }
+
+    public final 'int' g('int', 'int')
+    {
+        g.j$b this;
+        'int' $i0, $i1, $i2, $i2;
+
+        this := @this: g.j$b;
+
+        $i2 := @parameter0: 'int';
+
+        $i0 := @parameter1: 'int';
+
+        $i1 = <g.j$Z: 'int' s>;
+
+        $i2 = $i2 + $i0;
+
+        return $i2;
+    }
+
+    public final java.lang.Object get()
+    {
+        g.j$b this;
+        g.j$F $r2;
+        g.j$E $r5;
+        g.j$H $r3;
+        g.j$G $r4;
+        'double'[] $r1, $r1;
+        'long'[] $r0, $r0;
+        'int' $i0, $i0, $i0, $i0, $i0;
+
+        this := @this: g.j$b;
+
+        $i0 = this.<g.j$b: 'int' a>;
+
+        lookupswitch($i0)
+        {
+            case 5: goto label7;
+            case 9: goto label6;
+            case 10: goto label5;
+            case 11: goto label4;
+            case 12: goto label3;
+            case 13: goto label2;
+            case 18: goto label1;
+            default: goto label8;
+        };
+
+     label1:
+        $i0 = <g.j$Z: 'int' s>;
+
+        $r0 = newarray ('long')[2];
+
+        return $r0;
+
+     label2:
+        $r2 = new g.j$F;
+
+        specialinvoke $r2.<g.j$F: 'void' <init>()>();
+
+        return $r2;
+
+     label3:
+        $r3 = new g.j$H;
+
+        specialinvoke $r3.<g.j$H: 'void' <init>()>();
+
+        return $r3;
+
+     label4:
+        $r4 = new g.j$G;
+
+        specialinvoke $r4.<g.j$G: 'void' <init>()>();
+
+        return $r4;
+
+     label5:
+        $r5 = new g.j$E;
+
+        specialinvoke $r5.<g.j$E: 'void' <init>()>();
+
+        return $r5;
+
+     label6:
+        $i0 = <g.j$A: 'int' s>;
+
+        $r1 = newarray ('double')[3];
+
+        return $r1;
+
+     label7:
+        $i0 = <g.j$A: 'int' s>;
+
+        $r1 = newarray ('double')[4];
+
+        return $r1;
+
+     label8:
+        $i0 = <g.j$h0: 'int' s>;
+
+        $r0 = newarray ('long')[2];
+
+        return $r0;
+    }
+
+    public final 'long' h('int')
+    {
+        g.j$b this;
+        'int' $i0, $i0;
+
+        this := @this: g.j$b;
+
+        $i0 := @parameter0: 'int';
+
+        $i0 = <g.j$Z: 'int' s>;
+
+        return 1L;
+    }
+
+    public final 'long' k('long', 'long')
+    {
+        g.j$b this;
+        'int' $i1;
+        'long' $l0, $l2, $l2;
+
+        this := @this: g.j$b;
+
+        $l2 := @parameter0: 'long';
+
+        $l0 := @parameter1: 'long';
+
+        $i1 = <g.j$h0: 'int' s>;
+
+        $l2 = $l2 + $l0;
+
+        return $l2;
+    }
+
+    public final 'void' l(java.lang.Object, 'long')
+    {
+        g.j$b this;
+        'long' $l0, $l2, $l2, $l2, $l0;
+        'long'[] $r1;
+        'int' $i1;
+        java.lang.Object $r0;
+
+        this := @this: g.j$b;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        $l0 := @parameter1: 'long';
+
+        $r1 = ('long'[]) $r0;
+
+        $i1 = <g.j$h0: 'int' s>;
+
+        $l2 = $r1[0];
+
+        $l2 = $l2 + 1L;
+
+        $r1[0] = $l2;
+
+        $l2 = $r1[1];
+
+        $l0 = $l2 + $l0;
+
+        $r1[1] = $l0;
+
+        return;
+    }
+
+    public final 'void' n(java.lang.Object, java.lang.Object)
+    {
+        'double'[] $r4, $r5, $r4, $r5;
+        'long' $l1, $l2, $l1, $l1, $l2, $l1, $l1, $l2, $l1, $l1, $l2, $l1;
+        'long'[] $r2, $r3, $r2, $r3;
+        'int' $i0, $i0, $i0, $i0, $i0;
+        'double' $d0, $d0, $d0, $d1, $d0, $d0, $d1, $d0, $d0, $d0, $d0, $d1, $d0;
+        g.j$b this;
+        java.lang.Object $r0, $r1;
+
+        this := @this: g.j$b;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        $r1 := @parameter1: java.lang.Object;
+
+        $i0 = this.<g.j$b: 'int' a>;
+
+        lookupswitch($i0)
+        {
+            case 3: goto label3;
+            case 7: goto label2;
+            case 20: goto label1;
+            default: goto label4;
+        };
+
+     label1:
+        $r2 = ('long'[]) $r0;
+
+        $r3 = ('long'[]) $r1;
+
+        $i0 = <g.j$Z: 'int' s>;
+
+        $l1 = $r2[0];
+
+        $l2 = $r3[0];
+
+        $l1 = $l1 + $l2;
+
+        $r2[0] = $l1;
+
+        $l1 = $r2[1];
+
+        $l2 = $r3[1];
+
+        $l1 = $l1 + $l2;
+
+        $r2[1] = $l1;
+
+        return;
+
+     label2:
+        $r4 = ('double'[]) $r0;
+
+        $r5 = ('double'[]) $r1;
+
+        $i0 = <g.j$A: 'int' s>;
+
+        $d0 = $r5[0];
+
+        staticinvoke <g.j$k: 'void' a('double'[],'double')>($r4, $d0);
+
+        $d0 = $r5[1];
+
+        staticinvoke <g.j$k: 'void' a('double'[],'double')>($r4, $d0);
+
+        $d0 = $r4[2];
+
+        $d1 = $r5[2];
+
+        $d0 = $d0 + $d1;
+
+        $r4[2] = $d0;
+
+        $d0 = $r4[3];
+
+        $d1 = $r5[3];
+
+        $d0 = $d0 + $d1;
+
+        $r4[3] = $d0;
+
+        return;
+
+     label3:
+        $r4 = ('double'[]) $r0;
+
+        $r5 = ('double'[]) $r1;
+
+        $i0 = <g.j$A: 'int' s>;
+
+        $d0 = $r5[0];
+
+        staticinvoke <g.j$k: 'void' a('double'[],'double')>($r4, $d0);
+
+        $d0 = $r5[1];
+
+        staticinvoke <g.j$k: 'void' a('double'[],'double')>($r4, $d0);
+
+        $d0 = $r4[2];
+
+        $d1 = $r5[2];
+
+        $d0 = $d0 + $d1;
+
+        $r4[2] = $d0;
+
+        return;
+
+     label4:
+        $r2 = ('long'[]) $r0;
+
+        $r3 = ('long'[]) $r1;
+
+        $i0 = <g.j$h0: 'int' s>;
+
+        $l1 = $r2[0];
+
+        $l2 = $r3[0];
+
+        $l1 = $l1 + $l2;
+
+        $r2[0] = $l1;
+
+        $l1 = $r2[1];
+
+        $l2 = $r3[1];
+
+        $l1 = $l1 + $l2;
+
+        $r2[1] = $l1;
+
+        return;
+    }
+
+    public final 'void' p('int', java.lang.Object)
+    {
+        g.j$b this;
+        'long' $l3, $l2, $l2, $l2, $l2;
+        'long'[] $r1;
+        'int' $i0, $i1;
+        java.lang.Object $r0;
+
+        this := @this: g.j$b;
+
+        $i0 := @parameter0: 'int';
+
+        $r0 := @parameter1: java.lang.Object;
+
+        $r1 = ('long'[]) $r0;
+
+        $i1 = <g.j$Z: 'int' s>;
+
+        $l2 = $r1[0];
+
+        $l2 = $l2 + 1L;
+
+        $r1[0] = $l2;
+
+        $l2 = $r1[1];
+
+        $l3 = ('long') $i0;
+
+        $l2 = $l2 + $l3;
+
+        $r1[1] = $l2;
+
+        return;
+    }
+
+    public final java.lang.Object r('int')
+    {
+        g.j$b this;
+        java.lang.Long[] $r3;
+        java.lang.Object[] $r1, $r1;
+        java.lang.Double[] $r2;
+        'int' $i0, $i1, $i1, $i1, $i1, $i1;
+        java.lang.Integer[] $r0;
+
+        this := @this: g.j$b;
+
+        $i0 := @parameter0: 'int';
+
+        $i1 = this.<g.j$b: 'int' a>;
+
+        lookupswitch($i1)
+        {
+            case 0: goto label4;
+            case 1: goto label3;
+            case 14: goto label2;
+            case 21: goto label1;
+            default: goto label5;
+        };
+
+     label1:
+        $i1 = <g.j$Z: 'int' s>;
+
+        $r0 = newarray (java.lang.Integer)[$i0];
+
+        return $r0;
+
+     label2:
+        $i1 = <g.j$P: 'int' h>;
+
+        $r1 = newarray (java.lang.Object)[$i0];
+
+        return $r1;
+
+     label3:
+        $i1 = <g.j$A: 'int' s>;
+
+        $r2 = newarray (java.lang.Double)[$i0];
+
+        return $r2;
+
+     label4:
+        $r1 = newarray (java.lang.Object)[$i0];
+
+        return $r1;
+
+     label5:
+        $i1 = <g.j$h0: 'int' s>;
+
+        $r3 = newarray (java.lang.Long)[$i0];
+
+        return $r3;
+    }
+
+    public final java.lang.Object t('long')
+    {
+        g.j$b this;
+        g.j$t0 $r0;
+        'long' $l0;
+
+        this := @this: g.j$b;
+
+        $l0 := @parameter0: 'long';
+
+        $r0 = staticinvoke <g.j$s0: g.j$t0 T('long')>($l0);
+
+        return $r0;
+    }
+}

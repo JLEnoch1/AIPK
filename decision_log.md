@@ -1043,3 +1043,156 @@ taxonomy 被统一为新的版本化检测契约。
 `ampkit_static/full_validation.py`、`ampkit_static/llm_adapter.py`、
 `ampkit_static/pipeline.py`、`scripts/verify_full_static.py`、
 `scripts/render_static_html_report.py`。
+
+## DEC-028 — 2026-08-11
+
+### Status
+
+proposed
+
+### Decision
+
+引入 `callgraph_verified_llm` 证据级别：LLM 产出结构化方法签名，用已有的 Callgraph/Jimple 数据验证可达性，验证通过的 finding 获得 `dataflow=1`（而非 0），从而打破"引擎不可靠 → LLM 填补 → LLM 不可靠 → 降级 LLM"的循环。
+
+核心思想：LLM 的 taint trace 不直接升级为 evidence，而是通过 Callgraph 结构验证来间接升级。验证层级：
+- `callgraph_verified`：LLM 产出的每条边 (A→B) 都在 Callgraph 中找到 → dataflow=1
+- `jimple_verified`：源方法和汇方法在 Jimple 中找到，有 intra-procedural 数据流 → dataflow=1
+- `unverified`：无法确认 → dataflow=0
+
+关键特性：Callgraph 是 FlowDroid 的 CHA 构建阶段产出的，不需要 taint solver 运行。即使 IFDS solver NPE/超时（DEC-022），Callgraph 仍然可用。`callgraph_verified_llm` 在 taint_required 场景下不降级（Callgraph 验证提供独立于 LLM 的结构化证据）。
+
+### Context
+
+当前 pipeline 对 LLM 的态度在左半边和右半边自相矛盾：左半边说"LLM 是唯一的 taint evidence"（引擎不可靠时 LLM 填补），右半边说"LLM 的 evidence 不算数"（dataflow=0、guard 强制 seen_not_proven、cross-validation 判 unconfirmed、taint_required 场景降级为 info）。结果是 LLM 永远无法升级为独立信号，形成"引擎不可靠 → LLM 填补 → LLM 不可靠 → 降级 LLM → 引擎仍不可靠 → 再次用 LLM 填补"的循环。
+
+### Options considered
+
+1. 保持现状，LLM finding 永远 dataflow=0
+2. 直接给 LLM finding dataflow=1，不验证
+3. 用 Callgraph/Jimple 验证 LLM trace，验证通过给 dataflow=1
+
+选择第三项。理由：选项 1 不打破循环；选项 2 违反 DEC-021（LLM 不能单独产生 proven 的精神）；选项 3 通过独立于 LLM 的结构化验证提供部分证据，既不违反 DEC-021，又打破了循环。
+
+### Evidence
+
+- `evidence_chain.py:191-192`：`llm_semantic_analysis` dataflow=0，completeness=1
+- `pipeline.py:3771-3789`：taint_required 场景下非 `static_taint_path` 降级为 `info`
+- `pipeline.py:3401-3419`：LLM→FlowDroid 反馈被 superseded
+- `flowdroid_adapter.py:286-390`：Callgraph 数据可从 FlowDroid 输出提取
+- FlowDroid 的 CHA 构建阶段产出的 Callgraph 不依赖 IFDS solver 运行
+
+### Consequences
+
+- 新增 `ampkit_static/callgraph_verifier.py`（验证逻辑）
+- `evidence_chain.py` 新增 `callgraph_verified_llm` 的评分规则（dataflow=1）
+- `llm_adapter.py` prompt 要求产出结构化方法签名
+- `pipeline.py` 在 LLM 产出 finding 后调用 callgraph verifier，根据验证结果设置 evidence_level
+- DEC-028 demotion 逻辑修正：`callgraph_verified_llm` 在 taint_required 场景下不降级
+- LLM finding 的天花板从 dataflow=0 提升到 dataflow=1，但不会到 dataflow=2（保持 DEC-021 约束）
+
+### Invalidation condition
+
+1. Callgraph 边提取的假阳性率超过 20% 且无法通过模糊匹配阈值调整解决
+2. LLM 产出 Jimple 方法签名的能力不足（< 50% 的 LLM finding 能产出结构化签名）
+3. Callgraph 验证通过但 taint 传播实际不存在的比例超过 30%
+
+### Documents affected
+
+`docs/DEC-028-callgraph-verified-llm-taint-trace.md`、`ampkit_static/callgraph_verifier.py`（新增）、`ampkit_static/evidence_chain.py`、`ampkit_static/llm_adapter.py`、`ampkit_static/pipeline.py`、`decision_log.md`
+
+## DEC-029 — 2026-08-13
+
+### Status
+
+accepted
+
+### Decision
+
+FlowDroid 异常后的 "0 leaks" 不是真阴性——修正失败分类，让 AIOOBE/OOM/timeout/TerminationState≠Success 全部标为 PARTIAL/ERROR，使下游 evidence_chain 正确降级 completeness 评分。
+
+### Context
+
+实验证据（business APK, 89MB, 7 DEX）：
+- FlowDroid exit_code=0 但 stderr 有 ArrayIndexOutOfBoundsException
+- XML 中 TerminationState="DataFlowOutOfMemory"，但包含部分 taint paths
+- 当前代码将 exit_code=0 且无 XML 视为 "complete with no paths"，导致 completeness=2
+
+两个 Soot 4.7.1 bug：
+1. `SimpleLocalDefs.init:589` — local type inference 数组越界
+2. `AbstractHost.getOrComputeTag:186` — 并发 tag list 修改（IFDS 并行 worker）
+
+### Options considered
+
+1. 不修改，继续将 exit_code=0 作为完成判定 → 违反 "异常后的 0 leaks 不是阴性" 原则
+2. 只检查 solver_exception 关键字 → 已有但不够（TerminationState 不在 stderr 中）
+3. 解析 TerminationState + 检查 solver_exception + 传递到 evidence_chain → 选择此项
+
+### Evidence
+
+`business-m2-full-20260731-retry/stderr.txt` 两种 AIOOBE stack trace
+`business-m2-full-20260731-retry4/flowdroid_results.xml` TerminationState="DataFlowOutOfMemory" 含部分 paths
+
+### Consequences
+
+- AIOOBE 后的 "0 leaks" 结果不再标为 complete → completeness=0, verdict=inconclusive
+- TerminationState≠Success + 部分 paths → completeness=1, verdict=needs_review
+- 新增 AbstractHost 同步补丁（`tools/soot-patches.jar`）通过 bootclasspath 覆盖
+- 新增 AIOOBE 诊断解析（site/message/count）
+- 新增实验脚本（单线程、程序切片、验收）
+
+## DEC-030 — 2026-08-13
+
+### Status
+
+accepted
+
+### Decision
+
+三处阻塞修复：1) Soot 补丁从 `-Xbootclasspath/p` 改为 classpath-first 加载；2) 统一结果分类函数 `_classify_flowdroid_result()`；3) AIOOBE 解析器改为两阶段扫描以支持真实 JDK 17+ 堆栈。
+
+### Context
+
+实际执行发现三个 P0/P1 阻塞：
+
+1. **P0 (JVM crash)**: `-Xbootclasspath/p` 在 JDK 9+ 已移除，JDK 17 上所有 FlowDroid 调用因 JVM 启动失败 (exit=1) 而完全无法运行。
+2. **P0 (Wrong verdicts)**: 三个提前返回块硬编码 `status="complete"`，即使 `TerminationState=DataFlowOutOfMemory`。绕过了 `partial_results` 标记和 `result_reliability` 分类。
+3. **P1 (AIOOBE blind spot)**: `_parse_aioobe_stack_traces()` 的正则要求 Soot frame 紧跟异常头部，真实 JDK 17 堆栈有 `ArrayList.add` 帧插入，解析结果为 `[]`。两个重叠正则可能重复计数。
+
+### Options considered
+
+**P0 bootclasspath**:
+1. 保留 `-Xbootclasspath/p` + 强制 JDK 8 → 环境约束过大
+2. 改用 classpath-first（prepend patches JAR）→ 选择此项，JDK 9+ 可靠
+3. 拆包修改 Soot JAR → 不可维护
+
+**P0 统一分类**:
+1. 在每个提前返回处添加 TerminationState 检查 → 重复、易遗漏
+2. 提取 `_classify_flowdroid_result()` 函数 → 选择此项，单点分类
+
+**P1 AIOOBE 解析**:
+1. 修改正则允许 `(.*?)` 跨帧 → 脆弱、难维护
+2. 两阶段：先找异常头，再扫描后续 20 行找 Soot frame → 选择此项，稳健
+
+### Evidence
+
+- `java -Xbootclasspath/p:...` 在 JDK 17 上返回 exit=1 + "no longer a supported option"
+- 真实 AIOOBE 堆栈包含 `ArrayList.add` 帧，当前正则匹配数为 0
+- TerminationState=DataFlowOutOfMemory + paths > 0 的结果被标为 complete（应标 partial）
+
+### Consequences
+
+- soot-patches.jar 现在通过 classpath-first 加载（prepend），不再依赖 bootclasspath
+- 补丁检测改为 zipfile 验证（检查 AbstractHost.class 存在），不启动 JVM
+- 所有 FlowDroid 返回路径（含三个提前返回 + 最终返回）使用 `_classify_flowdroid_result()`
+- AIOOBE 解析器改为两阶段扫描，每个异常实例只计一次，无 Soot frame 的 AIOOBE 记为 `_unknown_`
+- 新增 8 个 `_classify_flowdroid_result` 单元测试 + 6 个 AIOOBE 解析器单元测试
+- pytest 219 passed, 6 skipped, 3 errors（3 errors 来自 test_llm_real.py 缺少 fixture，非本次修改）
+
+### Invalidation condition
+
+1. Soot 4.7.1 修复后 AIOOBE 不再发生
+2. AbstractHost synchronized 补丁导致 IFDS solver 性能退化超过 10%
+
+### Documents affected
+
+`ampkit_static/flowdroid_adapter.py`、`ampkit_static/evidence_chain.py`、`ampkit_static/pipeline.py`、`tools/soot-patches/`、`tools/experiment_aioobe_single_thread.py`、`tools/ProgramSlicer.java`、`tools/experiment_program_slice.py`、`tools/acceptance_loadurl.py`、`decision_log.md`

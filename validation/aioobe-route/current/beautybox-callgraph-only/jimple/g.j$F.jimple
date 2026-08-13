@@ -1,0 +1,282 @@
+abstract class g.j$f extends java.util.concurrent.CountedCompleter
+{
+    static final 'int' g;
+    protected final g.j$s0 a;
+    protected e.j$J b;
+    protected 'long' c;
+    protected g.j$f d;
+    protected g.j$f e;
+    private java.lang.Object f;
+
+    static 'void' <clinit>()
+    {
+        'int' $i0, $i0;
+
+        $i0 = staticinvoke <java.util.concurrent.ForkJoinPool: 'int' getCommonPoolParallelism()>();
+
+        $i0 = $i0 << 2;
+
+        <g.j$f: 'int' g> = $i0;
+
+        return;
+    }
+
+    protected 'void' <init>(g.j$f, e.j$J)
+    {
+        e.j$J $r1;
+        g.j$s0 $r2;
+        g.j$f this, $r0;
+        'long' $l0;
+
+        this := @this: g.j$f;
+
+        $r0 := @parameter0: g.j$f;
+
+        $r1 := @parameter1: e.j$J;
+
+        specialinvoke this.<java.util.concurrent.CountedCompleter: 'void' <init>(java.util.concurrent.CountedCompleter)>($r0);
+
+        this.<g.j$f: e.j$J b> = $r1;
+
+        $r2 = $r0.<g.j$f: g.j$s0 a>;
+
+        this.<g.j$f: g.j$s0 a> = $r2;
+
+        $l0 = $r0.<g.j$f: 'long' c>;
+
+        this.<g.j$f: 'long' c> = $l0;
+
+        return;
+    }
+
+    protected 'void' <init>(g.j$s0, e.j$J)
+    {
+        e.j$J $r0;
+        g.j$s0 $r1;
+        g.j$f this;
+
+        this := @this: g.j$f;
+
+        $r1 := @parameter0: g.j$s0;
+
+        $r0 := @parameter1: e.j$J;
+
+        specialinvoke this.<java.util.concurrent.CountedCompleter: 'void' <init>(java.util.concurrent.CountedCompleter)>(null);
+
+        this.<g.j$f: g.j$s0 a> = $r1;
+
+        this.<g.j$f: e.j$J b> = $r0;
+
+        this.<g.j$f: 'long' c> = 0L;
+
+        return;
+    }
+
+    public static 'long' f('long')
+    {
+        'int' $i0, $i0;
+        'long' $l2, $l1, $l1;
+
+        $l1 := @parameter0: 'long';
+
+        $i0 = <g.j$f: 'int' g>;
+
+        $l2 = ('long') $i0;
+
+        $l1 = $l1 / $l2;
+
+        $i0 = $l1 cmp 0L;
+
+        if $i0 <= 0 goto label1;
+
+        return $l1;
+
+     label1:
+        return 1L;
+    }
+
+    protected abstract java.lang.Object a();
+
+    protected java.lang.Object b()
+    {
+        java.lang.Object r0;
+        g.j$f this;
+
+        this := @this: g.j$f;
+
+        r0 = this.<g.j$f: java.lang.Object f>;
+
+        return r0;
+    }
+
+    protected final g.j$f c()
+    {
+        java.util.concurrent.CountedCompleter $r0;
+        g.j$f this, this;
+
+        this := @this: g.j$f;
+
+        $r0 = virtualinvoke this.<java.util.concurrent.CountedCompleter: java.util.concurrent.CountedCompleter getCompleter()>();
+
+        this = (g.j$f) $r0;
+
+        return this;
+    }
+
+    public 'void' compute()
+    {
+        e.j$J $r0, $r3;
+        g.j$f $r1, this, $r4, this, $r5;
+        'long' $l0, $l2, $l3, $l0;
+        'int' $i1, $i4, $i1;
+        java.lang.Object $r2;
+
+        this := @this: g.j$f;
+
+        $r3 = this.<g.j$f: e.j$J b>;
+
+        $l0 = interfaceinvoke $r3.<e.j$J: 'long' estimateSize()>();
+
+        $l2 = $l0;
+
+        $l3 = this.<g.j$f: 'long' c>;
+
+        $i1 = $l3 cmp 0L;
+
+        if $i1 == 0 goto label1;
+
+        goto label2;
+
+     label1:
+        $l0 = staticinvoke <g.j$f: 'long' f('long')>($l0);
+
+        $l3 = $l0;
+
+        this.<g.j$f: 'long' c> = $l0;
+
+     label2:
+        $i4 = 0;
+
+        $r4 = this;
+
+     label3:
+        $i1 = $l2 cmp $l3;
+
+        if $i1 <= 0 goto label6;
+
+        $r0 = interfaceinvoke $r3.<e.j$J: e.j$J trySplit()>();
+
+        if $r0 == null goto label6;
+
+        this = virtualinvoke $r4.<g.j$f: g.j$f d(e.j$J)>($r0);
+
+        $r5 = this;
+
+        $r4.<g.j$f: g.j$f d> = this;
+
+        $r1 = virtualinvoke $r4.<g.j$f: g.j$f d(e.j$J)>($r3);
+
+        $r4.<g.j$f: g.j$f e> = $r1;
+
+        virtualinvoke $r4.<java.util.concurrent.CountedCompleter: 'void' setPendingCount('int')>(1);
+
+        if $i4 == 0 goto label4;
+
+        $r3 = $r0;
+
+        $r4 = this;
+
+        $r5 = $r1;
+
+        goto label5;
+
+     label4:
+        $r4 = $r1;
+
+     label5:
+        $i4 = $i4 ^ 1;
+
+        virtualinvoke $r5.<java.util.concurrent.ForkJoinTask: java.util.concurrent.ForkJoinTask fork()>();
+
+        $l2 = interfaceinvoke $r3.<e.j$J: 'long' estimateSize()>();
+
+        goto label3;
+
+     label6:
+        $r2 = virtualinvoke $r4.<g.j$f: java.lang.Object a()>();
+
+        virtualinvoke $r4.<g.j$f: 'void' e(java.lang.Object)>($r2);
+
+        virtualinvoke $r4.<java.util.concurrent.CountedCompleter: 'void' tryComplete()>();
+
+        return;
+    }
+
+    protected abstract g.j$f d(e.j$J);
+
+    protected 'void' e(java.lang.Object)
+    {
+        java.lang.Object $r0;
+        g.j$f this;
+
+        this := @this: g.j$f;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        this.<g.j$f: java.lang.Object f> = $r0;
+
+        return;
+    }
+
+    public java.lang.Object getRawResult()
+    {
+        java.lang.Object r0;
+        g.j$f this;
+
+        this := @this: g.j$f;
+
+        r0 = this.<g.j$f: java.lang.Object f>;
+
+        return r0;
+    }
+
+    public 'void' onCompletion(java.util.concurrent.CountedCompleter)
+    {
+        java.util.concurrent.CountedCompleter $r0;
+        g.j$f this;
+
+        this := @this: g.j$f;
+
+        $r0 := @parameter0: java.util.concurrent.CountedCompleter;
+
+        this.<g.j$f: e.j$J b> = null;
+
+        this.<g.j$f: g.j$f e> = null;
+
+        this.<g.j$f: g.j$f d> = null;
+
+        return;
+    }
+
+    protected final 'void' setRawResult(java.lang.Object)
+    {
+        java.lang.IllegalStateException $r1;
+        java.lang.Object $r0;
+        g.j$f this;
+
+        this := @this: g.j$f;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        if $r0 != null goto label1;
+
+        return;
+
+     label1:
+        $r1 = new java.lang.IllegalStateException;
+
+        specialinvoke $r1.<java.lang.IllegalStateException: 'void' <init>()>();
+
+        throw $r1;
+    }
+}

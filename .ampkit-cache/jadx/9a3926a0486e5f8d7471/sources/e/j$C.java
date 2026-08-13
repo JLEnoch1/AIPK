@@ -55,7 +55,7 @@ public final /* synthetic */ class j$C implements Spliterator.OfInt {
     @Override // java.util.Spliterator.OfInt
     /* JADX INFO: renamed from: forEachRemaining, reason: avoid collision after fix types in other method */
     public final /* synthetic */ void forEachRemaining2(IntConsumer intConsumer) {
-        this.f9444a.l(C0271j$s.b(intConsumer));
+        this.f9444a.forEachRemaining(C0271j$s.b(intConsumer));
     }
 
     @Override // java.util.Spliterator
@@ -90,7 +90,7 @@ public final /* synthetic */ class j$C implements Spliterator.OfInt {
     @Override // java.util.Spliterator.OfInt
     /* JADX INFO: renamed from: tryAdvance, reason: avoid collision after fix types in other method */
     public final /* synthetic */ boolean tryAdvance2(IntConsumer intConsumer) {
-        return this.f9444a.g(C0271j$s.b(intConsumer));
+        return this.f9444a.tryAdvance(C0271j$s.b(intConsumer));
     }
 
     @Override // java.util.Spliterator.OfInt, java.util.Spliterator.OfPrimitive, java.util.Spliterator

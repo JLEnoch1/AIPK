@@ -1,0 +1,35 @@
+abstract class g.j$o2 extends g.j$X1
+{
+    protected final java.util.Comparator b;
+    protected 'boolean' c;
+
+    'void' <init>(g.j$b2, java.util.Comparator)
+    {
+        g.j$o2 this;
+        java.util.Comparator $r1;
+        g.j$b2 $r0;
+
+        this := @this: g.j$o2;
+
+        $r0 := @parameter0: g.j$b2;
+
+        $r1 := @parameter1: java.util.Comparator;
+
+        specialinvoke this.<g.j$X1: 'void' <init>(g.j$b2)>($r0);
+
+        this.<g.j$o2: java.util.Comparator b> = $r1;
+
+        return;
+    }
+
+    public final 'boolean' o()
+    {
+        g.j$o2 this;
+
+        this := @this: g.j$o2;
+
+        this.<g.j$o2: 'boolean' c> = true;
+
+        return 0;
+    }
+}

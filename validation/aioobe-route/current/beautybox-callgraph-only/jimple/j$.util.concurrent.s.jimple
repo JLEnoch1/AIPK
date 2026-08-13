@@ -1,0 +1,339 @@
+final class j$.util.concurrent.s extends j$.util.concurrent.b implements e.j$b
+{
+
+    'void' <init>(j$.util.concurrent.ConcurrentHashMap)
+    {
+        j$.util.concurrent.s this;
+        j$.util.concurrent.ConcurrentHashMap $r0;
+
+        this := @this: j$.util.concurrent.s;
+
+        $r0 := @parameter0: j$.util.concurrent.ConcurrentHashMap;
+
+        specialinvoke this.<j$.util.concurrent.b: 'void' <init>(j$.util.concurrent.ConcurrentHashMap)>($r0);
+
+        return;
+    }
+
+    public final 'boolean' add(java.lang.Object)
+    {
+        java.lang.UnsupportedOperationException $r1;
+        java.lang.Object $r0;
+        j$.util.concurrent.s this;
+
+        this := @this: j$.util.concurrent.s;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        $r1 = new java.lang.UnsupportedOperationException;
+
+        specialinvoke $r1.<java.lang.UnsupportedOperationException: 'void' <init>()>();
+
+        throw $r1;
+    }
+
+    public final 'boolean' addAll(java.util.Collection)
+    {
+        java.lang.UnsupportedOperationException $r1;
+        j$.util.concurrent.s this;
+        java.util.Collection $r0;
+
+        this := @this: j$.util.concurrent.s;
+
+        $r0 := @parameter0: java.util.Collection;
+
+        $r1 = new java.lang.UnsupportedOperationException;
+
+        specialinvoke $r1.<java.lang.UnsupportedOperationException: 'void' <init>()>();
+
+        throw $r1;
+    }
+
+    public final 'void' b(f.j$e)
+    {
+        j$.util.concurrent.ConcurrentHashMap $r2;
+        j$.util.concurrent.l $r1;
+        f.j$e $r0;
+        j$.util.concurrent.p $r5;
+        j$.util.concurrent.s this;
+        'int' $i0, $i1;
+        java.lang.Object $r4;
+        j$.util.concurrent.l[] $r3;
+
+        this := @this: j$.util.concurrent.s;
+
+        $r0 := @parameter0: f.j$e;
+
+        virtualinvoke $r0.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r2 = this.<j$.util.concurrent.b: j$.util.concurrent.ConcurrentHashMap a>;
+
+        $r3 = $r2.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] a>;
+
+        if $r3 == null goto label2;
+
+        $r5 = new j$.util.concurrent.p;
+
+        $i0 = lengthof $r3;
+
+        $i1 = lengthof $r3;
+
+        specialinvoke $r5.<j$.util.concurrent.p: 'void' <init>(j$.util.concurrent.l[],'int','int','int')>($r3, $i0, 0, $i1);
+
+     label1:
+        $r1 = virtualinvoke $r5.<j$.util.concurrent.p: j$.util.concurrent.l a()>();
+
+        if $r1 == null goto label2;
+
+        $r4 = $r1.<j$.util.concurrent.l: java.lang.Object c>;
+
+        interfaceinvoke $r0.<f.j$e: 'void' j(java.lang.Object)>($r4);
+
+        goto label1;
+
+     label2:
+        return;
+    }
+
+    public final 'boolean' c(f.j$S)
+    {
+        f.j$S $r0;
+        j$.util.concurrent.s this;
+        'boolean' $z0;
+
+        this := @this: j$.util.concurrent.s;
+
+        $r0 := @parameter0: f.j$S;
+
+        $z0 = staticinvoke <e.j$a: 'boolean' j(java.util.Collection,f.j$S)>(this, $r0);
+
+        return $z0;
+    }
+
+    public final 'boolean' contains(java.lang.Object)
+    {
+        j$.util.concurrent.s this;
+        j$.util.concurrent.ConcurrentHashMap $r0;
+        java.lang.Object $r1;
+        'boolean' $z0;
+
+        this := @this: j$.util.concurrent.s;
+
+        $r1 := @parameter0: java.lang.Object;
+
+        $r0 = this.<j$.util.concurrent.b: j$.util.concurrent.ConcurrentHashMap a>;
+
+        $z0 = virtualinvoke $r0.<j$.util.concurrent.ConcurrentHashMap: 'boolean' containsValue(java.lang.Object)>($r1);
+
+        return $z0;
+    }
+
+    public final 'void' forEach(java.util.function.Consumer)
+    {
+        java.util.function.Consumer $r1;
+        f.j$d $r0;
+        j$.util.concurrent.s this;
+
+        this := @this: j$.util.concurrent.s;
+
+        $r1 := @parameter0: java.util.function.Consumer;
+
+        $r0 = staticinvoke <f.j$d: f.j$d b(java.util.function.Consumer)>($r1);
+
+        virtualinvoke this.<j$.util.concurrent.s: 'void' b(f.j$e)>($r0);
+
+        return;
+    }
+
+    public final java.util.Iterator iterator()
+    {
+        j$.util.concurrent.s this;
+        j$.util.concurrent.ConcurrentHashMap $r1;
+        'int' $i0;
+        j$.util.concurrent.h $r2;
+        j$.util.concurrent.l[] $r0;
+
+        this := @this: j$.util.concurrent.s;
+
+        $r1 = this.<j$.util.concurrent.b: j$.util.concurrent.ConcurrentHashMap a>;
+
+        $r0 = $r1.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] a>;
+
+        if $r0 != null goto label1;
+
+        $i0 = 0;
+
+        goto label2;
+
+     label1:
+        $i0 = lengthof $r0;
+
+     label2:
+        $r2 = new j$.util.concurrent.h;
+
+        specialinvoke $r2.<j$.util.concurrent.h: 'void' <init>(j$.util.concurrent.l[],'int','int',j$.util.concurrent.ConcurrentHashMap,'int')>($r0, $i0, $i0, $r1, 1);
+
+        return $r2;
+    }
+
+    public final java.util.stream.Stream parallelStream()
+    {
+        e.j$J $r0;
+        j$.util.concurrent.s this;
+        g.j$M2 $r1;
+        g.j$L2 $r2;
+
+        this := @this: j$.util.concurrent.s;
+
+        $r0 = staticinvoke <e.j$a: e.j$J A(java.util.Collection)>(this);
+
+        $r1 = staticinvoke <g.j$s0: g.j$M2 r0(e.j$J,'boolean')>($r0, true);
+
+        $r2 = staticinvoke <g.j$L2: g.j$L2 g(g.j$M2)>($r1);
+
+        return $r2;
+    }
+
+    public final 'boolean' remove(java.lang.Object)
+    {
+        j$.util.concurrent.a $r2;
+        java.util.Iterator $r1;
+        j$.util.concurrent.h $r3;
+        j$.util.concurrent.s this;
+        java.lang.Object $r0, $r4;
+        'boolean' $z0, $z0;
+
+        this := @this: j$.util.concurrent.s;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        if $r0 == null goto label2;
+
+        $r1 = virtualinvoke this.<j$.util.concurrent.s: java.util.Iterator iterator()>();
+
+     label1:
+        $r2 = (j$.util.concurrent.a) $r1;
+
+        $z0 = virtualinvoke $r2.<j$.util.concurrent.a: 'boolean' hasNext()>();
+
+        if $z0 == 0 goto label2;
+
+        $r3 = (j$.util.concurrent.h) $r1;
+
+        $r4 = virtualinvoke $r3.<j$.util.concurrent.h: java.lang.Object next()>();
+
+        $z0 = virtualinvoke $r0.<java.lang.Object: 'boolean' equals(java.lang.Object)>($r4);
+
+        if $z0 == 0 goto label1;
+
+        virtualinvoke $r2.<j$.util.concurrent.a: 'void' remove()>();
+
+        return 1;
+
+     label2:
+        return 0;
+    }
+
+    public final 'boolean' removeIf(java.util.function.Predicate)
+    {
+        f.j$S $r1;
+        j$.util.concurrent.s this;
+        java.util.function.Predicate $r0;
+        'boolean' $z0;
+
+        this := @this: j$.util.concurrent.s;
+
+        $r0 := @parameter0: java.util.function.Predicate;
+
+        $r1 = staticinvoke <f.j$S: f.j$S a(java.util.function.Predicate)>($r0);
+
+        $z0 = staticinvoke <e.j$a: 'boolean' j(java.util.Collection,f.j$S)>(this, $r1);
+
+        return $z0;
+    }
+
+    public final e.j$J spliterator()
+    {
+        j$.util.concurrent.ConcurrentHashMap $r1;
+        j$.util.concurrent.j $r2;
+        'long' $l0, $l3;
+        j$.util.concurrent.s this;
+        'int' $i1, $i2;
+        j$.util.concurrent.l[] $r0;
+
+        this := @this: j$.util.concurrent.s;
+
+        $r1 = this.<j$.util.concurrent.b: j$.util.concurrent.ConcurrentHashMap a>;
+
+        $l0 = virtualinvoke $r1.<j$.util.concurrent.ConcurrentHashMap: 'long' l()>();
+
+        $r0 = $r1.<j$.util.concurrent.ConcurrentHashMap: j$.util.concurrent.l[] a>;
+
+        if $r0 != null goto label1;
+
+        $i2 = 0;
+
+        goto label2;
+
+     label1:
+        $i2 = lengthof $r0;
+
+     label2:
+        $r2 = new j$.util.concurrent.j;
+
+        $l3 = 0L;
+
+        $i1 = $l0 cmp 0L;
+
+        if $i1 < 0 goto label3;
+
+        $l3 = $l0;
+
+     label3:
+        specialinvoke $r2.<j$.util.concurrent.j: 'void' <init>(j$.util.concurrent.l[],'int','int','int','long','int')>($r0, $i2, 0, $i2, $l3, 1);
+
+        return $r2;
+    }
+
+    public final java.util.Spliterator spliterator()
+    {
+        e.j$J $r0;
+        java.util.Spliterator $r1;
+        j$.util.concurrent.s this;
+
+        this := @this: j$.util.concurrent.s;
+
+        $r0 = virtualinvoke this.<j$.util.concurrent.s: e.j$J spliterator()>();
+
+        $r1 = staticinvoke <e.j$I: java.util.Spliterator a(e.j$J)>($r0);
+
+        return $r1;
+    }
+
+    public final g.j$M2 stream()
+    {
+        g.j$M2 $r0;
+        j$.util.concurrent.s this;
+
+        this := @this: j$.util.concurrent.s;
+
+        $r0 = staticinvoke <e.j$a: g.j$M2 m(java.util.Collection)>(this);
+
+        return $r0;
+    }
+
+    public final java.util.stream.Stream stream()
+    {
+        g.j$M2 $r0;
+        g.j$L2 $r1;
+        j$.util.concurrent.s this;
+
+        this := @this: j$.util.concurrent.s;
+
+        $r0 = staticinvoke <e.j$a: g.j$M2 m(java.util.Collection)>(this);
+
+        $r1 = staticinvoke <g.j$L2: g.j$L2 g(g.j$M2)>($r0);
+
+        return $r1;
+    }
+}

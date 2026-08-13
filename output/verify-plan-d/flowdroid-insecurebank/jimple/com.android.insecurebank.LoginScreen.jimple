@@ -1,0 +1,538 @@
+public class com.android.insecurebank.LoginScreen extends android.app.Activity implements ComponentDataExchangeInterface
+{
+    public static final java.lang.String MYPREFS;
+    public static final java.lang.String empid;
+    public static final java.lang.String empname;
+    android.widget.Button Fill_Data;
+    android.widget.Button Login_Button;
+    android.widget.EditText Password_Text;
+    android.widget.Button Preferences;
+    android.widget.EditText Username_Text;
+    java.lang.String password_text;
+    private android.widget.CheckBox remember;
+    java.lang.String username_text;
+    public android.content.Intent ipcResultIntent;
+    public android.content.Intent ipcIntent;
+
+    public 'void' <init>()
+    {
+        com.android.insecurebank.LoginScreen this;
+
+        this := @this: com.android.insecurebank.LoginScreen;
+
+        specialinvoke this.<android.app.Activity: 'void' <init>()>();
+
+        return;
+    }
+
+    static 'void' access$0(com.android.insecurebank.LoginScreen, android.widget.CheckBox)
+    {
+        com.android.insecurebank.LoginScreen $r0;
+        android.widget.CheckBox $r1;
+
+        $r0 := @parameter0: com.android.insecurebank.LoginScreen;
+
+        $r1 := @parameter1: android.widget.CheckBox;
+
+        $r0.<com.android.insecurebank.LoginScreen: android.widget.CheckBox remember> = $r1;
+
+        return;
+    }
+
+    static android.widget.CheckBox access$1(com.android.insecurebank.LoginScreen)
+    {
+        com.android.insecurebank.LoginScreen $r0;
+        android.widget.CheckBox r1;
+
+        $r0 := @parameter0: com.android.insecurebank.LoginScreen;
+
+        r1 = $r0.<com.android.insecurebank.LoginScreen: android.widget.CheckBox remember>;
+
+        return r1;
+    }
+
+    protected 'int' dologin()
+    {
+        com.android.insecurebank.LoginScreen this;
+        com.android.insecurebank.RestClient $r17;
+        org.json.JSONException $r19;
+        android.content.ContentResolver $r8;
+        java.util.UUID $r16;
+        org.apache.http.HttpException $r21;
+        java.lang.StringBuilder $r6, $r6, $r6, $r6, $r6, $r6;
+        java.lang.Throwable $r12, $r13, $r14;
+        android.content.Context $r3, $r3;
+        'long' $l1, $l3, $l2, $l2, $l2;
+        android.content.Intent $r18;
+        android.text.Editable $r1, $r1;
+        android.widget.Toast $r15;
+        android.telephony.TelephonyManager $r5, $r5;
+        'int' $i0, $i0, $i0, $i4, $i0;
+        java.lang.String $r11, $r2, $r2, $r2, $r2, $r7, $r7, $r9, $r9, $r2, $r7, $r9, $r2, $r7, $r9, $r9;
+        java.io.IOException $r20;
+        android.content.SharedPreferences $r10, $r10;
+        java.lang.Object $r4, $r4;
+        android.widget.EditText $r0, $r0;
+
+        this := @this: com.android.insecurebank.LoginScreen;
+
+        $r0 = this.<com.android.insecurebank.LoginScreen: android.widget.EditText Username_Text>;
+
+        $r1 = virtualinvoke $r0.<android.widget.EditText: android.text.Editable getText()>();
+
+        $r2 = interfaceinvoke $r1.<android.text.Editable: java.lang.String toString()>();
+
+        this.<com.android.insecurebank.LoginScreen: java.lang.String username_text> = $r2;
+
+        $r0 = this.<com.android.insecurebank.LoginScreen: android.widget.EditText Password_Text>;
+
+        $r1 = virtualinvoke $r0.<android.widget.EditText: android.text.Editable getText()>();
+
+        $r2 = interfaceinvoke $r1.<android.text.Editable: java.lang.String toString()>();
+
+        this.<com.android.insecurebank.LoginScreen: java.lang.String password_text> = $r2;
+
+        $r3 = virtualinvoke this.<com.android.insecurebank.LoginScreen: android.content.Context getBaseContext()>();
+
+        $r4 = virtualinvoke $r3.<android.content.Context: java.lang.Object getSystemService(java.lang.String)>("phone");
+
+        $r5 = (android.telephony.TelephonyManager) $r4;
+
+        $r6 = new java.lang.StringBuilder;
+
+        specialinvoke $r6.<java.lang.StringBuilder: 'void' <init>()>();
+
+        $r2 = virtualinvoke $r5.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>();
+
+        $r6 = virtualinvoke $r6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($r2);
+
+        $r2 = virtualinvoke $r6.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $r6 = new java.lang.StringBuilder;
+
+        specialinvoke $r6.<java.lang.StringBuilder: 'void' <init>()>();
+
+        $r7 = virtualinvoke $r5.<android.telephony.TelephonyManager: java.lang.String getSimSerialNumber()>();
+
+        $r6 = virtualinvoke $r6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($r7);
+
+        $r7 = virtualinvoke $r6.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $r6 = new java.lang.StringBuilder;
+
+        specialinvoke $r6.<java.lang.StringBuilder: 'void' <init>()>();
+
+        $r8 = virtualinvoke this.<com.android.insecurebank.LoginScreen: android.content.ContentResolver getContentResolver()>();
+
+        $r9 = staticinvoke <android.provider.Settings$Secure: java.lang.String getString(android.content.ContentResolver,java.lang.String)>($r8, "android_id");
+
+        $r6 = virtualinvoke $r6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($r9);
+
+        $r9 = virtualinvoke $r6.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $r16 = new java.util.UUID;
+
+        $i0 = virtualinvoke $r9.<java.lang.String: 'int' hashCode()>();
+
+        $l1 = ('long') $i0;
+
+        $i0 = virtualinvoke $r2.<java.lang.String: 'int' hashCode()>();
+
+        $l2 = ('long') $i0;
+
+        $l2 = $l2 << 32;
+
+        $i0 = virtualinvoke $r7.<java.lang.String: 'int' hashCode()>();
+
+        $l3 = ('long') $i0;
+
+        $l2 = $l2 | $l3;
+
+        specialinvoke $r16.<java.util.UUID: 'void' <init>('long','long')>($l1, $l2);
+
+        virtualinvoke $r16.<java.util.UUID: java.lang.String toString()>();
+
+        $r3 = virtualinvoke this.<com.android.insecurebank.LoginScreen: android.content.Context getBaseContext()>();
+
+        $r4 = virtualinvoke $r3.<android.content.Context: java.lang.Object getSystemService(java.lang.String)>("phone");
+
+        $r5 = (android.telephony.TelephonyManager) $r4;
+
+        virtualinvoke $r5.<android.telephony.TelephonyManager: java.lang.String getLine1Number()>();
+
+        $r17 = new com.android.insecurebank.RestClient;
+
+        specialinvoke $r17.<com.android.insecurebank.RestClient: 'void' <init>()>();
+
+        $i4 = 0;
+
+     label1:
+        $r10 = staticinvoke <android.preference.PreferenceManager: android.content.SharedPreferences getDefaultSharedPreferences(android.content.Context)>(this);
+
+        $r2 = interfaceinvoke $r10.<android.content.SharedPreferences: java.lang.String getString(java.lang.String,java.lang.String)>("serverip", null);
+
+        $r7 = interfaceinvoke $r10.<android.content.SharedPreferences: java.lang.String getString(java.lang.String,java.lang.String)>("serverport", null);
+
+     label2:
+        $r9 = this.<com.android.insecurebank.LoginScreen: java.lang.String username_text>;
+
+        $r11 = this.<com.android.insecurebank.LoginScreen: java.lang.String password_text>;
+
+     label3:
+        $i0 = virtualinvoke $r17.<com.android.insecurebank.RestClient: 'int' doLogin(java.lang.String,java.lang.String,java.lang.String,java.lang.String)>($r2, $r7, $r9, $r11);
+
+     label4:
+        $i4 = $i0;
+
+     label5:
+        if $i4 != -1 goto label9;
+
+        $r10 = staticinvoke <android.preference.PreferenceManager: android.content.SharedPreferences getDefaultSharedPreferences(android.content.Context)>(this);
+
+        $r2 = interfaceinvoke $r10.<android.content.SharedPreferences: java.lang.String getString(java.lang.String,java.lang.String)>("serverip", null);
+
+        $r7 = interfaceinvoke $r10.<android.content.SharedPreferences: java.lang.String getString(java.lang.String,java.lang.String)>("serverport", null);
+
+        $r18 = new android.content.Intent;
+
+        specialinvoke $r18.<android.content.Intent: 'void' <init>(android.content.Context,java.lang.Class)>(this, class "Lcom/android/insecurebank/PostLogin;");
+
+        $r9 = this.<com.android.insecurebank.LoginScreen: java.lang.String username_text>;
+
+        virtualinvoke $r18.<android.content.Intent: android.content.Intent putExtra(java.lang.String,java.lang.String)>("username", $r9);
+
+        $r9 = this.<com.android.insecurebank.LoginScreen: java.lang.String password_text>;
+
+        virtualinvoke $r18.<android.content.Intent: android.content.Intent putExtra(java.lang.String,java.lang.String)>("password", $r9);
+
+        virtualinvoke $r18.<android.content.Intent: android.content.Intent putExtra(java.lang.String,java.lang.String)>("serverip", $r2);
+
+        virtualinvoke $r18.<android.content.Intent: android.content.Intent putExtra(java.lang.String,java.lang.String)>("serverport", $r7);
+
+        virtualinvoke this.<com.android.insecurebank.LoginScreen: 'void' startActivity(android.content.Intent)>($r18);
+
+        return $i4;
+
+     label6:
+        $r12 := @caughtexception;
+
+        $r19 = (org.json.JSONException) $r12;
+
+        virtualinvoke $r19.<org.json.JSONException: 'void' printStackTrace()>();
+
+        goto label5;
+
+     label7:
+        $r13 := @caughtexception;
+
+        $r20 = (java.io.IOException) $r13;
+
+        virtualinvoke $r20.<java.io.IOException: 'void' printStackTrace()>();
+
+        goto label5;
+
+     label8:
+        $r14 := @caughtexception;
+
+        $r21 = (org.apache.http.HttpException) $r14;
+
+        virtualinvoke $r21.<org.apache.http.HttpException: 'void' printStackTrace()>();
+
+        goto label5;
+
+     label9:
+        $r15 = staticinvoke <android.widget.Toast: android.widget.Toast makeText(android.content.Context,java.lang.CharSequence,'int')>(this, "Login Failed", 0);
+
+        virtualinvoke $r15.<android.widget.Toast: 'void' show()>();
+
+        return $i4;
+
+        catch org.json.JSONException from label1 to label2 with label6;
+        catch org.json.JSONException from label3 to label4 with label6;
+        catch java.io.IOException from label1 to label2 with label7;
+        catch java.io.IOException from label3 to label4 with label7;
+        catch org.apache.http.HttpException from label1 to label2 with label8;
+        catch org.apache.http.HttpException from label3 to label4 with label8;
+    }
+
+    protected 'void' fill_data()
+    {
+        android.content.SharedPreferences $r0;
+        com.android.insecurebank.LoginScreen this;
+        java.lang.String $r1, $r2;
+        android.widget.EditText $r3, $r3;
+
+        this := @this: com.android.insecurebank.LoginScreen;
+
+        $r0 = virtualinvoke this.<com.android.insecurebank.LoginScreen: android.content.SharedPreferences getSharedPreferences(java.lang.String,'int')>("mySharedPreferences", 0);
+
+        $r1 = interfaceinvoke $r0.<android.content.SharedPreferences: java.lang.String getString(java.lang.String,java.lang.String)>("Username", null);
+
+        $r2 = interfaceinvoke $r0.<android.content.SharedPreferences: java.lang.String getString(java.lang.String,java.lang.String)>("Password", null);
+
+        $r3 = this.<com.android.insecurebank.LoginScreen: android.widget.EditText Username_Text>;
+
+        virtualinvoke $r3.<android.widget.EditText: 'void' setText(java.lang.CharSequence)>($r1);
+
+        $r3 = this.<com.android.insecurebank.LoginScreen: android.widget.EditText Password_Text>;
+
+        virtualinvoke $r3.<android.widget.EditText: 'void' setText(java.lang.CharSequence)>($r2);
+
+        return;
+    }
+
+    public 'void' onCreate(android.os.Bundle)
+    {
+        android.os.Bundle $r0;
+        com.android.insecurebank.LoginScreen$1 $r4;
+        com.android.insecurebank.LoginScreen$2 $r5;
+        com.android.insecurebank.LoginScreen$3 $r6;
+        com.android.insecurebank.LoginScreen this;
+        android.view.View $r1, $r1, $r1, $r1, $r1;
+        android.widget.Button $r3, $r3, $r3, $r3, $r3, $r3;
+        android.widget.EditText $r2, $r2;
+
+        this := @this: com.android.insecurebank.LoginScreen;
+
+        $r0 := @parameter0: android.os.Bundle;
+
+        specialinvoke this.<android.app.Activity: 'void' onCreate(android.os.Bundle)>($r0);
+
+        virtualinvoke this.<com.android.insecurebank.LoginScreen: 'void' setContentView('int')>(2130903041);
+
+        $r1 = virtualinvoke this.<com.android.insecurebank.LoginScreen: android.view.View findViewById('int')>(2131099649);
+
+        $r2 = (android.widget.EditText) $r1;
+
+        this.<com.android.insecurebank.LoginScreen: android.widget.EditText Username_Text> = $r2;
+
+        $r1 = virtualinvoke this.<com.android.insecurebank.LoginScreen: android.view.View findViewById('int')>(2131099650);
+
+        $r2 = (android.widget.EditText) $r1;
+
+        this.<com.android.insecurebank.LoginScreen: android.widget.EditText Password_Text> = $r2;
+
+        $r1 = virtualinvoke this.<com.android.insecurebank.LoginScreen: android.view.View findViewById('int')>(2131099652);
+
+        $r3 = (android.widget.Button) $r1;
+
+        this.<com.android.insecurebank.LoginScreen: android.widget.Button Login_Button> = $r3;
+
+        $r1 = virtualinvoke this.<com.android.insecurebank.LoginScreen: android.view.View findViewById('int')>(2131099654);
+
+        $r3 = (android.widget.Button) $r1;
+
+        this.<com.android.insecurebank.LoginScreen: android.widget.Button Preferences> = $r3;
+
+        $r1 = virtualinvoke this.<com.android.insecurebank.LoginScreen: android.view.View findViewById('int')>(2131099653);
+
+        $r3 = (android.widget.Button) $r1;
+
+        this.<com.android.insecurebank.LoginScreen: android.widget.Button Fill_Data> = $r3;
+
+        $r3 = this.<com.android.insecurebank.LoginScreen: android.widget.Button Login_Button>;
+
+        $r4 = new com.android.insecurebank.LoginScreen$1;
+
+        specialinvoke $r4.<com.android.insecurebank.LoginScreen$1: 'void' <init>(com.android.insecurebank.LoginScreen)>(this);
+
+        virtualinvoke $r3.<android.widget.Button: 'void' setOnClickListener(android.view.View$OnClickListener)>($r4);
+
+        $r3 = this.<com.android.insecurebank.LoginScreen: android.widget.Button Fill_Data>;
+
+        $r5 = new com.android.insecurebank.LoginScreen$2;
+
+        specialinvoke $r5.<com.android.insecurebank.LoginScreen$2: 'void' <init>(com.android.insecurebank.LoginScreen)>(this);
+
+        virtualinvoke $r3.<android.widget.Button: 'void' setOnClickListener(android.view.View$OnClickListener)>($r5);
+
+        $r3 = this.<com.android.insecurebank.LoginScreen: android.widget.Button Preferences>;
+
+        $r6 = new com.android.insecurebank.LoginScreen$3;
+
+        specialinvoke $r6.<com.android.insecurebank.LoginScreen$3: 'void' <init>(com.android.insecurebank.LoginScreen)>(this);
+
+        virtualinvoke $r3.<android.widget.Button: 'void' setOnClickListener(android.view.View$OnClickListener)>($r6);
+
+        return;
+    }
+
+    protected 'void' rememberme()
+    {
+        android.content.SharedPreferences$Editor $r2;
+        'byte'[] $r6;
+        com.android.insecurebank.LoginScreen this;
+        android.text.Editable $r4, $r4;
+        android.content.SharedPreferences $r1;
+        java.lang.String $r5, $r5, $r5, $r5, $r0, $r5, $r0;
+        android.widget.EditText $r3, $r3;
+
+        this := @this: com.android.insecurebank.LoginScreen;
+
+        $r1 = virtualinvoke this.<com.android.insecurebank.LoginScreen: android.content.SharedPreferences getSharedPreferences(java.lang.String,'int')>("mySharedPreferences", 0);
+
+        $r2 = interfaceinvoke $r1.<android.content.SharedPreferences: android.content.SharedPreferences$Editor edit()>();
+
+        $r3 = this.<com.android.insecurebank.LoginScreen: android.widget.EditText Username_Text>;
+
+        $r4 = virtualinvoke $r3.<android.widget.EditText: android.text.Editable getText()>();
+
+        $r5 = interfaceinvoke $r4.<android.text.Editable: java.lang.String toString()>();
+
+        this.<com.android.insecurebank.LoginScreen: java.lang.String username_text> = $r5;
+
+        $r3 = this.<com.android.insecurebank.LoginScreen: android.widget.EditText Password_Text>;
+
+        $r4 = virtualinvoke $r3.<android.widget.EditText: android.text.Editable getText()>();
+
+        $r5 = interfaceinvoke $r4.<android.text.Editable: java.lang.String toString()>();
+
+        this.<com.android.insecurebank.LoginScreen: java.lang.String password_text> = $r5;
+
+        $r5 = this.<com.android.insecurebank.LoginScreen: java.lang.String username_text>;
+
+        interfaceinvoke $r2.<android.content.SharedPreferences$Editor: android.content.SharedPreferences$Editor putString(java.lang.String,java.lang.String)>("Username", $r5);
+
+        $r5 = this.<com.android.insecurebank.LoginScreen: java.lang.String password_text>;
+
+        interfaceinvoke $r2.<android.content.SharedPreferences$Editor: android.content.SharedPreferences$Editor putString(java.lang.String,java.lang.String)>("Password", $r5);
+
+        $r0 = this.<com.android.insecurebank.LoginScreen: java.lang.String password_text>;
+
+        $r5 = new java.lang.String;
+
+        $r6 = virtualinvoke $r0.<java.lang.String: 'byte'[] getBytes()>();
+
+        $r0 = staticinvoke <android.util.Base64: java.lang.String encodeToString('byte'[],'int')>($r6, 4);
+
+        specialinvoke $r5.<java.lang.String: 'void' <init>(java.lang.String)>($r0);
+
+        interfaceinvoke $r2.<android.content.SharedPreferences$Editor: android.content.SharedPreferences$Editor putString(java.lang.String,java.lang.String)>("encryptedpassword", $r5);
+
+        interfaceinvoke $r2.<android.content.SharedPreferences$Editor: 'boolean' commit()>();
+
+        return;
+    }
+
+    protected 'void' setpref()
+    {
+        android.content.Intent $r0;
+        com.android.insecurebank.LoginScreen this;
+
+        this := @this: com.android.insecurebank.LoginScreen;
+
+        $r0 = new android.content.Intent;
+
+        specialinvoke $r0.<android.content.Intent: 'void' <init>(android.content.Context,java.lang.Class)>(this, class "Lcom/android/insecurebank/Preferences;");
+
+        virtualinvoke this.<com.android.insecurebank.LoginScreen: 'void' startActivity(android.content.Intent)>($r0);
+
+        return;
+    }
+
+    public android.content.Intent getResultIntent()
+    {
+        android.content.Intent 'ret';
+        com.android.insecurebank.LoginScreen this;
+
+        this := @this: com.android.insecurebank.LoginScreen;
+
+        'ret' = this.<com.android.insecurebank.LoginScreen: android.content.Intent ipcResultIntent>;
+
+        return 'ret';
+    }
+
+    public 'void' setResultIntent(android.content.Intent)
+    {
+        android.content.Intent parameter0;
+        com.android.insecurebank.LoginScreen this;
+
+        this := @this: com.android.insecurebank.LoginScreen;
+
+        parameter0 := @parameter0: android.content.Intent;
+
+        this.<com.android.insecurebank.LoginScreen: android.content.Intent ipcResultIntent> = parameter0;
+
+        return;
+    }
+
+    public android.content.Intent getDataIntent()
+    {
+        android.content.Intent retValue;
+        com.android.insecurebank.LoginScreen this;
+
+        this := @this: com.android.insecurebank.LoginScreen;
+
+        retValue = this.<com.android.insecurebank.LoginScreen: android.content.Intent ipcIntent>;
+
+        return retValue;
+    }
+
+    public 'void' setDataIntent(android.content.Intent)
+    {
+        android.content.Intent parameter0;
+        com.android.insecurebank.LoginScreen this;
+
+        this := @this: com.android.insecurebank.LoginScreen;
+
+        parameter0 := @parameter0: android.content.Intent;
+
+        this.<com.android.insecurebank.LoginScreen: android.content.Intent ipcIntent> = parameter0;
+
+        return;
+    }
+
+    public android.content.Intent getIntent()
+    {
+        android.content.Intent $r0;
+        com.android.insecurebank.LoginScreen this;
+
+        this := @this: com.android.insecurebank.LoginScreen;
+
+        $r0 = interfaceinvoke this.<ComponentDataExchangeInterface: android.content.Intent getDataIntent()>();
+
+        return $r0;
+    }
+
+    public 'void' setIntent(android.content.Intent)
+    {
+        android.content.Intent parameter0;
+        com.android.insecurebank.LoginScreen this;
+
+        this := @this: com.android.insecurebank.LoginScreen;
+
+        parameter0 := @parameter0: android.content.Intent;
+
+        interfaceinvoke this.<ComponentDataExchangeInterface: 'void' setDataIntent(android.content.Intent)>(parameter0);
+
+        return;
+    }
+
+    public 'void' setResult('int', android.content.Intent)
+    {
+        'int' parameter0;
+        android.content.Intent parameter1;
+        com.android.insecurebank.LoginScreen this;
+
+        this := @this: com.android.insecurebank.LoginScreen;
+
+        parameter0 := @parameter0: 'int';
+
+        parameter1 := @parameter1: android.content.Intent;
+
+        interfaceinvoke this.<ComponentDataExchangeInterface: 'void' setResultIntent(android.content.Intent)>(parameter1);
+
+        return;
+    }
+
+    public static 'void' <clinit>()
+    {
+        <com.android.insecurebank.LoginScreen: java.lang.String empname> = "Emp_Name";
+
+        <com.android.insecurebank.LoginScreen: java.lang.String empid> = "Emp_ID";
+
+        <com.android.insecurebank.LoginScreen: java.lang.String MYPREFS> = "mySharedPreferences";
+
+        return;
+    }
+}

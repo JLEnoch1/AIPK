@@ -1,0 +1,11 @@
+{
+  "scenario_id": "android.intent-redirect",
+  "model": "glm-4.5-air",
+  "api": "anthropic",
+  "raw_response": "```json\n{\n  \"findings\": [\n    {\n      \"vulnerability_type\": \"外部 Intent 对象通过 startActivity 传递到非预期组件\",\n      \"severity\": \"high\",\n      \"confidence\": \"high\",\n      \"description\": \"The exported JumpActivity forwards the incoming Intent directly to startActivity() without constraining the target component, allowing any arbitrary Intent to be executed.\",\n      \"source_location\": {\"file\": \"dev/ampkit/fixture/vulnerable/JumpActivity.java\", \"line\": 7, \"method\": \"onCreate\"},\n      \"sink_location\": {\"file\": \"dev/ampkit/fixture/vulnerable/JumpActivity.java\", \"line\": 7, \"method\": \"onCreate\"},\n      \"guard_found\": false,\n      \"guard_description\": \"No guard found. The code lacks setPackage/setComponent protection with compile-time constants or signature-level permission checks.\",\n      \"taint_flow_description\": \"The external Intent retrieved via getIntent() at line 7 is directly passed to startActivity() at the same line without any validation or sanitization.\",\n      \"remediation\": \"Add protection by either: 1) Using setPackage() with a compile-time constant for the target package, 2) Using setComponent() with a compile-time constant for the target component, or 3) Implementing a signature-level permission check that is fail-closed.\"\n    }\n  ]\n}\n```",
+  "usage": {
+    "input_tokens": 1652,
+    "output_tokens": 724
+  },
+  "findings_parsed": 1
+}

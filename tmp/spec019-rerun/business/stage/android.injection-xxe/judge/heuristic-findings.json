@@ -1,0 +1,68 @@
+[
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "medium",
+    "coverage_gaps": [],
+    "entry": {
+      "package": "cn.gov.zcy.gpcclient"
+    },
+    "evidence_level": "static_heuristic",
+    "evidence_refs": [
+      "stage/semgrep/results.json"
+    ],
+    "evidence_type": "static_heuristic_no_taint_path",
+    "finding_id": "fnd_5938bea3f63529593a85",
+    "guard": {
+      "policy": "android.injection-xxe",
+      "status": "not_seen"
+    },
+    "location": {
+      "file": "com/litepal_n/parser/LitePalParser.java",
+      "line": 82,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "禁用外部实体：setFeature(\"http://apache.org/xml/features/disallow-doctype-decl\", true)",
+    "scenario_id": "android.injection-xxe",
+    "schema_version": "finding/v2",
+    "sink": {
+      "display": {
+        "column": 35,
+        "engine": "semgrep",
+        "line": 82,
+        "path": "com/litepal_n/parser/LitePalParser.java",
+        "rule_id": "rules.semgrep.ampkit.android.injection-xxe.sink"
+      },
+      "engine_anchor": null,
+      "method_signature": ""
+    },
+    "source": {
+      "display": {
+        "column": 35,
+        "engine": "semgrep",
+        "line": 82,
+        "path": "com/litepal_n/parser/LitePalParser.java",
+        "rule_id": "rules.semgrep.ampkit.android.injection-xxe.source"
+      },
+      "engine_anchor": null
+    },
+    "taint_path": [
+      {
+        "column": 35,
+        "engine": "semgrep",
+        "line": 82,
+        "path": "com/litepal_n/parser/LitePalParser.java",
+        "rule_id": "rules.semgrep.ampkit.android.injection-xxe.source"
+      },
+      {
+        "column": 35,
+        "engine": "semgrep",
+        "line": 82,
+        "path": "com/litepal_n/parser/LitePalParser.java",
+        "rule_id": "rules.semgrep.ampkit.android.injection-xxe.sink"
+      }
+    ],
+    "title": "XML 解析未禁用外部实体 — XXE 漏洞",
+    "verdict": "actionable_static"
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "scenario_id": "android.intent-redirect",
+  "model": "glm-4.5-air",
+  "api": "anthropic",
+  "raw_response": "```json\n{\n  \"findings\": [\n    {\n      \"vulnerability_type\": \"外部 Intent 对象通过 startActivity 传递到非预期组件\",\n      \"severity\": \"high\",\n      \"confidence\": \"high\",\n      \"description\": \"The exported JumpActivity receives an external Intent and directly passes it to startActivity() without constraining the target component, allowing any application to launch arbitrary components within the vulnerable app.\",\n      \"source_location\": {\"file\": \"dev/ampkit/fixture/vulnerable/JumpActivity.java\", \"line\": 6, \"method\": \"onCreate\"},\n      \"sink_location\": {\"file\": \"dev/ampkit/fixture/vulnerable/JumpActivity.java\", \"line\": 6, \"method\": \"onCreate\"},\n      \"guard_found\": false,\n      \"guard_description\": \"No guard found. The Intent is directly passed to startActivity() without protection.\",\n      \"taint_flow_description\": \"The Intent is retrieved directly from the source via getIntent() and immediately passed to startActivity() without any sanitization.\",\n      \"remediation\": \"Add protection such as setPackage() or setComponent() using a compile-time constant, or implement a signature-level permission check that is fail-closed.\"\n    }\n  ]\n}\n```",
+  "usage": {
+    "input_tokens": 1652,
+    "output_tokens": 1185
+  },
+  "findings_parsed": 1
+}

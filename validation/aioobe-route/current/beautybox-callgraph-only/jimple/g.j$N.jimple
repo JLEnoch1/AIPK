@@ -1,0 +1,419 @@
+final class g.j$n extends g.j$X1
+{
+    public final 'int' b;
+    java.lang.Object c;
+    final g.j$c d;
+
+    public 'void' <init>(g.j$o, g.j$b2)
+    {
+        g.j$n this;
+        g.j$b2 $r1;
+        g.j$o $r0;
+
+        this := @this: g.j$n;
+
+        $r0 := @parameter0: g.j$o;
+
+        $r1 := @parameter1: g.j$b2;
+
+        this.<g.j$n: 'int' b> = 0;
+
+        this.<g.j$n: g.j$c d> = $r0;
+
+        specialinvoke this.<g.j$X1: 'void' <init>(g.j$b2)>($r1);
+
+        return;
+    }
+
+    public 'void' <init>(g.j$s, g.j$b2)
+    {
+        g.j$q $r2;
+        g.j$s $r1;
+        g.j$n this;
+        g.j$b2 $r0;
+
+        this := @this: g.j$n;
+
+        $r1 := @parameter0: g.j$s;
+
+        $r0 := @parameter1: g.j$b2;
+
+        this.<g.j$n: 'int' b> = 3;
+
+        this.<g.j$n: g.j$c d> = $r1;
+
+        specialinvoke this.<g.j$X1: 'void' <init>(g.j$b2)>($r0);
+
+        $r2 = new g.j$q;
+
+        specialinvoke $r2.<g.j$q: 'void' <init>('int',g.j$b2)>(0, $r0);
+
+        this.<g.j$n: java.lang.Object c> = $r2;
+
+        return;
+    }
+
+    public 'void' <init>(g.j$u, g.j$b2)
+    {
+        g.j$R $r2;
+        g.j$u $r1;
+        g.j$n this;
+        g.j$b2 $r0;
+
+        this := @this: g.j$n;
+
+        $r1 := @parameter0: g.j$u;
+
+        $r0 := @parameter1: g.j$b2;
+
+        this.<g.j$n: 'int' b> = 2;
+
+        this.<g.j$n: g.j$c d> = $r1;
+
+        specialinvoke this.<g.j$X1: 'void' <init>(g.j$b2)>($r0);
+
+        $r2 = new g.j$R;
+
+        specialinvoke $r2.<g.j$R: 'void' <init>('int',g.j$b2)>(0, $r0);
+
+        this.<g.j$n: java.lang.Object c> = $r2;
+
+        return;
+    }
+
+    public 'void' <init>(g.j$v, g.j$b2)
+    {
+        g.j$c0 $r2;
+        g.j$v $r1;
+        g.j$n this;
+        g.j$b2 $r0;
+
+        this := @this: g.j$n;
+
+        $r1 := @parameter0: g.j$v;
+
+        $r0 := @parameter1: g.j$b2;
+
+        this.<g.j$n: 'int' b> = 1;
+
+        this.<g.j$n: g.j$c d> = $r1;
+
+        specialinvoke this.<g.j$X1: 'void' <init>(g.j$b2)>($r0);
+
+        $r2 = new g.j$c0;
+
+        specialinvoke $r2.<g.j$c0: 'void' <init>('int',g.j$b2)>(0, $r0);
+
+        this.<g.j$n: java.lang.Object c> = $r2;
+
+        return;
+    }
+
+    public final 'void' h()
+    {
+        'int' $i0;
+        g.j$n this;
+        g.j$b2 $r0;
+
+        this := @this: g.j$n;
+
+        $i0 = this.<g.j$n: 'int' b>;
+
+        lookupswitch($i0)
+        {
+            case 0: goto label2;
+            default: goto label1;
+        };
+
+     label1:
+        specialinvoke this.<g.j$X1: 'void' h()>();
+
+        return;
+
+     label2:
+        this.<g.j$n: java.lang.Object c> = null;
+
+        $r0 = this.<g.j$X1: g.j$b2 a>;
+
+        interfaceinvoke $r0.<g.j$b2: 'void' h()>();
+
+        return;
+    }
+
+    public final 'void' i('long')
+    {
+        java.util.HashSet $r1;
+        'int' $i1;
+        'long' $l0;
+        g.j$n this;
+        g.j$b2 $r0;
+
+        this := @this: g.j$n;
+
+        $l0 := @parameter0: 'long';
+
+        $i1 = this.<g.j$n: 'int' b>;
+
+        $r0 = this.<g.j$X1: g.j$b2 a>;
+
+        lookupswitch($i1)
+        {
+            case 0: goto label3;
+            case 1: goto label2;
+            case 2: goto label1;
+            default: goto label4;
+        };
+
+     label1:
+        interfaceinvoke $r0.<g.j$b2: 'void' i('long')>(-1L);
+
+        return;
+
+     label2:
+        interfaceinvoke $r0.<g.j$b2: 'void' i('long')>(-1L);
+
+        return;
+
+     label3:
+        $r1 = new java.util.HashSet;
+
+        specialinvoke $r1.<java.util.HashSet: 'void' <init>()>();
+
+        this.<g.j$n: java.lang.Object c> = $r1;
+
+        interfaceinvoke $r0.<g.j$b2: 'void' i('long')>(-1L);
+
+        return;
+
+     label4:
+        interfaceinvoke $r0.<g.j$b2: 'void' i('long')>(-1L);
+
+        return;
+    }
+
+    public final 'void' j(java.lang.Object)
+    {
+        f.j$t $r7;
+        j$.util.function.Function $r4, $r4, $r4;
+        f.j$i $r21;
+        'boolean' $z0;
+        java.util.Set $r16, $r16;
+        f.j$E $r13;
+        java.lang.Throwable $r8, $r9, $r14, $r15, $r22, $r23;
+        g.j$C $r19, $r20;
+        g.j$b2 $r17;
+        g.j$b0 $r5, $r6;
+        'int' $i0;
+        g.j$j0 $r11, $r12;
+        g.j$c $r1, $r1, $r1, $r1, $r1, $r1, $r1;
+        g.j$n this;
+        g.j$s $r18;
+        g.j$v $r10;
+        g.j$u $r2;
+        java.lang.Object $r0, $r3, $r0, $r0, $r3, $r0, $r0, $r3, $r3, $r3, $r0, $r0;
+
+        this := @this: g.j$n;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        $i0 = this.<g.j$n: 'int' b>;
+
+        $r1 = this.<g.j$n: g.j$c d>;
+
+        lookupswitch($i0)
+        {
+            case 0: goto label19;
+            case 1: goto label10;
+            case 2: goto label01;
+            default: goto label20;
+        };
+
+     label01:
+        $r2 = (g.j$u) $r1;
+
+        $r3 = $r2.<g.j$u: java.lang.Object u>;
+
+        $r4 = (j$.util.function.Function) $r3;
+
+        $r0 = interfaceinvoke $r4.<j$.util.function.Function: java.lang.Object a(java.lang.Object)>($r0);
+
+        $r5 = (g.j$b0) $r0;
+
+        if $r5 == null goto label29;
+
+     label02:
+        $r6 = interfaceinvoke $r5.<g.j$b0: g.j$b0 sequential()>();
+
+        $r0 = this.<g.j$n: java.lang.Object c>;
+
+        $r7 = (f.j$t) $r0;
+
+        interfaceinvoke $r6.<g.j$b0: 'void' i(f.j$t)>($r7);
+
+     label03:
+        goto label09;
+
+     label04:
+        $r8 := @caughtexception;
+
+     label05:
+        $r1 = (g.j$c) $r5;
+
+        virtualinvoke $r1.<g.j$c: 'void' close()>();
+
+     label06:
+        goto label08;
+
+     label07:
+        $r9 := @caughtexception;
+
+        virtualinvoke $r8.<java.lang.Throwable: 'void' addSuppressed(java.lang.Throwable)>($r9);
+
+     label08:
+        throw $r8;
+
+     label09:
+        if $r5 == null goto label29;
+
+        $r1 = (g.j$c) $r5;
+
+        virtualinvoke $r1.<g.j$c: 'void' close()>();
+
+        return;
+
+     label10:
+        $r10 = (g.j$v) $r1;
+
+        $r3 = $r10.<g.j$v: java.lang.Object u>;
+
+        $r4 = (j$.util.function.Function) $r3;
+
+        $r0 = interfaceinvoke $r4.<j$.util.function.Function: java.lang.Object a(java.lang.Object)>($r0);
+
+        $r11 = (g.j$j0) $r0;
+
+        if $r11 == null goto label29;
+
+     label11:
+        $r12 = interfaceinvoke $r11.<g.j$j0: g.j$j0 sequential()>();
+
+        $r0 = this.<g.j$n: java.lang.Object c>;
+
+        $r13 = (f.j$E) $r0;
+
+        interfaceinvoke $r12.<g.j$j0: 'void' c(f.j$E)>($r13);
+
+     label12:
+        goto label18;
+
+     label13:
+        $r14 := @caughtexception;
+
+     label14:
+        $r1 = (g.j$c) $r11;
+
+        virtualinvoke $r1.<g.j$c: 'void' close()>();
+
+     label15:
+        goto label17;
+
+     label16:
+        $r15 := @caughtexception;
+
+        virtualinvoke $r14.<java.lang.Throwable: 'void' addSuppressed(java.lang.Throwable)>($r15);
+
+     label17:
+        throw $r14;
+
+     label18:
+        if $r11 == null goto label29;
+
+        $r1 = (g.j$c) $r11;
+
+        virtualinvoke $r1.<g.j$c: 'void' close()>();
+
+        return;
+
+     label19:
+        $r3 = this.<g.j$n: java.lang.Object c>;
+
+        $r16 = (java.util.Set) $r3;
+
+        $z0 = interfaceinvoke $r16.<java.util.Set: 'boolean' contains(java.lang.Object)>($r0);
+
+        if $z0 != 0 goto label29;
+
+        $r3 = this.<g.j$n: java.lang.Object c>;
+
+        $r16 = (java.util.Set) $r3;
+
+        interfaceinvoke $r16.<java.util.Set: 'boolean' add(java.lang.Object)>($r0);
+
+        $r17 = this.<g.j$X1: g.j$b2 a>;
+
+        interfaceinvoke $r17.<f.j$e: 'void' j(java.lang.Object)>($r0);
+
+        return;
+
+     label20:
+        $r18 = (g.j$s) $r1;
+
+        $r3 = $r18.<g.j$s: java.lang.Object u>;
+
+        $r4 = (j$.util.function.Function) $r3;
+
+        $r0 = interfaceinvoke $r4.<j$.util.function.Function: java.lang.Object a(java.lang.Object)>($r0);
+
+        $r19 = (g.j$C) $r0;
+
+        if $r19 == null goto label29;
+
+     label21:
+        $r20 = interfaceinvoke $r19.<g.j$C: g.j$C sequential()>();
+
+        $r0 = this.<g.j$n: java.lang.Object c>;
+
+        $r21 = (f.j$i) $r0;
+
+        interfaceinvoke $r20.<g.j$C: 'void' d(f.j$i)>($r21);
+
+     label22:
+        goto label28;
+
+     label23:
+        $r22 := @caughtexception;
+
+     label24:
+        $r1 = (g.j$c) $r19;
+
+        virtualinvoke $r1.<g.j$c: 'void' close()>();
+
+     label25:
+        goto label27;
+
+     label26:
+        $r23 := @caughtexception;
+
+        virtualinvoke $r22.<java.lang.Throwable: 'void' addSuppressed(java.lang.Throwable)>($r23);
+
+     label27:
+        throw $r22;
+
+     label28:
+        if $r19 == null goto label29;
+
+        $r1 = (g.j$c) $r19;
+
+        virtualinvoke $r1.<g.j$c: 'void' close()>();
+
+     label29:
+        return;
+
+        catch java.lang.Throwable from label02 to label03 with label04;
+        catch java.lang.Throwable from label05 to label06 with label07;
+        catch java.lang.Throwable from label11 to label12 with label13;
+        catch java.lang.Throwable from label14 to label15 with label16;
+        catch java.lang.Throwable from label21 to label22 with label23;
+        catch java.lang.Throwable from label24 to label25 with label26;
+    }
+}

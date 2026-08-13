@@ -1,0 +1,22 @@
+public final class com.android.insecurebank.R$xml extends java.lang.Object
+{
+    public static final 'int' preferences;
+
+    public 'void' <init>()
+    {
+        com.android.insecurebank.R$xml this;
+
+        this := @this: com.android.insecurebank.R$xml;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        return;
+    }
+
+    public static 'void' <clinit>()
+    {
+        <com.android.insecurebank.R$xml: 'int' preferences> = 2130968576;
+
+        return;
+    }
+}

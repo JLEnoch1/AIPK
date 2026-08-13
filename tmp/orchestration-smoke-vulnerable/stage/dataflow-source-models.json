@@ -1,0 +1,6 @@
+{
+  "scenarios": {
+    "android.deeplink-webview": []
+  },
+  "schema_version": "dataflow-source-models/v1"
+}

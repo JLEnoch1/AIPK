@@ -1,0 +1,116 @@
+final class g.j$k3 extends g.j$l3 implements e.j$F
+{
+
+    'void' <init>(e.j$F, 'long', 'long')
+    {
+        g.j$k3 this;
+        e.j$F $r0;
+        'long' $l0, $l1;
+
+        this := @this: g.j$k3;
+
+        $r0 := @parameter0: e.j$F;
+
+        $l0 := @parameter1: 'long';
+
+        $l1 := @parameter2: 'long';
+
+        specialinvoke this.<g.j$l3: 'void' <init>(e.j$H,'long','long')>($r0, $l0, $l1);
+
+        return;
+    }
+
+    'void' <init>(e.j$F, 'long', 'long', 'long', 'long')
+    {
+        g.j$k3 this;
+        e.j$F $r0;
+        'long' $l0, $l1, $l2, $l3;
+
+        this := @this: g.j$k3;
+
+        $r0 := @parameter0: e.j$F;
+
+        $l0 := @parameter1: 'long';
+
+        $l1 := @parameter2: 'long';
+
+        $l2 := @parameter3: 'long';
+
+        $l3 := @parameter4: 'long';
+
+        specialinvoke this.<g.j$l3: 'void' <init>(e.j$H,'long','long','long','long')>($r0, $l0, $l1, $l2, $l3);
+
+        return;
+    }
+
+    protected final e.j$J a(e.j$J, 'long', 'long', 'long', 'long')
+    {
+        e.j$J $r0;
+        e.j$F $r1;
+        'long' $l0, $l1, $l2, $l3;
+        g.j$k3 this, this;
+
+        this := @this: g.j$k3;
+
+        $r0 := @parameter0: e.j$J;
+
+        $l0 := @parameter1: 'long';
+
+        $l1 := @parameter2: 'long';
+
+        $l2 := @parameter3: 'long';
+
+        $l3 := @parameter4: 'long';
+
+        $r1 = (e.j$F) $r0;
+
+        this = new g.j$k3;
+
+        specialinvoke this.<g.j$k3: 'void' <init>(e.j$F,'long','long','long','long')>($r1, $l0, $l1, $l2, $l3);
+
+        return this;
+    }
+
+    public final 'void' b(f.j$e)
+    {
+        f.j$e $r0;
+        g.j$k3 this;
+
+        this := @this: g.j$k3;
+
+        $r0 := @parameter0: f.j$e;
+
+        staticinvoke <e.j$a: 'void' f(e.j$F,f.j$e)>(this, $r0);
+
+        return;
+    }
+
+    protected final java.lang.Object d()
+    {
+        g.j$k3 this;
+        g.j$j3 $r0;
+
+        this := @this: g.j$k3;
+
+        $r0 = new g.j$j3;
+
+        specialinvoke $r0.<g.j$j3: 'void' <init>('int')>(0);
+
+        return $r0;
+    }
+
+    public final 'boolean' r(f.j$e)
+    {
+        f.j$e $r0;
+        g.j$k3 this;
+        'boolean' $z0;
+
+        this := @this: g.j$k3;
+
+        $r0 := @parameter0: f.j$e;
+
+        $z0 = staticinvoke <e.j$a: 'boolean' s(e.j$F,f.j$e)>(this, $r0);
+
+        return $z0;
+    }
+}

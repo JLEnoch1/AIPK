@@ -1,0 +1,442 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_a3a4766e91769d3dfd50",
+    "scenario_id": "android.permission-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "cn/gov/zcy/gpcclient/ui/activity/H5Activity.java",
+        "line": 72,
+        "method_signature": "onCreate"
+      }
+    },
+    "sink": {
+      "method_signature": "onCreate",
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "cn/gov/zcy/gpcclient/ui/activity/H5Activity.java",
+        "line": 92,
+        "method_signature": "onCreate"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.permission-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "The manifest declares android.permission.BIND_JOB_SERVICE on this Activity, but BIND_JOB_SERVICE is only enforced by the system for JobService components, not for Activities. The declared permission provides no actual access control for this Activity.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.permission-risk/llm/response.json",
+      "stage/android.permission-risk/llm/intermediate-context.json"
+    ],
+    "title": "H5Activity is exported with android.permission.BIND_JOB_SERVICE as its permission. However, BIND_JOB_SERVICE is only enforced by the Android system for JobService components — it is NOT enforced for Activities. Any third-party app can launch H5Activity with an arbitrary URL, which is then loaded in a WebView (ZcyWebViewFragment) without validation. This enables phishing, JavaScript injection, and session hijacking attacks.",
+    "remediation": "Either set exported=false if H5Activity should not be externally accessible, or protect it with a custom signature-level permission defined by the app (not BIND_JOB_SERVICE). If deep-linking is needed, add URL validation (host allowlist, scheme allowlist) before loading in the WebView.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "导出组件无签名级权限保护",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "A malicious app calls startActivity with intent targeting H5Activity, setting the 'url' extra to an attacker-controlled URL. H5Activity.onCreate() reads the 'url' from intent.getExtras().getString(\"url\") at line 75, and passes it to ZcyWebViewFragment.j.a(string, false) at line 92, which loads the URL in a WebView without any host or scheme validation.",
+        "guard_analysis": {
+          "status": "seen_not_proven",
+          "guard_seen": true,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "The manifest declares android.permission.BIND_JOB_SERVICE on this Activity, but BIND_JOB_SERVICE is only enforced by the system for JobService components, not for Activities. The declared permission provides no actual access control for this Activity.",
+          "limitations": [
+            "BIND_JOB_SERVICE is a signature-level permission but is not enforced for Activity components by the Android framework",
+            "No runtime caller validation or URL allowlisting exists"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "cn/gov/zcy/gpcclient/ui/activity/H5Activity.java",
+            "provided_line": 72,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/gov/zcy/gpcclient/ui/activity/H5Activity.java",
+            "line_text": "@Override // androidx.fragment.app.FragmentActivity, androidx.activity.ComponentActivity, androidx.core.app.ComponentActivity, android.app.Activity"
+          },
+          "sink": {
+            "provided_path": "cn/gov/zcy/gpcclient/ui/activity/H5Activity.java",
+            "provided_line": 92,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/gov/zcy/gpcclient/ui/activity/H5Activity.java",
+            "line_text": "}"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_990d7de6d21b6a809b53",
+    "scenario_id": "android.permission-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "com/example/flutter_official_webview/activity/DocumentActivity.java",
+        "line": 131,
+        "method_signature": "r"
+      }
+    },
+    "sink": {
+      "method_signature": "K",
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "com/example/flutter_official_webview/activity/DocumentActivity.java",
+        "line": 103,
+        "method_signature": "K"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.permission-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "The manifest declares android.permission.BIND_JOB_SERVICE on this Activity, but this permission is not enforced for Activities by the Android framework, providing no actual access control.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.permission-risk/llm/response.json",
+      "stage/android.permission-risk/llm/intermediate-context.json"
+    ],
+    "title": "DocumentActivity is exported with android.permission.BIND_JOB_SERVICE as its permission. BIND_JOB_SERVICE is only enforced for JobService components, not for Activities. Any third-party app can launch DocumentActivity with arbitrary file download URLs and file paths, enabling file downloads and arbitrary file open attempts via the system's application chooser.",
+    "remediation": "Set exported=false or protect with a custom signature-level permission. Add URL allowlist validation and file type restrictions before downloading or opening files.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "导出组件无签名级权限保护",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "A malicious app calls startActivity targeting DocumentActivity with extras containing 'FILE_DOWNLOAD_PATH' (arbitrary URL), 'FILE_NAME', 'FILE_TYPE', and 'FILE_OPERATION_TYPE'. DocumentActivity.r() reads these at line 131-135. The URL is passed to c.b() for downloading, and the downloaded file is opened via Intent.ACTION_VIEW at line 103 (gn1.g(documentActivity, str)).",
+        "guard_analysis": {
+          "status": "seen_not_proven",
+          "guard_seen": true,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "The manifest declares android.permission.BIND_JOB_SERVICE on this Activity, but this permission is not enforced for Activities by the Android framework, providing no actual access control.",
+          "limitations": [
+            "BIND_JOB_SERVICE does not protect Activities",
+            "No URL or file path validation on intent extras"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "com/example/flutter_official_webview/activity/DocumentActivity.java",
+            "provided_line": 131,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/example/flutter_official_webview/activity/DocumentActivity.java",
+            "line_text": "@Override // com.example.flutter_official_webview.download.b.c"
+          },
+          "sink": {
+            "provided_path": "com/example/flutter_official_webview/activity/DocumentActivity.java",
+            "provided_line": 103,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/example/flutter_official_webview/activity/DocumentActivity.java",
+            "line_text": "public void b(String str) {"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_81492a7b7c016472eb1d",
+    "scenario_id": "android.permission-risk",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "cn/gov/zcy/gpcclient/ui/activity/DebugActivity.java",
+        "line": 50,
+        "method_signature": "onCreate"
+      }
+    },
+    "sink": {
+      "method_signature": "t",
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "cn/gov/zcy/gpcclient/ui/activity/DebugActivity.java",
+        "line": 82,
+        "method_signature": "t"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.permission-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "The manifest declares android.permission.BIND_JOB_SERVICE on this Activity, but this permission is not enforced for Activities by the Android framework, providing no actual access control.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.permission-risk/llm/response.json",
+      "stage/android.permission-risk/llm/intermediate-context.json"
+    ],
+    "title": "DebugActivity is exported with android.permission.BIND_JOB_SERVICE as its permission. BIND_JOB_SERVICE is only enforced for JobService components, not for Activities. Any third-party app can launch DebugActivity, which provides a UI for entering URLs and opening them in H5Activity, as well as QR code scanning. This could be used for social engineering or to trick users into visiting malicious URLs.",
+    "remediation": "Set exported=false for DebugActivity. Debug activities should never be exported in production builds. If needed, use a custom signature-level permission or build-variant-based exclusion.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "导出组件无签名级权限保护",
+        "confidence": "high",
+        "severity": "medium",
+        "taint_flow_description": "A malicious app calls startActivity targeting DebugActivity. Since BIND_JOB_SERVICE is not enforced for Activities, the activity launches. The user can then be socially engineered into entering a URL or scanning a QR code, which is then opened via H5Activity (ii3.o(this, string) at line 82).",
+        "guard_analysis": {
+          "status": "seen_not_proven",
+          "guard_seen": true,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "The manifest declares android.permission.BIND_JOB_SERVICE on this Activity, but this permission is not enforced for Activities by the Android framework, providing no actual access control.",
+          "limitations": [
+            "BIND_JOB_SERVICE does not protect Activities",
+            "DebugActivity is a debug-oriented component that should not be exported in production"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "cn/gov/zcy/gpcclient/ui/activity/DebugActivity.java",
+            "provided_line": 50,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/gov/zcy/gpcclient/ui/activity/DebugActivity.java",
+            "line_text": ""
+          },
+          "sink": {
+            "provided_path": "cn/gov/zcy/gpcclient/ui/activity/DebugActivity.java",
+            "provided_line": 82,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/gov/zcy/gpcclient/ui/activity/DebugActivity.java",
+            "line_text": "public /* bridge */ /* synthetic */ k34 invoke(Integer num, Integer num2, Intent intent) {"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_90b796075f405b0a9108",
+    "scenario_id": "android.permission-risk",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "cn/gov/zcy/gpcclient/ui/activity/PreviewActivity.java",
+        "line": 56,
+        "method_signature": "r"
+      }
+    },
+    "sink": {
+      "method_signature": "r",
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "cn/gov/zcy/gpcclient/ui/activity/PreviewActivity.java",
+        "line": 56,
+        "method_signature": "r"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.permission-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "The manifest declares android.permission.BIND_JOB_SERVICE on this Activity, but this permission is not enforced for Activities by the Android framework, providing no actual access control.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.permission-risk/llm/response.json",
+      "stage/android.permission-risk/llm/intermediate-context.json"
+    ],
+    "title": "PreviewActivity is exported with android.permission.BIND_JOB_SERVICE as its permission. BIND_JOB_SERVICE is only enforced for JobService components, not for Activities. Any third-party app can launch PreviewActivity with arbitrary JSON data controlling image URLs to be displayed, potentially loading images from attacker-controlled servers.",
+    "remediation": "Set exported=false or protect with a custom signature-level permission. Validate image URLs against an allowlist before loading.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "导出组件无签名级权限保护",
+        "confidence": "high",
+        "severity": "medium",
+        "taint_flow_description": "A malicious app calls startActivity targeting PreviewActivity with the 'param' extra set to a crafted JSON string containing attacker-controlled image URLs. PreviewActivity.r() reads the param at line 56, deserializes it to ImageInfo, and loads the images via ImageAdapter.",
+        "guard_analysis": {
+          "status": "seen_not_proven",
+          "guard_seen": true,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "The manifest declares android.permission.BIND_JOB_SERVICE on this Activity, but this permission is not enforced for Activities by the Android framework, providing no actual access control.",
+          "limitations": [
+            "BIND_JOB_SERVICE does not protect Activities",
+            "No validation on the JSON param content controlling image URLs"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "cn/gov/zcy/gpcclient/ui/activity/PreviewActivity.java",
+            "provided_line": 56,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/gov/zcy/gpcclient/ui/activity/PreviewActivity.java",
+            "line_text": "@Override // cn.gov.zcy.gpcclient.ui.activity.BaseActivity, androidx.fragment.app.FragmentActivity, androidx.activity.ComponentActivity, androidx.core.app.ComponentActivity, android.app.Activity"
+          },
+          "sink": {
+            "provided_path": "cn/gov/zcy/gpcclient/ui/activity/PreviewActivity.java",
+            "provided_line": 56,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/gov/zcy/gpcclient/ui/activity/PreviewActivity.java",
+            "line_text": "@Override // cn.gov.zcy.gpcclient.ui.activity.BaseActivity, androidx.fragment.app.FragmentActivity, androidx.activity.ComponentActivity, androidx.core.app.ComponentActivity, android.app.Activity"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_8f7f64556b1c49f9558a",
+    "scenario_id": "android.permission-risk",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "com/bytedance/embedapplog/collector/Collector.java",
+        "line": 12,
+        "method_signature": "onReceive"
+      }
+    },
+    "sink": {
+      "method_signature": "onReceive",
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "com/bytedance/embedapplog/collector/Collector.java",
+        "line": 14,
+        "method_signature": "onReceive"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.permission-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "The manifest declares android.permission.BIND_AUTOFILL_SERVICE on these BroadcastReceivers, but BIND_AUTOFILL_SERVICE is only enforced for AutofillService binding, not for BroadcastReceivers. The declared permission provides no actual access control.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.permission-risk/llm/response.json",
+      "stage/android.permission-risk/llm/intermediate-context.json"
+    ],
+    "title": "com.taobao.accs.EventReceiver, com.taobao.agoo.AgooCommondReceiver, and com.xiaomi.push.service.receivers.NetworkStatusReceiver are exported BroadcastReceivers with android.permission.BIND_AUTOFILL_SERVICE as their permission. BIND_AUTOFILL_SERVICE is only enforced for AutofillService components, not for BroadcastReceivers. Any third-party app can send broadcasts to these receivers, potentially injecting push notifications or triggering unintended actions.",
+    "remediation": "Define a custom signature-level permission in the app and use it to protect these BroadcastReceivers. Alternatively, set exported=false if the receivers only need to receive internal broadcasts.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "导出组件无签名级权限保护",
+        "confidence": "high",
+        "severity": "medium",
+        "taint_flow_description": "A malicious app sends a broadcast intent targeting com.taobao.accs.EventReceiver (or similar receivers). Since BIND_AUTOFILL_SERVICE is not enforced for BroadcastReceivers, the broadcast is delivered. The receiver's onReceive() processes the intent data, e.g., Collector.onReceive() reads 'EMBED_K_DATA' from the intent at line 12 and passes it to f.j() at line 14.",
+        "guard_analysis": {
+          "status": "seen_not_proven",
+          "guard_seen": true,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "The manifest declares android.permission.BIND_AUTOFILL_SERVICE on these BroadcastReceivers, but BIND_AUTOFILL_SERVICE is only enforced for AutofillService binding, not for BroadcastReceivers. The declared permission provides no actual access control.",
+          "limitations": [
+            "BIND_AUTOFILL_SERVICE does not protect BroadcastReceivers",
+            "Multiple third-party SDK receivers are affected"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "com/bytedance/embedapplog/collector/Collector.java",
+            "provided_line": 12,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/bytedance/embedapplog/collector/Collector.java",
+            "line_text": "public void onReceive(Context context, Intent intent) {"
+          },
+          "sink": {
+            "provided_path": "com/bytedance/embedapplog/collector/Collector.java",
+            "provided_line": 14,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/bytedance/embedapplog/collector/Collector.java",
+            "line_text": "if (stringArrayExtra == null || stringArrayExtra.length <= 0) {"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  }
+]

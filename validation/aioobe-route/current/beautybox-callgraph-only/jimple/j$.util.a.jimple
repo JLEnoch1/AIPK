@@ -1,0 +1,282 @@
+final enum class j$.util.a extends java.lang.Enum implements java.util.Comparator, j$.util.Comparator
+{
+    public static final enum j$.util.a a;
+    private static final j$.util.a[] b;
+
+    static 'void' <clinit>()
+    {
+        j$.util.a $r1;
+        j$.util.a[] $r0;
+
+        $r1 = new j$.util.a;
+
+        specialinvoke $r1.<j$.util.a: 'void' <init>()>();
+
+        <j$.util.a: j$.util.a a> = $r1;
+
+        $r0 = newarray (j$.util.a)[1];
+
+        $r0[0] = $r1;
+
+        <j$.util.a: j$.util.a[] b> = $r0;
+
+        return;
+    }
+
+    private 'void' <init>()
+    {
+        j$.util.a this;
+
+        this := @this: j$.util.a;
+
+        specialinvoke this.<java.lang.Enum: 'void' <init>(java.lang.String,'int')>("INSTANCE", 0);
+
+        return;
+    }
+
+    public static j$.util.a valueOf(java.lang.String)
+    {
+        j$.util.a $r2;
+        java.lang.String $r1;
+        java.lang.Enum $r0;
+
+        $r1 := @parameter0: java.lang.String;
+
+        $r0 = staticinvoke <java.lang.Enum: java.lang.Enum valueOf(java.lang.Class,java.lang.String)>(class "Lj$/util/a;", $r1);
+
+        $r2 = (j$.util.a) $r0;
+
+        return $r2;
+    }
+
+    public static j$.util.a[] values()
+    {
+        java.lang.Object $r0;
+        j$.util.a[] $r1, $r1;
+
+        $r1 = <j$.util.a: j$.util.a[] b>;
+
+        $r0 = virtualinvoke $r1.<java.lang.Object: java.lang.Object clone()>();
+
+        $r1 = (j$.util.a[]) $r0;
+
+        return $r1;
+    }
+
+    public final 'int' compare(java.lang.Object, java.lang.Object)
+    {
+        j$.util.a this;
+        'int' $i0;
+        java.lang.Object $r0, $r1;
+        java.lang.Comparable $r2, $r3;
+
+        this := @this: j$.util.a;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        $r1 := @parameter1: java.lang.Object;
+
+        $r2 = (java.lang.Comparable) $r0;
+
+        $r3 = (java.lang.Comparable) $r1;
+
+        $i0 = interfaceinvoke $r2.<java.lang.Comparable: 'int' compareTo(java.lang.Object)>($r3);
+
+        return $i0;
+    }
+
+    public final java.util.Comparator reversed()
+    {
+        j$.util.a this;
+        java.util.Comparator $r0;
+
+        this := @this: j$.util.a;
+
+        $r0 = staticinvoke <java.util.Collections: java.util.Comparator reverseOrder()>();
+
+        return $r0;
+    }
+
+    public final java.util.Comparator thenComparing(j$.util.function.Function)
+    {
+        j$.util.a this;
+        j$.util.function.Function $r1;
+        java.util.Comparator $r0;
+
+        this := @this: j$.util.a;
+
+        $r1 := @parameter0: j$.util.function.Function;
+
+        $r0 = staticinvoke <j$.util.Comparator$-CC: java.util.Comparator $default$thenComparing(java.util.Comparator,j$.util.function.Function)>(this, $r1);
+
+        return $r0;
+    }
+
+    public final java.util.Comparator thenComparing(j$.util.function.Function, java.util.Comparator)
+    {
+        j$.util.a this;
+        j$.util.function.Function $r1;
+        java.util.Comparator $r0, $r0;
+
+        this := @this: j$.util.a;
+
+        $r1 := @parameter0: j$.util.function.Function;
+
+        $r0 := @parameter1: java.util.Comparator;
+
+        $r0 = staticinvoke <j$.util.Comparator$-CC: java.util.Comparator $default$thenComparing(java.util.Comparator,j$.util.function.Function,java.util.Comparator)>(this, $r1, $r0);
+
+        return $r0;
+    }
+
+    public final java.util.Comparator thenComparing(java.util.Comparator)
+    {
+        j$.util.a this;
+        java.util.Comparator $r0, $r0;
+
+        this := @this: j$.util.a;
+
+        $r0 := @parameter0: java.util.Comparator;
+
+        $r0 = staticinvoke <j$.util.Comparator$-CC: java.util.Comparator $default$thenComparing(java.util.Comparator,java.util.Comparator)>(this, $r0);
+
+        return $r0;
+    }
+
+    public final java.util.Comparator thenComparing(java.util.function.Function)
+    {
+        j$.util.a this;
+        j$.util.function.Function $r1;
+        java.util.Comparator $r2;
+        java.util.function.Function $r0;
+
+        this := @this: j$.util.a;
+
+        $r0 := @parameter0: java.util.function.Function;
+
+        $r1 = staticinvoke <j$.util.function.Function$VivifiedWrapper: j$.util.function.Function convert(java.util.function.Function)>($r0);
+
+        $r2 = staticinvoke <j$.util.Comparator$-CC: java.util.Comparator $default$thenComparing(java.util.Comparator,j$.util.function.Function)>(this, $r1);
+
+        return $r2;
+    }
+
+    public final java.util.Comparator thenComparing(java.util.function.Function, java.util.Comparator)
+    {
+        j$.util.a this;
+        j$.util.function.Function $r2;
+        java.util.Comparator $r0, $r0;
+        java.util.function.Function $r1;
+
+        this := @this: j$.util.a;
+
+        $r1 := @parameter0: java.util.function.Function;
+
+        $r0 := @parameter1: java.util.Comparator;
+
+        $r2 = staticinvoke <j$.util.function.Function$VivifiedWrapper: j$.util.function.Function convert(java.util.function.Function)>($r1);
+
+        $r0 = staticinvoke <j$.util.Comparator$-CC: java.util.Comparator $default$thenComparing(java.util.Comparator,j$.util.function.Function,java.util.Comparator)>(this, $r2, $r0);
+
+        return $r0;
+    }
+
+    public final java.util.Comparator thenComparingDouble(j$.util.function.ToDoubleFunction)
+    {
+        j$.util.a this;
+        j$.util.function.ToDoubleFunction $r1;
+        java.util.Comparator $r0;
+
+        this := @this: j$.util.a;
+
+        $r1 := @parameter0: j$.util.function.ToDoubleFunction;
+
+        $r0 = staticinvoke <j$.util.Comparator$-CC: java.util.Comparator $default$thenComparingDouble(java.util.Comparator,j$.util.function.ToDoubleFunction)>(this, $r1);
+
+        return $r0;
+    }
+
+    public final java.util.Comparator thenComparingDouble(java.util.function.ToDoubleFunction)
+    {
+        j$.util.a this;
+        java.util.function.ToDoubleFunction $r0;
+        j$.util.function.ToDoubleFunction $r1;
+        java.util.Comparator $r2;
+
+        this := @this: j$.util.a;
+
+        $r0 := @parameter0: java.util.function.ToDoubleFunction;
+
+        $r1 = staticinvoke <j$.util.function.ToDoubleFunction$VivifiedWrapper: j$.util.function.ToDoubleFunction convert(java.util.function.ToDoubleFunction)>($r0);
+
+        $r2 = staticinvoke <j$.util.Comparator$-CC: java.util.Comparator $default$thenComparingDouble(java.util.Comparator,j$.util.function.ToDoubleFunction)>(this, $r1);
+
+        return $r2;
+    }
+
+    public final java.util.Comparator thenComparingInt(j$.util.function.ToIntFunction)
+    {
+        j$.util.a this;
+        j$.util.function.ToIntFunction $r1;
+        java.util.Comparator $r0;
+
+        this := @this: j$.util.a;
+
+        $r1 := @parameter0: j$.util.function.ToIntFunction;
+
+        $r0 = staticinvoke <j$.util.Comparator$-CC: java.util.Comparator $default$thenComparingInt(java.util.Comparator,j$.util.function.ToIntFunction)>(this, $r1);
+
+        return $r0;
+    }
+
+    public final java.util.Comparator thenComparingInt(java.util.function.ToIntFunction)
+    {
+        j$.util.a this;
+        j$.util.function.ToIntFunction $r1;
+        java.util.function.ToIntFunction $r0;
+        java.util.Comparator $r2;
+
+        this := @this: j$.util.a;
+
+        $r0 := @parameter0: java.util.function.ToIntFunction;
+
+        $r1 = staticinvoke <j$.util.function.ToIntFunction$VivifiedWrapper: j$.util.function.ToIntFunction convert(java.util.function.ToIntFunction)>($r0);
+
+        $r2 = staticinvoke <j$.util.Comparator$-CC: java.util.Comparator $default$thenComparingInt(java.util.Comparator,j$.util.function.ToIntFunction)>(this, $r1);
+
+        return $r2;
+    }
+
+    public final java.util.Comparator thenComparingLong(j$.util.function.ToLongFunction)
+    {
+        j$.util.a this;
+        j$.util.function.ToLongFunction $r1;
+        java.util.Comparator $r0;
+
+        this := @this: j$.util.a;
+
+        $r1 := @parameter0: j$.util.function.ToLongFunction;
+
+        $r0 = staticinvoke <j$.util.Comparator$-CC: java.util.Comparator $default$thenComparingLong(java.util.Comparator,j$.util.function.ToLongFunction)>(this, $r1);
+
+        return $r0;
+    }
+
+    public final java.util.Comparator thenComparingLong(java.util.function.ToLongFunction)
+    {
+        j$.util.a this;
+        j$.util.function.ToLongFunction $r1;
+        java.util.function.ToLongFunction $r0;
+        java.util.Comparator $r2;
+
+        this := @this: j$.util.a;
+
+        $r0 := @parameter0: java.util.function.ToLongFunction;
+
+        $r1 = staticinvoke <j$.util.function.ToLongFunction$VivifiedWrapper: j$.util.function.ToLongFunction convert(java.util.function.ToLongFunction)>($r0);
+
+        $r2 = staticinvoke <j$.util.Comparator$-CC: java.util.Comparator $default$thenComparingLong(java.util.Comparator,j$.util.function.ToLongFunction)>(this, $r1);
+
+        return $r2;
+    }
+}

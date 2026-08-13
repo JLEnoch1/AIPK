@@ -1,0 +1,20 @@
+{
+  "cgalgo": "SPARK",
+  "elapsed_ms": 10585,
+  "normalized_count": 1,
+  "paths": [
+    {
+      "path": [],
+      "sink": {
+        "access_path": "$r1",
+        "method": "<dev.ampkit.fixture.vulnerable.JumpActivity: void onCreate(android.os.Bundle)>",
+        "statement": "virtualinvoke r0.<dev.ampkit.fixture.vulnerable.JumpActivity: void startActivity(android.content.Intent)>($r1)"
+      },
+      "source": {
+        "access_path": "$r1",
+        "method": "<dev.ampkit.fixture.vulnerable.JumpActivity: void onCreate(android.os.Bundle)>",
+        "statement": "$r1 = virtualinvoke r0.<dev.ampkit.fixture.vulnerable.JumpActivity: android.content.Intent getIntent()>()"
+      }
+    }
+  ]
+}

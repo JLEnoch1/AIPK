@@ -1,0 +1,7 @@
+public interface  io.jsonwebtoken.SigningKeyResolver extends java.lang.Object
+{
+
+    public abstract java.security.Key resolveSigningKey(io.jsonwebtoken.JwsHeader, io.jsonwebtoken.Claims);
+
+    public abstract java.security.Key resolveSigningKey(io.jsonwebtoken.JwsHeader, java.lang.String);
+}

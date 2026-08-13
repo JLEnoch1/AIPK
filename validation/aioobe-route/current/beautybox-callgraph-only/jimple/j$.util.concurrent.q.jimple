@@ -1,0 +1,1460 @@
+final class j$.util.concurrent.q extends j$.util.concurrent.l
+{
+    private static final sun.misc.Unsafe h;
+    private static final 'long' i;
+    j$.util.concurrent.r e;
+    volatile j$.util.concurrent.r f;
+    volatile java.lang.Thread g;
+    volatile 'int' lockState;
+
+    static 'void' <clinit>()
+    {
+        sun.misc.Unsafe $r0;
+        java.lang.Throwable $r3;
+        java.lang.Error $r4;
+        java.lang.Class $r1;
+        'long' $l0;
+        java.lang.reflect.Field $r2;
+
+     label1:
+        $r0 = staticinvoke <j$.util.concurrent.u: sun.misc.Unsafe c()>();
+
+     label2:
+        <j$.util.concurrent.q: sun.misc.Unsafe h> = $r0;
+
+        $r1 = class "Lj$/util/concurrent/q;";
+
+     label3:
+        $r2 = virtualinvoke $r1.<java.lang.Class: java.lang.reflect.Field getDeclaredField(java.lang.String)>("lockState");
+
+        $l0 = virtualinvoke $r0.<sun.misc.Unsafe: 'long' objectFieldOffset(java.lang.reflect.Field)>($r2);
+
+     label4:
+        <j$.util.concurrent.q: 'long' i> = $l0;
+
+        return;
+
+     label5:
+        $r3 := @caughtexception;
+
+        $r4 = new java.lang.Error;
+
+        specialinvoke $r4.<java.lang.Error: 'void' <init>(java.lang.Throwable)>($r3);
+
+        throw $r4;
+
+        catch java.lang.Exception from label1 to label2 with label5;
+        catch java.lang.Exception from label3 to label4 with label5;
+    }
+
+    'void' <init>(j$.util.concurrent.r)
+    {
+        j$.util.concurrent.l $r1;
+        j$.util.concurrent.q this;
+        j$.util.concurrent.r $r2, $r5, $r6, $r7, $r9;
+        'int' $i0, $i1, $i1;
+        java.lang.Object $r0, $r3;
+        java.lang.Class $r4, $r8;
+
+        this := @this: j$.util.concurrent.q;
+
+        $r5 := @parameter0: j$.util.concurrent.r;
+
+        specialinvoke this.<j$.util.concurrent.l: 'void' <init>('int',java.lang.Object,java.lang.Object,j$.util.concurrent.l)>(-2, null, null, null);
+
+        this.<j$.util.concurrent.q: j$.util.concurrent.r f> = $r5;
+
+        $r6 = null;
+
+     label01:
+        if $r5 == null goto label16;
+
+        $r1 = $r5.<j$.util.concurrent.l: j$.util.concurrent.l d>;
+
+        $r2 = (j$.util.concurrent.r) $r1;
+
+        $r5.<j$.util.concurrent.r: j$.util.concurrent.r g> = null;
+
+        $r5.<j$.util.concurrent.r: j$.util.concurrent.r f> = null;
+
+        if $r6 != null goto label03;
+
+        $r5.<j$.util.concurrent.r: j$.util.concurrent.r e> = null;
+
+        $r5.<j$.util.concurrent.r: 'boolean' i> = false;
+
+     label02:
+        $r6 = $r5;
+
+        goto label14;
+
+     label03:
+        $r0 = $r5.<j$.util.concurrent.l: java.lang.Object b>;
+
+        $i0 = $r5.<j$.util.concurrent.l: 'int' a>;
+
+        $r7 = $r6;
+
+        $r8 = null;
+
+     label04:
+        $r3 = $r7.<j$.util.concurrent.l: java.lang.Object b>;
+
+        $i1 = $r7.<j$.util.concurrent.l: 'int' a>;
+
+        if $i1 <= $i0 goto label05;
+
+        $i1 = -1;
+
+        goto label09;
+
+     label05:
+        if $i1 >= $i0 goto label06;
+
+        $i1 = 1;
+
+        goto label09;
+
+     label06:
+        if $r8 != null goto label07;
+
+        $r4 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: java.lang.Class c(java.lang.Object)>($r0);
+
+        $r8 = $r4;
+
+        if $r4 == null goto label08;
+
+     label07:
+        $i1 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'int' d(java.lang.Class,java.lang.Object,java.lang.Object)>($r8, $r0, $r3);
+
+        if $i1 != 0 goto label09;
+
+     label08:
+        $i1 = staticinvoke <j$.util.concurrent.q: 'int' j(java.lang.Object,java.lang.Object)>($r0, $r3);
+
+     label09:
+        if $i1 > 0 goto label10;
+
+        $r9 = $r7.<j$.util.concurrent.r: j$.util.concurrent.r f>;
+
+        goto label11;
+
+     label10:
+        $r9 = $r7.<j$.util.concurrent.r: j$.util.concurrent.r g>;
+
+     label11:
+        if $r9 != null goto label15;
+
+        $r5.<j$.util.concurrent.r: j$.util.concurrent.r e> = $r7;
+
+        if $i1 > 0 goto label12;
+
+        $r7.<j$.util.concurrent.r: j$.util.concurrent.r f> = $r5;
+
+        goto label13;
+
+     label12:
+        $r7.<j$.util.concurrent.r: j$.util.concurrent.r g> = $r5;
+
+     label13:
+        $r5 = staticinvoke <j$.util.concurrent.q: j$.util.concurrent.r c(j$.util.concurrent.r,j$.util.concurrent.r)>($r6, $r5);
+
+        goto label02;
+
+     label14:
+        $r5 = $r2;
+
+        goto label01;
+
+     label15:
+        $r7 = $r9;
+
+        goto label04;
+
+     label16:
+        this.<j$.util.concurrent.q: j$.util.concurrent.r e> = $r6;
+
+        return;
+    }
+
+    static j$.util.concurrent.r b(j$.util.concurrent.r, j$.util.concurrent.r)
+    {
+        j$.util.concurrent.r $r1, $r2, $r3, $r4, $r2, $r3, $r0, $r3, $r5, $r6, $r1, $r4;
+        'boolean' $z0, $z0, $z0, $z0, $z0, $z0, $z0, $z0, $z0, $z0, $z0;
+
+        $r0 := @parameter0: j$.util.concurrent.r;
+
+        $r3 := @parameter1: j$.util.concurrent.r;
+
+     label01:
+        if $r3 == null goto label32;
+
+        if $r3 != $r0 goto label02;
+
+        return $r0;
+
+     label02:
+        $r5 = $r3.<j$.util.concurrent.r: j$.util.concurrent.r e>;
+
+        if $r5 != null goto label03;
+
+        $r3.<j$.util.concurrent.r: 'boolean' i> = false;
+
+        return $r3;
+
+     label03:
+        $z0 = $r3.<j$.util.concurrent.r: 'boolean' i>;
+
+        if $z0 == 0 goto label04;
+
+        $r3.<j$.util.concurrent.r: 'boolean' i> = false;
+
+        return $r0;
+
+     label04:
+        $r6 = $r5.<j$.util.concurrent.r: j$.util.concurrent.r f>;
+
+        $r1 = null;
+
+        $r4 = null;
+
+        if $r6 != $r3 goto label16;
+
+        $r6 = $r5.<j$.util.concurrent.r: j$.util.concurrent.r g>;
+
+        if $r6 == null goto label19;
+
+        $z0 = $r6.<j$.util.concurrent.r: 'boolean' i>;
+
+        if $z0 == 0 goto label06;
+
+        $r6.<j$.util.concurrent.r: 'boolean' i> = false;
+
+        $r5.<j$.util.concurrent.r: 'boolean' i> = true;
+
+        $r0 = staticinvoke <j$.util.concurrent.q: j$.util.concurrent.r h(j$.util.concurrent.r,j$.util.concurrent.r)>($r0, $r5);
+
+        $r5 = $r3.<j$.util.concurrent.r: j$.util.concurrent.r e>;
+
+        if $r5 != null goto label05;
+
+        $r6 = null;
+
+        goto label06;
+
+     label05:
+        $r6 = $r5.<j$.util.concurrent.r: j$.util.concurrent.r g>;
+
+     label06:
+        if $r6 == null goto label19;
+
+        $r1 = $r6.<j$.util.concurrent.r: j$.util.concurrent.r f>;
+
+        $r2 = $r6.<j$.util.concurrent.r: j$.util.concurrent.r g>;
+
+        if $r2 == null goto label07;
+
+        $z0 = $r2.<j$.util.concurrent.r: 'boolean' i>;
+
+        if $z0 != 0 goto label08;
+
+     label07:
+        if $r1 == null goto label31;
+
+        $z0 = $r1.<j$.util.concurrent.r: 'boolean' i>;
+
+        if $z0 == 0 goto label31;
+
+     label08:
+        if $r2 == null goto label09;
+
+        $z0 = $r2.<j$.util.concurrent.r: 'boolean' i>;
+
+        if $z0 != 0 goto label12;
+
+     label09:
+        if $r1 == null goto label10;
+
+        $r1.<j$.util.concurrent.r: 'boolean' i> = false;
+
+     label10:
+        $r6.<j$.util.concurrent.r: 'boolean' i> = true;
+
+        $r0 = staticinvoke <j$.util.concurrent.q: j$.util.concurrent.r i(j$.util.concurrent.r,j$.util.concurrent.r)>($r0, $r6);
+
+        $r5 = $r3.<j$.util.concurrent.r: j$.util.concurrent.r e>;
+
+        if $r5 == null goto label11;
+
+        $r4 = $r5.<j$.util.concurrent.r: j$.util.concurrent.r g>;
+
+     label11:
+        $r6 = $r4;
+
+     label12:
+        if $r6 == null goto label15;
+
+        if $r5 != null goto label13;
+
+        $z0 = false;
+
+        goto label14;
+
+     label13:
+        $z0 = $r5.<j$.util.concurrent.r: 'boolean' i>;
+
+     label14:
+        $r6.<j$.util.concurrent.r: 'boolean' i> = $z0;
+
+        $r3 = $r6.<j$.util.concurrent.r: j$.util.concurrent.r g>;
+
+        if $r3 == null goto label15;
+
+        $r3.<j$.util.concurrent.r: 'boolean' i> = false;
+
+     label15:
+        if $r5 == null goto label30;
+
+        $r5.<j$.util.concurrent.r: 'boolean' i> = false;
+
+        $r0 = staticinvoke <j$.util.concurrent.q: j$.util.concurrent.r h(j$.util.concurrent.r,j$.util.concurrent.r)>($r0, $r5);
+
+        goto label30;
+
+     label16:
+        if $r6 == null goto label18;
+
+        $z0 = $r6.<j$.util.concurrent.r: 'boolean' i>;
+
+        if $z0 == 0 goto label18;
+
+        $r6.<j$.util.concurrent.r: 'boolean' i> = false;
+
+        $r5.<j$.util.concurrent.r: 'boolean' i> = true;
+
+        $r0 = staticinvoke <j$.util.concurrent.q: j$.util.concurrent.r i(j$.util.concurrent.r,j$.util.concurrent.r)>($r0, $r5);
+
+        $r5 = $r3.<j$.util.concurrent.r: j$.util.concurrent.r e>;
+
+        if $r5 != null goto label17;
+
+        $r6 = null;
+
+        goto label18;
+
+     label17:
+        $r6 = $r5.<j$.util.concurrent.r: j$.util.concurrent.r f>;
+
+     label18:
+        if $r6 != null goto label20;
+
+     label19:
+        $r3 = $r5;
+
+        goto label01;
+
+     label20:
+        $r4 = $r6.<j$.util.concurrent.r: j$.util.concurrent.r f>;
+
+        $r2 = $r6.<j$.util.concurrent.r: j$.util.concurrent.r g>;
+
+        if $r4 == null goto label21;
+
+        $z0 = $r4.<j$.util.concurrent.r: 'boolean' i>;
+
+        if $z0 != 0 goto label22;
+
+     label21:
+        if $r2 == null goto label31;
+
+        $z0 = $r2.<j$.util.concurrent.r: 'boolean' i>;
+
+        if $z0 == 0 goto label31;
+
+     label22:
+        if $r4 == null goto label23;
+
+        $z0 = $r4.<j$.util.concurrent.r: 'boolean' i>;
+
+        if $z0 != 0 goto label26;
+
+     label23:
+        if $r2 == null goto label24;
+
+        $r2.<j$.util.concurrent.r: 'boolean' i> = false;
+
+     label24:
+        $r6.<j$.util.concurrent.r: 'boolean' i> = true;
+
+        $r0 = staticinvoke <j$.util.concurrent.q: j$.util.concurrent.r h(j$.util.concurrent.r,j$.util.concurrent.r)>($r0, $r6);
+
+        $r5 = $r3.<j$.util.concurrent.r: j$.util.concurrent.r e>;
+
+        if $r5 == null goto label25;
+
+        $r1 = $r5.<j$.util.concurrent.r: j$.util.concurrent.r f>;
+
+     label25:
+        $r6 = $r1;
+
+     label26:
+        if $r6 == null goto label29;
+
+        if $r5 != null goto label27;
+
+        $z0 = false;
+
+        goto label28;
+
+     label27:
+        $z0 = $r5.<j$.util.concurrent.r: 'boolean' i>;
+
+     label28:
+        $r6.<j$.util.concurrent.r: 'boolean' i> = $z0;
+
+        $r3 = $r6.<j$.util.concurrent.r: j$.util.concurrent.r f>;
+
+        if $r3 == null goto label29;
+
+        $r3.<j$.util.concurrent.r: 'boolean' i> = false;
+
+     label29:
+        if $r5 == null goto label30;
+
+        $r5.<j$.util.concurrent.r: 'boolean' i> = false;
+
+        $r0 = staticinvoke <j$.util.concurrent.q: j$.util.concurrent.r i(j$.util.concurrent.r,j$.util.concurrent.r)>($r0, $r5);
+
+     label30:
+        $r3 = $r0;
+
+        goto label01;
+
+     label31:
+        $r6.<j$.util.concurrent.r: 'boolean' i> = true;
+
+        goto label19;
+
+     label32:
+        return $r0;
+    }
+
+    static j$.util.concurrent.r c(j$.util.concurrent.r, j$.util.concurrent.r)
+    {
+        j$.util.concurrent.r $r0, $r2, $r0, $r0, $r2, $r0, $r1, $r2, $r3, $r4, $r0;
+        'boolean' $z0, $z0, $z0;
+
+        $r1 := @parameter0: j$.util.concurrent.r;
+
+        $r2 := @parameter1: j$.util.concurrent.r;
+
+        $r2.<j$.util.concurrent.r: 'boolean' i> = true;
+
+     label01:
+        $r3 = $r2.<j$.util.concurrent.r: j$.util.concurrent.r e>;
+
+        if $r3 != null goto label02;
+
+        $r2.<j$.util.concurrent.r: 'boolean' i> = false;
+
+        return $r2;
+
+     label02:
+        $z0 = $r3.<j$.util.concurrent.r: 'boolean' i>;
+
+        if $z0 == 0 goto label14;
+
+        $r4 = $r3.<j$.util.concurrent.r: j$.util.concurrent.r e>;
+
+        if $r4 != null goto label03;
+
+        return $r1;
+
+     label03:
+        $r0 = $r4.<j$.util.concurrent.r: j$.util.concurrent.r f>;
+
+        if $r3 != $r0 goto label08;
+
+        $r0 = $r4.<j$.util.concurrent.r: j$.util.concurrent.r g>;
+
+        if $r0 == null goto label04;
+
+        $z0 = $r0.<j$.util.concurrent.r: 'boolean' i>;
+
+        if $z0 != 0 goto label09;
+
+     label04:
+        $r0 = $r3.<j$.util.concurrent.r: j$.util.concurrent.r g>;
+
+        if $r2 != $r0 goto label07;
+
+        $r1 = staticinvoke <j$.util.concurrent.q: j$.util.concurrent.r h(j$.util.concurrent.r,j$.util.concurrent.r)>($r1, $r3);
+
+        $r2 = $r3.<j$.util.concurrent.r: j$.util.concurrent.r e>;
+
+        if $r2 != null goto label05;
+
+        $r4 = null;
+
+        goto label06;
+
+     label05:
+        $r4 = $r2.<j$.util.concurrent.r: j$.util.concurrent.r e>;
+
+     label06:
+        $r0 = $r3;
+
+        $r3 = $r2;
+
+        $r2 = $r0;
+
+     label07:
+        if $r3 == null goto label01;
+
+        $r3.<j$.util.concurrent.r: 'boolean' i> = false;
+
+        if $r4 == null goto label01;
+
+        $r4.<j$.util.concurrent.r: 'boolean' i> = true;
+
+        $r1 = staticinvoke <j$.util.concurrent.q: j$.util.concurrent.r i(j$.util.concurrent.r,j$.util.concurrent.r)>($r1, $r4);
+
+        goto label01;
+
+     label08:
+        if $r0 == null goto label10;
+
+        $z0 = $r0.<j$.util.concurrent.r: 'boolean' i>;
+
+        if $z0 == 0 goto label10;
+
+     label09:
+        $r0.<j$.util.concurrent.r: 'boolean' i> = false;
+
+        $r3.<j$.util.concurrent.r: 'boolean' i> = false;
+
+        $r4.<j$.util.concurrent.r: 'boolean' i> = true;
+
+        $r2 = $r4;
+
+        goto label01;
+
+     label10:
+        $r0 = $r3.<j$.util.concurrent.r: j$.util.concurrent.r f>;
+
+        if $r2 != $r0 goto label13;
+
+        $r1 = staticinvoke <j$.util.concurrent.q: j$.util.concurrent.r i(j$.util.concurrent.r,j$.util.concurrent.r)>($r1, $r3);
+
+        $r2 = $r3.<j$.util.concurrent.r: j$.util.concurrent.r e>;
+
+        if $r2 != null goto label11;
+
+        $r4 = null;
+
+        goto label12;
+
+     label11:
+        $r4 = $r2.<j$.util.concurrent.r: j$.util.concurrent.r e>;
+
+     label12:
+        $r0 = $r3;
+
+        $r3 = $r2;
+
+        $r2 = $r0;
+
+     label13:
+        if $r3 == null goto label01;
+
+        $r3.<j$.util.concurrent.r: 'boolean' i> = false;
+
+        if $r4 == null goto label01;
+
+        $r4.<j$.util.concurrent.r: 'boolean' i> = true;
+
+        $r1 = staticinvoke <j$.util.concurrent.q: j$.util.concurrent.r h(j$.util.concurrent.r,j$.util.concurrent.r)>($r1, $r4);
+
+        goto label01;
+
+     label14:
+        return $r1;
+    }
+
+    private final 'void' d()
+    {
+        sun.misc.Unsafe $r0, $r0;
+        'long' $l2, $l2;
+        j$.util.concurrent.q this;
+        java.lang.Thread $r1;
+        'int' $i0, $i1, $i1, $i1, $i3, $i4;
+        'boolean' $z0, $z0;
+
+        this := @this: j$.util.concurrent.q;
+
+        $i3 = 0;
+
+        $i4 = 0;
+
+     label1:
+        $i0 = this.<j$.util.concurrent.q: 'int' lockState>;
+
+        $i1 = $i0 & -3;
+
+        if $i1 != 0 goto label2;
+
+        $r0 = <j$.util.concurrent.q: sun.misc.Unsafe h>;
+
+        $l2 = <j$.util.concurrent.q: 'long' i>;
+
+        $z0 = virtualinvoke $r0.<sun.misc.Unsafe: 'boolean' compareAndSwapInt(java.lang.Object,'long','int','int')>(this, $l2, $i0, 1);
+
+        if $z0 == 0 goto label1;
+
+        if $i4 == 0 goto label4;
+
+        this.<j$.util.concurrent.q: java.lang.Thread g> = null;
+
+        return;
+
+     label2:
+        $i1 = $i0 & 2;
+
+        if $i1 != 0 goto label3;
+
+        $r0 = <j$.util.concurrent.q: sun.misc.Unsafe h>;
+
+        $l2 = <j$.util.concurrent.q: 'long' i>;
+
+        $i1 = $i0 | 2;
+
+        $z0 = virtualinvoke $r0.<sun.misc.Unsafe: 'boolean' compareAndSwapInt(java.lang.Object,'long','int','int')>(this, $l2, $i0, $i1);
+
+        if $z0 == 0 goto label1;
+
+        $r1 = staticinvoke <java.lang.Thread: java.lang.Thread currentThread()>();
+
+        this.<j$.util.concurrent.q: java.lang.Thread g> = $r1;
+
+        $i3 = 1;
+
+        $i4 = 1;
+
+        goto label1;
+
+     label3:
+        if $i3 == 0 goto label1;
+
+        staticinvoke <java.util.concurrent.locks.LockSupport: 'void' park(java.lang.Object)>(this);
+
+        goto label1;
+
+     label4:
+        return;
+    }
+
+    private final 'void' e()
+    {
+        j$.util.concurrent.q this;
+        sun.misc.Unsafe $r0;
+        'long' $l0;
+        'boolean' $z0;
+
+        this := @this: j$.util.concurrent.q;
+
+        $r0 = <j$.util.concurrent.q: sun.misc.Unsafe h>;
+
+        $l0 = <j$.util.concurrent.q: 'long' i>;
+
+        $z0 = virtualinvoke $r0.<sun.misc.Unsafe: 'boolean' compareAndSwapInt(java.lang.Object,'long','int','int')>(this, $l0, 0, 1);
+
+        if $z0 != 0 goto label1;
+
+        specialinvoke this.<j$.util.concurrent.q: 'void' d()>();
+
+     label1:
+        return;
+    }
+
+    static j$.util.concurrent.r h(j$.util.concurrent.r, j$.util.concurrent.r)
+    {
+        j$.util.concurrent.r $r0, $r1, $r3, $r2, $r2, $r4;
+
+        $r4 := @parameter0: j$.util.concurrent.r;
+
+        $r0 := @parameter1: j$.util.concurrent.r;
+
+        $r1 = $r0.<j$.util.concurrent.r: j$.util.concurrent.r g>;
+
+        if $r1 == null goto label5;
+
+        $r2 = $r1.<j$.util.concurrent.r: j$.util.concurrent.r f>;
+
+        $r0.<j$.util.concurrent.r: j$.util.concurrent.r g> = $r2;
+
+        if $r2 == null goto label1;
+
+        $r2.<j$.util.concurrent.r: j$.util.concurrent.r e> = $r0;
+
+     label1:
+        $r3 = $r0.<j$.util.concurrent.r: j$.util.concurrent.r e>;
+
+        $r1.<j$.util.concurrent.r: j$.util.concurrent.r e> = $r3;
+
+        if $r3 != null goto label2;
+
+        $r1.<j$.util.concurrent.r: 'boolean' i> = false;
+
+        $r4 = $r1;
+
+        goto label4;
+
+     label2:
+        $r2 = $r3.<j$.util.concurrent.r: j$.util.concurrent.r f>;
+
+        if $r2 != $r0 goto label3;
+
+        $r3.<j$.util.concurrent.r: j$.util.concurrent.r f> = $r1;
+
+        goto label4;
+
+     label3:
+        $r3.<j$.util.concurrent.r: j$.util.concurrent.r g> = $r1;
+
+     label4:
+        $r1.<j$.util.concurrent.r: j$.util.concurrent.r f> = $r0;
+
+        $r0.<j$.util.concurrent.r: j$.util.concurrent.r e> = $r1;
+
+     label5:
+        return $r4;
+    }
+
+    static j$.util.concurrent.r i(j$.util.concurrent.r, j$.util.concurrent.r)
+    {
+        j$.util.concurrent.r $r0, $r1, $r3, $r2, $r2, $r4;
+
+        $r4 := @parameter0: j$.util.concurrent.r;
+
+        $r0 := @parameter1: j$.util.concurrent.r;
+
+        $r1 = $r0.<j$.util.concurrent.r: j$.util.concurrent.r f>;
+
+        if $r1 == null goto label5;
+
+        $r2 = $r1.<j$.util.concurrent.r: j$.util.concurrent.r g>;
+
+        $r0.<j$.util.concurrent.r: j$.util.concurrent.r f> = $r2;
+
+        if $r2 == null goto label1;
+
+        $r2.<j$.util.concurrent.r: j$.util.concurrent.r e> = $r0;
+
+     label1:
+        $r3 = $r0.<j$.util.concurrent.r: j$.util.concurrent.r e>;
+
+        $r1.<j$.util.concurrent.r: j$.util.concurrent.r e> = $r3;
+
+        if $r3 != null goto label2;
+
+        $r1.<j$.util.concurrent.r: 'boolean' i> = false;
+
+        $r4 = $r1;
+
+        goto label4;
+
+     label2:
+        $r2 = $r3.<j$.util.concurrent.r: j$.util.concurrent.r g>;
+
+        if $r2 != $r0 goto label3;
+
+        $r3.<j$.util.concurrent.r: j$.util.concurrent.r g> = $r1;
+
+        goto label4;
+
+     label3:
+        $r3.<j$.util.concurrent.r: j$.util.concurrent.r f> = $r1;
+
+     label4:
+        $r1.<j$.util.concurrent.r: j$.util.concurrent.r g> = $r0;
+
+        $r0.<j$.util.concurrent.r: j$.util.concurrent.r e> = $r1;
+
+     label5:
+        return $r4;
+    }
+
+    static 'int' j(java.lang.Object, java.lang.Object)
+    {
+        'int' $i1, $i0, $i0;
+        java.lang.Object $r0, $r1;
+        java.lang.Class $r2, $r2;
+        java.lang.String $r3, $r4;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        $r1 := @parameter1: java.lang.Object;
+
+        if $r0 == null goto label1;
+
+        if $r1 == null goto label1;
+
+        $r2 = virtualinvoke $r0.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r3 = virtualinvoke $r2.<java.lang.Class: java.lang.String getName()>();
+
+        $r2 = virtualinvoke $r1.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r4 = virtualinvoke $r2.<java.lang.Class: java.lang.String getName()>();
+
+        $i0 = virtualinvoke $r3.<java.lang.String: 'int' compareTo(java.lang.String)>($r4);
+
+        if $i0 != 0 goto label3;
+
+     label1:
+        $i0 = staticinvoke <java.lang.System: 'int' identityHashCode(java.lang.Object)>($r0);
+
+        $i1 = staticinvoke <java.lang.System: 'int' identityHashCode(java.lang.Object)>($r1);
+
+        if $i0 > $i1 goto label2;
+
+        return -1;
+
+     label2:
+        return 1;
+
+     label3:
+        return $i0;
+    }
+
+    final j$.util.concurrent.l a('int', java.lang.Object)
+    {
+        java.lang.Throwable $r5;
+        sun.misc.Unsafe $r0, $r0;
+        'long' $l2, $l2;
+        j$.util.concurrent.l $r7;
+        j$.util.concurrent.q this;
+        j$.util.concurrent.r $r3, $r3, $r6;
+        java.lang.Thread $r4, $r4;
+        'int' $i3, $i0, $i1, $i0, $i1, $i3, $i3;
+        'boolean' $z0, $z0;
+        java.lang.Object $r1, $r2;
+
+        this := @this: j$.util.concurrent.q;
+
+        $i3 := @parameter0: 'int';
+
+        $r1 := @parameter1: java.lang.Object;
+
+        $r6 = null;
+
+        if $r1 == null goto label11;
+
+        $r7 = this.<j$.util.concurrent.q: j$.util.concurrent.r f>;
+
+     label01:
+        if $r7 == null goto label11;
+
+        $i0 = this.<j$.util.concurrent.q: 'int' lockState>;
+
+        $i1 = $i0 & 3;
+
+        if $i1 == 0 goto label03;
+
+        $i0 = $r7.<j$.util.concurrent.l: 'int' a>;
+
+        if $i0 != $i3 goto label02;
+
+        $r2 = $r7.<j$.util.concurrent.l: java.lang.Object b>;
+
+        if $r2 == $r1 goto label12;
+
+        if $r2 == null goto label02;
+
+        $z0 = virtualinvoke $r1.<java.lang.Object: 'boolean' equals(java.lang.Object)>($r2);
+
+        if $z0 == 0 goto label02;
+
+        return $r7;
+
+     label02:
+        $r7 = $r7.<j$.util.concurrent.l: j$.util.concurrent.l d>;
+
+        goto label01;
+
+     label03:
+        $r0 = <j$.util.concurrent.q: sun.misc.Unsafe h>;
+
+        $l2 = <j$.util.concurrent.q: 'long' i>;
+
+        $i1 = $i0 + 4;
+
+        $z0 = virtualinvoke $r0.<sun.misc.Unsafe: 'boolean' compareAndSwapInt(java.lang.Object,'long','int','int')>(this, $l2, $i0, $i1);
+
+        if $z0 == 0 goto label01;
+
+     label04:
+        $r3 = this.<j$.util.concurrent.q: j$.util.concurrent.r e>;
+
+     label05:
+        if $r3 == null goto label08;
+
+     label06:
+        $r3 = virtualinvoke $r3.<j$.util.concurrent.r: j$.util.concurrent.r b('int',java.lang.Object,java.lang.Class)>($i3, $r1, null);
+
+     label07:
+        $r6 = $r3;
+
+     label08:
+        $i3 = staticinvoke <j$.util.concurrent.u: 'int' a(sun.misc.Unsafe,java.lang.Object,'long')>($r0, this, $l2);
+
+        if $i3 != 6 goto label13;
+
+        $r4 = this.<j$.util.concurrent.q: java.lang.Thread g>;
+
+        if $r4 == null goto label13;
+
+        staticinvoke <java.util.concurrent.locks.LockSupport: 'void' unpark(java.lang.Thread)>($r4);
+
+        return $r6;
+
+     label09:
+        $r5 := @caughtexception;
+
+        $r0 = <j$.util.concurrent.q: sun.misc.Unsafe h>;
+
+        $l2 = <j$.util.concurrent.q: 'long' i>;
+
+        $i3 = staticinvoke <j$.util.concurrent.u: 'int' a(sun.misc.Unsafe,java.lang.Object,'long')>($r0, this, $l2);
+
+        if $i3 != 6 goto label10;
+
+        $r4 = this.<j$.util.concurrent.q: java.lang.Thread g>;
+
+        if $r4 == null goto label10;
+
+        staticinvoke <java.util.concurrent.locks.LockSupport: 'void' unpark(java.lang.Thread)>($r4);
+
+     label10:
+        throw $r5;
+
+     label11:
+        return null;
+
+     label12:
+        return $r7;
+
+     label13:
+        return $r6;
+
+        catch java.lang.Throwable from label04 to label05 with label09;
+        catch java.lang.Throwable from label06 to label07 with label09;
+    }
+
+    final j$.util.concurrent.r f('int', java.lang.Object, java.lang.Object)
+    {
+        java.lang.Throwable $r7;
+        j$.util.concurrent.q this;
+        j$.util.concurrent.r $r2, $r3, $r4, $r4, $r4, $r4, $r4, $r3, $r3, $r3, $r4;
+        'int' $i0, $i1, $i2, $i1;
+        'boolean' $z0, $z0;
+        java.lang.Object $r0, $r1, $r5;
+        java.lang.Class $r6, $r8;
+
+        this := @this: j$.util.concurrent.q;
+
+        $i0 := @parameter0: 'int';
+
+        $r0 := @parameter1: java.lang.Object;
+
+        $r1 := @parameter2: java.lang.Object;
+
+        $r3 = this.<j$.util.concurrent.q: j$.util.concurrent.r e>;
+
+        $r8 = null;
+
+        $i2 = 0;
+
+     label01:
+        if $r3 != null goto label02;
+
+        $r3 = new j$.util.concurrent.r;
+
+        specialinvoke $r3.<j$.util.concurrent.r: 'void' <init>('int',java.lang.Object,java.lang.Object,j$.util.concurrent.r,j$.util.concurrent.r)>($i0, $r0, $r1, null, null);
+
+        this.<j$.util.concurrent.q: j$.util.concurrent.r e> = $r3;
+
+        this.<j$.util.concurrent.q: j$.util.concurrent.r f> = $r3;
+
+        return null;
+
+     label02:
+        $i1 = $r3.<j$.util.concurrent.l: 'int' a>;
+
+        if $i1 <= $i0 goto label03;
+
+        $i1 = -1;
+
+        goto label11;
+
+     label03:
+        if $i1 >= $i0 goto label04;
+
+        $i1 = 1;
+
+        goto label11;
+
+     label04:
+        $r5 = $r3.<j$.util.concurrent.l: java.lang.Object b>;
+
+        if $r5 == $r0 goto label22;
+
+        if $r5 == null goto label05;
+
+        $z0 = virtualinvoke $r0.<java.lang.Object: 'boolean' equals(java.lang.Object)>($r5);
+
+        if $z0 == 0 goto label05;
+
+        return $r3;
+
+     label05:
+        if $r8 != null goto label06;
+
+        $r6 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: java.lang.Class c(java.lang.Object)>($r0);
+
+        $r8 = $r6;
+
+        if $r6 == null goto label07;
+
+     label06:
+        $i1 = staticinvoke <j$.util.concurrent.ConcurrentHashMap: 'int' d(java.lang.Class,java.lang.Object,java.lang.Object)>($r8, $r0, $r5);
+
+        if $i1 != 0 goto label11;
+
+     label07:
+        if $i2 != 0 goto label10;
+
+        $r4 = $r3.<j$.util.concurrent.r: j$.util.concurrent.r f>;
+
+        if $r4 == null goto label08;
+
+        $r4 = virtualinvoke $r4.<j$.util.concurrent.r: j$.util.concurrent.r b('int',java.lang.Object,java.lang.Class)>($i0, $r0, $r8);
+
+        if $r4 != null goto label23;
+
+     label08:
+        $r4 = $r3.<j$.util.concurrent.r: j$.util.concurrent.r g>;
+
+        if $r4 == null goto label09;
+
+        $r4 = virtualinvoke $r4.<j$.util.concurrent.r: j$.util.concurrent.r b('int',java.lang.Object,java.lang.Class)>($i0, $r0, $r8);
+
+        if $r4 == null goto label09;
+
+        return $r4;
+
+     label09:
+        $i2 = 1;
+
+     label10:
+        $i1 = staticinvoke <j$.util.concurrent.q: 'int' j(java.lang.Object,java.lang.Object)>($r0, $r5);
+
+     label11:
+        if $i1 > 0 goto label12;
+
+        $r4 = $r3.<j$.util.concurrent.r: j$.util.concurrent.r f>;
+
+        goto label13;
+
+     label12:
+        $r4 = $r3.<j$.util.concurrent.r: j$.util.concurrent.r g>;
+
+     label13:
+        if $r4 != null goto label21;
+
+        $r2 = this.<j$.util.concurrent.q: j$.util.concurrent.r f>;
+
+        $r4 = new j$.util.concurrent.r;
+
+        specialinvoke $r4.<j$.util.concurrent.r: 'void' <init>('int',java.lang.Object,java.lang.Object,j$.util.concurrent.r,j$.util.concurrent.r)>($i0, $r0, $r1, $r2, $r3);
+
+        this.<j$.util.concurrent.q: j$.util.concurrent.r f> = $r4;
+
+        if $r2 == null goto label14;
+
+        $r2.<j$.util.concurrent.r: j$.util.concurrent.r h> = $r4;
+
+     label14:
+        if $i1 > 0 goto label15;
+
+        $r3.<j$.util.concurrent.r: j$.util.concurrent.r f> = $r4;
+
+        goto label16;
+
+     label15:
+        $r3.<j$.util.concurrent.r: j$.util.concurrent.r g> = $r4;
+
+     label16:
+        $z0 = $r3.<j$.util.concurrent.r: 'boolean' i>;
+
+        if $z0 != 0 goto label17;
+
+        $r4.<j$.util.concurrent.r: 'boolean' i> = true;
+
+        return null;
+
+     label17:
+        specialinvoke this.<j$.util.concurrent.q: 'void' e()>();
+
+     label18:
+        $r3 = this.<j$.util.concurrent.q: j$.util.concurrent.r e>;
+
+        $r3 = staticinvoke <j$.util.concurrent.q: j$.util.concurrent.r c(j$.util.concurrent.r,j$.util.concurrent.r)>($r3, $r4);
+
+        this.<j$.util.concurrent.q: j$.util.concurrent.r e> = $r3;
+
+     label19:
+        this.<j$.util.concurrent.q: 'int' lockState> = 0;
+
+        return null;
+
+     label20:
+        $r7 := @caughtexception;
+
+        this.<j$.util.concurrent.q: 'int' lockState> = 0;
+
+        throw $r7;
+
+     label21:
+        $r3 = $r4;
+
+        goto label01;
+
+     label22:
+        return $r3;
+
+     label23:
+        return $r4;
+
+        catch java.lang.Throwable from label18 to label19 with label20;
+    }
+
+    final 'boolean' g(j$.util.concurrent.r)
+    {
+        java.lang.Throwable $r10;
+        j$.util.concurrent.l $r4;
+        j$.util.concurrent.q this;
+        j$.util.concurrent.r $r0, $r1, $r3, $r8, $r2, $r5, $r2, $r5, $r5, $r5, $r6, $r7, $r7, $r5, $r9, $r6, $r2, $r5, $r5, $r2, $r5, $r9;
+        'boolean' $z1, $z0, $z0;
+
+        this := @this: j$.util.concurrent.q;
+
+        $r3 := @parameter0: j$.util.concurrent.r;
+
+        $r4 = $r3.<j$.util.concurrent.l: j$.util.concurrent.l d>;
+
+        $r2 = (j$.util.concurrent.r) $r4;
+
+        $r5 = $r3.<j$.util.concurrent.r: j$.util.concurrent.r h>;
+
+        if $r5 != null goto label01;
+
+        this.<j$.util.concurrent.q: j$.util.concurrent.r f> = $r2;
+
+        goto label02;
+
+     label01:
+        $r5.<j$.util.concurrent.l: j$.util.concurrent.l d> = $r2;
+
+     label02:
+        if $r2 == null goto label03;
+
+        $r2.<j$.util.concurrent.r: j$.util.concurrent.r h> = $r5;
+
+     label03:
+        $r2 = this.<j$.util.concurrent.q: j$.util.concurrent.r f>;
+
+        if $r2 != null goto label04;
+
+        this.<j$.util.concurrent.q: j$.util.concurrent.r e> = null;
+
+        return 1;
+
+     label04:
+        $r2 = this.<j$.util.concurrent.q: j$.util.concurrent.r e>;
+
+        if $r2 == null goto label62;
+
+        $r5 = $r2.<j$.util.concurrent.r: j$.util.concurrent.r g>;
+
+        if $r5 == null goto label62;
+
+        $r5 = $r2.<j$.util.concurrent.r: j$.util.concurrent.r f>;
+
+        if $r5 == null goto label62;
+
+        $r5 = $r5.<j$.util.concurrent.r: j$.util.concurrent.r f>;
+
+        if $r5 != null goto label05;
+
+        return 1;
+
+     label05:
+        specialinvoke this.<j$.util.concurrent.q: 'void' e()>();
+
+     label06:
+        $r5 = $r3.<j$.util.concurrent.r: j$.util.concurrent.r f>;
+
+        $r6 = $r3.<j$.util.concurrent.r: j$.util.concurrent.r g>;
+
+     label07:
+        if $r5 == null goto label34;
+
+        if $r6 == null goto label33;
+
+        $r9 = $r6;
+
+     label08:
+        $r7 = $r9.<j$.util.concurrent.r: j$.util.concurrent.r f>;
+
+     label09:
+        if $r7 == null goto label10;
+
+        $r9 = $r7;
+
+        goto label08;
+
+     label10:
+        $z0 = $r9.<j$.util.concurrent.r: 'boolean' i>;
+
+        $z1 = $r3.<j$.util.concurrent.r: 'boolean' i>;
+
+        $r9.<j$.util.concurrent.r: 'boolean' i> = $z1;
+
+        $r3.<j$.util.concurrent.r: 'boolean' i> = $z0;
+
+        $r7 = $r9.<j$.util.concurrent.r: j$.util.concurrent.r g>;
+
+        $r8 = $r3.<j$.util.concurrent.r: j$.util.concurrent.r e>;
+
+     label11:
+        if $r9 != $r6 goto label14;
+
+     label12:
+        $r3.<j$.util.concurrent.r: j$.util.concurrent.r e> = $r9;
+
+        $r9.<j$.util.concurrent.r: j$.util.concurrent.r g> = $r3;
+
+     label13:
+        goto label22;
+
+     label14:
+        $r0 = $r9.<j$.util.concurrent.r: j$.util.concurrent.r e>;
+
+        $r3.<j$.util.concurrent.r: j$.util.concurrent.r e> = $r0;
+
+     label15:
+        if $r0 == null goto label21;
+
+     label16:
+        $r1 = $r0.<j$.util.concurrent.r: j$.util.concurrent.r f>;
+
+     label17:
+        if $r9 != $r1 goto label20;
+
+     label18:
+        $r0.<j$.util.concurrent.r: j$.util.concurrent.r f> = $r3;
+
+     label19:
+        goto label21;
+
+     label20:
+        $r0.<j$.util.concurrent.r: j$.util.concurrent.r g> = $r3;
+
+     label21:
+        $r9.<j$.util.concurrent.r: j$.util.concurrent.r g> = $r6;
+
+        $r6.<j$.util.concurrent.r: j$.util.concurrent.r e> = $r9;
+
+     label22:
+        $r3.<j$.util.concurrent.r: j$.util.concurrent.r f> = null;
+
+        $r3.<j$.util.concurrent.r: j$.util.concurrent.r g> = $r7;
+
+     label23:
+        if $r7 == null goto label25;
+
+     label24:
+        $r7.<j$.util.concurrent.r: j$.util.concurrent.r e> = $r3;
+
+     label25:
+        $r9.<j$.util.concurrent.r: j$.util.concurrent.r f> = $r5;
+
+        $r5.<j$.util.concurrent.r: j$.util.concurrent.r e> = $r9;
+
+        $r9.<j$.util.concurrent.r: j$.util.concurrent.r e> = $r8;
+
+     label26:
+        if $r8 != null goto label27;
+
+        $r2 = $r9;
+
+        goto label32;
+
+     label27:
+        $r5 = $r8.<j$.util.concurrent.r: j$.util.concurrent.r f>;
+
+     label28:
+        if $r3 != $r5 goto label31;
+
+     label29:
+        $r8.<j$.util.concurrent.r: j$.util.concurrent.r f> = $r9;
+
+     label30:
+        goto label32;
+
+     label31:
+        $r8.<j$.util.concurrent.r: j$.util.concurrent.r g> = $r9;
+
+     label32:
+        if $r7 == null goto label35;
+
+        $r5 = $r7;
+
+        goto label36;
+
+     label33:
+        if $r5 != null goto label36;
+
+     label34:
+        if $r6 == null goto label35;
+
+        $r5 = $r6;
+
+        goto label36;
+
+     label35:
+        $r5 = $r3;
+
+     label36:
+        if $r5 == $r3 goto label45;
+
+     label37:
+        $r9 = $r3.<j$.util.concurrent.r: j$.util.concurrent.r e>;
+
+        $r5.<j$.util.concurrent.r: j$.util.concurrent.r e> = $r9;
+
+     label38:
+        if $r9 != null goto label39;
+
+        $r2 = $r5;
+
+        goto label44;
+
+     label39:
+        $r6 = $r9.<j$.util.concurrent.r: j$.util.concurrent.r f>;
+
+     label40:
+        if $r3 != $r6 goto label43;
+
+     label41:
+        $r9.<j$.util.concurrent.r: j$.util.concurrent.r f> = $r5;
+
+     label42:
+        goto label44;
+
+     label43:
+        $r9.<j$.util.concurrent.r: j$.util.concurrent.r g> = $r5;
+
+     label44:
+        $r3.<j$.util.concurrent.r: j$.util.concurrent.r e> = null;
+
+        $r3.<j$.util.concurrent.r: j$.util.concurrent.r g> = null;
+
+        $r3.<j$.util.concurrent.r: j$.util.concurrent.r f> = null;
+
+     label45:
+        $z0 = $r3.<j$.util.concurrent.r: 'boolean' i>;
+
+     label46:
+        if $z0 != 0 goto label48;
+
+     label47:
+        $r2 = staticinvoke <j$.util.concurrent.q: j$.util.concurrent.r b(j$.util.concurrent.r,j$.util.concurrent.r)>($r2, $r5);
+
+     label48:
+        this.<j$.util.concurrent.q: j$.util.concurrent.r e> = $r2;
+
+     label49:
+        if $r3 != $r5 goto label60;
+
+     label50:
+        $r2 = $r3.<j$.util.concurrent.r: j$.util.concurrent.r e>;
+
+     label51:
+        if $r2 == null goto label60;
+
+     label52:
+        $r5 = $r2.<j$.util.concurrent.r: j$.util.concurrent.r f>;
+
+     label53:
+        if $r3 != $r5 goto label56;
+
+     label54:
+        $r2.<j$.util.concurrent.r: j$.util.concurrent.r f> = null;
+
+     label55:
+        goto label59;
+
+     label56:
+        $r5 = $r2.<j$.util.concurrent.r: j$.util.concurrent.r g>;
+
+     label57:
+        if $r3 != $r5 goto label59;
+
+     label58:
+        $r2.<j$.util.concurrent.r: j$.util.concurrent.r g> = null;
+
+     label59:
+        $r3.<j$.util.concurrent.r: j$.util.concurrent.r e> = null;
+
+     label60:
+        this.<j$.util.concurrent.q: 'int' lockState> = 0;
+
+        return 0;
+
+     label61:
+        $r10 := @caughtexception;
+
+        this.<j$.util.concurrent.q: 'int' lockState> = 0;
+
+        throw $r10;
+
+     label62:
+        return 1;
+
+        catch java.lang.Throwable from label06 to label07 with label61;
+        catch java.lang.Throwable from label08 to label09 with label61;
+        catch java.lang.Throwable from label10 to label11 with label61;
+        catch java.lang.Throwable from label12 to label13 with label61;
+        catch java.lang.Throwable from label14 to label15 with label61;
+        catch java.lang.Throwable from label16 to label17 with label61;
+        catch java.lang.Throwable from label18 to label19 with label61;
+        catch java.lang.Throwable from label20 to label23 with label61;
+        catch java.lang.Throwable from label24 to label26 with label61;
+        catch java.lang.Throwable from label27 to label28 with label61;
+        catch java.lang.Throwable from label29 to label30 with label61;
+        catch java.lang.Throwable from label31 to label32 with label61;
+        catch java.lang.Throwable from label37 to label38 with label61;
+        catch java.lang.Throwable from label39 to label40 with label61;
+        catch java.lang.Throwable from label41 to label42 with label61;
+        catch java.lang.Throwable from label43 to label46 with label61;
+        catch java.lang.Throwable from label47 to label48 with label61;
+        catch java.lang.Throwable from label48 to label49 with label61;
+        catch java.lang.Throwable from label50 to label51 with label61;
+        catch java.lang.Throwable from label52 to label53 with label61;
+        catch java.lang.Throwable from label54 to label55 with label61;
+        catch java.lang.Throwable from label56 to label57 with label61;
+        catch java.lang.Throwable from label58 to label60 with label61;
+    }
+}

@@ -1,0 +1,14 @@
+public final class com.android.insecurebank.R extends java.lang.Object
+{
+
+    public 'void' <init>()
+    {
+        com.android.insecurebank.R this;
+
+        this := @this: com.android.insecurebank.R;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        return;
+    }
+}

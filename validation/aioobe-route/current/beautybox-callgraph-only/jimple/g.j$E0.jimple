@@ -1,0 +1,139 @@
+final class g.j$e0 extends g.j$h0
+{
+
+    'void' <init>(e.j$J, 'int')
+    {
+        g.j$e0 this;
+        'int' $i0;
+        e.j$J $r0;
+
+        this := @this: g.j$e0;
+
+        $r0 := @parameter0: e.j$J;
+
+        $i0 := @parameter1: 'int';
+
+        specialinvoke this.<g.j$h0: 'void' <init>(e.j$J,'int')>($r0, $i0);
+
+        return;
+    }
+
+    final 'boolean' G0()
+    {
+        g.j$e0 this;
+        java.lang.UnsupportedOperationException $r0;
+
+        this := @this: g.j$e0;
+
+        $r0 = new java.lang.UnsupportedOperationException;
+
+        specialinvoke $r0.<java.lang.UnsupportedOperationException: 'void' <init>()>();
+
+        throw $r0;
+    }
+
+    final g.j$b2 H0('int', g.j$b2)
+    {
+        g.j$e0 this;
+        java.lang.UnsupportedOperationException $r1;
+        'int' $i0;
+        g.j$b2 $r0;
+
+        this := @this: g.j$e0;
+
+        $i0 := @parameter0: 'int';
+
+        $r0 := @parameter1: g.j$b2;
+
+        $r1 = new java.lang.UnsupportedOperationException;
+
+        specialinvoke $r1.<java.lang.UnsupportedOperationException: 'void' <init>()>();
+
+        throw $r1;
+    }
+
+    public final 'void' c(f.j$E)
+    {
+        g.j$e0 this;
+        f.j$E $r0;
+        e.j$J $r1;
+        e.j$F $r2;
+        'boolean' $z0;
+
+        this := @this: g.j$e0;
+
+        $r0 := @parameter0: f.j$E;
+
+        $z0 = virtualinvoke this.<g.j$c: 'boolean' isParallel()>();
+
+        if $z0 != 0 goto label1;
+
+        $r1 = virtualinvoke this.<g.j$c: e.j$J L0()>();
+
+        $r2 = staticinvoke <g.j$h0: e.j$F O0(e.j$J)>($r1);
+
+        interfaceinvoke $r2.<e.j$F: 'void' c(f.j$E)>($r0);
+
+        return;
+
+     label1:
+        specialinvoke this.<g.j$h0: 'void' c(f.j$E)>($r0);
+
+        return;
+    }
+
+    public final 'void' f(f.j$D)
+    {
+        g.j$e0 this;
+        f.j$D $r0;
+        e.j$J $r1;
+        e.j$F $r2;
+        'boolean' $z0;
+
+        this := @this: g.j$e0;
+
+        $r0 := @parameter0: f.j$D;
+
+        $z0 = virtualinvoke this.<g.j$c: 'boolean' isParallel()>();
+
+        if $z0 != 0 goto label1;
+
+        $r1 = virtualinvoke this.<g.j$c: e.j$J L0()>();
+
+        $r2 = staticinvoke <g.j$h0: e.j$F O0(e.j$J)>($r1);
+
+        interfaceinvoke $r2.<e.j$F: 'void' c(f.j$E)>($r0);
+
+        return;
+
+     label1:
+        specialinvoke this.<g.j$h0: 'void' f(f.j$D)>($r0);
+
+        return;
+    }
+
+    public final volatile g.j$j0 parallel()
+    {
+        g.j$e0 this;
+
+        this := @this: g.j$e0;
+
+        virtualinvoke this.<g.j$c: g.j$h I0()>();
+
+        return this;
+    }
+
+    public final volatile g.j$j0 sequential()
+    {
+        g.j$e0 this;
+        g.j$j0 $r0;
+
+        this := @this: g.j$e0;
+
+        virtualinvoke this.<g.j$c: g.j$h J0()>();
+
+        $r0 = (g.j$j0) this;
+
+        return $r0;
+    }
+}

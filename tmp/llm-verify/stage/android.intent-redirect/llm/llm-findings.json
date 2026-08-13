@@ -1,0 +1,49 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_139203673722951a66d1",
+    "scenario_id": "android.intent-redirect",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "d0c6e694b121d808429da95b51120fe07a317c977471143a9fdf625326489686",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+      "display": {
+        "path": "dev/ampkit/fixture/vulnerable/JumpActivity.java",
+        "line": 12,
+        "method_signature": "onCreate"
+      }
+    },
+    "sink": {
+      "method_signature": "onCreate",
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+      "display": {
+        "path": "dev/ampkit/fixture/vulnerable/JumpActivity.java",
+        "line": 12,
+        "method_signature": "onCreate"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.intent-redirect",
+      "llm_description": "No guard found"
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "title": "The exported JumpActivity directly uses the received Intent to start another activity without constraining the target component, which could allow an attacker to launch any exported component in the app or other apps.",
+    "remediation": "Add a constraint to the Intent before passing it to startActivity(), such as using setPackage() with the app's package name as a compile-time constant, or using setComponent() to specify the exact target component. Alternatively, implement a signature-level permission check if appropriate.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "外部 Intent 对象通过 startActivity 传递到非预期组件",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "The Intent is received externally (from the system when another app starts this activity), retrieved via getIntent(), and then passed directly to startActivity() without any validation or constraints.",
+        "model_used": "glm-4.5-air"
+      }
+    }
+  }
+]

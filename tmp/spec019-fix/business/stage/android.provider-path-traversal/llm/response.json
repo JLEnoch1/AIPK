@@ -1,0 +1,11 @@
+{
+  "scenario_id": "android.provider-path-traversal",
+  "model": "glm-4.5-air",
+  "api": "anthropic",
+  "raw_response": "```json\n{\n  \"findings\": []\n}\n```",
+  "usage": {
+    "input_tokens": 258176,
+    "output_tokens": 343
+  },
+  "findings_parsed": 0
+}

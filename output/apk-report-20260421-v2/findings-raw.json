@@ -1,0 +1,750 @@
+[
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "medium",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "confidence": "medium",
+      "judgment": "agree",
+      "model_used": "glm-4.5-air",
+      "reasoning": "MenuItemWrapperICS.java passes an Intent directly to startActivity() without validation, which could lead to arbitrary activity launches if the Intent comes from an external source."
+    },
+    "engines": [
+      "llm"
+    ],
+    "entry": {},
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['llm'] engine(s)",
+        "engines": [
+          "llm"
+        ],
+        "evidence_level": "static_llm_analysis",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+        "location": {
+          "line": 313,
+          "method_signature": "invoke",
+          "path": "androidx/appcompat/view/menu/MenuItemWrapperICS.java"
+        },
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: invoke",
+        "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+        "location": {
+          "line": 315,
+          "method_signature": "invoke",
+          "path": "androidx/appcompat/view/menu/MenuItemWrapperICS.java"
+        },
+        "method_signature": "invoke",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: not_seen (policy: android.intent-redirect)",
+        "llm_description": "未找到保护措施",
+        "policy": "android.intent-redirect",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "not_seen",
+        "step": "guard"
+      },
+      {
+        "confidence": "medium",
+        "description": "Cross-validation judgment: agree",
+        "judgment": "agree",
+        "reasoning": "MenuItemWrapperICS.java passes an Intent directly to startActivity() without validation, which could lead to arbitrary activity launches if the Intent comes from an external source.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "static_llm_analysis",
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "extensions": {
+      "intent_redirect": {
+        "entry_component_exported": true,
+        "signature_permission": "not_proven",
+        "target_allowlist": "not_proven",
+        "target_intent_control": "tainted"
+      },
+      "llm_analysis": {
+        "confidence": "medium",
+        "model_used": "glm-4.5-air",
+        "severity": "high",
+        "taint_flow_description": "外部数据 -> Intent对象 -> startActivity()",
+        "vulnerability_type": "外部 Intent 对象通过 startActivity 传递到非预期组件"
+      }
+    },
+    "finding_id": "fnd_90f1068cd77748412226",
+    "guard": {
+      "llm_description": "未找到保护措施",
+      "policy": "android.intent-redirect",
+      "status": "not_seen"
+    },
+    "location": {
+      "file": null,
+      "line": null,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "在传递给startActivity()之前设置Intent的组件或包，或验证Intent以确保它指向受信任的组件。",
+    "scenario_id": "android.intent-redirect",
+    "schema_version": "finding/v1",
+    "sink": {
+      "display": {
+        "line": 315,
+        "method_signature": "invoke",
+        "path": "androidx/appcompat/view/menu/MenuItemWrapperICS.java"
+      },
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+      "method_signature": "invoke"
+    },
+    "source": {
+      "display": {
+        "line": 313,
+        "method_signature": "invoke",
+        "path": "androidx/appcompat/view/menu/MenuItemWrapperICS.java"
+      },
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件"
+    },
+    "taint_path": null,
+    "title": "在MenuItemWrapperICS.java中，invoke()方法直接将this.mIntent传递给startActivity()而没有进行任何保护。如果此Intent来自外部源且Activity是导出的，这可能导致任意Activity启动。",
+    "verdict": "actionable_static",
+    "verdict_grading": {
+      "graded_verdict": "needs_review",
+      "grading_rules_applied": [
+        "R5: llm_analysis (cv=agree)"
+      ],
+      "original_verdict": "actionable_static"
+    }
+  },
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "medium",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "confidence": "medium",
+      "judgment": "agree",
+      "model_used": "glm-4.5-air",
+      "reasoning": "MenuItemImpl.java directly passes this.mIntent to startActivity() without protection, potentially allowing arbitrary activity launches from external sources."
+    },
+    "engines": [
+      "llm"
+    ],
+    "entry": {},
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['llm'] engine(s)",
+        "engines": [
+          "llm"
+        ],
+        "evidence_level": "static_llm_analysis",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+        "location": {
+          "line": 404,
+          "method_signature": "invoke",
+          "path": "androidx/appcompat/view/menu/MenuItemImpl.java"
+        },
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: invoke",
+        "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+        "location": {
+          "line": 410,
+          "method_signature": "invoke",
+          "path": "androidx/appcompat/view/menu/MenuItemImpl.java"
+        },
+        "method_signature": "invoke",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: not_seen (policy: android.intent-redirect)",
+        "llm_description": "未找到保护措施",
+        "policy": "android.intent-redirect",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "not_seen",
+        "step": "guard"
+      },
+      {
+        "confidence": "medium",
+        "description": "Cross-validation judgment: agree",
+        "judgment": "agree",
+        "reasoning": "MenuItemImpl.java directly passes this.mIntent to startActivity() without protection, potentially allowing arbitrary activity launches from external sources.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "static_llm_analysis",
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "extensions": {
+      "intent_redirect": {
+        "entry_component_exported": true,
+        "signature_permission": "not_proven",
+        "target_allowlist": "not_proven",
+        "target_intent_control": "tainted"
+      },
+      "llm_analysis": {
+        "confidence": "medium",
+        "model_used": "glm-4.5-air",
+        "severity": "high",
+        "taint_flow_description": "外部数据 -> Intent对象 -> startActivity()",
+        "vulnerability_type": "外部 Intent 对象通过 startActivity 传递到非预期组件"
+      }
+    },
+    "finding_id": "fnd_555ff156eef7131ba46a",
+    "guard": {
+      "llm_description": "未找到保护措施",
+      "policy": "android.intent-redirect",
+      "status": "not_seen"
+    },
+    "location": {
+      "file": null,
+      "line": null,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "在传递给startActivity()之前设置Intent的组件或包，或验证Intent以确保它指向受信任的组件。",
+    "scenario_id": "android.intent-redirect",
+    "schema_version": "finding/v1",
+    "sink": {
+      "display": {
+        "line": 410,
+        "method_signature": "invoke",
+        "path": "androidx/appcompat/view/menu/MenuItemImpl.java"
+      },
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+      "method_signature": "invoke"
+    },
+    "source": {
+      "display": {
+        "line": 404,
+        "method_signature": "invoke",
+        "path": "androidx/appcompat/view/menu/MenuItemImpl.java"
+      },
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件"
+    },
+    "taint_path": null,
+    "title": "在MenuItemImpl.java中，invoke()方法直接将this.mIntent传递给startActivity()而没有进行任何保护。如果此Intent来自外部源且Activity是导出的，这可能导致任意Activity启动。",
+    "verdict": "actionable_static",
+    "verdict_grading": {
+      "graded_verdict": "needs_review",
+      "grading_rules_applied": [
+        "R5: llm_analysis (cv=agree)"
+      ],
+      "original_verdict": "actionable_static"
+    }
+  },
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "medium",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "confidence": "medium",
+      "judgment": "agree",
+      "model_used": "glm-4.5-air",
+      "reasoning": "ActionMenuItem.java invokes startActivity() directly with this.mIntent without validation, creating a potential intent redirection vulnerability."
+    },
+    "engines": [
+      "llm"
+    ],
+    "entry": {},
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['llm'] engine(s)",
+        "engines": [
+          "llm"
+        ],
+        "evidence_level": "static_llm_analysis",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+        "location": {
+          "line": 118,
+          "method_signature": "invoke",
+          "path": "androidx/appcompat/view/menu/ActionMenuItem.java"
+        },
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: invoke",
+        "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+        "location": {
+          "line": 120,
+          "method_signature": "invoke",
+          "path": "androidx/appcompat/view/menu/ActionMenuItem.java"
+        },
+        "method_signature": "invoke",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: not_seen (policy: android.intent-redirect)",
+        "llm_description": "未找到保护措施",
+        "policy": "android.intent-redirect",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "not_seen",
+        "step": "guard"
+      },
+      {
+        "confidence": "medium",
+        "description": "Cross-validation judgment: agree",
+        "judgment": "agree",
+        "reasoning": "ActionMenuItem.java invokes startActivity() directly with this.mIntent without validation, creating a potential intent redirection vulnerability.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "static_llm_analysis",
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "extensions": {
+      "intent_redirect": {
+        "entry_component_exported": true,
+        "signature_permission": "not_proven",
+        "target_allowlist": "not_proven",
+        "target_intent_control": "tainted"
+      },
+      "llm_analysis": {
+        "confidence": "medium",
+        "model_used": "glm-4.5-air",
+        "severity": "high",
+        "taint_flow_description": "外部数据 -> Intent对象 -> startActivity()",
+        "vulnerability_type": "外部 Intent 对象通过 startActivity 传递到非预期组件"
+      }
+    },
+    "finding_id": "fnd_aa1e67afa08ee12d0f07",
+    "guard": {
+      "llm_description": "未找到保护措施",
+      "policy": "android.intent-redirect",
+      "status": "not_seen"
+    },
+    "location": {
+      "file": null,
+      "line": null,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "在传递给startActivity()之前设置Intent的组件或包，或验证Intent以确保它指向受信任的组件。",
+    "scenario_id": "android.intent-redirect",
+    "schema_version": "finding/v1",
+    "sink": {
+      "display": {
+        "line": 120,
+        "method_signature": "invoke",
+        "path": "androidx/appcompat/view/menu/ActionMenuItem.java"
+      },
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+      "method_signature": "invoke"
+    },
+    "source": {
+      "display": {
+        "line": 118,
+        "method_signature": "invoke",
+        "path": "androidx/appcompat/view/menu/ActionMenuItem.java"
+      },
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件"
+    },
+    "taint_path": null,
+    "title": "在ActionMenuItem.java中，invoke()方法直接将this.mIntent传递给startActivity()而没有进行任何保护。如果此Intent来自外部源且Activity是导出的，这可能导致任意Activity启动。",
+    "verdict": "actionable_static",
+    "verdict_grading": {
+      "graded_verdict": "needs_review",
+      "grading_rules_applied": [
+        "R5: llm_analysis (cv=agree)"
+      ],
+      "original_verdict": "actionable_static"
+    }
+  },
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "low",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "confidence": "high",
+      "judgment": "disagree",
+      "model_used": "glm-4.5-air",
+      "reasoning": "ActivityChooserView.java explicitly sets ComponentName in the Intent before passing to startActivity(), which restricts the target component and prevents arbitrary activity launches."
+    },
+    "engines": [
+      "llm"
+    ],
+    "entry": {},
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['llm'] engine(s)",
+        "engines": [
+          "llm"
+        ],
+        "evidence_level": "static_llm_analysis",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+        "location": {
+          "line": 743,
+          "method_signature": "onItemClick",
+          "path": "androidx/appcompat/widget/ActivityChooserView.java"
+        },
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: onItemClick",
+        "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+        "location": {
+          "line": 755,
+          "method_signature": "onItemClick",
+          "path": "androidx/appcompat/widget/ActivityChooserView.java"
+        },
+        "method_signature": "onItemClick",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: seen_not_proven (policy: android.intent-redirect)",
+        "llm_description": "通过设置ComponentName限制目标组件",
+        "policy": "android.intent-redirect",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "seen_not_proven",
+        "step": "guard"
+      },
+      {
+        "confidence": "high",
+        "description": "Cross-validation judgment: disagree",
+        "judgment": "disagree",
+        "reasoning": "ActivityChooserView.java explicitly sets ComponentName in the Intent before passing to startActivity(), which restricts the target component and prevents arbitrary activity launches.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "static_llm_analysis",
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "extensions": {
+      "intent_redirect": {
+        "entry_component_exported": true,
+        "signature_permission": "not_proven",
+        "target_allowlist": "seen_not_proven",
+        "target_intent_control": "unresolved"
+      },
+      "llm_analysis": {
+        "confidence": "medium",
+        "model_used": "glm-4.5-air",
+        "severity": "low",
+        "taint_flow_description": "外部数据 -> Intent对象 -> 设置ComponentName -> startActivity()",
+        "vulnerability_type": "外部 Intent 对象通过 startActivity 传递到非预期组件"
+      }
+    },
+    "finding_id": "fnd_85de3fe6d55fbb4120f1",
+    "guard": {
+      "llm_description": "通过设置ComponentName限制目标组件",
+      "policy": "android.intent-redirect",
+      "status": "seen_not_proven"
+    },
+    "location": {
+      "file": null,
+      "line": null,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "不需要修复，此实现已正确保护。",
+    "scenario_id": "android.intent-redirect",
+    "schema_version": "finding/v1",
+    "sink": {
+      "display": {
+        "line": 755,
+        "method_signature": "onItemClick",
+        "path": "androidx/appcompat/widget/ActivityChooserView.java"
+      },
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+      "method_signature": "onItemClick"
+    },
+    "source": {
+      "display": {
+        "line": 743,
+        "method_signature": "onItemClick",
+        "path": "androidx/appcompat/widget/ActivityChooserView.java"
+      },
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件"
+    },
+    "taint_path": null,
+    "title": "在ActivityChooserView.java中，onItemClick()方法从数据模型获取Intent并将其传递给startActivity()。但是，这是一个安全的实现，因为它明确设置了ComponentName，限制了目标组件。",
+    "verdict": "suppressed",
+    "verdict_grading": {
+      "graded_verdict": "heuristic_only",
+      "grading_rules_applied": [
+        "R5: llm_analysis (cv=disagree)"
+      ],
+      "original_verdict": "suppressed"
+    }
+  },
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "medium",
+    "coverage_gaps": [
+      "AppShark incomplete"
+    ],
+    "cross_validation": {
+      "confidence": "medium",
+      "judgment": "needs_context",
+      "model_used": "glm-4.5-air",
+      "reasoning": "Deep link to WebView path requires manual review as the heuristic analysis couldn't determine the complete flow and potential security implications."
+    },
+    "engines": [
+      "heuristic"
+    ],
+    "entry": {
+      "exported_browsable": true,
+      "package": "cn.gov.zcy.gpcclient"
+    },
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['heuristic'] engine(s)",
+        "engines": [
+          "heuristic"
+        ],
+        "evidence_level": "static_heuristic_no_taint_path",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": null,
+        "location": {},
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches sink location",
+        "engine_anchor": null,
+        "location": {},
+        "method_signature": "",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: heuristic (policy: android.deeplink-webview)",
+        "llm_description": "",
+        "policy": "android.deeplink-webview",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "heuristic",
+        "step": "guard"
+      },
+      {
+        "confidence": "medium",
+        "description": "Cross-validation judgment: needs_context",
+        "judgment": "needs_context",
+        "reasoning": "Deep link to WebView path requires manual review as the heuristic analysis couldn't determine the complete flow and potential security implications.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "static_heuristic_no_taint_path",
+    "evidence_refs": [
+      "stage/semgrep/results.json",
+      "stage/appshark/completion.json"
+    ],
+    "evidence_type": "static_heuristic_no_taint_path",
+    "finding_id": "fnd_5ae4501a380eeb73f084",
+    "guard": {
+      "policy": "android.deeplink-webview",
+      "status": "heuristic"
+    },
+    "location": {
+      "file": "androidx/core/content/FileProvider.java",
+      "line": 315,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "仅允许业务需要的 https host；校验失败立即返回，并复测本场景。",
+    "scenario_id": "android.deeplink-webview",
+    "schema_version": "finding/v2",
+    "sink": {
+      "column": 9,
+      "engine": "semgrep",
+      "line": 141,
+      "path": "cn/gov/zcy/gpcclient/ui/fragments/ZcyWebViewFragment.java",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+    },
+    "source": {
+      "column": 33,
+      "engine": "semgrep",
+      "line": 315,
+      "path": "androidx/core/content/FileProvider.java",
+      "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+    },
+    "taint_path": null,
+    "title": "DeepLink 到 WebView 路径分析需人工审查",
+    "verdict": "needs_review",
+    "verdict_grading": {
+      "graded_verdict": "needs_review",
+      "grading_rules_applied": [
+        "R4: needs_review (heuristic)"
+      ],
+      "original_verdict": "needs_review"
+    }
+  },
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "medium",
+    "coverage_gaps": [
+      "AppShark incomplete"
+    ],
+    "cross_validation": {
+      "confidence": "medium",
+      "judgment": "needs_context",
+      "model_used": "glm-4.5-air",
+      "reasoning": "Finding requires manual review of intent redirection paths but lacks specific source/sink information."
+    },
+    "engines": [
+      "heuristic"
+    ],
+    "entry": {
+      "exported_browsable": true,
+      "package": "cn.gov.zcy.gpcclient"
+    },
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['heuristic'] engine(s)",
+        "engines": [
+          "heuristic"
+        ],
+        "evidence_level": "static_heuristic_no_taint_path",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": null,
+        "location": {},
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches sink location",
+        "engine_anchor": null,
+        "location": {},
+        "method_signature": "",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: heuristic (policy: android.intent-redirect)",
+        "llm_description": "",
+        "policy": "android.intent-redirect",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "heuristic",
+        "step": "guard"
+      },
+      {
+        "confidence": "medium",
+        "description": "Cross-validation judgment: needs_context",
+        "judgment": "needs_context",
+        "reasoning": "Finding requires manual review of intent redirection paths but lacks specific source/sink information.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "static_heuristic_no_taint_path",
+    "evidence_refs": [
+      "stage/semgrep/results.json",
+      "stage/appshark/completion.json"
+    ],
+    "evidence_type": "static_heuristic_no_taint_path",
+    "extensions": {
+      "intent_redirect": {
+        "entry_component_exported": true,
+        "signature_permission": "not_proven",
+        "target_allowlist": "not_proven",
+        "target_intent_control": "unresolved"
+      }
+    },
+    "finding_id": "fnd_c83d4591c77451a4d14b",
+    "guard": {
+      "policy": "android.intent-redirect",
+      "status": "heuristic"
+    },
+    "location": {
+      "file": "androidx/core/app/ShareCompat.java",
+      "line": 170,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "使用 setPackage/setComponent 限定目标组件，或添加签名级 permission 保护入口。",
+    "scenario_id": "android.intent-redirect",
+    "schema_version": "finding/v2",
+    "sink": {
+      "column": 13,
+      "engine": "semgrep",
+      "line": 286,
+      "path": "androidx/core/app/ShareCompat.java",
+      "rule_id": "rules.semgrep.ampkit.android.intent-redirect.sink"
+    },
+    "source": {
+      "column": 41,
+      "engine": "semgrep",
+      "line": 170,
+      "path": "androidx/core/app/ShareCompat.java",
+      "rule_id": "rules.semgrep.ampkit.android.intent-redirect.source"
+    },
+    "taint_path": null,
+    "title": "Intent 重定向路径分析需人工审查",
+    "verdict": "needs_review",
+    "verdict_grading": {
+      "graded_verdict": "needs_review",
+      "grading_rules_applied": [
+        "R4: needs_review (heuristic)"
+      ],
+      "original_verdict": "needs_review"
+    }
+  }
+]

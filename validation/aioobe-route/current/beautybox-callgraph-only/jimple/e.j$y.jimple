@@ -1,0 +1,29 @@
+public final class e.j$Y extends java.lang.Object implements java.security.PrivilegedAction
+{
+
+    public 'void' <init>()
+    {
+        e.j$Y this;
+
+        this := @this: e.j$Y;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        return;
+    }
+
+    public final java.lang.Object run()
+    {
+        java.lang.Boolean $r0;
+        e.j$Y this;
+        'boolean' $z0;
+
+        this := @this: e.j$Y;
+
+        $z0 = staticinvoke <java.lang.Boolean: 'boolean' getBoolean(java.lang.String)>("org.openjdk.java.util.stream.tripwire");
+
+        $r0 = staticinvoke <java.lang.Boolean: java.lang.Boolean valueOf('boolean')>($z0);
+
+        return $r0;
+    }
+}

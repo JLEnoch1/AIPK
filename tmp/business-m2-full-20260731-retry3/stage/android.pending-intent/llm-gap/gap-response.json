@@ -1,0 +1,12 @@
+{
+  "scenario_id": "android.pending-intent",
+  "model": "glm-5.1",
+  "analysis_type": "gap",
+  "raw_response": "```json\n{\"findings\": []}\n```!",
+  "usage": {
+    "input_tokens": 129999,
+    "output_tokens": 34539
+  },
+  "findings_parsed": 0,
+  "existing_findings_count": 5
+}

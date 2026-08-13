@@ -1,0 +1,22 @@
+[
+  {
+    "assessment_method": "formal_evaluator",
+    "path_identity": "9c50089aa72c94e0395e",
+    "policy": "intent-target-allowlist/v1",
+    "proof_obligations": {
+      "allowlist_not_attacker_controlled": false,
+      "fail_closed": false,
+      "guard_dominates_sink": false,
+      "guard_result_controls_branch": false,
+      "guard_seen": true,
+      "same_tainted_value": true
+    },
+    "proven": false,
+    "source_evidence_ref": "stage/android.intent-redirect/judge/source/9c50089aa72c94e0395e-AttackerAllowlistActivity.java",
+    "source_file": "/Users/zcy/Documents/AIPK/.ampkit-cache/jadx/5ee3d70cb64452039d04/sources/dev/ampkit/fixture/attackerallowlist/AttackerAllowlistActivity.java",
+    "status": "seen_not_proven",
+    "trace": [
+      "Guard-like API/call did not satisfy all control-flow proof obligations"
+    ]
+  }
+]

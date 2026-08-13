@@ -1,0 +1,9 @@
+<android.content.Intent: java.lang.String getStringExtra(java.lang.String)> -> _SOURCE_
+<android.content.Intent: android.net.Uri getData()> -> _SOURCE_
+<android.content.Intent: android.os.Bundle getExtras()> -> _SOURCE_
+<android.os.Bundle: java.lang.String getString(java.lang.String)> -> _SOURCE_
+<android.net.Uri: java.lang.String toString()> -> _SOURCE_
+<android.net.Uri: java.lang.String getQuery()> -> _SOURCE_
+<android.app.Activity: android.content.Intent getIntent()> -> _SOURCE_
+<android.webkit.WebView: void loadUrl(java.lang.String)> -> _SINK_
+<android.content.Context: void startActivity(android.content.Intent)> -> _SINK_

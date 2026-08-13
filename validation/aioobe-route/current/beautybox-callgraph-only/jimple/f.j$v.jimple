@@ -1,0 +1,5 @@
+public interface  f.j$V extends java.lang.Object
+{
+
+    public abstract java.lang.Object get();
+}

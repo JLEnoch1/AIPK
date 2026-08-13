@@ -1,0 +1,190 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_90f1068cd77748412226",
+    "scenario_id": "android.intent-redirect",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+      "display": {
+        "path": "androidx/appcompat/view/menu/MenuItemWrapperICS.java",
+        "line": 313,
+        "method_signature": "invoke"
+      }
+    },
+    "sink": {
+      "method_signature": "invoke",
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+      "display": {
+        "path": "androidx/appcompat/view/menu/MenuItemWrapperICS.java",
+        "line": 315,
+        "method_signature": "invoke"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.intent-redirect",
+      "llm_description": "未找到保护措施"
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "title": "在MenuItemWrapperICS.java中，invoke()方法直接将this.mIntent传递给startActivity()而没有进行任何保护。如果此Intent来自外部源且Activity是导出的，这可能导致任意Activity启动。",
+    "remediation": "在传递给startActivity()之前设置Intent的组件或包，或验证Intent以确保它指向受信任的组件。",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "外部 Intent 对象通过 startActivity 传递到非预期组件",
+        "confidence": "medium",
+        "severity": "high",
+        "taint_flow_description": "外部数据 -> Intent对象 -> startActivity()",
+        "model_used": "glm-4.5-air"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_555ff156eef7131ba46a",
+    "scenario_id": "android.intent-redirect",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+      "display": {
+        "path": "androidx/appcompat/view/menu/MenuItemImpl.java",
+        "line": 404,
+        "method_signature": "invoke"
+      }
+    },
+    "sink": {
+      "method_signature": "invoke",
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+      "display": {
+        "path": "androidx/appcompat/view/menu/MenuItemImpl.java",
+        "line": 410,
+        "method_signature": "invoke"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.intent-redirect",
+      "llm_description": "未找到保护措施"
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "title": "在MenuItemImpl.java中，invoke()方法直接将this.mIntent传递给startActivity()而没有进行任何保护。如果此Intent来自外部源且Activity是导出的，这可能导致任意Activity启动。",
+    "remediation": "在传递给startActivity()之前设置Intent的组件或包，或验证Intent以确保它指向受信任的组件。",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "外部 Intent 对象通过 startActivity 传递到非预期组件",
+        "confidence": "medium",
+        "severity": "high",
+        "taint_flow_description": "外部数据 -> Intent对象 -> startActivity()",
+        "model_used": "glm-4.5-air"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_aa1e67afa08ee12d0f07",
+    "scenario_id": "android.intent-redirect",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+      "display": {
+        "path": "androidx/appcompat/view/menu/ActionMenuItem.java",
+        "line": 118,
+        "method_signature": "invoke"
+      }
+    },
+    "sink": {
+      "method_signature": "invoke",
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+      "display": {
+        "path": "androidx/appcompat/view/menu/ActionMenuItem.java",
+        "line": 120,
+        "method_signature": "invoke"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.intent-redirect",
+      "llm_description": "未找到保护措施"
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "title": "在ActionMenuItem.java中，invoke()方法直接将this.mIntent传递给startActivity()而没有进行任何保护。如果此Intent来自外部源且Activity是导出的，这可能导致任意Activity启动。",
+    "remediation": "在传递给startActivity()之前设置Intent的组件或包，或验证Intent以确保它指向受信任的组件。",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "外部 Intent 对象通过 startActivity 传递到非预期组件",
+        "confidence": "medium",
+        "severity": "high",
+        "taint_flow_description": "外部数据 -> Intent对象 -> startActivity()",
+        "model_used": "glm-4.5-air"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_85de3fe6d55fbb4120f1",
+    "scenario_id": "android.intent-redirect",
+    "verdict": "suppressed",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+      "display": {
+        "path": "androidx/appcompat/widget/ActivityChooserView.java",
+        "line": 743,
+        "method_signature": "onItemClick"
+      }
+    },
+    "sink": {
+      "method_signature": "onItemClick",
+      "engine_anchor": "llm:外部 Intent 对象通过 startActivity 传递到非预期组件",
+      "display": {
+        "path": "androidx/appcompat/widget/ActivityChooserView.java",
+        "line": 755,
+        "method_signature": "onItemClick"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.intent-redirect",
+      "llm_description": "通过设置ComponentName限制目标组件"
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "title": "在ActivityChooserView.java中，onItemClick()方法从数据模型获取Intent并将其传递给startActivity()。但是，这是一个安全的实现，因为它明确设置了ComponentName，限制了目标组件。",
+    "remediation": "不需要修复，此实现已正确保护。",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "外部 Intent 对象通过 startActivity 传递到非预期组件",
+        "confidence": "medium",
+        "severity": "low",
+        "taint_flow_description": "外部数据 -> Intent对象 -> 设置ComponentName -> startActivity()",
+        "model_used": "glm-4.5-air"
+      }
+    }
+  }
+]

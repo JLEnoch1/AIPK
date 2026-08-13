@@ -1,0 +1,5 @@
+public interface  j$.util.function.BiFunction extends java.lang.Object
+{
+
+    public abstract java.lang.Object p(java.lang.Object, java.lang.Object);
+}

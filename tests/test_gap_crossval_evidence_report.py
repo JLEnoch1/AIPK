@@ -767,6 +767,64 @@ class TestMultiDimensionalScoring:
         score, rationale = score_completeness(finding)
         assert score == 1
 
+    @pytest.mark.parametrize("termination_state", ["Success", "DataFlowOutOfMemory", "AIOOBE", None])
+    @pytest.mark.parametrize("has_path", [False, True])
+    @pytest.mark.parametrize("guard_evaluated", [False, True])
+    def test_completeness_state_matrix(
+        self, termination_state, has_path, guard_evaluated,
+    ):
+        """Success/OOM/AIOOBE x path x guard: termination state is not sufficient."""
+        from ampkit_static.evidence_chain import score_completeness
+
+        finding = {
+            "evidence_level": "static_taint_path" if has_path else "static_absence",
+            "guard": {"status": "not_seen" if guard_evaluated else "not_evaluated"},
+            "coverage_gaps": [],
+            "termination_state": termination_state,
+        }
+        if termination_state == "DataFlowOutOfMemory":
+            finding["zero_path_reason"] = "analysis_oom"
+        elif termination_state == "AIOOBE":
+            finding["zero_path_reason"] = "taint_solver_exception"
+
+        score, _ = score_completeness(finding)
+        expected = 2 if termination_state in ("Success", None) and has_path and guard_evaluated else (
+            1 if termination_state in ("Success", None) and guard_evaluated else 0
+        )
+        assert score == expected
+
+    def test_partial_path_non_success_scores_degraded_after_guard(self):
+        from ampkit_static.evidence_chain import score_completeness
+
+        finding = {
+            "evidence_level": "static_taint_path",
+            "taint_path": ["source", "sink"],
+            "guard": {"status": "not_seen"},
+            "coverage_gaps": [],
+            "termination_state": "DataFlowOutOfMemory",
+            "partial_results": True,
+        }
+        score, rationale = score_completeness(finding)
+        assert score == 1
+        assert "partial analysis" in rationale
+
+    @pytest.mark.parametrize("has_path", [False, True])
+    @pytest.mark.parametrize("guard_evaluated", [False, True])
+    def test_completeness_exit_137_matrix(self, has_path, guard_evaluated):
+        from ampkit_static.evidence_chain import score_completeness
+
+        finding = {
+            "evidence_level": "static_taint_path" if has_path else "static_absence",
+            "guard": {"status": "not_seen" if guard_evaluated else "not_evaluated"},
+            "coverage_gaps": [],
+            "termination_state": None,
+            "process_exit_code": 137,
+            "process_failed": True,
+        }
+        score, rationale = score_completeness(finding)
+        assert score == 0
+        assert "process failed" in rationale
+
 
 # ═══════════════════════════════════════════════════════════════════
 #  End-to-end pipeline: gap → cross-validation → evidence → report

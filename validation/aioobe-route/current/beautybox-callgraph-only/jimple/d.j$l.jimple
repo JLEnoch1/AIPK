@@ -1,0 +1,15 @@
+public interface  d.j$l extends java.lang.Object
+{
+
+    public abstract 'long' a(d.j$k);
+
+    public abstract d.j$q b();
+
+    public abstract 'boolean' c(d.j$k);
+
+    public abstract 'boolean' d();
+
+    public abstract 'boolean' e();
+
+    public abstract d.j$q f(d.j$k);
+}

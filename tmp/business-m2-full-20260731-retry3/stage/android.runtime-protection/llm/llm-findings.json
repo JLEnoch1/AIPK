@@ -1,0 +1,440 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_1aaec1da9241bcc257fc",
+    "scenario_id": "android.runtime-protection",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:Missing Root Detection",
+      "display": {
+        "path": "N/A",
+        "line": 0,
+        "method_signature": "N/A"
+      }
+    },
+    "sink": {
+      "method_signature": "N/A",
+      "engine_anchor": "llm:Missing Root Detection",
+      "display": {
+        "path": "N/A",
+        "line": 0,
+        "method_signature": "N/A"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.runtime-protection",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No root detection code found anywhere in the decompiled sources. No references to su binary paths, Superuser.apk, SafetyNet, Magisk, or any root indicator checks.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [
+      "LLM source/sink location was not fully verified against JADX"
+    ],
+    "evidence_refs": [
+      "stage/android.runtime-protection/llm/response.json",
+      "stage/android.runtime-protection/llm/intermediate-context.json"
+    ],
+    "title": "The application (a government procurement client) does not implement any root detection mechanisms. There are no checks for the su binary, Superuser.apk, Magisk, SafetyNet attestation, or any other root indicators anywhere in the decompiled source code. A rooted device can bypass all OS-level security boundaries, allowing attackers to extract sensitive data, inject code, or tamper with the app at runtime.",
+    "remediation": "Implement root detection using multiple strategies: (1) Check for su binary at common paths (/system/bin/su, /system/xbin/su, /sbin/su, etc.), (2) Check for Superuser.apk or Magisk package, (3) Use Google SafetyNet attestation API, (4) Check for dangerous properties (ro.debuggable, ro.secure), (5) Fail-safe: block app functionality or warn the user when root is detected.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "Missing Root Detection",
+        "confidence": "low",
+        "severity": "high",
+        "taint_flow_description": "Not a taint flow vulnerability. This is a missing runtime protection: the application lacks any root detection, allowing it to run unprotected on rooted devices where all OS-level process isolation and sandboxing can be bypassed.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No root detection code found anywhere in the decompiled sources. No references to su binary paths, Superuser.apk, SafetyNet, Magisk, or any root indicator checks.",
+          "limitations": [
+            "Analysis limited to decompiled Java sources; root detection may exist in native code or Flutter Dart layer not visible here"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "N/A",
+            "provided_line": 0,
+            "status": "file_not_found",
+            "verified": false
+          },
+          "sink": {
+            "provided_path": "N/A",
+            "provided_line": 0,
+            "status": "file_not_found",
+            "verified": false
+          },
+          "all_required_locations_verified": false,
+          "semantic_accuracy_proven": false
+        }
+      }
+    },
+    "confidence": "low"
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_8a33834e44809bae24b1",
+    "scenario_id": "android.runtime-protection",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:Missing Debug Detection",
+      "display": {
+        "path": "cn/gov/zcy/gpcclient/ui/activity/DebugActivity.java",
+        "line": 1,
+        "method_signature": "class definition"
+      }
+    },
+    "sink": {
+      "method_signature": "N/A",
+      "engine_anchor": "llm:Missing Debug Detection",
+      "display": {
+        "path": "N/A",
+        "line": 0,
+        "method_signature": "N/A"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.runtime-protection",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No debug detection code found. No calls to Debug.isDebuggerConnected(), no anti-debugging ptrace checks, no TimingChecks for debugging delays. The manifest declares debuggable:false but no runtime enforcement exists. An exported DebugActivity is present.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [
+      "LLM source/sink location was not fully verified against JADX"
+    ],
+    "evidence_refs": [
+      "stage/android.runtime-protection/llm/response.json",
+      "stage/android.runtime-protection/llm/intermediate-context.json"
+    ],
+    "title": "The application does not implement any runtime debug detection. There are no calls to Debug.isDebuggerConnected(), no checks for the debuggable flag at runtime, and no anti-debugging techniques. While the manifest declares debuggable:false, there is no runtime enforcement. An attacker can attach a debugger to the running process to inspect sensitive data, bypass logic, or extract credentials. The app also has a DebugActivity that is exported, further increasing risk.",
+    "remediation": "Implement runtime debug detection: (1) Call Debug.isDebuggerConnected() at critical points and on background threads, (2) Use android.os.Process.start() to check for debugging flags, (3) Implement timing-based detection (debuggers cause measurable delays), (4) Consider native anti-debugging via ptrace, (5) Remove or restrict the exported DebugActivity in production builds.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "Missing Debug Detection",
+        "confidence": "low",
+        "severity": "high",
+        "taint_flow_description": "Not a taint flow vulnerability. The application lacks runtime debug detection, allowing an attacker to attach a debugger to the process and inspect/manipulate sensitive data in real-time. The presence of an exported DebugActivity compounds the risk.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No debug detection code found. No calls to Debug.isDebuggerConnected(), no anti-debugging ptrace checks, no TimingChecks for debugging delays. The manifest declares debuggable:false but no runtime enforcement exists. An exported DebugActivity is present.",
+          "limitations": [
+            "Anti-debugging may exist in native .so libraries not visible in decompiled Java"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "cn/gov/zcy/gpcclient/ui/activity/DebugActivity.java",
+            "provided_line": 1,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/gov/zcy/gpcclient/ui/activity/DebugActivity.java",
+            "line_text": "package cn.gov.zcy.gpcclient.ui.activity;"
+          },
+          "sink": {
+            "provided_path": "N/A",
+            "provided_line": 0,
+            "status": "file_not_found",
+            "verified": false
+          },
+          "all_required_locations_verified": false,
+          "semantic_accuracy_proven": false
+        }
+      }
+    },
+    "confidence": "low"
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_27de6bd835dcabe064be",
+    "scenario_id": "android.runtime-protection",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:Missing Screenshot Protection (FLAG_SECURE)",
+      "display": {
+        "path": "cn/gov/zcy/gpcclient/ui/activity/ZcyMainActivity.java",
+        "line": 1,
+        "method_signature": "onCreate"
+      }
+    },
+    "sink": {
+      "method_signature": "N/A",
+      "engine_anchor": "llm:Missing Screenshot Protection (FLAG_SECURE)",
+      "display": {
+        "path": "N/A",
+        "line": 0,
+        "method_signature": "N/A"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.runtime-protection",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No FLAG_SECURE usage found in any Activity. None of the Activity classes (ZcyMainActivity, H5Activity, DocumentActivity, PreviewActivity, SchemaActivity, SplashActivity, etc.) call getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE).",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [
+      "LLM source/sink location was not fully verified against JADX"
+    ],
+    "evidence_refs": [
+      "stage/android.runtime-protection/llm/response.json",
+      "stage/android.runtime-protection/llm/intermediate-context.json"
+    ],
+    "title": "The application does not set FLAG_SECURE on any Activity window, allowing screenshots and screen recording of sensitive content. This is particularly concerning for a government procurement application that handles sensitive procurement data, documents, and personal information. Activities like ZcyMainActivity, H5Activity, DocumentActivity, PreviewActivity, and SchemaActivity all display sensitive content without screenshot protection.",
+    "remediation": "Add FLAG_SECURE to all Activities that display sensitive content: In each Activity's onCreate(), call getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE). Priority activities: ZcyMainActivity, H5Activity, DocumentActivity, PreviewActivity, SchemaActivity. Consider applying FLAG_SECURE in a base Activity class (e.g., BaseActivity) to ensure consistent protection.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "Missing Screenshot Protection (FLAG_SECURE)",
+        "confidence": "low",
+        "severity": "medium",
+        "taint_flow_description": "Not a taint flow vulnerability. The application does not apply FLAG_SECURE to prevent screenshots and screen recording. Sensitive data displayed in the app (government procurement documents, personal information, financial data) can be captured by other apps or through screen recording.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No FLAG_SECURE usage found in any Activity. None of the Activity classes (ZcyMainActivity, H5Activity, DocumentActivity, PreviewActivity, SchemaActivity, SplashActivity, etc.) call getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE).",
+          "limitations": [
+            "FLAG_SECURE may be set in a base class or theme not visible in decompiled code",
+            "Some Android versions/ROMs may not fully honor FLAG_SECURE"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "cn/gov/zcy/gpcclient/ui/activity/ZcyMainActivity.java",
+            "provided_line": 1,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/gov/zcy/gpcclient/ui/activity/ZcyMainActivity.java",
+            "line_text": "package cn.gov.zcy.gpcclient.ui.activity;"
+          },
+          "sink": {
+            "provided_path": "N/A",
+            "provided_line": 0,
+            "status": "file_not_found",
+            "verified": false
+          },
+          "all_required_locations_verified": false,
+          "semantic_accuracy_proven": false
+        }
+      }
+    },
+    "confidence": "low"
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_4446fcc3e50c1fc4f671",
+    "scenario_id": "android.runtime-protection",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:Missing Emulator Detection",
+      "display": {
+        "path": "N/A",
+        "line": 0,
+        "method_signature": "N/A"
+      }
+    },
+    "sink": {
+      "method_signature": "N/A",
+      "engine_anchor": "llm:Missing Emulator Detection",
+      "display": {
+        "path": "N/A",
+        "line": 0,
+        "method_signature": "N/A"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.runtime-protection",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No emulator detection code found. No checks for Build.FINGERPRINT (e.g., 'generic', 'sdk'), Build.HARDWARE (e.g., 'goldfish', 'ranchu'), Build.MODEL (e.g., 'sdk', 'Emulator'), Build.PRODUCT (e.g., 'sdk', 'google_sdk'), or telephony anomalies.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [
+      "LLM source/sink location was not fully verified against JADX"
+    ],
+    "evidence_refs": [
+      "stage/android.runtime-protection/llm/response.json",
+      "stage/android.runtime-protection/llm/intermediate-context.json"
+    ],
+    "title": "The application does not implement any emulator detection mechanisms. There are no checks for Build.FINGERPRINT, Build.HARDWARE, Build.MODEL, Build.PRODUCT, or other emulator indicators. This allows attackers to run the application in an emulator for reverse engineering, automated attacks, or credential harvesting without any friction.",
+    "remediation": "Implement emulator detection using multiple strategies: (1) Check Build.FINGERPRINT for 'generic', 'sdk', 'google_sdk' strings, (2) Check Build.HARDWARE for 'goldfish', 'ranchu', (3) Check Build.MODEL for 'sdk', 'Emulator', (4) Check for absence of sensors (accelerometer, gyroscope), (5) Check telephony state for mock operators, (6) Use a combination of checks to reduce false positives and block or warn when running on an emulator.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "Missing Emulator Detection",
+        "confidence": "low",
+        "severity": "medium",
+        "taint_flow_description": "Not a taint flow vulnerability. The application lacks emulator detection, allowing attackers to run it in an emulated environment for reverse engineering, automated exploitation, or data harvesting without detection.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No emulator detection code found. No checks for Build.FINGERPRINT (e.g., 'generic', 'sdk'), Build.HARDWARE (e.g., 'goldfish', 'ranchu'), Build.MODEL (e.g., 'sdk', 'Emulator'), Build.PRODUCT (e.g., 'sdk', 'google_sdk'), or telephony anomalies.",
+          "limitations": [
+            "Emulator detection may exist in native libraries or Flutter Dart code not visible here",
+            "Emulator detection can be bypassed by sophisticated attackers"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "N/A",
+            "provided_line": 0,
+            "status": "file_not_found",
+            "verified": false
+          },
+          "sink": {
+            "provided_path": "N/A",
+            "provided_line": 0,
+            "status": "file_not_found",
+            "verified": false
+          },
+          "all_required_locations_verified": false,
+          "semantic_accuracy_proven": false
+        }
+      }
+    },
+    "confidence": "low"
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_e7910814e7302d54b190",
+    "scenario_id": "android.runtime-protection",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:Biometric Bypass Risk (setDeviceCredentialAllowed)",
+      "display": {
+        "path": "N/A",
+        "line": 0,
+        "method_signature": "N/A"
+      }
+    },
+    "sink": {
+      "method_signature": "N/A",
+      "engine_anchor": "llm:Biometric Bypass Risk (setDeviceCredentialAllowed)",
+      "display": {
+        "path": "N/A",
+        "line": 0,
+        "method_signature": "N/A"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.runtime-protection",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No biometric prompt code (BiometricPrompt, FingerprintManager, setDeviceCredentialAllowed) found in the decompiled Java sources. The USE_BIOMETRIC and USE_FINGERPRINT permissions are declared in the manifest, indicating biometric functionality exists somewhere (likely in Flutter/Dart code not visible in this decompilation).",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [
+      "LLM source/sink location was not fully verified against JADX"
+    ],
+    "evidence_refs": [
+      "stage/android.runtime-protection/llm/response.json",
+      "stage/android.runtime-protection/llm/intermediate-context.json"
+    ],
+    "title": "The application declares USE_BIOMETRIC and USE_FINGERPRINT permissions in the manifest, suggesting biometric authentication is used. However, no biometric prompt code is visible in the decompiled Java sources (likely implemented in Flutter/Dart code or obfuscated classes). The risk is that setDeviceCredentialAllowed(true) may be used, allowing fallback to device PIN/pattern, which can be bypassed through shoulder surfing, coercion, or if the device is already unlocked. Without reviewing the actual biometric implementation, this cannot be confirmed.",
+    "remediation": "Ensure that BiometricPrompt.Builder.setDeviceCredentialAllowed(false) is used to prevent fallback to device PIN/pattern. Use crypto-based authentication (BiometricPrompt.CryptoObject) to ensure the biometric result is cryptographically bound to the authentication. Implement strong biometric-only authentication for sensitive operations (payment authorization, document signing, etc.).",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "Biometric Bypass Risk (setDeviceCredentialAllowed)",
+        "confidence": "low",
+        "severity": "medium",
+        "taint_flow_description": "Not a taint flow vulnerability. The biometric authentication implementation is not visible in the decompiled Java sources. If setDeviceCredentialAllowed(true) is used in the Flutter layer, it would allow fallback from strong biometric to device PIN/pattern, weakening the security guarantee.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No biometric prompt code (BiometricPrompt, FingerprintManager, setDeviceCredentialAllowed) found in the decompiled Java sources. The USE_BIOMETRIC and USE_FINGERPRINT permissions are declared in the manifest, indicating biometric functionality exists somewhere (likely in Flutter/Dart code not visible in this decompilation).",
+          "limitations": [
+            "Biometric implementation is likely in Flutter/Dart code not visible in Java decompilation",
+            "Cannot confirm whether setDeviceCredentialAllowed(true) is used without reviewing the Dart source",
+            "Low confidence finding due to incomplete visibility"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "N/A",
+            "provided_line": 0,
+            "status": "file_not_found",
+            "verified": false
+          },
+          "sink": {
+            "provided_path": "N/A",
+            "provided_line": 0,
+            "status": "file_not_found",
+            "verified": false
+          },
+          "all_required_locations_verified": false,
+          "semantic_accuracy_proven": false
+        }
+      }
+    },
+    "confidence": "low"
+  }
+]

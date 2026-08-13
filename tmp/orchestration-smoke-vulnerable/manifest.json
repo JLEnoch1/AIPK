@@ -1,0 +1,180 @@
+{
+  "command": [
+    "./ampkit",
+    "scan",
+    "/Users/zcy/Documents/AIPK/prototype/falsification-001/apks/vulnerable.apk",
+    "--profile",
+    "static-m0",
+    "--output",
+    "tmp/orchestration-smoke-vulnerable"
+  ],
+  "exit_code": 0,
+  "files": [
+    {
+      "bytes": 664,
+      "path": "candidates.jsonl",
+      "sha256": "4e2b22116b8e1ae1bd1411c9ef2aa7a59dd0034bbaac74b2bbb30bd372f4547f"
+    },
+    {
+      "bytes": 4114,
+      "path": "coverage.json",
+      "sha256": "611f5b37230899faf63bf7888a769ac7087574be48b5d717c34266e50b058017"
+    },
+    {
+      "bytes": 5559,
+      "path": "facts.jsonl",
+      "sha256": "a0aa69b5a88e70544ae013ecb2dfa63a8deccf392c0d69e0bfb1e44f508be4bc"
+    },
+    {
+      "bytes": 19298,
+      "path": "findings-raw.json",
+      "sha256": "72d7c23b25d1453cf92ce3e47fdacd4134d803f499789394e246fbfa0691bd25"
+    },
+    {
+      "bytes": 20279,
+      "path": "findings.json",
+      "sha256": "3881542db8f56476bb4016232634074b368eb535c9b71e8c3d63650a169aee8f"
+    },
+    {
+      "bytes": 5747,
+      "path": "report.md",
+      "sha256": "bd3d3e15c430b872fd3eebd339f27c964e9b2ed7d3be1cea88dce6fe0ea74430"
+    },
+    {
+      "bytes": 9833,
+      "path": "run.json",
+      "sha256": "8c5b37e131c1d6692e9225a64670910892a92fc95d243de172da10043c16e95c"
+    },
+    {
+      "bytes": 330,
+      "path": "stage/android.deeplink-webview/appshark/completion.json",
+      "sha256": "65f1ca36f2c0a786e5c9b8b2bab825acd4c20c22cff83a6752dcbe595a74edb4"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/android.deeplink-webview/appshark/main.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4074,
+      "path": "stage/android.deeplink-webview/appshark/results.json",
+      "sha256": "82c0deb3c473b769569e1a512d8001f61ec5c1fee2ef1555c4c88b594cad81b9"
+    },
+    {
+      "bytes": 2247,
+      "path": "stage/android.deeplink-webview/appshark/stderr.txt",
+      "sha256": "29f56b9f777ecced7438e6a8cd9bbf6a2b7fc8ccd84b97d50870b7361d389f33"
+    },
+    {
+      "bytes": 1847,
+      "path": "stage/android.deeplink-webview/appshark/stdout.txt",
+      "sha256": "51ff75f6aebcb069b8c038e26150dd3f039f2bdecafc176a9a0fd3de4b1cf749"
+    },
+    {
+      "bytes": 296,
+      "path": "stage/android.deeplink-webview/flowdroid/SourcesAndSinks.txt",
+      "sha256": "3e642ffdf3339e18c311dbddda1bea3d173c682783e1d4d1002d2269342e3004"
+    },
+    {
+      "bytes": 3536,
+      "path": "stage/android.deeplink-webview/flowdroid/flowdroid_results.xml",
+      "sha256": "42a7b536158535aae17c52b578f56862e5ac9ea630245e80ddf1de6ef5e15dd9"
+    },
+    {
+      "bytes": 4195,
+      "path": "stage/android.deeplink-webview/flowdroid/results.json",
+      "sha256": "af5c559382920f281b2718a5d9e9ab2bfb3ebd3b20a91a3097c76b8d19275280"
+    },
+    {
+      "bytes": 10454,
+      "path": "stage/android.deeplink-webview/flowdroid/stderr.txt",
+      "sha256": "2fa4e9e256084039449eb3c50b98ea0cdb8ffb8b77059263af933c06a347bfdd"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/android.deeplink-webview/flowdroid/stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1374,
+      "path": "stage/android.deeplink-webview/judge/guard-traces.json",
+      "sha256": "999b1cad9a3d3699953cbaae23fb6dc7f8eb6f1cfe5aafdbbba9f37c376359a2"
+    },
+    {
+      "bytes": 3833,
+      "path": "stage/android.deeplink-webview/llm/intermediate-context.json",
+      "sha256": "d71ee621e889524ce15e24e8b189f22826af4e5453249b6af2b46a8b4b0104e9"
+    },
+    {
+      "bytes": 109,
+      "path": "stage/dataflow-source-models.json",
+      "sha256": "1651512d08ead21ecbb1ae912e71c1806c0b57a4aa09513005cab0553f984cac"
+    },
+    {
+      "bytes": 312,
+      "path": "stage/jadx/completion.json",
+      "sha256": "63cc50050933d61cb71d3406965fb1f71b068d2f5089c29b071ff885e25d589b"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/jadx/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 148,
+      "path": "stage/jadx/stdout.txt",
+      "sha256": "b55e50ad6030a1e6157e333a590a51f486d361d1bbf6bd442bce33fcf1924172"
+    },
+    {
+      "bytes": 1511,
+      "path": "stage/manifest/completion.json",
+      "sha256": "0614c67e726419a9ca70edbe35c16f1f3d7adc19aa7ba7ae7a316f3cd777f138"
+    },
+    {
+      "bytes": 2249,
+      "path": "stage/manifest/manifest_xmltree.txt",
+      "sha256": "4da23b243f4e1bdd99a0e0d0122987191b97118c73ccb8dfe95e26c6ac09ab68"
+    },
+    {
+      "bytes": 0,
+      "path": "stage/manifest/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 322,
+      "path": "stage/semgrep/completion.json",
+      "sha256": "ac7f53257e3ebc43030adb33aff8a0e16e840ac81c3e2f710cfb4f4339c79d16"
+    },
+    {
+      "bytes": 10977,
+      "path": "stage/semgrep/results.json",
+      "sha256": "00198c41861f81695ce96ccaad5151d9f69f5b3c44280afd2a487e34b8089369"
+    },
+    {
+      "bytes": 585,
+      "path": "stage/semgrep/stderr.txt",
+      "sha256": "a732e565033a48cd900261b3acee3d6e5e52d77e23bb7c48efb5d7f5cb4b92fd"
+    },
+    {
+      "bytes": 7930,
+      "path": "stage/semgrep/stdout.txt",
+      "sha256": "29e564262e1a6c89c87ae0ad9fdb17217f2d4bc0c35a12829c1aaac969852c4d"
+    }
+  ],
+  "host": {
+    "cpu_count": 8,
+    "machine": "arm64",
+    "platform": "macOS-14.7.6-arm64-arm-64bit",
+    "python": "3.12.13"
+  },
+  "input_sha256": "342215e533d58ee22d1a4e2e053ac07644992d522048749a5dea678e74b3069b",
+  "observed_at": "2026-08-03T15:55:27+08:00",
+  "purpose": "SCN-STATIC-001 scan evidence bundle",
+  "run_id": "scan-20260803T155521+0800",
+  "schema_version": "evidence-manifest/v1",
+  "tool_lock": {
+    "ampkit": "0.1.0",
+    "appshark_commit": "60ab8911eabd6b93c0967dbcf634468d274402b0",
+    "scenario_pack": "static-m2@2.0.0"
+  }
+}

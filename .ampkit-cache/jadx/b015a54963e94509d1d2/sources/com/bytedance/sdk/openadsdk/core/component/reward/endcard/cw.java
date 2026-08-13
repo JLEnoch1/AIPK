@@ -45,6 +45,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 /* JADX INFO: loaded from: classes3.dex */
@@ -262,7 +263,7 @@ public class cw extends com.bytedance.sdk.openadsdk.core.component.reward.endcar
         }
     }
 
-    public void a() {
+    public void a() throws JSONException {
         SSWebView sSWebView;
         if (this.az || (sSWebView = this.ae) == null || sSWebView.getWebView() == null) {
             return;
@@ -321,7 +322,7 @@ public class cw extends com.bytedance.sdk.openadsdk.core.component.reward.endcar
     }
 
     @Override // com.bytedance.sdk.openadsdk.core.component.reward.endcard.j
-    public void jy() {
+    public void jy() throws JSONException {
         super.jy();
         tl tlVar = this.wq;
         if (tlVar != null) {
@@ -333,7 +334,7 @@ public class cw extends com.bytedance.sdk.openadsdk.core.component.reward.endcar
         }
     }
 
-    public void l() {
+    public void l() throws JSONException {
         j(true);
         tl tlVar = this.wq;
         if (tlVar != null) {
@@ -403,7 +404,7 @@ public class cw extends com.bytedance.sdk.openadsdk.core.component.reward.endcar
     }
 
     @Override // com.bytedance.sdk.openadsdk.core.component.reward.endcard.j
-    public void vl() {
+    public void vl() throws JSONException {
         super.vl();
         if (this.wq != null && ed.r(this.ae)) {
             this.wq.xt(true);
@@ -541,7 +542,7 @@ public class cw extends com.bytedance.sdk.openadsdk.core.component.reward.endcar
                 cw.this.gq = null;
                 com.bytedance.sdk.component.utils.tl.xt().post(new Runnable() { // from class: com.bytedance.sdk.openadsdk.core.component.reward.endcard.cw.5.1
                     @Override // java.lang.Runnable
-                    public void run() {
+                    public void run() throws JSONException {
                         if (cw.this.la != null) {
                             cw.this.la.setVisibility(8);
                         }
@@ -585,7 +586,7 @@ public class cw extends com.bytedance.sdk.openadsdk.core.component.reward.endcar
     }
 
     @Override // com.bytedance.sdk.component.utils.l.j
-    public void j(Message message) {
+    public void j(Message message) throws JSONException {
         int i = message.what;
         if (i == 101) {
             c();
@@ -622,7 +623,7 @@ public class cw extends com.bytedance.sdk.openadsdk.core.component.reward.endcar
         this.e = null;
         com.bytedance.sdk.openadsdk.core.widget.j.r rVar = new com.bytedance.sdk.openadsdk.core.widget.j.r(this.j, this.tl, this.xt.fs(), this.vl) { // from class: com.bytedance.sdk.openadsdk.core.component.reward.endcard.cw.7
             @Override // com.bytedance.sdk.openadsdk.core.widget.j.r, android.webkit.WebViewClient
-            public void onPageFinished(WebView webView, String str) {
+            public void onPageFinished(WebView webView, String str) throws JSONException {
                 if (cw.this.wq != null && str != null && !str.contains("about:blank")) {
                     cw.this.wq.ae(str);
                 }
@@ -641,7 +642,7 @@ public class cw extends com.bytedance.sdk.openadsdk.core.component.reward.endcar
             }
 
             @Override // com.bytedance.sdk.openadsdk.core.widget.j.r, android.webkit.WebViewClient
-            public void onReceivedError(WebView webView, int i, String str, String str2) {
+            public void onReceivedError(WebView webView, int i, String str, String str2) throws JSONException {
                 cw.this.i.set(false);
                 cw.this.w = this.tl;
                 cw cwVar = cw.this;

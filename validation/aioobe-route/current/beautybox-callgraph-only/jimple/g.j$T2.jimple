@@ -1,0 +1,124 @@
+final class g.j$t2 extends g.j$X
+{
+
+    'void' <init>(g.j$Z)
+    {
+        g.j$t2 this;
+        g.j$Z $r0;
+        'int' $i1, $i0, $i0;
+
+        this := @this: g.j$t2;
+
+        $r0 := @parameter0: g.j$Z;
+
+        $i1 = <g.j$P2: 'int' v>;
+
+        $i0 = <g.j$P2: 'int' t>;
+
+        $i0 = $i1 | $i0;
+
+        specialinvoke this.<g.j$X: 'void' <init>(g.j$Z,'int')>($r0, $i0);
+
+        return;
+    }
+
+    public final g.j$B0 E0(e.j$J, f.j$v, g.j$c)
+    {
+        e.j$J $r1;
+        g.j$t2 this;
+        g.j$c $r0;
+        g.j$y0 $r5;
+        g.j$W0 $r8;
+        f.j$v $r2;
+        g.j$B0 $r4, $r4;
+        'int'[] $r7;
+        'int' $i0;
+        java.lang.Object $r6;
+        g.j$P2 $r3;
+        'boolean' $z0;
+
+        this := @this: g.j$t2;
+
+        $r1 := @parameter0: e.j$J;
+
+        $r2 := @parameter1: f.j$v;
+
+        $r0 := @parameter2: g.j$c;
+
+        $r3 = <g.j$P2: g.j$P2 g>;
+
+        $i0 = virtualinvoke $r0.<g.j$c: 'int' c0()>();
+
+        $z0 = virtualinvoke $r3.<g.j$P2: 'boolean' d('int')>($i0);
+
+        if $z0 == 0 goto label1;
+
+        $r4 = virtualinvoke $r0.<g.j$c: g.j$B0 u0(e.j$J,'boolean',f.j$v)>($r1, false, $r2);
+
+        return $r4;
+
+     label1:
+        $r4 = virtualinvoke $r0.<g.j$c: g.j$B0 u0(e.j$J,'boolean',f.j$v)>($r1, true, $r2);
+
+        $r5 = (g.j$y0) $r4;
+
+        $r6 = interfaceinvoke $r5.<g.j$A0: java.lang.Object k()>();
+
+        $r7 = ('int'[]) $r6;
+
+        staticinvoke <java.util.Arrays: 'void' sort('int'[])>($r7);
+
+        $r8 = new g.j$W0;
+
+        specialinvoke $r8.<g.j$W0: 'void' <init>('int'[])>($r7);
+
+        return $r8;
+    }
+
+    public final g.j$b2 H0('int', g.j$b2)
+    {
+        g.j$t2 this;
+        g.j$y2 $r2;
+        g.j$b2 $r0;
+        'int' $i0;
+        g.j$q2 $r3;
+        g.j$P2 $r1, $r1;
+        'boolean' $z0, $z0;
+
+        this := @this: g.j$t2;
+
+        $i0 := @parameter0: 'int';
+
+        $r0 := @parameter1: g.j$b2;
+
+        virtualinvoke $r0.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r1 = <g.j$P2: g.j$P2 g>;
+
+        $z0 = virtualinvoke $r1.<g.j$P2: 'boolean' d('int')>($i0);
+
+        if $z0 == 0 goto label1;
+
+        return $r0;
+
+     label1:
+        $r1 = <g.j$P2: g.j$P2 i>;
+
+        $z0 = virtualinvoke $r1.<g.j$P2: 'boolean' d('int')>($i0);
+
+        if $z0 == 0 goto label2;
+
+        $r2 = new g.j$y2;
+
+        specialinvoke $r2.<g.j$y2: 'void' <init>(g.j$b2)>($r0);
+
+        return $r2;
+
+     label2:
+        $r3 = new g.j$q2;
+
+        specialinvoke $r3.<g.j$q2: 'void' <init>(g.j$b2)>($r0);
+
+        return $r3;
+    }
+}

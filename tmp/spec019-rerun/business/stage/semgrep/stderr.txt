@@ -1,0 +1,22 @@
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 27657 files with 94 Code rules:
+  Scanning 27657 files with 94 java rules.
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 31350 (31350 blocking)
+ • Rules run: 94
+ • Targets scanned: 27657
+ • Parsed lines: ~99.9%
+ • Scan skipped: 
+   ◦ Files larger than  files 1.0 MB: 1
+   ◦ Files matching .semgrepignore patterns: 44
+ • For a detailed list of skipped files and lines, run semgrep with the --verbose flag
+Ran 94 rules on 27657 files: 31350 findings.

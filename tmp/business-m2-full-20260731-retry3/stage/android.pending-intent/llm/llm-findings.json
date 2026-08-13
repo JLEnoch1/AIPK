@@ -1,0 +1,356 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_73b294e2b34b2191f056",
+    "scenario_id": "android.pending-intent",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:PendingIntent 伪造 — 空/隐式 Intent 的 PendingIntent 可被恶意应用利用",
+      "display": {
+        "path": "cn/sharesdk/tencent/qzone/utils/b.java",
+        "line": 638,
+        "method_signature": "a(String[], PlatformActionListener)"
+      }
+    },
+    "sink": {
+      "method_signature": "a(Intent)",
+      "engine_anchor": "llm:PendingIntent 伪造 — 空/隐式 Intent 的 PendingIntent 可被恶意应用利用",
+      "display": {
+        "path": "cn/sharesdk/tencent/qzone/utils/b.java",
+        "line": 648,
+        "method_signature": "a(Intent)"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.pending-intent",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "FLAG_IMMUTABLE is conditionally applied for API >= 23 (1140850688 = FLAG_ONE_SHOT | FLAG_IMMUTABLE). For API < 23, only FLAG_ONE_SHOT (1073741824) is used. setPackage('com.tencent.mobileqq') narrows Intent resolution but does not make it explicit.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.pending-intent/llm/response.json",
+      "stage/android.pending-intent/llm/intermediate-context.json"
+    ],
+    "title": "ShareSDK Tencent QZone helper creates a PendingIntent from an implicit Intent (ACTION_VIEW with data URI, package set but no explicit component). For API < 23, FLAG_IMMUTABLE is not set (only FLAG_ONE_SHOT). The PendingIntent is handed to the QQ app via QzoneShareImgArrayActivity for sharing. A malicious app that intercepts the sharing flow could modify the PendingIntent's extras or, on older Android versions, redirect the Intent to an unintended component.",
+    "remediation": "1. Use an explicit Intent by calling setClass() or setComponent() with the target Activity class. 2. Always include FLAG_IMMUTABLE (0x04000000) when creating PendingIntents, even for API < 23 (use PendingIntentCompat or conditional flag addition). 3. For API < 23 where FLAG_IMMUTABLE is unavailable, ensure the Intent is fully explicit to prevent redirection. 4. On Android 12+, implicit PendingIntents will crash; migrate to explicit Intents.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "PendingIntent 伪造 — 空/隐式 Intent 的 PendingIntent 可被恶意应用利用",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "In the a(String[], PlatformActionListener) method, an implicit Intent is created with ACTION_VIEW and a data URI pointing to QQ sharing (mqqapi://qzone/publish?...). The Intent has setPackage('com.tencent.mobileqq') but no explicit component. This implicit Intent is passed to the private method a(Intent), which creates a PendingIntent via PendingIntent.getActivity(). For API < 23, the PendingIntent is created with only FLAG_ONE_SHOT (no FLAG_IMMUTABLE). The resulting PendingIntent is stored as an extra ('key_extra_pending_intent') in another Intent and passed to QzoneShareImgArrayActivity, which ultimately delivers it to the QQ app for sharing.",
+        "guard_analysis": {
+          "status": "seen_not_proven",
+          "guard_seen": true,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "FLAG_IMMUTABLE is conditionally applied for API >= 23 (1140850688 = FLAG_ONE_SHOT | FLAG_IMMUTABLE). For API < 23, only FLAG_ONE_SHOT (1073741824) is used. setPackage('com.tencent.mobileqq') narrows Intent resolution but does not make it explicit.",
+          "limitations": [
+            "FLAG_IMMUTABLE is only available on API 23+; for older devices the PendingIntent is mutable with an implicit Intent",
+            "setPackage narrows but does not make the Intent explicit; on Android 12+ this implicit PendingIntent would crash",
+            "The PendingIntent is handed to another app (QQ), which could modify extras on API < 23"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "cn/sharesdk/tencent/qzone/utils/b.java",
+            "provided_line": 638,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/sharesdk/tencent/qzone/utils/b.java",
+            "line_text": "SSDKLog.b().a(\"QZONE imgs share\" + th2, new Object[0]);"
+          },
+          "sink": {
+            "provided_path": "cn/sharesdk/tencent/qzone/utils/b.java",
+            "provided_line": 648,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/sharesdk/tencent/qzone/utils/b.java",
+            "line_text": "return PendingIntent.getActivity(MobSDK.getContext(), 10104, intent, 1140850688);"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_89d993c4665a9d938195",
+    "scenario_id": "android.pending-intent",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:PendingIntent 伪造 — 空/隐式 Intent 的 PendingIntent 可被恶意应用利用",
+      "display": {
+        "path": "com/baidu/liantian/g/b.java",
+        "line": 42,
+        "method_signature": "a(Context, int, boolean)"
+      }
+    },
+    "sink": {
+      "method_signature": "a(Context, int, boolean)",
+      "engine_anchor": "llm:PendingIntent 伪造 — 空/隐式 Intent 的 PendingIntent 可被恶意应用利用",
+      "display": {
+        "path": "com/baidu/liantian/g/b.java",
+        "line": 42,
+        "method_signature": "a(Context, int, boolean)"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.pending-intent",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "The Intent has setClass(context, LiantianService.class) and setPackage(context.getPackageName()), making it explicit. However, FLAG_IMMUTABLE is not included in the PendingIntent flags.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.pending-intent/llm/response.json",
+      "stage/android.pending-intent/llm/intermediate-context.json"
+    ],
+    "title": "Baidu Liantian SDK creates PendingIntents with AlarmManager using explicit Intents (setClass + setPackage) but without FLAG_IMMUTABLE. The flag 134217728 = FLAG_UPDATE_CURRENT only. While the Intent is explicit (preventing component redirection), the lack of FLAG_IMMUTABLE means extras could theoretically be modified. The PendingIntent is handed to the system AlarmManager service.",
+    "remediation": "Add FLAG_IMMUTABLE (0x04000000) to the PendingIntent flags. For backward compatibility, conditionally add it on API >= 23: flags |= (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0).",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "PendingIntent 伪造 — 空/隐式 Intent 的 PendingIntent 可被恶意应用利用",
+        "confidence": "high",
+        "severity": "medium",
+        "taint_flow_description": "In b.a(Context, int, boolean), an explicit Intent is created targeting LiantianService with action 'com.baidu.action.Liantian.VIEW'. PendingIntent.getService() is called with FLAG_UPDATE_CURRENT only (no FLAG_IMMUTABLE). The PendingIntent is set on AlarmManager via alarmManager.set().",
+        "guard_analysis": {
+          "status": "seen_not_proven",
+          "guard_seen": true,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "The Intent has setClass(context, LiantianService.class) and setPackage(context.getPackageName()), making it explicit. However, FLAG_IMMUTABLE is not included in the PendingIntent flags.",
+          "limitations": [
+            "Without FLAG_IMMUTABLE, extras in the PendingIntent could be modified if the PendingIntent token is somehow obtained by another app",
+            "The explicit Intent mitigates the most severe risk of component redirection",
+            "On Android 12+, missing FLAG_IMMUTABLE with explicit Intent will still work but is deprecated"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "com/baidu/liantian/g/b.java",
+            "provided_line": 42,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/baidu/liantian/g/b.java",
+            "line_text": "alarmManager.set(0, jCurrentTimeMillis, service);"
+          },
+          "sink": {
+            "provided_path": "com/baidu/liantian/g/b.java",
+            "provided_line": 42,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/baidu/liantian/g/b.java",
+            "line_text": "alarmManager.set(0, jCurrentTimeMillis, service);"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_de724c4051b37fb85c36",
+    "scenario_id": "android.pending-intent",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:PendingIntent 伪造 — 空/隐式 Intent 的 PendingIntent 可被恶意应用利用",
+      "display": {
+        "path": "com/baidu/liantian/ac/U.java",
+        "line": 754,
+        "method_signature": "run"
+      }
+    },
+    "sink": {
+      "method_signature": "run",
+      "engine_anchor": "llm:PendingIntent 伪造 — 空/隐式 Intent 的 PendingIntent 可被恶意应用利用",
+      "display": {
+        "path": "com/baidu/liantian/ac/U.java",
+        "line": 754,
+        "method_signature": "run"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.pending-intent",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "The Intent has setClass(context, LiantianService.class) and setPackage(context.getPackageName()), making it explicit. However, FLAG_IMMUTABLE is not included.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.pending-intent/llm/response.json",
+      "stage/android.pending-intent/llm/intermediate-context.json"
+    ],
+    "title": "Baidu Liantian SDK's U thread creates a PendingIntent with AlarmManager using an explicit Intent but without FLAG_IMMUTABLE. The flag 134217728 = FLAG_UPDATE_CURRENT only. Same pattern as com/baidu/liantian/g/b.java.",
+    "remediation": "Add FLAG_IMMUTABLE (0x04000000) to the PendingIntent flags. For backward compatibility: flags |= (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0).",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "PendingIntent 伪造 — 空/隐式 Intent 的 PendingIntent 可被恶意应用利用",
+        "confidence": "high",
+        "severity": "medium",
+        "taint_flow_description": "In U.run(), an explicit Intent is created targeting LiantianService. PendingIntent.getService() is called with FLAG_UPDATE_CURRENT only (no FLAG_IMMUTABLE). The PendingIntent is used with AlarmManager for scheduling periodic checks.",
+        "guard_analysis": {
+          "status": "seen_not_proven",
+          "guard_seen": true,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "The Intent has setClass(context, LiantianService.class) and setPackage(context.getPackageName()), making it explicit. However, FLAG_IMMUTABLE is not included.",
+          "limitations": [
+            "Same pattern as com/baidu/liantian/g/b.java — explicit Intent mitigates redirection but missing FLAG_IMMUTABLE is a defense-in-depth gap"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "com/baidu/liantian/ac/U.java",
+            "provided_line": 754,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/baidu/liantian/ac/U.java",
+            "line_text": "alarmManager.set(0, jCurrentTimeMillis, service);"
+          },
+          "sink": {
+            "provided_path": "com/baidu/liantian/ac/U.java",
+            "provided_line": 754,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/baidu/liantian/ac/U.java",
+            "line_text": "alarmManager.set(0, jCurrentTimeMillis, service);"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_725c7b6ce265370ef553",
+    "scenario_id": "android.pending-intent",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:PendingIntent 伪造 — 空/隐式 Intent 的 PendingIntent 可被恶意应用利用",
+      "display": {
+        "path": "com/aliyun/ams/emas/push/notification/b.java",
+        "line": 252,
+        "method_signature": "a(Context, Notification, Notification, a)"
+      }
+    },
+    "sink": {
+      "method_signature": "a(Context, a, Intent, int)",
+      "engine_anchor": "llm:PendingIntent 伪造 — 空/隐式 Intent 的 PendingIntent 可被恶意应用利用",
+      "display": {
+        "path": "com/aliyun/ams/emas/push/notification/b.java",
+        "line": 187,
+        "method_signature": "a(Context, a, Intent, int)"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.pending-intent",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "For API >= 23, FLAG_IMMUTABLE is included (201326592 = FLAG_UPDATE_CURRENT | FLAG_IMMUTABLE). For API < 23, only FLAG_UPDATE_CURRENT is used. The PendingIntent wraps an explicit Intent (setClassName to MsgService/NotificationActivity), but the real action Intent stored as an extra can be implicit.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.pending-intent/llm/response.json",
+      "stage/android.pending-intent/llm/intermediate-context.json"
+    ],
+    "title": "Aliyun EMAS Push SDK creates PendingIntents for notification content and delete actions. For API < 23, FLAG_IMMUTABLE is not set (only FLAG_UPDATE_CURRENT = 134217728). The PendingIntent wraps an explicit Intent (setClassName to MsgService or NotificationActivity), but the real Intent (stored as KEY_REAL_INTENT extra) can be implicit (ACTION_VIEW with data URI for open type 3). The notification PendingIntent is handed to the system and any app with notification access could interact with it.",
+    "remediation": "1. Always include FLAG_IMMUTABLE for API >= 23 (already done for this SDK). 2. For API < 23, validate and sanitize the real Intent extracted from KEY_REAL_INTENT before executing it. 3. Avoid storing implicit Intents as PendingIntent extras; instead resolve them to explicit Intents before wrapping.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "PendingIntent 伪造 — 空/隐式 Intent 的 PendingIntent 可被恶意应用利用",
+        "confidence": "medium",
+        "severity": "medium",
+        "taint_flow_description": "In the a(Context, Notification, Notification, a) method, push notification data is parsed to determine the open type. For open type 3 (URL), an implicit Intent with ACTION_VIEW and a data URI is created. This implicit Intent is wrapped inside an explicit Intent (intent2, targeting MsgService/NotificationActivity) as the KEY_REAL_INTENT extra. A PendingIntent is created from intent2. For API < 23, the PendingIntent has only FLAG_UPDATE_CURRENT (no FLAG_IMMUTABLE). The PendingIntent is set as notification.contentIntent and delivered via NotificationManager.",
+        "guard_analysis": {
+          "status": "seen_not_proven",
+          "guard_seen": true,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "For API >= 23, FLAG_IMMUTABLE is included (201326592 = FLAG_UPDATE_CURRENT | FLAG_IMMUTABLE). For API < 23, only FLAG_UPDATE_CURRENT is used. The PendingIntent wraps an explicit Intent (setClassName to MsgService/NotificationActivity), but the real action Intent stored as an extra can be implicit.",
+          "limitations": [
+            "The PendingIntent itself wraps an explicit Intent, preventing component redirection",
+            "The real Intent (KEY_REAL_INTENT) stored as an extra could be implicit for open type 3 (URL), but this is an intent redirection issue rather than PendingIntent forgery",
+            "For API < 23, missing FLAG_IMMUTABLE means extras could be modified by the notification-triggering entity"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "com/aliyun/ams/emas/push/notification/b.java",
+            "provided_line": 252,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/aliyun/ams/emas/push/notification/b.java",
+            "line_text": "return PendingIntent.getActivity(context, i, intent2, 201326592);"
+          },
+          "sink": {
+            "provided_path": "com/aliyun/ams/emas/push/notification/b.java",
+            "provided_line": 187,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "com/aliyun/ams/emas/push/notification/b.java",
+            "line_text": "notificationManager.notify(0, notification2);"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  }
+]

@@ -1,0 +1,182 @@
+final class g.j$x1 extends g.j$L1 implements g.j$K1, g.j$Y1
+{
+    final f.j$V b;
+    final f.j$N c;
+    final f.j$c d;
+
+    'void' <init>(f.j$V, f.j$N, f.j$c)
+    {
+        f.j$c $r2;
+        g.j$x1 this;
+        f.j$V $r0;
+        f.j$N $r1;
+
+        this := @this: g.j$x1;
+
+        $r0 := @parameter0: f.j$V;
+
+        $r1 := @parameter1: f.j$N;
+
+        $r2 := @parameter2: f.j$c;
+
+        this.<g.j$x1: f.j$V b> = $r0;
+
+        this.<g.j$x1: f.j$N c> = $r1;
+
+        this.<g.j$x1: f.j$c d> = $r2;
+
+        specialinvoke this.<g.j$L1: 'void' <init>()>();
+
+        return;
+    }
+
+    public final 'void' d('double')
+    {
+        g.j$x1 this;
+        java.lang.Object $r1;
+        'double' $d0;
+        f.j$N $r0;
+
+        this := @this: g.j$x1;
+
+        $d0 := @parameter0: 'double';
+
+        $r0 = this.<g.j$x1: f.j$N c>;
+
+        $r1 = this.<g.j$L1: java.lang.Object a>;
+
+        interfaceinvoke $r0.<f.j$N: 'void' b(java.lang.Object,'double')>($r1, $d0);
+
+        return;
+    }
+
+    public final 'void' e('int')
+    {
+        'int' $i0;
+        g.j$x1 this;
+        java.lang.NullPointerException $r0;
+
+        this := @this: g.j$x1;
+
+        $i0 := @parameter0: 'int';
+
+        staticinvoke <g.j$s0: 'void' s()>();
+
+        $r0 = new java.lang.NullPointerException;
+
+        specialinvoke $r0.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r0;
+    }
+
+    public final 'void' f('long')
+    {
+        'long' $l0;
+        g.j$x1 this;
+        java.lang.NullPointerException $r0;
+
+        this := @this: g.j$x1;
+
+        $l0 := @parameter0: 'long';
+
+        staticinvoke <g.j$s0: 'void' t()>();
+
+        $r0 = new java.lang.NullPointerException;
+
+        specialinvoke $r0.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("Attempt to get length of null array");
+
+        throw $r0;
+    }
+
+    public final 'void' h()
+    {
+        g.j$x1 this;
+
+        this := @this: g.j$x1;
+
+        return;
+    }
+
+    public final 'void' i('long')
+    {
+        g.j$x1 this;
+        f.j$V $r1;
+        java.lang.Object $r0;
+        'long' $l0;
+
+        this := @this: g.j$x1;
+
+        $l0 := @parameter0: 'long';
+
+        $r1 = this.<g.j$x1: f.j$V b>;
+
+        $r0 = interfaceinvoke $r1.<f.j$V: java.lang.Object get()>();
+
+        this.<g.j$L1: java.lang.Object a> = $r0;
+
+        return;
+    }
+
+    public final volatile 'void' j(java.lang.Object)
+    {
+        java.lang.Object $r0;
+        g.j$x1 this;
+
+        this := @this: g.j$x1;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        staticinvoke <g.j$s0: 'void' n(g.j$Y1,java.lang.Object)>(this, $r0);
+
+        return;
+    }
+
+    public final 'boolean' o()
+    {
+        g.j$x1 this;
+
+        this := @this: g.j$x1;
+
+        return 0;
+    }
+
+    public final 'void' s(java.lang.Double)
+    {
+        java.lang.Double $r0;
+        g.j$x1 this;
+
+        this := @this: g.j$x1;
+
+        $r0 := @parameter0: java.lang.Double;
+
+        staticinvoke <g.j$s0: 'void' m(g.j$Y1,java.lang.Double)>(this, $r0);
+
+        return;
+    }
+
+    public final 'void' v(g.j$K1)
+    {
+        f.j$c $r1;
+        g.j$x1 this, $r3;
+        java.lang.Object $r4, $r0, $r0;
+        g.j$K1 $r2;
+
+        this := @this: g.j$x1;
+
+        $r2 := @parameter0: g.j$K1;
+
+        $r3 = (g.j$x1) $r2;
+
+        $r0 = this.<g.j$L1: java.lang.Object a>;
+
+        $r4 = $r3.<g.j$L1: java.lang.Object a>;
+
+        $r1 = this.<g.j$x1: f.j$c d>;
+
+        $r0 = interfaceinvoke $r1.<j$.util.function.BiFunction: java.lang.Object p(java.lang.Object,java.lang.Object)>($r0, $r4);
+
+        this.<g.j$L1: java.lang.Object a> = $r0;
+
+        return;
+    }
+}

@@ -1,0 +1,96 @@
+final enum class d.j$h extends java.lang.Enum implements d.j$o
+{
+    private static final d.j$h[] b;
+    public static final 'int' c;
+    private final java.lang.String a;
+
+    static 'void' <clinit>()
+    {
+        d.j$h[] $r1;
+        d.j$h $r0, $r2;
+
+        $r2 = new d.j$h;
+
+        staticinvoke <j$.time.Duration: j$.time.Duration d('long')>(31556952L);
+
+        specialinvoke $r2.<d.j$h: 'void' <init>(java.lang.String,'int',java.lang.String)>("WEEK_BASED_YEARS", 0, "WeekBasedYears");
+
+        $r0 = new d.j$h;
+
+        staticinvoke <j$.time.Duration: j$.time.Duration d('long')>(7889238L);
+
+        specialinvoke $r0.<d.j$h: 'void' <init>(java.lang.String,'int',java.lang.String)>("QUARTER_YEARS", 1, "QuarterYears");
+
+        $r1 = newarray (d.j$h)[2];
+
+        $r1[0] = $r2;
+
+        $r1[1] = $r0;
+
+        <d.j$h: d.j$h[] b> = $r1;
+
+        return;
+    }
+
+    private 'void' <init>(java.lang.String, 'int', java.lang.String)
+    {
+        d.j$h this;
+        'int' $i0;
+        java.lang.String $r0, $r1;
+
+        this := @this: d.j$h;
+
+        $r0 := @parameter0: java.lang.String;
+
+        $i0 := @parameter1: 'int';
+
+        $r1 := @parameter2: java.lang.String;
+
+        specialinvoke this.<java.lang.Enum: 'void' <init>(java.lang.String,'int')>($r0, $i0);
+
+        this.<d.j$h: java.lang.String a> = $r1;
+
+        return;
+    }
+
+    public static d.j$h valueOf(java.lang.String)
+    {
+        java.lang.String $r1;
+        d.j$h $r2;
+        java.lang.Enum $r0;
+
+        $r1 := @parameter0: java.lang.String;
+
+        $r0 = staticinvoke <java.lang.Enum: java.lang.Enum valueOf(java.lang.Class,java.lang.String)>(class "Ld/j$h;", $r1);
+
+        $r2 = (d.j$h) $r0;
+
+        return $r2;
+    }
+
+    public static d.j$h[] values()
+    {
+        d.j$h[] $r1, $r1;
+        java.lang.Object $r0;
+
+        $r1 = <d.j$h: d.j$h[] b>;
+
+        $r0 = virtualinvoke $r1.<java.lang.Object: java.lang.Object clone()>();
+
+        $r1 = (d.j$h[]) $r0;
+
+        return $r1;
+    }
+
+    public final java.lang.String toString()
+    {
+        d.j$h this;
+        java.lang.String r0;
+
+        this := @this: d.j$h;
+
+        r0 = this.<d.j$h: java.lang.String a>;
+
+        return r0;
+    }
+}

@@ -1,0 +1,19 @@
+{
+  "exit_code": 0,
+  "signal": null,
+  "oom_confirmed": false,
+  "solver_exception": true,
+  "failure_phase": "solver_worker",
+  "failure_phases": [
+    "solver_worker"
+  ],
+  "callgraph_edge_count": 288881,
+  "zero_path_reason": "taint_solver_exception",
+  "aioobe_diagnostics": [],
+  "external_memory_evidence": {
+    "peak_rss_kb": 1684592,
+    "memory_limit_kb": null,
+    "oom_kill_observed": false
+  },
+  "jimple_file_count": 366
+}

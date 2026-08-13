@@ -1,0 +1,640 @@
+public final class a.j$e extends java.lang.Object implements d.j$k, b.j$c, java.io.Serializable
+{
+    private final a.j$d a;
+    private final a.j$f b;
+
+    static 'void' <clinit>()
+    {
+        java.lang.NullPointerException $r3, $r3, $r3, $r3;
+        a.j$d $r1, $r1;
+        a.j$f $r0, $r0;
+        a.j$e $r2, $r2;
+
+        $r1 = <a.j$d: a.j$d d>;
+
+        $r0 = <a.j$f: a.j$f e>;
+
+        if $r1 == null goto label4;
+
+        if $r0 == null goto label3;
+
+        $r2 = new a.j$e;
+
+        $r1 = <a.j$d: a.j$d e>;
+
+        $r0 = <a.j$f: a.j$f f>;
+
+        if $r1 == null goto label2;
+
+        if $r0 == null goto label1;
+
+        $r2 = new a.j$e;
+
+        return;
+
+     label1:
+        $r3 = new java.lang.NullPointerException;
+
+        specialinvoke $r3.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("time");
+
+        throw $r3;
+
+     label2:
+        $r3 = new java.lang.NullPointerException;
+
+        specialinvoke $r3.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("date");
+
+        throw $r3;
+
+     label3:
+        $r3 = new java.lang.NullPointerException;
+
+        specialinvoke $r3.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("time");
+
+        throw $r3;
+
+     label4:
+        $r3 = new java.lang.NullPointerException;
+
+        specialinvoke $r3.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("date");
+
+        throw $r3;
+    }
+
+    private 'void' <init>(a.j$d, a.j$f)
+    {
+        a.j$d $r0;
+        a.j$f $r1;
+        a.j$e this;
+
+        this := @this: a.j$e;
+
+        $r0 := @parameter0: a.j$d;
+
+        $r1 := @parameter1: a.j$f;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        this.<a.j$e: a.j$d a> = $r0;
+
+        this.<a.j$e: a.j$f b> = $r1;
+
+        return;
+    }
+
+    public static a.j$e i('long', 'int', a.j$i)
+    {
+        d.j$a $r1;
+        'long' $l0, $l1, $l3, $l3, $l1, $l3, $l1, $l1, $l1;
+        java.lang.NullPointerException $r5;
+        a.j$i $r0;
+        'int' $i2, $i2, $i2;
+        a.j$d $r2;
+        a.j$f $r3;
+        a.j$e $r4;
+
+        $l1 := @parameter0: 'long';
+
+        $i2 := @parameter1: 'int';
+
+        $r0 := @parameter2: a.j$i;
+
+        if $r0 == null goto label1;
+
+        $r1 = <d.j$a: d.j$a c>;
+
+        $l0 = ('long') 0;
+
+        virtualinvoke $r1.<d.j$a: 'void' h('long')>($l0);
+
+        $i2 = virtualinvoke $r0.<a.j$i: 'int' g()>();
+
+        $l3 = ('long') $i2;
+
+        $l3 = $l1 + $l3;
+
+        $l1 = staticinvoke <a.j$a: 'long' e('long','long')>($l3, 86400L);
+
+        $l3 = staticinvoke <a.j$a: 'long' c('long','long')>($l3, 86400L);
+
+        $i2 = ('int') $l3;
+
+        $r2 = staticinvoke <a.j$d: a.j$d o('long')>($l1);
+
+        $l1 = ('long') $i2;
+
+        $l1 = $l1 * 1000000000L;
+
+        $l1 = $l1 + $l0;
+
+        $r3 = staticinvoke <a.j$f: a.j$f i('long')>($l1);
+
+        $r4 = new a.j$e;
+
+        specialinvoke $r4.<a.j$e: 'void' <init>(a.j$d,a.j$f)>($r2, $r3);
+
+        return $r4;
+
+     label1:
+        $r5 = new java.lang.NullPointerException;
+
+        specialinvoke $r5.<java.lang.NullPointerException: 'void' <init>(java.lang.String)>("offset");
+
+        throw $r5;
+    }
+
+    public final 'long' a(d.j$l)
+    {
+        d.j$a $r1;
+        'long' $l0, $l0, $l0;
+        a.j$d $r3;
+        a.j$f $r2;
+        a.j$e this;
+        d.j$l $r0;
+        'boolean' $z0, $z0;
+
+        this := @this: a.j$e;
+
+        $r0 := @parameter0: d.j$l;
+
+        $z0 = $r0 instanceof d.j$a;
+
+        if $z0 == 0 goto label2;
+
+        $r1 = (d.j$a) $r0;
+
+        $z0 = virtualinvoke $r1.<d.j$a: 'boolean' d()>();
+
+        if $z0 == 0 goto label1;
+
+        $r2 = this.<a.j$e: a.j$f b>;
+
+        $l0 = virtualinvoke $r2.<a.j$f: 'long' a(d.j$l)>($r0);
+
+        return $l0;
+
+     label1:
+        $r3 = this.<a.j$e: a.j$d a>;
+
+        $l0 = virtualinvoke $r3.<a.j$d: 'long' a(d.j$l)>($r0);
+
+        return $l0;
+
+     label2:
+        $l0 = interfaceinvoke $r0.<d.j$l: 'long' a(d.j$k)>(this);
+
+        return $l0;
+    }
+
+    public final d.j$q b(d.j$l)
+    {
+        d.j$a $r1;
+        a.j$d $r4;
+        a.j$f $r2;
+        a.j$e this;
+        d.j$q $r3, $r3, $r3;
+        d.j$l $r0;
+        'boolean' $z0, $z0;
+
+        this := @this: a.j$e;
+
+        $r0 := @parameter0: d.j$l;
+
+        $z0 = $r0 instanceof d.j$a;
+
+        if $z0 == 0 goto label2;
+
+        $r1 = (d.j$a) $r0;
+
+        $z0 = virtualinvoke $r1.<d.j$a: 'boolean' d()>();
+
+        if $z0 == 0 goto label1;
+
+        $r2 = this.<a.j$e: a.j$f b>;
+
+        virtualinvoke $r2.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r3 = staticinvoke <d.j$j: d.j$q c(d.j$k,d.j$l)>($r2, $r0);
+
+        return $r3;
+
+     label1:
+        $r4 = this.<a.j$e: a.j$d a>;
+
+        $r3 = virtualinvoke $r4.<a.j$d: d.j$q b(d.j$l)>($r0);
+
+        return $r3;
+
+     label2:
+        $r3 = interfaceinvoke $r0.<d.j$l: d.j$q f(d.j$k)>(this);
+
+        return $r3;
+    }
+
+    public final java.lang.Object c(d.j$n)
+    {
+        d.j$b r7;
+        b.j$e r6;
+        b.j$b $r2;
+        a.j$d $r3, $r3;
+        a.j$f r5;
+        a.j$e this;
+        java.lang.Object $r4;
+        d.j$n $r0;
+        d.j$m $r1, $r1, $r1, $r1, $r1, $r1, $r1;
+
+        this := @this: a.j$e;
+
+        $r0 := @parameter0: d.j$n;
+
+        $r1 = staticinvoke <d.j$j: d.j$m e()>();
+
+        if $r0 != $r1 goto label1;
+
+        $r3 = this.<a.j$e: a.j$d a>;
+
+        return $r3;
+
+     label1:
+        $r1 = staticinvoke <d.j$j: d.j$m j()>();
+
+        if $r0 == $r1 goto label5;
+
+        $r1 = staticinvoke <d.j$j: d.j$m i()>();
+
+        if $r0 == $r1 goto label5;
+
+        $r1 = staticinvoke <d.j$j: d.j$m g()>();
+
+        if $r0 == $r1 goto label5;
+
+        $r1 = staticinvoke <d.j$j: d.j$m f()>();
+
+        if $r0 != $r1 goto label2;
+
+        r5 = this.<a.j$e: a.j$f b>;
+
+        return r5;
+
+     label2:
+        $r1 = staticinvoke <d.j$j: d.j$m d()>();
+
+        if $r0 != $r1 goto label3;
+
+        $r2 = virtualinvoke this.<a.j$e: b.j$b j()>();
+
+        $r3 = (a.j$d) $r2;
+
+        virtualinvoke $r3.<java.lang.Object: java.lang.Class getClass()>();
+
+        r6 = <b.j$e: b.j$e a>;
+
+        return r6;
+
+     label3:
+        $r1 = staticinvoke <d.j$j: d.j$m h()>();
+
+        if $r0 != $r1 goto label4;
+
+        r7 = <d.j$b: d.j$b b>;
+
+        return r7;
+
+     label4:
+        $r4 = interfaceinvoke $r0.<d.j$n: java.lang.Object a(d.j$k)>(this);
+
+        return $r4;
+
+     label5:
+        return null;
+    }
+
+    public final volatile 'int' compareTo(java.lang.Object)
+    {
+        a.j$e this;
+        b.j$c $r1;
+        'int' $i0;
+        java.lang.Object $r0;
+
+        this := @this: a.j$e;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        $r1 = (b.j$c) $r0;
+
+        $i0 = virtualinvoke this.<a.j$e: 'int' f(b.j$c)>($r1);
+
+        return $i0;
+    }
+
+    public final 'boolean' d(d.j$l)
+    {
+        a.j$e this;
+        d.j$a $r1;
+        d.j$l $r0;
+        'boolean' $z0, $z0, $z0, $z0;
+
+        this := @this: a.j$e;
+
+        $r0 := @parameter0: d.j$l;
+
+        $z0 = $r0 instanceof d.j$a;
+
+        if $z0 == 0 goto label2;
+
+        $r1 = (d.j$a) $r0;
+
+        $z0 = virtualinvoke $r1.<d.j$a: 'boolean' e()>();
+
+        if $z0 != 0 goto label4;
+
+        $z0 = virtualinvoke $r1.<d.j$a: 'boolean' d()>();
+
+        if $z0 == 0 goto label1;
+
+        return 1;
+
+     label1:
+        return 0;
+
+     label2:
+        if $r0 == null goto label3;
+
+        $z0 = interfaceinvoke $r0.<d.j$l: 'boolean' c(d.j$k)>(this);
+
+        if $z0 == 0 goto label3;
+
+        return 1;
+
+     label3:
+        return 0;
+
+     label4:
+        return 1;
+    }
+
+    public final 'int' e(d.j$a)
+    {
+        d.j$a $r0;
+        a.j$d $r2;
+        a.j$f $r1;
+        a.j$e this;
+        'int' $i0, $i0, $i0;
+        'boolean' $z0, $z0;
+
+        this := @this: a.j$e;
+
+        $r0 := @parameter0: d.j$a;
+
+        $z0 = $r0 instanceof d.j$a;
+
+        if $z0 == 0 goto label2;
+
+        $z0 = virtualinvoke $r0.<d.j$a: 'boolean' d()>();
+
+        if $z0 == 0 goto label1;
+
+        $r1 = this.<a.j$e: a.j$f b>;
+
+        $i0 = virtualinvoke $r1.<a.j$f: 'int' e(d.j$a)>($r0);
+
+        return $i0;
+
+     label1:
+        $r2 = this.<a.j$e: a.j$d a>;
+
+        $i0 = virtualinvoke $r2.<a.j$d: 'int' e(d.j$a)>($r0);
+
+        return $i0;
+
+     label2:
+        $i0 = staticinvoke <d.j$j: 'int' a(d.j$k,d.j$a)>(this, $r0);
+
+        return $i0;
+    }
+
+    public final 'boolean' equals(java.lang.Object)
+    {
+        a.j$d $r0, $r3;
+        a.j$f $r4, $r5;
+        a.j$e this, $r2;
+        java.lang.Object $r1;
+        'boolean' $z0, $z0, $z0;
+
+        this := @this: a.j$e;
+
+        $r1 := @parameter0: java.lang.Object;
+
+        if this != $r1 goto label1;
+
+        return 1;
+
+     label1:
+        $z0 = $r1 instanceof a.j$e;
+
+        if $z0 == 0 goto label2;
+
+        $r2 = (a.j$e) $r1;
+
+        $r3 = this.<a.j$e: a.j$d a>;
+
+        $r0 = $r2.<a.j$e: a.j$d a>;
+
+        $z0 = virtualinvoke $r3.<a.j$d: 'boolean' equals(java.lang.Object)>($r0);
+
+        if $z0 == 0 goto label2;
+
+        $r4 = this.<a.j$e: a.j$f b>;
+
+        $r5 = $r2.<a.j$e: a.j$f b>;
+
+        $z0 = virtualinvoke $r4.<a.j$f: 'boolean' equals(java.lang.Object)>($r5);
+
+        if $z0 == 0 goto label2;
+
+        return 1;
+
+     label2:
+        return 0;
+    }
+
+    public final 'int' f(b.j$c)
+    {
+        'int' $i0, $i0;
+        'boolean' $z0;
+        b.j$e $r7;
+        b.j$c $r0;
+        b.j$b $r6, $r6;
+        a.j$d $r2, $r3, $r2, $r3, $r2, $r2;
+        a.j$f $r4, $r5, $r4, $r5;
+        a.j$e this, $r1, $r1;
+
+        this := @this: a.j$e;
+
+        $r0 := @parameter0: b.j$c;
+
+        $z0 = $r0 instanceof a.j$e;
+
+        if $z0 == 0 goto label1;
+
+        $r1 = (a.j$e) $r0;
+
+        $r2 = this.<a.j$e: a.j$d a>;
+
+        $r3 = $r1.<a.j$e: a.j$d a>;
+
+        $i0 = virtualinvoke $r2.<a.j$d: 'int' g(a.j$d)>($r3);
+
+        if $i0 != 0 goto label2;
+
+        $r4 = this.<a.j$e: a.j$f b>;
+
+        $r5 = $r1.<a.j$e: a.j$f b>;
+
+        $i0 = virtualinvoke $r4.<a.j$f: 'int' f(a.j$f)>($r5);
+
+        return $i0;
+
+     label1:
+        $r2 = this.<a.j$e: a.j$d a>;
+
+        $r1 = (a.j$e) $r0;
+
+        $r3 = $r1.<a.j$e: a.j$d a>;
+
+        $i0 = virtualinvoke $r2.<a.j$d: 'int' f(b.j$b)>($r3);
+
+        if $i0 != 0 goto label2;
+
+        $r4 = this.<a.j$e: a.j$f b>;
+
+        $r5 = $r1.<a.j$e: a.j$f b>;
+
+        $i0 = virtualinvoke $r4.<a.j$f: 'int' f(a.j$f)>($r5);
+
+        if $i0 != 0 goto label2;
+
+        $r6 = virtualinvoke this.<a.j$e: b.j$b j()>();
+
+        $r2 = (a.j$d) $r6;
+
+        virtualinvoke $r2.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r7 = <b.j$e: b.j$e a>;
+
+        $r6 = virtualinvoke $r1.<a.j$e: b.j$b j()>();
+
+        $r2 = (a.j$d) $r6;
+
+        virtualinvoke $r2.<java.lang.Object: java.lang.Class getClass()>();
+
+        virtualinvoke $r7.<java.lang.Object: java.lang.Class getClass()>();
+
+        virtualinvoke $r7.<java.lang.Object: java.lang.Class getClass()>();
+
+        return 0;
+
+     label2:
+        return $i0;
+    }
+
+    public final 'int' g()
+    {
+        'int' $i0;
+        a.j$f $r0;
+        a.j$e this;
+
+        this := @this: a.j$e;
+
+        $r0 = this.<a.j$e: a.j$f b>;
+
+        $i0 = virtualinvoke $r0.<a.j$f: 'int' h()>();
+
+        return $i0;
+    }
+
+    public final 'int' h()
+    {
+        'int' $i0;
+        a.j$d $r0;
+        a.j$e this;
+
+        this := @this: a.j$e;
+
+        $r0 = this.<a.j$e: a.j$d a>;
+
+        $i0 = virtualinvoke $r0.<a.j$d: 'int' l()>();
+
+        return $i0;
+    }
+
+    public final 'int' hashCode()
+    {
+        a.j$d $r0;
+        a.j$f $r1;
+        a.j$e this;
+        'int' $i1, $i0, $i0;
+
+        this := @this: a.j$e;
+
+        $r0 = this.<a.j$e: a.j$d a>;
+
+        $i0 = virtualinvoke $r0.<a.j$d: 'int' hashCode()>();
+
+        $r1 = this.<a.j$e: a.j$f b>;
+
+        $i1 = virtualinvoke $r1.<a.j$f: 'int' hashCode()>();
+
+        $i0 = $i0 ^ $i1;
+
+        return $i0;
+    }
+
+    public final b.j$b j()
+    {
+        a.j$d r0;
+        a.j$e this;
+
+        this := @this: a.j$e;
+
+        r0 = this.<a.j$e: a.j$d a>;
+
+        return r0;
+    }
+
+    public final java.lang.String toString()
+    {
+        'char' $c0;
+        a.j$d $r0;
+        a.j$f $r2;
+        a.j$e this;
+        java.lang.StringBuilder $r3;
+        java.lang.String $r1, $r1, $r1;
+
+        this := @this: a.j$e;
+
+        $r3 = new java.lang.StringBuilder;
+
+        specialinvoke $r3.<java.lang.StringBuilder: 'void' <init>()>();
+
+        $r0 = this.<a.j$e: a.j$d a>;
+
+        $r1 = virtualinvoke $r0.<a.j$d: java.lang.String toString()>();
+
+        virtualinvoke $r3.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($r1);
+
+        $c0 = ('char') 84;
+
+        virtualinvoke $r3.<java.lang.StringBuilder: java.lang.StringBuilder append('char')>($c0);
+
+        $r2 = this.<a.j$e: a.j$f b>;
+
+        $r1 = virtualinvoke $r2.<a.j$f: java.lang.String toString()>();
+
+        virtualinvoke $r3.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($r1);
+
+        $r1 = virtualinvoke $r3.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        return $r1;
+    }
+}

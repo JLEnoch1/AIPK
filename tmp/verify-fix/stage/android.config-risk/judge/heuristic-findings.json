@@ -1,0 +1,33 @@
+[
+  {
+    "artifact_sha256": "d0c6e694b121d808429da95b51120fe07a317c977471143a9fdf625326489686",
+    "coverage_gaps": [],
+    "entry": {
+      "package": "dev.ampkit.fixture.vulnerable"
+    },
+    "evidence_level": "static_manifest",
+    "evidence_refs": [
+      "stage/manifest/manifest_xmltree.txt"
+    ],
+    "finding_id": "fnd_735e62698e4e91b52915",
+    "guard": {
+      "policy": "android.config-risk",
+      "status": "heuristic"
+    },
+    "remediation": "在 AndroidManifest.xml 中设置 android:allowBackup=\"false\"；防止 adb backup 泄露应用数据。",
+    "scenario_id": "android.config-risk",
+    "schema_version": "finding/v1",
+    "sink": {
+      "display": null,
+      "engine_anchor": null,
+      "method_signature": ""
+    },
+    "source": {
+      "display": null,
+      "engine_anchor": "manifest:allow_backup_risk"
+    },
+    "taint_path": null,
+    "title": "应用备份开关未关闭（allowBackup=true 或缺失）",
+    "verdict": "actionable_static"
+  }
+]

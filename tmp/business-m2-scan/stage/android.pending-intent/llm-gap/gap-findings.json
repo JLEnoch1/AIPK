@@ -1,0 +1,72 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_258fcc23fe973f389fee",
+    "scenario_id": "android.pending-intent",
+    "verdict": "needs_review",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:android.pending-intent",
+      "display": {
+        "path": "android/support/v4/media/session/IMediaSession.java",
+        "line": 8,
+        "method_signature": "IMediaSession.Stub.onTransact (case TRANSACTION_getLaunchPendingIntent)"
+      }
+    },
+    "sink": {
+      "method_signature": "IMediaSession.Stub.onTransact — pendingIntentGetLaunchPendingIntent.writeToParcel(parcel2, 0)",
+      "engine_anchor": "llm:android.pending-intent",
+      "display": {
+        "path": "android/support/v4/media/session/IMediaSession.java",
+        "line": 8,
+        "method_signature": "IMediaSession.Stub.onTransact — pendingIntentGetLaunchPendingIntent.writeToParcel(parcel2, 0)"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "seen_not_proven",
+      "policy": "android.pending-intent",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "The only guard is enforceInterface(DESCRIPTOR) which verifies the AIDL interface descriptor string, not the caller's identity or permissions.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.pending-intent/llm/response.json",
+      "stage/android.pending-intent/llm/intermediate-context.json"
+    ],
+    "title": "The IMediaSession AIDL interface exposes getLaunchPendingIntent() which returns a PendingIntent across process boundaries via Binder without any caller identity or permission verification. Any app that can bind to the media session service can invoke TRANSACTION_getLaunchPendingIntent (case 8) in Stub.onTransact() and obtain the session's launch PendingIntent. If the app created this PendingIntent with an implicit or empty Intent, a malicious caller can hijack it to execute arbitrary code under the victim app's identity. The Stub.onTransact only calls enforceInterface (verifying the interface descriptor), not any permission check on the caller.",
+    "remediation": "1. Ensure the session activity PendingIntent is always created with an explicit Intent (setComponent or setClass with the target class). 2. Use FLAG_IMMUTABLE when creating the PendingIntent (especially on Android 12+ where it's the default). 3. Add a caller permission check in the IMediaSession.Stub implementation before returning the PendingIntent in onTransact for TRANSACTION_getLaunchPendingIntent. 4. Consider using a BroadcastReceiver with a signature-level permission as the PendingIntent target instead of an Activity with an implicit Intent.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "android.pending-intent",
+        "confidence": "medium",
+        "severity": "medium",
+        "taint_flow_description": "1. App creates a PendingIntent (potentially with implicit/empty Intent) and passes it to MediaSessionCompat.setSessionActivity(). 2. The PendingIntent is stored in the MediaSession framework object. 3. A remote app binds to the media session service and calls getLaunchPendingIntent() via the IMediaSession AIDL interface. 4. Stub.onTransact(case 8) calls getLaunchPendingIntent(), retrieves the PendingIntent, and writes it to the reply Parcel via writeToParcel(). 5. The remote app receives the PendingIntent token and can send() it, executing the underlying Intent under the victim app's identity. If the Intent is implicit, a malicious app can register a matching component to intercept it.",
+        "guard_analysis": {
+          "status": "seen_not_proven",
+          "guard_seen": true,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "The only guard is enforceInterface(DESCRIPTOR) which verifies the AIDL interface descriptor string, not the caller's identity or permissions.",
+          "limitations": [
+            "The library cannot enforce that the app uses an explicit Intent when creating the session activity PendingIntent.",
+            "No caller permission check is performed in the onTransact dispatch for getLaunchPendingIntent.",
+            "The PENDING_INTENT_FLAG_MUTABLE flag in MediaSessionCompat suggests mutable PendingIntents may be constructed, which would allow callers to modify the wrapped Intent."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  }
+]

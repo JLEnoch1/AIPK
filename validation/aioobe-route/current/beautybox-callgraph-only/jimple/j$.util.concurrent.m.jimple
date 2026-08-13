@@ -1,0 +1,29 @@
+final class j$.util.concurrent.m extends j$.util.concurrent.l
+{
+
+    'void' <init>()
+    {
+        j$.util.concurrent.m this;
+
+        this := @this: j$.util.concurrent.m;
+
+        specialinvoke this.<j$.util.concurrent.l: 'void' <init>('int',java.lang.Object,java.lang.Object,j$.util.concurrent.l)>(-3, null, null, null);
+
+        return;
+    }
+
+    final j$.util.concurrent.l a('int', java.lang.Object)
+    {
+        'int' $i0;
+        java.lang.Object $r0;
+        j$.util.concurrent.m this;
+
+        this := @this: j$.util.concurrent.m;
+
+        $i0 := @parameter0: 'int';
+
+        $r0 := @parameter1: java.lang.Object;
+
+        return null;
+    }
+}

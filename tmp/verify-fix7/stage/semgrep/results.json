@@ -1,0 +1,154 @@
+{
+  "engine_requested": "OSS",
+  "errors": [],
+  "paths": {
+    "scanned": [
+      "/Users/zcy/Documents/AIPK/.ampkit-cache/jadx/31f580c4ccba0bb4aa82/sources/defpackage/R.java",
+      "/Users/zcy/Documents/AIPK/.ampkit-cache/jadx/31f580c4ccba0bb4aa82/sources/dev/ampkit/fixture/vulnerable/JumpActivity.java"
+    ]
+  },
+  "profiling_results": [],
+  "results": [
+    {
+      "check_id": "rules.semgrep.ampkit.android.intent-parse-uri.sink",
+      "end": {
+        "col": 35,
+        "line": 11,
+        "offset": 332
+      },
+      "extra": {
+        "engine_kind": "OSS",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "message": "Parsed Intent forwarded to startActivity — may redirect to arbitrary component",
+        "metadata": {},
+        "severity": "WARNING",
+        "validation_state": "NO_VALIDATOR"
+      },
+      "path": "/Users/zcy/Documents/AIPK/.ampkit-cache/jadx/31f580c4ccba0bb4aa82/sources/dev/ampkit/fixture/vulnerable/JumpActivity.java",
+      "start": {
+        "col": 9,
+        "line": 11,
+        "offset": 306
+      }
+    },
+    {
+      "check_id": "rules.semgrep.ampkit.android.intent-redirect.sink",
+      "end": {
+        "col": 35,
+        "line": 11,
+        "offset": 332
+      },
+      "extra": {
+        "engine_kind": "OSS",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "message": "startActivity forwards Intent to target component",
+        "metadata": {},
+        "severity": "WARNING",
+        "validation_state": "NO_VALIDATOR"
+      },
+      "path": "/Users/zcy/Documents/AIPK/.ampkit-cache/jadx/31f580c4ccba0bb4aa82/sources/dev/ampkit/fixture/vulnerable/JumpActivity.java",
+      "start": {
+        "col": 9,
+        "line": 11,
+        "offset": 306
+      }
+    },
+    {
+      "check_id": "rules.semgrep.ampkit.android.intent-redirect.source",
+      "end": {
+        "col": 34,
+        "line": 11,
+        "offset": 331
+      },
+      "extra": {
+        "engine_kind": "OSS",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "message": "getIntent() returns external Intent on exported Activity",
+        "metadata": {},
+        "severity": "INFO",
+        "validation_state": "NO_VALIDATOR"
+      },
+      "path": "/Users/zcy/Documents/AIPK/.ampkit-cache/jadx/31f580c4ccba0bb4aa82/sources/dev/ampkit/fixture/vulnerable/JumpActivity.java",
+      "start": {
+        "col": 23,
+        "line": 11,
+        "offset": 320
+      }
+    }
+  ],
+  "skipped_rules": [],
+  "time": {
+    "fixpoint_timeouts": [],
+    "matching_time": {
+      "per_file_and_rule_time": {
+        "mean": 0.0,
+        "std_dev": 0.0
+      },
+      "total_time": 0.0,
+      "very_slow_rules_on_files": [],
+      "very_slow_stats": {
+        "count_ratio": 0.0,
+        "time_ratio": 0.0
+      }
+    },
+    "max_memory_bytes": 121582720,
+    "parsing_time": {
+      "per_file_time": {
+        "mean": 0.0,
+        "std_dev": 0.0
+      },
+      "total_time": 0.0,
+      "very_slow_files": [],
+      "very_slow_stats": {
+        "count_ratio": 0.0,
+        "time_ratio": 0.0
+      }
+    },
+    "prefiltering": {
+      "file_level_time": 0.0,
+      "project_level_time": 0.0,
+      "rules_matched_ratio": 0.03723404255319149,
+      "rules_selected_ratio": 0.03723404255319149,
+      "rules_with_file_prefilters_ratio": 0.9787234042553191,
+      "rules_with_project_prefilters_ratio": 0.0
+    },
+    "profiling_times": {
+      "config_time": 0.33138489723205566,
+      "core_time": 1.6525657176971436,
+      "ignores_time": 0.0001480579376220703,
+      "total_time": 1.9925508499145508
+    },
+    "rules": [],
+    "rules_parse_time": 0.015532970428466797,
+    "scanning_time": {
+      "per_file_time": {
+        "mean": 0.01252293586730957,
+        "std_dev": 1.1923702913918532e-06
+      },
+      "total_time": 0.02504587173461914,
+      "very_slow_files": [],
+      "very_slow_stats": {
+        "count_ratio": 0.0,
+        "time_ratio": 0.0
+      }
+    },
+    "tainting_time": {
+      "per_def_and_rule_time": {
+        "mean": 0.0,
+        "std_dev": 0.0
+      },
+      "total_time": 0.0,
+      "very_slow_rules_on_defs": [],
+      "very_slow_stats": {
+        "count_ratio": 0.0,
+        "time_ratio": 0.0
+      }
+    },
+    "targets": [],
+    "total_bytes": 0
+  },
+  "version": "1.171.0"
+}

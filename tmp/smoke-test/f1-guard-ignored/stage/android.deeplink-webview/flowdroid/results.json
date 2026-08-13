@@ -1,0 +1,20 @@
+{
+  "cgalgo": "SPARK",
+  "elapsed_ms": 4869,
+  "normalized_count": 1,
+  "paths": [
+    {
+      "path": [],
+      "sink": {
+        "access_path": "$r5",
+        "method": "<dev.ampkit.fixture.guardignored.MainActivity: void onCreate(android.os.Bundle)>",
+        "statement": "virtualinvoke $r2.<android.webkit.WebView: void loadUrl(java.lang.String)>($r5)"
+      },
+      "source": {
+        "access_path": "$r5",
+        "method": "<dev.ampkit.fixture.guardignored.MainActivity: void onCreate(android.os.Bundle)>",
+        "statement": "$r5 = virtualinvoke $r4.<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)>(\"url\")"
+      }
+    }
+  ]
+}

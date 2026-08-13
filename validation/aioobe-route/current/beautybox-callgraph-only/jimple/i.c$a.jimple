@@ -1,0 +1,81 @@
+abstract class i.c$a extends e0.b
+{
+    final android.view.ActionProvider d;
+    final i.c e;
+
+    'void' <init>(i.c, android.content.Context, android.view.ActionProvider)
+    {
+        android.content.Context $r1;
+        i.c$a this;
+        android.view.ActionProvider $r2;
+        i.c $r0;
+
+        this := @this: i.c$a;
+
+        $r0 := @parameter0: i.c;
+
+        $r1 := @parameter1: android.content.Context;
+
+        $r2 := @parameter2: android.view.ActionProvider;
+
+        this.<i.c$a: i.c e> = $r0;
+
+        specialinvoke this.<e0.b: 'void' <init>(android.content.Context)>($r1);
+
+        this.<i.c$a: android.view.ActionProvider d> = $r2;
+
+        return;
+    }
+
+    public 'boolean' a()
+    {
+        i.c$a this;
+        android.view.ActionProvider $r0;
+        'boolean' $z0;
+
+        this := @this: i.c$a;
+
+        $r0 = this.<i.c$a: android.view.ActionProvider d>;
+
+        $z0 = virtualinvoke $r0.<android.view.ActionProvider: 'boolean' hasSubMenu()>();
+
+        return $z0;
+    }
+
+    public 'boolean' d()
+    {
+        i.c$a this;
+        android.view.ActionProvider $r0;
+        'boolean' $z0;
+
+        this := @this: i.c$a;
+
+        $r0 = this.<i.c$a: android.view.ActionProvider d>;
+
+        $z0 = virtualinvoke $r0.<android.view.ActionProvider: 'boolean' onPerformDefaultAction()>();
+
+        return $z0;
+    }
+
+    public 'void' e(android.view.SubMenu)
+    {
+        i.c$a this;
+        android.view.SubMenu $r2, $r2;
+        android.view.ActionProvider $r0;
+        i.c $r1;
+
+        this := @this: i.c$a;
+
+        $r2 := @parameter0: android.view.SubMenu;
+
+        $r0 = this.<i.c$a: android.view.ActionProvider d>;
+
+        $r1 = this.<i.c$a: i.c e>;
+
+        $r2 = virtualinvoke $r1.<i.b: android.view.SubMenu d(android.view.SubMenu)>($r2);
+
+        virtualinvoke $r0.<android.view.ActionProvider: 'void' onPrepareSubMenu(android.view.SubMenu)>($r2);
+
+        return;
+    }
+}

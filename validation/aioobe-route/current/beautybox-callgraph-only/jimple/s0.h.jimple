@@ -1,0 +1,138 @@
+public abstract class s0.h extends java.lang.Object
+{
+
+    public static 'int' a('float', 'int')
+    {
+        'int' $i1, $i0, $i0, $i1, $i1;
+        'float' $f0;
+
+        $f0 := @parameter0: 'float';
+
+        $i1 := @parameter1: 'int';
+
+        $i0 = staticinvoke <s0.h: 'int' b('float')>($f0);
+
+        $i0 = $i0 << 24;
+
+        $i1 = $i1 & 16777215;
+
+        $i1 = $i0 | $i1;
+
+        return $i1;
+    }
+
+    public static 'int' b('float')
+    {
+        'int' $i0;
+        'float' $f0, $f0;
+
+        $f0 := @parameter0: 'float';
+
+        $f0 = $f0 * 255.0F;
+
+        $i0 = staticinvoke <java.lang.Math: 'int' round('float')>($f0);
+
+        return $i0;
+    }
+
+    public static 'int' c('int', 'float')
+    {
+        'int' $i0, $i0;
+        'float' $f0;
+        'float'[] $r0;
+
+        $i0 := @parameter0: 'int';
+
+        $f0 := @parameter1: 'float';
+
+        $r0 = newarray ('float')[3];
+
+        staticinvoke <android.graphics.Color: 'void' colorToHSV('int','float'[])>($i0, $r0);
+
+        $r0[2] = $f0;
+
+        $i0 = staticinvoke <android.graphics.Color: 'int' HSVToColor('float'[])>($r0);
+
+        return $i0;
+    }
+
+    public static 'float' d('int')
+    {
+        'int' $i0, $i0;
+        'float' $f0, $f0;
+
+        $i0 := @parameter0: 'int';
+
+        $i0 = staticinvoke <android.graphics.Color: 'int' alpha('int')>($i0);
+
+        $f0 = ('float') $i0;
+
+        $f0 = $f0 / 255.0F;
+
+        return $f0;
+    }
+
+    public static java.lang.String e('int', 'boolean')
+    {
+        java.lang.Object[] $r0;
+        java.lang.Integer $r1;
+        'int' $i0, $i1, $i0;
+        java.lang.String $r2, $r2, $r2;
+        'boolean' $z0;
+
+        $i0 := @parameter0: 'int';
+
+        $z0 := @parameter1: 'boolean';
+
+        if $z0 == 0 goto label1;
+
+        $i1 = -1;
+
+        goto label2;
+
+     label1:
+        $i1 = 16777215;
+
+     label2:
+        if $z0 == 0 goto label3;
+
+        $r2 = "#%08X";
+
+        goto label4;
+
+     label3:
+        $r2 = "#%06X";
+
+     label4:
+        $r0 = newarray (java.lang.Object)[1];
+
+        $i0 = $i0 & $i1;
+
+        $r1 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf('int')>($i0);
+
+        $r0[0] = $r1;
+
+        $r2 = staticinvoke <java.lang.String: java.lang.String format(java.lang.String,java.lang.Object[])>($r2, $r0);
+
+        $r2 = virtualinvoke $r2.<java.lang.String: java.lang.String toUpperCase()>();
+
+        return $r2;
+    }
+
+    public static 'float' f('int')
+    {
+        'int' $i0;
+        'float' $f0;
+        'float'[] $r0;
+
+        $i0 := @parameter0: 'int';
+
+        $r0 = newarray ('float')[3];
+
+        staticinvoke <android.graphics.Color: 'void' colorToHSV('int','float'[])>($i0, $r0);
+
+        $f0 = $r0[2];
+
+        return $f0;
+    }
+}

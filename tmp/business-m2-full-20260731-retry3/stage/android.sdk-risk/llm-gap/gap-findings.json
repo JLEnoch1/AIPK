@@ -1,0 +1,349 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_044edfcfb89376dd55b2",
+    "scenario_id": "android.sdk-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:android.sdk-risk",
+      "display": {
+        "path": "androidx/activity/ComponentDialog.java",
+        "line": 29,
+        "method_signature": "<init>"
+      }
+    },
+    "sink": {
+      "method_signature": "pn1.f(context, f.X)",
+      "engine_anchor": "llm:android.sdk-risk",
+      "display": {
+        "path": "androidx/activity/ComponentDialog.java",
+        "line": 29,
+        "method_signature": "pn1.f(context, f.X)"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.sdk-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No guard or consent mechanism observed for the UMeng bytecode weaving. The data collection happens implicitly through parameter validation calls that are indistinguishable from normal Kotlin intrinsics.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.sdk-risk/llm/response.json",
+      "stage/android.sdk-risk/llm/intermediate-context.json"
+    ],
+    "title": "UMeng Analytics SDK (com.umeng.analytics, com.umeng.ccg, com.umeng.commonsdk) has been deeply integrated into AndroidX support libraries via bytecode weaving. Obfuscated UMeng classes (com.umeng.analytics.pro.f, com.umeng.analytics.pro.ei, com.umeng.analytics.pro.bd, com.umeng.analytics.pro.bx, com.umeng.ccg.a, com.umeng.commonsdk.config.d) replace standard Kotlin intrinsics and string constants throughout AndroidX code. For example, pn1.f(context, f.X) replaces Intrinsics.checkParameterIsNotNull(context, \"context\") in ComponentDialog, ContextAwareHelper, ActivityResultContracts, and dozens of other classes. com.umeng.ccg.a.z replaces the string \"action\" in AnimatorKt and SharedPreferencesKt. This deep integration allows UMeng to hook into every AndroidX component lifecycle and user interaction, collecting far more data than a normal SDK integration would permit.",
+    "remediation": "Rebuild AndroidX libraries from clean source without UMeng bytecode weaving. Use ProGuard/R8 rules to strip UMeng classes. If UMeng analytics is needed, integrate it through standard SDK initialization with explicit user consent, not through bytecode modification of support libraries.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "android.sdk-risk",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "UMeng SDK is woven into AndroidX at the bytecode level: (1) com.umeng.analytics.pro.f provides string constants (f.X = 'context') used in parameter validation calls throughout AndroidX; (2) com.umeng.ccg.a provides string constants (a.z = 'action') used in callback registration; (3) These woven references allow UMeng to intercept Context objects, lifecycle events, and user interaction callbacks from every AndroidX component (Dialog, Activity, SharedPreferences, Animator, etc.) without explicit SDK initialization calls.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No guard or consent mechanism observed for the UMeng bytecode weaving. The data collection happens implicitly through parameter validation calls that are indistinguishable from normal Kotlin intrinsics.",
+          "limitations": [
+            "Bytecode weaving operates below the application layer, making it invisible to user-facing consent dialogs",
+            "The obfuscated class names make it difficult to audit the actual data being collected",
+            "No way to disable the woven UMeng code without rebuilding the AndroidX libraries"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_25e9070598609526ec4c",
+    "scenario_id": "android.sdk-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:android.sdk-risk",
+      "display": {
+        "path": "androidx/core/app/PendingIntentCompat.java",
+        "line": 51,
+        "method_signature": "addMutabilityFlags"
+      }
+    },
+    "sink": {
+      "method_signature": "addMutabilityFlags",
+      "engine_anchor": "llm:android.sdk-risk",
+      "display": {
+        "path": "androidx/core/app/PendingIntentCompat.java",
+        "line": 51,
+        "method_signature": "addMutabilityFlags"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.sdk-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No validation that TTAdConstant.KEY_CLICK_AREA actually equals FLAG_IMMUTABLE (0x04000000). If the Bytedance SDK updates this constant, PendingIntents will be created with incorrect mutability flags.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.sdk-risk/llm/response.json",
+      "stage/android.sdk-risk/llm/intermediate-context.json"
+    ],
+    "title": "Bytedance穿山甲 SDK constants (TTAdConstant) are used in security-sensitive AndroidX code — specifically PendingIntentCompat and JobIntentService. In PendingIntentCompat.addMutabilityFlags(), TTAdConstant.KEY_CLICK_AREA is used as the FLAG_IMMUTABLE value (0x04000000). In JobIntentService.CompatWorkEnqueuer.serviceProcessingStarted(), TTAdConstant.AD_MAX_EVENT_TIME is used as a WakeLock timeout. This cross-SDK constant sharing indicates that the Bytedance ad SDK has been merged into the AndroidX library at the bytecode level, creating a supply chain risk: if the ad SDK is updated and these constant values change, PendingIntents could be created as mutable (allowing privilege escalation) or WakeLocks could be held indefinitely (causing battery drain).",
+    "remediation": "Replace TTAdConstant.KEY_CLICK_AREA with the literal FLAG_IMMUTABLE value (0x04000000 = 67108864) and TTAdConstant.AD_MAX_EVENT_TIME with an appropriate timeout constant. Rebuild AndroidX libraries from clean source without SDK bytecode merging.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "android.sdk-risk",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "Bytedance SDK constant TTAdConstant.KEY_CLICK_AREA flows into PendingIntentCompat.addMutabilityFlags() where it is OR'd with PendingIntent flags to set immutability. If this value is incorrect (not 0x04000000), PendingIntents created on API 23+ will be mutable instead of immutable, allowing other apps to modify the PendingIntent intent and execute arbitrary code on behalf of the victim app. Similarly, TTAdConstant.AD_MAX_EVENT_TIME flows into PowerManager.WakeLock.acquire() as a timeout value.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No validation that TTAdConstant.KEY_CLICK_AREA actually equals FLAG_IMMUTABLE (0x04000000). If the Bytedance SDK updates this constant, PendingIntents will be created with incorrect mutability flags.",
+          "limitations": [
+            "Constant value correctness depends on the Bytedance SDK version staying consistent",
+            "No runtime check verifies the flag value matches the expected FLAG_IMMUTABLE",
+            "SDK updates could silently break the security guarantee"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_ddb0b1dac0ede9dd73d2",
+    "scenario_id": "android.sdk-risk",
+    "verdict": "needs_review",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:android.sdk-risk",
+      "display": {
+        "path": "androidx/constraintlayout/widget/ConstraintSet.java",
+        "line": 1,
+        "method_signature": "convertReferenceString"
+      }
+    },
+    "sink": {
+      "method_signature": "convertReferenceString",
+      "engine_anchor": "llm:android.sdk-risk",
+      "display": {
+        "path": "androidx/constraintlayout/widget/ConstraintSet.java",
+        "line": 1,
+        "method_signature": "convertReferenceString"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.sdk-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No guard or consent mechanism observed for Xiaomi MiPush SDK data collection. The SDK integration is hidden within AndroidX library code.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.sdk-risk/llm/response.json",
+      "stage/android.sdk-risk/llm/intermediate-context.json"
+    ],
+    "title": "Xiaomi MiPush SDK (com.xiaomi.mipush.sdk.Constants) is referenced in ConstraintSet.convertReferenceString(), where Constants.ACCEPT_TIME_SEPARATOR_SP is used as a string delimiter. This indicates Xiaomi MiPush SDK integration that was not identified in the initial scan. Xiaomi MiPush SDK collects device identifiers (IMEI, OAID, Android ID), app usage data, and push token information, and transmits them to Xiaomi servers. The initial scan only identified Alibaba Cloud Push and Huawei Push channels, missing the Xiaomi push channel.",
+    "remediation": "Review the manifest for Xiaomi MiPush service declarations. If push notifications are needed, use the app's own push channel implementation rather than a third-party SDK that collects device identifiers. Ensure user consent is obtained before any data collection.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "android.sdk-risk",
+        "confidence": "high",
+        "severity": "medium",
+        "taint_flow_description": "Xiaomi MiPush SDK constant Constants.ACCEPT_TIME_SEPARATOR_SP is shared with AndroidX ConstraintSet through bytecode merging, indicating the SDK is integrated into the app. MiPush SDK's service components (declared in the manifest) collect device identifiers and push tokens and transmit them to Xiaomi servers.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No guard or consent mechanism observed for Xiaomi MiPush SDK data collection. The SDK integration is hidden within AndroidX library code.",
+          "limitations": [
+            "MiPush SDK data collection occurs through the SDK's own service components, not through the visible constant reference",
+            "The full scope of MiPush data collection cannot be determined from the merged AndroidX code alone"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_6a10d69ed1d1efe31865",
+    "scenario_id": "android.sdk-risk",
+    "verdict": "needs_review",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:android.sdk-risk",
+      "display": {
+        "path": "androidx/appcompat/app/AppCompatViewInflater.java",
+        "line": 1,
+        "method_signature": "createView"
+      }
+    },
+    "sink": {
+      "method_signature": "sideToString",
+      "engine_anchor": "llm:android.sdk-risk",
+      "display": {
+        "path": "androidx/constraintlayout/widget/ConstraintSet.java",
+        "line": 1,
+        "method_signature": "sideToString"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.sdk-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No isolation or sandboxing between the SDKs that share the merged constant pool. All SDKs can access each other's classes through the shared classloader.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.sdk-risk/llm/response.json",
+      "stage/android.sdk-risk/llm/intermediate-context.json"
+    ],
+    "title": "Multiple third-party SDKs (UMeng, Bytedance, Beizi, Xiaomi MiPush, LitePal) share string constants through AndroidX bytecode merging, creating a cross-SDK data sharing channel. For example: com.umeng.analytics.pro.ei.k (value 13) is used as a switch case index in AppCompatViewInflater; com.umeng.analytics.pro.cj.r/s ('start'/'end') are used as side names in ConstraintSet; com.beizi.fusion.widget.ScrollClickView.DIR_LEFT/DIR_RIGHT are used as direction names in ConstraintSet; com.litepal_n.parser.LitePalParser.ATTR_CLASS/NODE_STORAGE are used in AppCompatViewInflater and ContextCompat. This shared constant pool means all these SDKs can reference each other's classes and data structures at runtime, potentially enabling unauthorized data sharing between SDKs.",
+    "remediation": "Isolate SDKs by keeping them in separate DEX files or using separate classloaders. Rebuild AndroidX libraries from clean source without SDK bytecode merging. Use R8/ProGuard to minimize the SDK API surface accessible to other SDKs.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "android.sdk-risk",
+        "confidence": "high",
+        "severity": "medium",
+        "taint_flow_description": "The build process merges multiple SDK class files into the AndroidX library JARs, creating a shared constant pool. At runtime: (1) UMeng SDK (com.umeng.analytics.pro.*) provides string constants used by all AndroidX classes; (2) Bytedance SDK (com.bytedance.sdk.openadsdk.TTAdConstant) provides numeric constants used in PendingIntent and WakeLock code; (3) Beizi SDK (com.beizi.fusion.widget.ScrollClickView) provides string constants for ConstraintSet; (4) Xiaomi MiPush SDK (com.xiaomi.mipush.sdk.Constants) provides string constants for ConstraintSet; (5) LitePal SDK (com.litepal_n.parser.LitePalParser) provides string constants for AppCompatViewInflater and ContextCompat. All SDKs can reference each other's classes through the merged classloader.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No isolation or sandboxing between the SDKs that share the merged constant pool. All SDKs can access each other's classes through the shared classloader.",
+          "limitations": [
+            "The actual data sharing behavior depends on the SDKs' runtime implementations",
+            "Bytecode merging makes it impossible to apply per-SDK permission restrictions"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_ed4a751452829a9396ad",
+    "scenario_id": "android.sdk-risk",
+    "verdict": "needs_review",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:android.sdk-risk",
+      "display": {
+        "path": "androidx/core/animation/AnimatorKt.java",
+        "line": 1,
+        "method_signature": "addListener"
+      }
+    },
+    "sink": {
+      "method_signature": "edit",
+      "engine_anchor": "llm:android.sdk-risk",
+      "display": {
+        "path": "androidx/core/content/SharedPreferencesKt.java",
+        "line": 1,
+        "method_signature": "edit"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.sdk-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No guard or consent mechanism for UMeng CCG data collection. The module intercepts user interactions through bytecode weaving without any user-facing notification.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.sdk-risk/llm/response.json",
+      "stage/android.sdk-risk/llm/intermediate-context.json"
+    ],
+    "title": "UMeng Crash Catch Guard module (com.umeng.ccg.a) is woven into the AndroidX library, replacing standard Kotlin action/callback parameter names. In AnimatorKt, the string 'action' in addListener/doOnCancel/doOnEnd/etc. is replaced with com.umeng.ccg.a.z. In SharedPreferencesKt, the same pattern is used for the edit() function's action parameter. The UMeng CCG module is designed to catch crashes and report them, but its integration at the bytecode level means it can also intercept all animation callbacks, SharedPreferences edits, and other user interactions that pass through these woven entry points. This represents a data collection risk beyond what the initial scan identified for UMeng.",
+    "remediation": "Remove UMeng CCG bytecode weaving from AndroidX libraries. If crash reporting is needed, use a standard crash reporting SDK with explicit user consent and a clear privacy policy. Do not allow crash reporting SDKs to intercept SharedPreferences or animation callbacks.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "android.sdk-risk",
+        "confidence": "medium",
+        "severity": "medium",
+        "taint_flow_description": "UMeng CCG module (com.umeng.ccg.a) is woven into AndroidX callback registration: (1) AnimatorKt.addListener() uses com.umeng.ccg.a.z as the parameter name for all animation callbacks (onEnd, onStart, onCancel, onRepeat); (2) SharedPreferencesKt.edit() uses com.umeng.ccg.a.z as the parameter name for the edit action lambda. These woven references allow the CCG module to intercept animation state changes and SharedPreferences modifications, which can reveal user preferences, app usage patterns, and sensitive data stored in SharedPreferences.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No guard or consent mechanism for UMeng CCG data collection. The module intercepts user interactions through bytecode weaving without any user-facing notification.",
+          "limitations": [
+            "The exact data collected by the CCG module through these woven entry points cannot be determined from the decompiled code alone",
+            "CCG module may collect crash stack traces, SharedPreferences content, and animation state information"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  }
+]

@@ -1,0 +1,9 @@
+public interface  e.j$H extends java.lang.Object implements e.j$J
+{
+
+    public abstract 'void' forEachRemaining(java.lang.Object);
+
+    public abstract 'boolean' tryAdvance(java.lang.Object);
+
+    public abstract e.j$H trySplit();
+}

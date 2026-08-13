@@ -1,0 +1,410 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_8e42052122739eae0780",
+    "scenario_id": "android.config-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:SSL Certificate Validation Bypass - Expired/Invalid Certificate Acceptance",
+      "display": {
+        "path": "com/baidu/liantian/g/o.java",
+        "line": 0,
+        "method_signature": "a.checkServerTrusted"
+      }
+    },
+    "sink": {
+      "method_signature": "a.checkServerTrusted",
+      "engine_anchor": "llm:SSL Certificate Validation Bypass - Expired/Invalid Certificate Acceptance",
+      "display": {
+        "path": "com/baidu/liantian/g/o.java",
+        "line": 0,
+        "method_signature": "a.checkServerTrusted"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.config-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No guard prevents the silent return on expired certificate detection. The code catches CertificateExpiredException/CertificateNotYetValidException and returns without re-throwing, which constitutes the bypass itself.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.config-risk/llm/response.json",
+      "stage/android.config-risk/llm/intermediate-context.json"
+    ],
+    "title": "The inner class `a` in com.baidu.liantian.g.o wraps the platform's default X509TrustManager but overrides checkServerTrusted to silently accept certificates that trigger CertificateExpiredException or CertificateNotYetValidException. Instead of propagating the exception (which would reject the connection), it logs the event and returns normally, allowing the TLS handshake to proceed. This is a subtle bypass: certificate chain validation still runs, but expired or not-yet-valid certificates are explicitly tolerated, enabling man-in-the-middle attacks with expired or not-yet-valid certificates.",
+    "remediation": "Remove the special-case handling for CertificateExpiredException and CertificateNotYetValidException. All certificate validation failures should cause the connection to be rejected. If clock skew tolerance is needed, implement it via explicit time-window checks rather than by silently accepting invalid certificates.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "SSL Certificate Validation Bypass - Expired/Invalid Certificate Acceptance",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "When a TLS connection is established via o.a(), the custom X509TrustManager (inner class a) is used. During the handshake, if the server presents an expired or not-yet-valid certificate, the default TrustManager throws CertificateExpiredException or CertificateNotYetValidException. The wrapper catches these exceptions, logs the event, and returns without propagating the exception, causing the SSL handshake to succeed despite the invalid certificate.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No guard prevents the silent return on expired certificate detection. The code catches CertificateExpiredException/CertificateNotYetValidException and returns without re-throwing, which constitutes the bypass itself.",
+          "limitations": [
+            "The wrapping TrustManager does delegate to the real platform TrustManager for non-expiry-related issues, so the bypass is narrower than a fully permissive TrustManager."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_35648b763d960440c665",
+    "scenario_id": "android.config-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:Cleartext HTTP Transmission of Sensitive Biometric Data",
+      "display": {
+        "path": "com/baidu/idl/face/platform/network/NoMotionRequest.java",
+        "line": 22,
+        "method_signature": "httpUrlConnectionPost"
+      }
+    },
+    "sink": {
+      "method_signature": "httpUrlConnectionPost",
+      "engine_anchor": "llm:Cleartext HTTP Transmission of Sensitive Biometric Data",
+      "display": {
+        "path": "com/baidu/idl/face/platform/network/NoMotionRequest.java",
+        "line": 0,
+        "method_signature": "httpUrlConnectionPost"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.config-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No SSL/TLS is used; the URL is hardcoded as HTTP. There is no runtime check or network security configuration that upgrades this to HTTPS.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.config-risk/llm/response.json",
+      "stage/android.config-risk/llm/intermediate-context.json"
+    ],
+    "title": "NoMotionRequest uses a hardcoded HTTP URL (http://face.baidu.com/gate/api/userverifydemo) to transmit face liveness verification data. The pic_file parameter contains base64-encoded face image data sent over an unencrypted connection. An attacker on the network can intercept, read, and modify this biometric data in transit.",
+    "remediation": "Change the URL to use HTTPS (https://face.baidu.com/gate/api/userverifydemo). Ensure the server supports HTTPS and implement certificate pinning for the face verification endpoint.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "Cleartext HTTP Transmission of Sensitive Biometric Data",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "Face image data (pic_file parameter) is URL-encoded and written to an HTTP connection's output stream via outputStream.write(str2.getBytes()). The data travels in cleartext to http://face.baidu.com/gate/api/userverifydemo.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No SSL/TLS is used; the URL is hardcoded as HTTP. There is no runtime check or network security configuration that upgrades this to HTTPS.",
+          "limitations": [
+            "The effectiveness of this attack depends on network position; local network attackers can intercept."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_ae327606409dfc114733",
+    "scenario_id": "android.config-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:Cleartext HTTP Transmission of PII and Biometric Data",
+      "display": {
+        "path": "com/baidu/idl/face/platform/ui/utils/SecRequest.java",
+        "line": 14,
+        "method_signature": "sendMessage"
+      }
+    },
+    "sink": {
+      "method_signature": "requestPost",
+      "engine_anchor": "llm:Cleartext HTTP Transmission of PII and Biometric Data",
+      "display": {
+        "path": "com/baidu/idl/face/platform/ui/utils/SecRequest.java",
+        "line": 0,
+        "method_signature": "requestPost"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.config-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "The URL is hardcoded as HTTP with no TLS. The internal IP address (10.145.80.201) suggests this is a debug/test endpoint that was not removed before release.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.config-risk/llm/response.json",
+      "stage/android.config-risk/llm/intermediate-context.json"
+    ],
+    "title": "SecRequest sends a JSON payload containing face image data (base64), ID card number, name, phone number, and IP address over a hardcoded HTTP URL (http://10.145.80.201:8316/api/v3/person/verify_sec). This is a face verification endpoint that transmits highly sensitive personally identifiable information and biometric data entirely in cleartext.",
+    "remediation": "Remove the debug/test endpoint URL entirely. If this endpoint is needed, use HTTPS with a proper domain name and certificate pinning. Never transmit biometric data or PII over unencrypted connections.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "Cleartext HTTP Transmission of PII and Biometric Data",
+        "confidence": "high",
+        "severity": "high",
+        "taint_flow_description": "In sendMessage, a JSONObject is constructed with face image data ('image'), ID card number ('id_card_number'), name ('name'), phone ('phone'), and other PII. This JSON is serialized and passed to requestPost, which writes it to an HTTP connection's output stream targeting http://10.145.80.201:8316/api/v3/person/verify_sec.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "The URL is hardcoded as HTTP with no TLS. The internal IP address (10.145.80.201) suggests this is a debug/test endpoint that was not removed before release.",
+          "limitations": [
+            "The internal IP may not be reachable from the internet, but the data is still exposed on any local network the device connects to."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_575c4866a9f744006566",
+    "scenario_id": "android.config-risk",
+    "verdict": "needs_review",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:Cleartext HTTP Transmission of SDK Analytics Data",
+      "display": {
+        "path": "com/baidu/idl/face/platform/network/LogRequest.java",
+        "line": 13,
+        "method_signature": "httpUrlConnectionPost"
+      }
+    },
+    "sink": {
+      "method_signature": "httpUrlConnectionPost",
+      "engine_anchor": "llm:Cleartext HTTP Transmission of SDK Analytics Data",
+      "display": {
+        "path": "com/baidu/idl/face/platform/network/LogRequest.java",
+        "line": 0,
+        "method_signature": "httpUrlConnectionPost"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.config-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No TLS protection for the analytics endpoint. The URL is hardcoded as HTTP.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.config-risk/llm/response.json",
+      "stage/android.config-risk/llm/intermediate-context.json"
+    ],
+    "title": "LogRequest uses a hardcoded HTTP URL (http://face.baidu.com/openapi/v2/stat/sdkdata) to send SDK analytics data. While this is less sensitive than face verification data, it still transmits device information over an unencrypted connection, allowing network attackers to intercept and profile users.",
+    "remediation": "Change the URL to use HTTPS. Ensure all SDK network communication uses encrypted transport.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "Cleartext HTTP Transmission of SDK Analytics Data",
+        "confidence": "high",
+        "severity": "medium",
+        "taint_flow_description": "SDK analytics data (JSON string) is written to an HTTP connection's output stream targeting http://face.baidu.com/openapi/v2/stat/sdkdata, transmitting in cleartext.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No TLS protection for the analytics endpoint. The URL is hardcoded as HTTP.",
+          "limitations": [
+            "The sensitivity of the data transmitted is lower than face verification data, but still includes device identifiers and usage patterns."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_7535566a734a8dff5098",
+    "scenario_id": "android.config-risk",
+    "verdict": "needs_review",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:Custom HostnameVerifier Potentially Bypassing SSL Hostname Verification",
+      "display": {
+        "path": "anet/channel/strategy/dispatch/b.java",
+        "line": 17,
+        "method_signature": "a(String, Map, int)"
+      }
+    },
+    "sink": {
+      "method_signature": "a(String, Map, int)",
+      "engine_anchor": "llm:Custom HostnameVerifier Potentially Bypassing SSL Hostname Verification",
+      "display": {
+        "path": "anet/channel/strategy/dispatch/b.java",
+        "line": 0,
+        "method_signature": "a(String, Map, int)"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.config-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "The HostnameVerifier is set unconditionally on all HTTPS connections in this module. The implementation of class c is not available for review.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.config-risk/llm/response.json",
+      "stage/android.config-risk/llm/intermediate-context.json"
+    ],
+    "title": "The AMDC dispatch module in anet.channel.strategy.dispatch.b unconditionally sets a custom HostnameVerifier (f1702b = new c()) on all HTTPS connections for AMDC requests. The class c is not included in the provided source, but the pattern of setting a custom HostnameVerifier on every HTTPS connection is a common indicator of SSL hostname verification bypass. Combined with the fact that this module handles domain resolution/dispatch data, a weak HostnameVerifier would allow MITM attacks on the app's network strategy configuration.",
+    "remediation": "Review the implementation of class c to ensure it performs proper hostname verification. If it does not, replace it with the default HostnameVerifier or implement strict verification. Consider using the platform's default hostname verification.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "Custom HostnameVerifier Potentially Bypassing SSL Hostname Verification",
+        "confidence": "medium",
+        "severity": "medium",
+        "taint_flow_description": "When the AMDC dispatch module makes HTTPS requests, it unconditionally sets a custom HostnameVerifier (f1702b = new c()) on the HttpsURLConnection. If this verifier is permissive (e.g., always returns true), it would allow connections to servers with mismatched hostnames, enabling MITM attacks on the app's network strategy/dispatch data.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "The HostnameVerifier is set unconditionally on all HTTPS connections in this module. The implementation of class c is not available for review.",
+          "limitations": [
+            "The actual implementation of class c (the HostnameVerifier) is not available, so it could be a strict verifier. However, the pattern of setting a custom verifier on all HTTPS connections is suspicious."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_f6bf476adf40f5f8450a",
+    "scenario_id": "android.config-risk",
+    "verdict": "needs_review",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:HTTP-to-HTTPS Downgrade via Redirect Following",
+      "display": {
+        "path": "com/alibaba/sdk/android/ams/common/util/a.java",
+        "line": 0,
+        "method_signature": "a(String, Map, String, int)"
+      }
+    },
+    "sink": {
+      "method_signature": "a(String, Map, String, int)",
+      "engine_anchor": "llm:HTTP-to-HTTPS Downgrade via Redirect Following",
+      "display": {
+        "path": "com/alibaba/sdk/android/ams/common/util/a.java",
+        "line": 0,
+        "method_signature": "a(String, Map, String, int)"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.config-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No scheme validation is performed on redirect URLs. The Location header value is used directly to construct a new connection without checking whether the scheme has changed from HTTPS to HTTP.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.config-risk/llm/response.json",
+      "stage/android.config-risk/llm/intermediate-context.json"
+    ],
+    "title": "The AMS common HTTP utility (com.alibaba.sdk.android.ams.common.util.a) follows HTTP redirects recursively up to 3 times. When a redirect response is received (status code 3xx), it extracts the Location header and opens a new connection to that URL. This allows a protocol downgrade attack: an HTTPS request could be redirected to an HTTP URL, and the code would follow it without any scheme validation. The redirect URL is taken directly from the Location header with no check that the scheme remains HTTPS.",
+    "remediation": "Add scheme validation when following redirects: if the original request used HTTPS, reject any redirect to an HTTP URL. Also consider limiting redirects to the same host or at least the same domain.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "HTTP-to-HTTPS Downgrade via Redirect Following",
+        "confidence": "medium",
+        "severity": "medium",
+        "taint_flow_description": "An HTTPS request is made to a server. If the server responds with a 3xx redirect, the code reads the Location header and recursively calls itself with the new URL. If the Location header specifies an HTTP URL, the code follows it, sending sensitive data (including authentication tokens in the POST body) over an unencrypted connection.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No scheme validation is performed on redirect URLs. The Location header value is used directly to construct a new connection without checking whether the scheme has changed from HTTPS to HTTP.",
+          "limitations": [
+            "The attack requires control of a server response (e.g., via DNS hijacking or compromised server) to inject the redirect."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  }
+]

@@ -1,0 +1,120 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_478df0c4219b1ad0f184",
+    "scenario_id": "android.provider-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:Exported Content Provider SQL injection and data leakage",
+      "display": {
+        "path": "cn/sharesdk/framework/b/a/b.java",
+        "line": 69,
+        "method_signature": "a"
+      }
+    },
+    "sink": {
+      "method_signature": "a",
+      "engine_anchor": "llm:Exported Content Provider SQL injection and data leakage",
+      "display": {
+        "path": "cn/sharesdk/framework/b/a/b.java",
+        "line": 69,
+        "method_signature": "a"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.provider-risk",
+      "proven": false,
+      "proof_obligations": {
+        "same_tainted_value": false,
+        "guard_seen": false,
+        "guard_result_controls_branch": false,
+        "fail_closed": false,
+        "authorization_not_attacker_controlled": false,
+        "guard_dominates_sink": false
+      },
+      "llm_obligation_evidence": {
+        "same_tainted_value": "The 'str' parameter in method a(String str) at line 69 is directly concatenated into the rawQuery SQL string: rawQuery(\"select count(*) from \" + str, null). No intermediate transformation or sanitization occurs.",
+        "guard_seen": "No guard (allowlist validation, parameterized query, or signature permission check) is present before the rawQuery call at line 69.",
+        "guard_result_controls_branch": "No conditional branch based on a guard exists before the rawQuery call. The method proceeds directly to rawQuery with the concatenated string.",
+        "fail_closed": "There is no fail-closed mechanism. If any validation were present and failed, the current code has no such path; the rawQuery executes unconditionally.",
+        "authorization_not_attacker_controlled": "No authorization check (e.g., signature permission, caller package verification) is performed in the database helper class. The LiantianProvider.call() does check getCallingPackage() but its query() returns null, and the database helper class has no such check.",
+        "guard_dominates_sink": "No guard dominates the rawQuery sink at line 69. The rawQuery call is reached unconditionally with the concatenated 'str' parameter."
+      },
+      "llm_description": "No validation or parameterization guard is present on the rawQuery call that concatenates the table name parameter. The table name 'str' is used directly in string concatenation with no allowlist, sanitization, or parameterized query alternative.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.provider-risk/llm/response.json",
+      "stage/android.provider-risk/llm/intermediate-context.json"
+    ],
+    "title": "The application has exported ContentProviders (manifest confirms has_exported_provider=true) and multiple rawQuery calls using string concatenation. The most prominent is in cn/sharesdk/framework/b/a/b.java where the table name parameter 'str' is directly concatenated into a rawQuery call without validation or parameterization. Additionally, com/alibaba/mtl/log/c/b.java concatenates a WHERE clause parameter directly into rawQuery. While a direct taint path from an exported ContentProvider query() to these rawQuery sinks was not confirmed (FlowDroid was inconclusive due to OOM/timeout, AppShark found 0 paths), the coexistence of exported providers and unsafe rawQuery calls presents a risk. The decompiled ContentProviders (FileProvider, ShareSDKFileProvider) enforce non-exported status, but the manifest reports exported providers exist, suggesting additional providers may be present in unprovided code (e.g., com/baidu/mshield/MyProvider.java flagged by semgrep as a source).",
+    "remediation": "1. Replace rawQuery with string concatenation with parameterized alternatives: use query() with selectionArgs, or use rawQuery with '?' placeholders and provide bind arguments. 2. For table names that cannot be parameterized, implement an allowlist validation (e.g., only allow known table names like 'log'). 3. Protect exported ContentProviders with signature-level permissions to prevent unauthorized access. 4. Validate all ContentProvider query() parameters (selection, projection, sortOrder) before using them in any database operation.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "Exported Content Provider SQL injection and data leakage",
+        "confidence": "low",
+        "severity": "high",
+        "taint_flow_description": "The method a(String str) in cn/sharesdk/framework/b/a/b.java receives a table name parameter 'str' and directly concatenates it into a rawQuery SQL statement: rawQuery(\"select count(*) from \" + str, null). This allows SQL injection if 'str' is attacker-controlled. A similar pattern exists in com/alibaba/mtl/log/c/b.java where the 'str' parameter in a(String str, int i) is concatenated into the WHERE clause of a rawQuery call. The taint path from an exported ContentProvider's query() method to these rawQuery sinks was not confirmed by automated analysis (FlowDroid OOM/timeout, AppShark 0 paths), but the manifest confirms exported providers exist and the rawQuery sinks are present.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {
+            "same_tainted_value": false,
+            "guard_seen": false,
+            "guard_result_controls_branch": false,
+            "fail_closed": false,
+            "authorization_not_attacker_controlled": false,
+            "guard_dominates_sink": false
+          },
+          "obligation_evidence": {
+            "same_tainted_value": "The 'str' parameter in method a(String str) at line 69 is directly concatenated into the rawQuery SQL string: rawQuery(\"select count(*) from \" + str, null). No intermediate transformation or sanitization occurs.",
+            "guard_seen": "No guard (allowlist validation, parameterized query, or signature permission check) is present before the rawQuery call at line 69.",
+            "guard_result_controls_branch": "No conditional branch based on a guard exists before the rawQuery call. The method proceeds directly to rawQuery with the concatenated string.",
+            "fail_closed": "There is no fail-closed mechanism. If any validation were present and failed, the current code has no such path; the rawQuery executes unconditionally.",
+            "authorization_not_attacker_controlled": "No authorization check (e.g., signature permission, caller package verification) is performed in the database helper class. The LiantianProvider.call() does check getCallingPackage() but its query() returns null, and the database helper class has no such check.",
+            "guard_dominates_sink": "No guard dominates the rawQuery sink at line 69. The rawQuery call is reached unconditionally with the concatenated 'str' parameter."
+          },
+          "all_obligations_claimed_satisfied": false,
+          "description": "No validation or parameterization guard is present on the rawQuery call that concatenates the table name parameter. The table name 'str' is used directly in string concatenation with no allowlist, sanitization, or parameterized query alternative.",
+          "limitations": [
+            "FlowDroid analysis was inconclusive due to OOM/timeout and callgraph type errors, so a taint path from exported ContentProvider to rawQuery cannot be confirmed or denied",
+            "AppShark found 0 scenario paths but the ShareSDKFileProvider is not exported, so this is expected for that provider",
+            "com/baidu/mshield/MyProvider.java was flagged as a semgrep source but its decompiled source was not provided, preventing full analysis",
+            "The exported provider referenced by has_exported_provider=true in the manifest is not explicitly listed in the exported components list, suggesting it may be defined in a library or have implicit export"
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "cn/sharesdk/framework/b/a/b.java",
+            "provided_line": 69,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/sharesdk/framework/b/a/b.java",
+            "line_text": "cursorRawQuery = this.f2689a.getWritableDatabase().rawQuery(\"select count(*) from \" + str, null);"
+          },
+          "sink": {
+            "provided_path": "cn/sharesdk/framework/b/a/b.java",
+            "provided_line": 69,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/sharesdk/framework/b/a/b.java",
+            "line_text": "cursorRawQuery = this.f2689a.getWritableDatabase().rawQuery(\"select count(*) from \" + str, null);"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  }
+]

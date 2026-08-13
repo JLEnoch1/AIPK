@@ -1,0 +1,138 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_de26193ea0f73861cd81",
+    "scenario_id": "android.manifest-attack",
+    "verdict": "actionable_static",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:android_task_hijacking",
+      "display": {
+        "path": "AndroidManifest.xml",
+        "line": 0,
+        "method_signature": "N/A"
+      }
+    },
+    "sink": {
+      "method_signature": "N/A",
+      "engine_anchor": "llm:android_task_hijacking",
+      "display": {
+        "path": "AndroidManifest.xml",
+        "line": 0,
+        "method_signature": "N/A"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.manifest-attack",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No evidence of taskAffinity hardening, launchMode restrictions, or intent-filter validation on exported activities. The default taskAffinity equals the package name, which is spoofable.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.manifest-attack/llm/response.json",
+      "stage/android.manifest-attack/llm/intermediate-context.json"
+    ],
+    "title": "The application has exported activities (exported_activity=True) and browsable intent-filter activities (exported_browsable=True) but the initial scan did not assess task hijacking risk. For a government app (cn.gov.zcy.gpcclient) likely handling sensitive data, a malicious app could register an activity with the same taskAffinity and use the FLAG_ACTIVITY_NEW_TASK trick to insert itself into the victim's task stack, enabling phishing or credential theft (StrandHogg 1.0/2.0). Without an explicit, unique taskAffinity or singleTask/singleInstance launchMode on exported activities, the default package-level affinity is used, which is trivially spoofable.",
+    "remediation": "1. Set a unique, non-guessable taskAffinity on all exported activities (e.g., android:taskAffinity=\"cn.gov.zcy.gpcclient.unique.SecureAffinity\"). 2. Use singleTask or singleInstance launchMode on sensitive activities. 3. Validate all incoming Intent data in exported/browsable activities. 4. Consider adding android:excludeFromRecents on activities that should not appear in the recents screen.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "android_task_hijacking",
+        "confidence": "medium",
+        "severity": "high",
+        "taint_flow_description": "A malicious app declares an activity with the same taskAffinity as cn.gov.zcy.gpcclient. When the user navigates within the victim app, the malicious activity is injected into the task stack via FLAG_ACTIVITY_NEW_TASK or by overriding the back stack. The exported/browsable activities serve as the initial entry point that the attacker can invoke to trigger the task stack manipulation.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No evidence of taskAffinity hardening, launchMode restrictions, or intent-filter validation on exported activities. The default taskAffinity equals the package name, which is spoofable.",
+          "limitations": [
+            "Actual AndroidManifest.xml not provided in source; assessment based on manifest facts only. The exact activity names, taskAffinity values, and launchMode settings cannot be confirmed."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_f833744728f538393c03",
+    "scenario_id": "android.manifest-attack",
+    "verdict": "needs_review",
+    "evidence_level": "llm_gap_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:android_deep_link_injection",
+      "display": {
+        "path": "AndroidManifest.xml",
+        "line": 0,
+        "method_signature": "N/A"
+      }
+    },
+    "sink": {
+      "method_signature": "N/A",
+      "engine_anchor": "llm:android_deep_link_injection",
+      "display": {
+        "path": "AndroidManifest.xml",
+        "line": 0,
+        "method_signature": "N/A"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.manifest-attack",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No evidence of deep link input validation, scheme/path restrictions, or signature-level permission protection on browsable activities.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.manifest-attack/llm/response.json",
+      "stage/android.manifest-attack/llm/intermediate-context.json"
+    ],
+    "title": "The application has browsable exported activities (exported_browsable=True), meaning it accepts deep links (URIs via intent-filter with android.intent.category.BROWSABLE). The initial scan did not assess the security of these deep link handlers. Without proper input validation and origin checks, a malicious app or website can craft URLs that invoke the app's exported activities with attacker-controlled parameters, potentially leading to unauthorized actions, data exfiltration, or phishing within the app context.",
+    "remediation": "1. Restrict intent-filter pathPrefix/path/host patterns to the minimum necessary. 2. Validate and sanitize all Intent extras and URI parameters in deep link handlers. 3. Add signature-level permission protection to sensitive deep link activities where possible. 4. Use Android App Links (verified deep links with assetlinks.json) instead of unverified intent-filters. 5. Consider using a central deep link dispatcher that validates URLs before routing.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "android_deep_link_injection",
+        "confidence": "medium",
+        "severity": "medium",
+        "taint_flow_description": "A malicious app or browser navigates to a crafted URI (e.g., scheme://host/path?param=malicious_value) that matches the victim app's browsable intent-filter. The exported activity receives the Intent with attacker-controlled data, which is processed without validation, potentially leading to parameter injection, unauthorized navigation, or data leakage.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No evidence of deep link input validation, scheme/path restrictions, or signature-level permission protection on browsable activities.",
+          "limitations": [
+            "Application activity code not provided in source files; cannot confirm whether runtime validation exists. Only AndroidX library code is available."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "analysis_type": "gap"
+      }
+    }
+  }
+]

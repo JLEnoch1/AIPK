@@ -1,0 +1,155 @@
+[
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "medium",
+    "coverage_gaps": [],
+    "entry": {
+      "package": "cn.gov.zcy.gpcclient"
+    },
+    "evidence_level": "static_heuristic",
+    "evidence_refs": [
+      "stage/semgrep/results.json"
+    ],
+    "evidence_type": "static_heuristic_no_taint_path",
+    "finding_id": "fnd_a41ad14a5e87c49e881a",
+    "guard": {
+      "policy": "android.code-security",
+      "status": "heuristic"
+    },
+    "location": {
+      "file": "android/support/v4/media/MediaBrowserCompat.java",
+      "line": 99,
+      "method_signature": null,
+      "precision": "exact"
+    },
+    "remediation": "移除生产版本中的敏感日志输出；使用 ProGuard/R8 strip Log.d/Log.v；对日志参数做脱敏处理。",
+    "scenario_id": "android.code-security",
+    "schema_version": "finding/v2",
+    "sink": {
+      "display": {
+        "column": 21,
+        "engine": "semgrep",
+        "line": 99,
+        "path": "android/support/v4/media/MediaBrowserCompat.java",
+        "rule_id": "rules.semgrep.ampkit.android.code-security.log-sensitive"
+      },
+      "engine_anchor": null,
+      "method_signature": ""
+    },
+    "source": {
+      "display": {
+        "column": 21,
+        "engine": "semgrep",
+        "line": 99,
+        "path": "android/support/v4/media/MediaBrowserCompat.java",
+        "rule_id": "rules.semgrep.ampkit.android.code-security.log-sensitive"
+      },
+      "engine_anchor": null
+    },
+    "taint_path": null,
+    "title": "潜在敏感数据被日志打印",
+    "verdict": "needs_review"
+  },
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "medium",
+    "coverage_gaps": [],
+    "entry": {
+      "package": "cn.gov.zcy.gpcclient"
+    },
+    "evidence_level": "static_heuristic",
+    "evidence_refs": [
+      "stage/semgrep/results.json"
+    ],
+    "evidence_type": "static_heuristic_no_taint_path",
+    "finding_id": "fnd_fdcfebacac7ba38111a2",
+    "guard": {
+      "policy": "android.code-security",
+      "status": "heuristic"
+    },
+    "location": {
+      "file": "cn/sharesdk/framework/PlatformDb.java",
+      "line": 126,
+      "method_signature": null,
+      "precision": "exact"
+    },
+    "remediation": "使用 EncryptedSharedPreferences 或安全存储替代明文密码/令牌存储。",
+    "scenario_id": "android.code-security",
+    "schema_version": "finding/v2",
+    "sink": {
+      "display": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 126,
+        "path": "cn/sharesdk/framework/PlatformDb.java",
+        "rule_id": "rules.semgrep.ampkit.android.code-security.plaintext-credential"
+      },
+      "engine_anchor": null,
+      "method_signature": ""
+    },
+    "source": {
+      "display": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 126,
+        "path": "cn/sharesdk/framework/PlatformDb.java",
+        "rule_id": "rules.semgrep.ampkit.android.code-security.plaintext-credential"
+      },
+      "engine_anchor": null
+    },
+    "taint_path": null,
+    "title": "明文凭证存储在 SharedPreferences",
+    "verdict": "actionable_static"
+  },
+  {
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "confidence": "medium",
+    "coverage_gaps": [],
+    "entry": {
+      "package": "cn.gov.zcy.gpcclient"
+    },
+    "evidence_level": "static_heuristic",
+    "evidence_refs": [
+      "stage/semgrep/results.json"
+    ],
+    "evidence_type": "static_heuristic_no_taint_path",
+    "finding_id": "fnd_86ab8184423b3852c21e",
+    "guard": {
+      "policy": "android.code-security",
+      "status": "heuristic"
+    },
+    "location": {
+      "file": "cn/sharesdk/framework/b/a/b.java",
+      "line": 69,
+      "method_signature": null,
+      "precision": "exact"
+    },
+    "remediation": "使用参数化查询（rawQuery 带 selectionArgs）替代字符串拼接构造 SQL。",
+    "scenario_id": "android.code-security",
+    "schema_version": "finding/v2",
+    "sink": {
+      "display": {
+        "column": 34,
+        "engine": "semgrep",
+        "line": 69,
+        "path": "cn/sharesdk/framework/b/a/b.java",
+        "rule_id": "rules.semgrep.ampkit.android.code-security.sql-concat"
+      },
+      "engine_anchor": null,
+      "method_signature": ""
+    },
+    "source": {
+      "display": {
+        "column": 34,
+        "engine": "semgrep",
+        "line": 69,
+        "path": "cn/sharesdk/framework/b/a/b.java",
+        "rule_id": "rules.semgrep.ampkit.android.code-security.sql-concat"
+      },
+      "engine_anchor": null
+    },
+    "taint_path": null,
+    "title": "SQL 查询使用字符串拼接 — 存在 SQL 注入风险",
+    "verdict": "actionable_static"
+  }
+]

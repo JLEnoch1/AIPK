@@ -1,0 +1,266 @@
+[
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_8a8dd0e91f8d46587bf8",
+    "scenario_id": "android.permission-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "cn/gov/zcy/gpcclient/ui/activity/SchemaActivity.java",
+        "line": 88,
+        "method_signature": "onCreate"
+      }
+    },
+    "sink": {
+      "method_signature": "onCreate",
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "cn/gov/zcy/gpcclient/ui/activity/SchemaActivity.java",
+        "line": 88,
+        "method_signature": "onCreate"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.permission-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No signature-level permission protection observed for SchemaActivity. The exported component list does not include SchemaActivity with any permission, and the manifest facts (exported_browsable=true) indicate it is exported and browsable. The z() method has scheme validation (http/https or custom schemes) and host/path checks for custom scheme URIs, but http/https URLs are passed without host validation.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.permission-risk/llm/response.json",
+      "stage/android.permission-risk/llm/intermediate-context.json"
+    ],
+    "title": "SchemaActivity is an exported browsable Activity that processes deep link URIs from external intents without signature-level permission protection. It reads getIntent().getData() and parses the URI to construct intents for internal navigation. The method z() allows any http/https URL to be passed directly to ZcyMainActivity via the 'url' extra, enabling arbitrary URL loading. An attacker app can craft a malicious intent to navigate the victim to phishing pages or trigger internal app functionality. The manifest facts confirm exported_browsable=true, and this Activity is not in the provided exported component list with permissions, suggesting it lacks signature-level protection.",
+    "remediation": "Add a custom signature-level permission to SchemaActivity in the manifest, or set exported=false if deep link handling is not required. For deep links that must remain accessible, validate the URL host against an allowlist and reject unknown URLs.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "导出组件无签名级权限保护",
+        "confidence": "medium",
+        "severity": "high",
+        "taint_flow_description": "Attacker app sends an intent to SchemaActivity with a crafted URI (e.g., zcy://app/client?url=https://evil.com). In onCreate(), getIntent().getData() retrieves the attacker-controlled URI. data.toString() is passed to z(), which parses the URI, extracts the 'url' query parameter, and constructs an Intent for ZcyMainActivity with the attacker-controlled URL in the 'url' extra. ZcyMainActivity then loads this URL in a WebView or processes it further.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No signature-level permission protection observed for SchemaActivity. The exported component list does not include SchemaActivity with any permission, and the manifest facts (exported_browsable=true) indicate it is exported and browsable. The z() method has scheme validation (http/https or custom schemes) and host/path checks for custom scheme URIs, but http/https URLs are passed without host validation.",
+          "limitations": [
+            "SchemaActivity is not in the explicit exported component list; its exported status is inferred from manifest facts (exported_browsable=true) and source code design patterns (deep link handler).",
+            "The exact intent-filter declaration is not available in the decompiled source, so the full set of accepted schemes/actions cannot be confirmed."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "cn/gov/zcy/gpcclient/ui/activity/SchemaActivity.java",
+            "provided_line": 88,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/gov/zcy/gpcclient/ui/activity/SchemaActivity.java",
+            "line_text": "Set<String> queryParameterNames = uri.getQueryParameterNames();"
+          },
+          "sink": {
+            "provided_path": "cn/gov/zcy/gpcclient/ui/activity/SchemaActivity.java",
+            "provided_line": 88,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/gov/zcy/gpcclient/ui/activity/SchemaActivity.java",
+            "line_text": "Set<String> queryParameterNames = uri.getQueryParameterNames();"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_4e2f364294e3ee4f5bc5",
+    "scenario_id": "android.permission-risk",
+    "verdict": "actionable_static",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "cn/gov/zcy/gpcclient/ui/activity/AppLinksActivity.java",
+        "line": 63,
+        "method_signature": "onCreate"
+      }
+    },
+    "sink": {
+      "method_signature": "onCreate",
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "cn/gov/zcy/gpcclient/ui/activity/AppLinksActivity.java",
+        "line": 63,
+        "method_signature": "onCreate"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.permission-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No signature-level permission protection observed for AppLinksActivity. It is not in the exported component list with any permission. The r() method has host validation comparing against APPConfig's host, but the full URI string is passed to q() for WebView loading, which may include malicious query parameters.",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.permission-risk/llm/response.json",
+      "stage/android.permission-risk/llm/intermediate-context.json"
+    ],
+    "title": "AppLinksActivity is an exported browsable Activity that processes app link URIs from external intents without signature-level permission protection. It reads getIntent().getData() and passes the URI to r(), which checks if the host matches the configured host. If the host matches, uri.toString() is passed to q(), which opens the URL in H5Activity's WebView. An attacker app could craft a URI that matches the expected host but contains a malicious path or query parameters, leading to arbitrary URL loading in the WebView.",
+    "remediation": "Add a custom signature-level permission to AppLinksActivity in the manifest. Additionally, validate the full URL path and query parameters, not just the host. Use URL allowlists for specific paths.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "导出组件无签名级权限保护",
+        "confidence": "medium",
+        "severity": "high",
+        "taint_flow_description": "Attacker app sends an intent to AppLinksActivity with a crafted URI. In onCreate(), getIntent().getData() retrieves the URI. r() validates the host against the configured host. If validation passes, uri.toString() is passed to q(), which creates an Intent for H5Activity with the URL in the 'url' extra. H5Activity loads this URL in a WebView fragment.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No signature-level permission protection observed for AppLinksActivity. It is not in the exported component list with any permission. The r() method has host validation comparing against APPConfig's host, but the full URI string is passed to q() for WebView loading, which may include malicious query parameters.",
+          "limitations": [
+            "AppLinksActivity is not in the explicit exported component list; its exported status is inferred from manifest facts and source code design.",
+            "App Links (autoVerify=true) provide some protection via domain verification, but this depends on the Android version and proper configuration."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "cn/gov/zcy/gpcclient/ui/activity/AppLinksActivity.java",
+            "provided_line": 63,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/gov/zcy/gpcclient/ui/activity/AppLinksActivity.java",
+            "line_text": "}"
+          },
+          "sink": {
+            "provided_path": "cn/gov/zcy/gpcclient/ui/activity/AppLinksActivity.java",
+            "provided_line": 63,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/gov/zcy/gpcclient/ui/activity/AppLinksActivity.java",
+            "line_text": "}"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "finding/v1",
+    "finding_id": "fnd_dae172ea466075c10cc0",
+    "scenario_id": "android.permission-risk",
+    "verdict": "needs_review",
+    "evidence_level": "static_llm_analysis",
+    "artifact_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "entry": {},
+    "source": {
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "cn/gov/zcy/gpcclient/im/MixPushActivity.java",
+        "line": 22,
+        "method_signature": "a"
+      }
+    },
+    "sink": {
+      "method_signature": "a",
+      "engine_anchor": "llm:导出组件无签名级权限保护",
+      "display": {
+        "path": "cn/gov/zcy/gpcclient/im/MixPushActivity.java",
+        "line": 22,
+        "method_signature": "a"
+      }
+    },
+    "taint_path": null,
+    "guard": {
+      "status": "not_seen",
+      "policy": "android.permission-risk",
+      "proven": false,
+      "proof_obligations": {},
+      "llm_obligation_evidence": {},
+      "llm_description": "No signature-level permission protection observed for MixPushActivity. It is not in the exported component list with any permission. The method a() reads getIntent().getData() and getIntent().getExtras() without any validation, converting all query parameters and extras to a HashMap passed to onNotificationClicked().",
+      "assessment_method": "static_llm_analysis",
+      "formal_evaluator_required": true
+    },
+    "coverage_gaps": [],
+    "evidence_refs": [
+      "stage/android.permission-risk/llm/response.json",
+      "stage/android.permission-risk/llm/intermediate-context.json"
+    ],
+    "title": "MixPushActivity is an Activity that reads intent data (URI and extras) from external intents and passes it to onNotificationClicked(). It is likely exported for push notification deep link handling. If exported without signature-level permission protection, any app could send it a crafted intent with malicious URI parameters, which would be processed by the push notification handler. The Activity reads both URI query parameters and intent extras, converting them to a HashMap and passing them to the notification click handler.",
+    "remediation": "If MixPushActivity must be exported, add a custom signature-level permission. Validate and sanitize all incoming intent data before processing. Consider using a non-exported Activity with a notification PendingIntent for push notification handling.",
+    "extensions": {
+      "llm_analysis": {
+        "vulnerability_type": "导出组件无签名级权限保护",
+        "confidence": "medium",
+        "severity": "medium",
+        "taint_flow_description": "Attacker app sends an intent to MixPushActivity. In a(), getIntent().getData() retrieves the URI, and all query parameters are extracted into a HashMap. Alternatively, getIntent().getExtras() provides all extras as key-value pairs. The HashMap is passed to new ii4().onNotificationClicked(getApplicationContext(), map), which processes the attacker-controlled data.",
+        "guard_analysis": {
+          "status": "not_seen",
+          "guard_seen": false,
+          "proof_obligations": {},
+          "obligation_evidence": {},
+          "all_obligations_claimed_satisfied": false,
+          "description": "No signature-level permission protection observed for MixPushActivity. It is not in the exported component list with any permission. The method a() reads getIntent().getData() and getIntent().getExtras() without any validation, converting all query parameters and extras to a HashMap passed to onNotificationClicked().",
+          "limitations": [
+            "MixPushActivity's exported status is inferred from its design as a push notification handler; it is not in the explicit exported component list.",
+            "The exact behavior of ii4.onNotificationClicked() is not available in the decompiled source."
+          ],
+          "proven": false,
+          "assessment_method": "static_llm_analysis",
+          "formal_evaluator_required": true
+        },
+        "model_used": "glm-5.1",
+        "location_validation": {
+          "source": {
+            "provided_path": "cn/gov/zcy/gpcclient/im/MixPushActivity.java",
+            "provided_line": 22,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/gov/zcy/gpcclient/im/MixPushActivity.java",
+            "line_text": "if (data != null) {"
+          },
+          "sink": {
+            "provided_path": "cn/gov/zcy/gpcclient/im/MixPushActivity.java",
+            "provided_line": 22,
+            "status": "verified",
+            "verified": true,
+            "resolved_path": "cn/gov/zcy/gpcclient/im/MixPushActivity.java",
+            "line_text": "if (data != null) {"
+          },
+          "all_required_locations_verified": true,
+          "semantic_accuracy_proven": false
+        }
+      }
+    }
+  }
+]

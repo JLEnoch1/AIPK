@@ -1,0 +1,18 @@
+{
+  "cache": {
+    "hit": false,
+    "key": "47c587796a02df75a12a"
+  },
+  "coverage": "complete",
+  "elapsed_ms": 1148,
+  "errors": [],
+  "peak_rss_kb": 234832,
+  "producer": {
+    "name": "jadx",
+    "version": "1.5.5"
+  },
+  "source_files": 2,
+  "stage": "jadx",
+  "status": "complete",
+  "warning_count": 0
+}

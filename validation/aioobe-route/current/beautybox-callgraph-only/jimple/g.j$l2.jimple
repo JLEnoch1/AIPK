@@ -1,0 +1,1463 @@
+public final class g.j$L2 extends java.lang.Object implements java.util.stream.Stream
+{
+    public final g.j$M2 a;
+
+    private 'void' <init>(g.j$M2)
+    {
+        g.j$M2 $r0;
+        g.j$L2 this;
+
+        this := @this: g.j$L2;
+
+        $r0 := @parameter0: g.j$M2;
+
+        specialinvoke this.<java.lang.Object: 'void' <init>()>();
+
+        this.<g.j$L2: g.j$M2 a> = $r0;
+
+        return;
+    }
+
+    public static g.j$L2 g(g.j$M2)
+    {
+        g.j$M2 $r0;
+        g.j$L2 $r1;
+
+        $r0 := @parameter0: g.j$M2;
+
+        if $r0 != null goto label1;
+
+        return null;
+
+     label1:
+        $r1 = new g.j$L2;
+
+        specialinvoke $r1.<g.j$L2: 'void' <init>(g.j$M2)>($r0);
+
+        return $r1;
+    }
+
+    public final 'boolean' allMatch(java.util.function.Predicate)
+    {
+        f.j$S $r3;
+        g.j$T1 $r4;
+        java.util.function.Predicate $r1;
+        java.lang.Boolean $r7;
+        g.j$M2 $r2;
+        java.lang.Object $r6;
+        g.j$L2 this;
+        g.j$q0 $r5;
+        g.j$p0 $r0;
+        'boolean' $z0;
+
+        this := @this: g.j$L2;
+
+        $r1 := @parameter0: java.util.function.Predicate;
+
+        $r2 = this.<g.j$L2: g.j$M2 a>;
+
+        $r3 = staticinvoke <f.j$S: f.j$S a(java.util.function.Predicate)>($r1);
+
+        $r4 = (g.j$T1) $r2;
+
+        virtualinvoke $r4.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r0 = <g.j$p0: g.j$p0 d>;
+
+        $r5 = staticinvoke <g.j$s0: g.j$q0 o0(f.j$S,g.j$p0)>($r3, $r0);
+
+        $r6 = virtualinvoke $r4.<g.j$c: java.lang.Object v0(g.j$x3)>($r5);
+
+        $r7 = (java.lang.Boolean) $r6;
+
+        $z0 = virtualinvoke $r7.<java.lang.Boolean: 'boolean' booleanValue()>();
+
+        return $z0;
+    }
+
+    public final 'boolean' anyMatch(java.util.function.Predicate)
+    {
+        f.j$S $r3;
+        g.j$T1 $r4;
+        java.util.function.Predicate $r1;
+        java.lang.Boolean $r7;
+        g.j$M2 $r2;
+        java.lang.Object $r6;
+        g.j$L2 this;
+        g.j$q0 $r5;
+        g.j$p0 $r0;
+        'boolean' $z0;
+
+        this := @this: g.j$L2;
+
+        $r1 := @parameter0: java.util.function.Predicate;
+
+        $r2 = this.<g.j$L2: g.j$M2 a>;
+
+        $r3 = staticinvoke <f.j$S: f.j$S a(java.util.function.Predicate)>($r1);
+
+        $r4 = (g.j$T1) $r2;
+
+        virtualinvoke $r4.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r0 = <g.j$p0: g.j$p0 c>;
+
+        $r5 = staticinvoke <g.j$s0: g.j$q0 o0(f.j$S,g.j$p0)>($r3, $r0);
+
+        $r6 = virtualinvoke $r4.<g.j$c: java.lang.Object v0(g.j$x3)>($r5);
+
+        $r7 = (java.lang.Boolean) $r6;
+
+        $z0 = virtualinvoke $r7.<java.lang.Boolean: 'boolean' booleanValue()>();
+
+        return $z0;
+    }
+
+    public final 'void' close()
+    {
+        g.j$M2 $r0;
+        g.j$L2 this;
+        g.j$c $r1;
+
+        this := @this: g.j$L2;
+
+        $r0 = this.<g.j$L2: g.j$M2 a>;
+
+        $r1 = (g.j$c) $r0;
+
+        virtualinvoke $r1.<g.j$c: 'void' close()>();
+
+        return;
+    }
+
+    public final java.lang.Object collect(java.util.function.Supplier, java.util.function.BiConsumer, java.util.function.BiConsumer)
+    {
+        f.j$U $r4;
+        g.j$T1 $r7;
+        java.util.function.Supplier $r2;
+        j$.util.function.BiConsumer $r5, $r6;
+        java.util.function.BiConsumer $r0, $r1;
+        g.j$M2 $r3;
+        java.lang.Object $r8;
+        g.j$L2 this;
+        g.j$r1 $r9;
+
+        this := @this: g.j$L2;
+
+        $r2 := @parameter0: java.util.function.Supplier;
+
+        $r0 := @parameter1: java.util.function.BiConsumer;
+
+        $r1 := @parameter2: java.util.function.BiConsumer;
+
+        $r3 = this.<g.j$L2: g.j$M2 a>;
+
+        $r4 = staticinvoke <f.j$U: f.j$U a(java.util.function.Supplier)>($r2);
+
+        $r5 = staticinvoke <j$.util.function.BiConsumer$VivifiedWrapper: j$.util.function.BiConsumer convert(java.util.function.BiConsumer)>($r0);
+
+        $r6 = staticinvoke <j$.util.function.BiConsumer$VivifiedWrapper: j$.util.function.BiConsumer convert(java.util.function.BiConsumer)>($r1);
+
+        $r7 = (g.j$T1) $r3;
+
+        virtualinvoke $r7.<java.lang.Object: java.lang.Class getClass()>();
+
+        virtualinvoke $r4.<java.lang.Object: java.lang.Class getClass()>();
+
+        virtualinvoke $r5.<java.lang.Object: java.lang.Class getClass()>();
+
+        virtualinvoke $r6.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r9 = new g.j$r1;
+
+        specialinvoke $r9.<g.j$r1: 'void' <init>('int',java.lang.Object,java.lang.Object,java.lang.Object,'int')>(1, $r6, $r5, $r4, 3);
+
+        $r8 = virtualinvoke $r7.<g.j$c: java.lang.Object v0(g.j$x3)>($r9);
+
+        return $r8;
+    }
+
+    public final java.lang.Object collect(java.util.stream.Collector)
+    {
+        j$.util.function.Function $r14;
+        g.j$T1 $r3;
+        f.j$b $r12;
+        java.util.stream.Collector $r0, $r0, $r0, $r0, $r0, $r0;
+        'boolean' $z0, $z0, $z0, $z0, $z0;
+        f.j$U $r7, $r7;
+        java.util.Set $r4, $r4, $r4;
+        java.util.function.BinaryOperator $r11;
+        java.util.function.Function $r13;
+        g.j$A1 $r17;
+        java.util.function.Supplier $r6, $r6;
+        j$.util.function.BiConsumer $r10, $r10;
+        java.util.function.BiConsumer $r9, $r9;
+        g.j$M2 $r1;
+        g.j$j $r2;
+        g.j$i $r5, $r5, $r5;
+        g.j$l $r16;
+        java.lang.Object $r8, $r15, $r8;
+        g.j$L2 this;
+
+        this := @this: g.j$L2;
+
+        $r0 := @parameter0: java.util.stream.Collector;
+
+        $r1 = this.<g.j$L2: g.j$M2 a>;
+
+        $r2 = staticinvoke <g.j$j: g.j$j a(java.util.stream.Collector)>($r0);
+
+        $r3 = (g.j$T1) $r1;
+
+        $z0 = virtualinvoke $r3.<g.j$c: 'boolean' isParallel()>();
+
+        if $z0 == 0 goto label2;
+
+        $r0 = $r2.<g.j$j: java.util.stream.Collector a>;
+
+        $r4 = interfaceinvoke $r0.<java.util.stream.Collector: java.util.Set characteristics()>();
+
+        $r5 = <g.j$i: g.j$i a>;
+
+        $z0 = interfaceinvoke $r4.<java.util.Set: 'boolean' contains(java.lang.Object)>($r5);
+
+        if $z0 == 0 goto label2;
+
+        $z0 = virtualinvoke $r3.<g.j$c: 'boolean' B0()>();
+
+        $r0 = $r2.<g.j$j: java.util.stream.Collector a>;
+
+        if $z0 == 0 goto label1;
+
+        $r4 = interfaceinvoke $r0.<java.util.stream.Collector: java.util.Set characteristics()>();
+
+        $r5 = <g.j$i: g.j$i b>;
+
+        $z0 = interfaceinvoke $r4.<java.util.Set: 'boolean' contains(java.lang.Object)>($r5);
+
+        if $z0 == 0 goto label2;
+
+     label1:
+        $r6 = interfaceinvoke $r0.<java.util.stream.Collector: java.util.function.Supplier supplier()>();
+
+        $r7 = staticinvoke <f.j$U: f.j$U a(java.util.function.Supplier)>($r6);
+
+        $r8 = virtualinvoke $r7.<f.j$U: java.lang.Object get()>();
+
+        $r15 = $r8;
+
+        $r9 = interfaceinvoke $r0.<java.util.stream.Collector: java.util.function.BiConsumer accumulator()>();
+
+        $r10 = staticinvoke <j$.util.function.BiConsumer$VivifiedWrapper: j$.util.function.BiConsumer convert(java.util.function.BiConsumer)>($r9);
+
+        $r16 = new g.j$l;
+
+        specialinvoke $r16.<g.j$l: 'void' <init>('int',java.lang.Object,java.lang.Object)>(5, $r10, $r8);
+
+        virtualinvoke $r3.<g.j$T1: 'void' b(f.j$e)>($r16);
+
+        goto label3;
+
+     label2:
+        virtualinvoke $r2.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r0 = $r2.<g.j$j: java.util.stream.Collector a>;
+
+        $r6 = interfaceinvoke $r0.<java.util.stream.Collector: java.util.function.Supplier supplier()>();
+
+        $r7 = staticinvoke <f.j$U: f.j$U a(java.util.function.Supplier)>($r6);
+
+        $r9 = interfaceinvoke $r0.<java.util.stream.Collector: java.util.function.BiConsumer accumulator()>();
+
+        $r10 = staticinvoke <j$.util.function.BiConsumer$VivifiedWrapper: j$.util.function.BiConsumer convert(java.util.function.BiConsumer)>($r9);
+
+        $r11 = interfaceinvoke $r0.<java.util.stream.Collector: java.util.function.BinaryOperator combiner()>();
+
+        $r12 = staticinvoke <f.j$b: f.j$b a(java.util.function.BinaryOperator)>($r11);
+
+        $r17 = new g.j$A1;
+
+        specialinvoke $r17.<g.j$A1: 'void' <init>(f.j$b,j$.util.function.BiConsumer,f.j$U,g.j$j)>($r12, $r10, $r7, $r2);
+
+        $r15 = virtualinvoke $r3.<g.j$c: java.lang.Object v0(g.j$x3)>($r17);
+
+     label3:
+        $r0 = $r2.<g.j$j: java.util.stream.Collector a>;
+
+        $r4 = interfaceinvoke $r0.<java.util.stream.Collector: java.util.Set characteristics()>();
+
+        $r5 = <g.j$i: g.j$i c>;
+
+        $z0 = interfaceinvoke $r4.<java.util.Set: 'boolean' contains(java.lang.Object)>($r5);
+
+        if $z0 == 0 goto label4;
+
+        return $r15;
+
+     label4:
+        $r0 = $r2.<g.j$j: java.util.stream.Collector a>;
+
+        $r13 = interfaceinvoke $r0.<java.util.stream.Collector: java.util.function.Function finisher()>();
+
+        $r14 = staticinvoke <j$.util.function.Function$VivifiedWrapper: j$.util.function.Function convert(java.util.function.Function)>($r13);
+
+        $r8 = interfaceinvoke $r14.<j$.util.function.Function: java.lang.Object a(java.lang.Object)>($r15);
+
+        return $r8;
+    }
+
+    public final 'long' count()
+    {
+        g.j$T1 $r1;
+        g.j$h0 $r3;
+        g.j$F0 $r4;
+        g.j$M2 $r0;
+        'long' $l0;
+        g.j$L2 this;
+        g.j$j0 $r2;
+
+        this := @this: g.j$L2;
+
+        $r0 = this.<g.j$L2: g.j$M2 a>;
+
+        $r1 = (g.j$T1) $r0;
+
+        virtualinvoke $r1.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r4 = new g.j$F0;
+
+        specialinvoke $r4.<g.j$F0: 'void' <init>('int')>(7);
+
+        $r2 = virtualinvoke $r1.<g.j$T1: g.j$j0 P0(j$.util.function.ToLongFunction)>($r4);
+
+        $r3 = (g.j$h0) $r2;
+
+        $l0 = virtualinvoke $r3.<g.j$h0: 'long' sum()>();
+
+        return $l0;
+    }
+
+    public final java.util.stream.Stream distinct()
+    {
+        g.j$T1 $r1;
+        g.j$M2 $r0, $r0;
+        g.j$L2 this, this;
+
+        this := @this: g.j$L2;
+
+        $r0 = this.<g.j$L2: g.j$M2 a>;
+
+        $r1 = (g.j$T1) $r0;
+
+        $r0 = virtualinvoke $r1.<g.j$T1: g.j$M2 O0()>();
+
+        this = staticinvoke <g.j$L2: g.j$L2 g(g.j$M2)>($r0);
+
+        return this;
+    }
+
+    public final 'boolean' equals(java.lang.Object)
+    {
+        g.j$M2 $r0;
+        java.lang.Object $r1;
+        g.j$L2 this, this;
+        'boolean' $z0, $z0;
+
+        this := @this: g.j$L2;
+
+        $r1 := @parameter0: java.lang.Object;
+
+        $r0 = this.<g.j$L2: g.j$M2 a>;
+
+        $z0 = $r1 instanceof g.j$L2;
+
+        if $z0 == 0 goto label1;
+
+        this = (g.j$L2) $r1;
+
+        $r1 = this.<g.j$L2: g.j$M2 a>;
+
+     label1:
+        $z0 = virtualinvoke $r0.<java.lang.Object: 'boolean' equals(java.lang.Object)>($r1);
+
+        return $z0;
+    }
+
+    public final java.util.stream.Stream filter(java.util.function.Predicate)
+    {
+        f.j$S $r2;
+        g.j$T1 $r3;
+        java.util.function.Predicate $r0;
+        g.j$t $r4;
+        'int' $i0;
+        g.j$M2 $r1;
+        g.j$L2 this, this;
+
+        this := @this: g.j$L2;
+
+        $r0 := @parameter0: java.util.function.Predicate;
+
+        $r1 = this.<g.j$L2: g.j$M2 a>;
+
+        $r2 = staticinvoke <f.j$S: f.j$S a(java.util.function.Predicate)>($r0);
+
+        $r3 = (g.j$T1) $r1;
+
+        virtualinvoke $r3.<java.lang.Object: java.lang.Class getClass()>();
+
+        virtualinvoke $r2.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r4 = new g.j$t;
+
+        $i0 = <g.j$P2: 'int' y>;
+
+        specialinvoke $r4.<g.j$t: 'void' <init>(g.j$c,'int',java.lang.Object,'int')>($r3, $i0, $r2, 4);
+
+        this = staticinvoke <g.j$L2: g.j$L2 g(g.j$M2)>($r4);
+
+        return this;
+    }
+
+    public final java.util.Optional findAny()
+    {
+        g.j$b $r6;
+        g.j$T1 $r1;
+        g.j$D $r7;
+        e.j$m $r2, $r2;
+        g.j$F0 $r5;
+        java.util.Optional $r4;
+        g.j$M2 $r0;
+        java.lang.Object $r3;
+        g.j$L2 this;
+
+        this := @this: g.j$L2;
+
+        $r0 = this.<g.j$L2: g.j$M2 a>;
+
+        $r1 = (g.j$T1) $r0;
+
+        $r7 = new g.j$D;
+
+        $r2 = staticinvoke <e.j$m: e.j$m a()>();
+
+        $r5 = new g.j$F0;
+
+        specialinvoke $r5.<g.j$F0: 'void' <init>('int')>(27);
+
+        $r6 = new g.j$b;
+
+        specialinvoke $r6.<g.j$b: 'void' <init>('int')>(12);
+
+        specialinvoke $r7.<g.j$D: 'void' <init>('boolean','int',java.lang.Object,g.j$F0,g.j$b)>(false, 1, $r2, $r5, $r6);
+
+        $r3 = virtualinvoke $r1.<g.j$c: java.lang.Object v0(g.j$x3)>($r7);
+
+        $r2 = (e.j$m) $r3;
+
+        $r4 = staticinvoke <e.j$a: java.util.Optional t(e.j$m)>($r2);
+
+        return $r4;
+    }
+
+    public final java.util.Optional findFirst()
+    {
+        g.j$b $r6;
+        g.j$T1 $r1;
+        g.j$D $r7;
+        e.j$m $r2, $r2;
+        g.j$F0 $r5;
+        java.util.Optional $r4;
+        g.j$M2 $r0;
+        java.lang.Object $r3;
+        g.j$L2 this;
+
+        this := @this: g.j$L2;
+
+        $r0 = this.<g.j$L2: g.j$M2 a>;
+
+        $r1 = (g.j$T1) $r0;
+
+        $r7 = new g.j$D;
+
+        $r2 = staticinvoke <e.j$m: e.j$m a()>();
+
+        $r5 = new g.j$F0;
+
+        specialinvoke $r5.<g.j$F0: 'void' <init>('int')>(27);
+
+        $r6 = new g.j$b;
+
+        specialinvoke $r6.<g.j$b: 'void' <init>('int')>(12);
+
+        specialinvoke $r7.<g.j$D: 'void' <init>('boolean','int',java.lang.Object,g.j$F0,g.j$b)>(true, 1, $r2, $r5, $r6);
+
+        $r3 = virtualinvoke $r1.<g.j$c: java.lang.Object v0(g.j$x3)>($r7);
+
+        $r2 = (e.j$m) $r3;
+
+        $r4 = staticinvoke <e.j$a: java.util.Optional t(e.j$m)>($r2);
+
+        return $r4;
+    }
+
+    public final java.util.stream.Stream flatMap(java.util.function.Function)
+    {
+        j$.util.function.Function $r2;
+        g.j$T1 $r3;
+        java.util.function.Function $r0;
+        'int' $i0, $i1, $i0, $i1, $i0;
+        g.j$M2 $r1;
+        g.j$L2 this, this;
+        g.j$P1 $r4;
+
+        this := @this: g.j$L2;
+
+        $r0 := @parameter0: java.util.function.Function;
+
+        $r1 = this.<g.j$L2: g.j$M2 a>;
+
+        $r2 = staticinvoke <j$.util.function.Function$VivifiedWrapper: j$.util.function.Function convert(java.util.function.Function)>($r0);
+
+        $r3 = (g.j$T1) $r1;
+
+        virtualinvoke $r3.<java.lang.Object: java.lang.Class getClass()>();
+
+        virtualinvoke $r2.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r4 = new g.j$P1;
+
+        $i0 = <g.j$P2: 'int' u>;
+
+        $i1 = <g.j$P2: 'int' s>;
+
+        $i0 = $i0 | $i1;
+
+        $i1 = <g.j$P2: 'int' y>;
+
+        $i0 = $i0 | $i1;
+
+        specialinvoke $r4.<g.j$P1: 'void' <init>(g.j$T1,'int',j$.util.function.Function,'int')>($r3, $i0, $r2, 1);
+
+        this = staticinvoke <g.j$L2: g.j$L2 g(g.j$M2)>($r4);
+
+        return this;
+    }
+
+    public final java.util.stream.DoubleStream flatMapToDouble(java.util.function.Function)
+    {
+        g.j$B $r4;
+        j$.util.function.Function $r2;
+        g.j$T1 $r3;
+        java.util.function.Function $r0;
+        g.j$s $r5;
+        'int' $i0, $i1, $i0, $i1, $i0;
+        g.j$M2 $r1;
+        g.j$L2 this;
+
+        this := @this: g.j$L2;
+
+        $r0 := @parameter0: java.util.function.Function;
+
+        $r1 = this.<g.j$L2: g.j$M2 a>;
+
+        $r2 = staticinvoke <j$.util.function.Function$VivifiedWrapper: j$.util.function.Function convert(java.util.function.Function)>($r0);
+
+        $r3 = (g.j$T1) $r1;
+
+        virtualinvoke $r3.<java.lang.Object: java.lang.Class getClass()>();
+
+        virtualinvoke $r2.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r5 = new g.j$s;
+
+        $i0 = <g.j$P2: 'int' u>;
+
+        $i1 = <g.j$P2: 'int' s>;
+
+        $i0 = $i0 | $i1;
+
+        $i1 = <g.j$P2: 'int' y>;
+
+        $i0 = $i0 | $i1;
+
+        specialinvoke $r5.<g.j$s: 'void' <init>(g.j$c,'int',java.lang.Object,'int')>($r3, $i0, $r2, 7);
+
+        $r4 = staticinvoke <g.j$B: g.j$B g(g.j$C)>($r5);
+
+        return $r4;
+    }
+
+    public final java.util.stream.IntStream flatMapToInt(java.util.function.Function)
+    {
+        j$.util.function.Function $r2;
+        g.j$T1 $r3;
+        g.j$a0 $r4;
+        java.util.function.Function $r0;
+        g.j$u $r5;
+        'int' $i0, $i1, $i0, $i1, $i0;
+        g.j$M2 $r1;
+        g.j$L2 this;
+
+        this := @this: g.j$L2;
+
+        $r0 := @parameter0: java.util.function.Function;
+
+        $r1 = this.<g.j$L2: g.j$M2 a>;
+
+        $r2 = staticinvoke <j$.util.function.Function$VivifiedWrapper: j$.util.function.Function convert(java.util.function.Function)>($r0);
+
+        $r3 = (g.j$T1) $r1;
+
+        virtualinvoke $r3.<java.lang.Object: java.lang.Class getClass()>();
+
+        virtualinvoke $r2.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r5 = new g.j$u;
+
+        $i0 = <g.j$P2: 'int' u>;
+
+        $i1 = <g.j$P2: 'int' s>;
+
+        $i0 = $i0 | $i1;
+
+        $i1 = <g.j$P2: 'int' y>;
+
+        $i0 = $i0 | $i1;
+
+        specialinvoke $r5.<g.j$u: 'void' <init>(g.j$c,'int',java.lang.Object,'int')>($r3, $i0, $r2, 7);
+
+        $r4 = staticinvoke <g.j$a0: g.j$a0 g(g.j$b0)>($r5);
+
+        return $r4;
+    }
+
+    public final java.util.stream.LongStream flatMapToLong(java.util.function.Function)
+    {
+        j$.util.function.Function $r2;
+        g.j$T1 $r3;
+        java.util.function.Function $r0;
+        g.j$i0 $r4;
+        g.j$v $r5;
+        'int' $i0, $i1, $i0, $i1, $i0;
+        g.j$M2 $r1;
+        g.j$L2 this;
+
+        this := @this: g.j$L2;
+
+        $r0 := @parameter0: java.util.function.Function;
+
+        $r1 = this.<g.j$L2: g.j$M2 a>;
+
+        $r2 = staticinvoke <j$.util.function.Function$VivifiedWrapper: j$.util.function.Function convert(java.util.function.Function)>($r0);
+
+        $r3 = (g.j$T1) $r1;
+
+        virtualinvoke $r3.<java.lang.Object: java.lang.Class getClass()>();
+
+        virtualinvoke $r2.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r5 = new g.j$v;
+
+        $i0 = <g.j$P2: 'int' u>;
+
+        $i1 = <g.j$P2: 'int' s>;
+
+        $i0 = $i0 | $i1;
+
+        $i1 = <g.j$P2: 'int' y>;
+
+        $i0 = $i0 | $i1;
+
+        specialinvoke $r5.<g.j$v: 'void' <init>(g.j$c,'int',java.lang.Object,'int')>($r3, $i0, $r2, 6);
+
+        $r4 = staticinvoke <g.j$i0: g.j$i0 g(g.j$j0)>($r5);
+
+        return $r4;
+    }
+
+    public final 'void' forEach(java.util.function.Consumer)
+    {
+        java.util.function.Consumer $r2;
+        f.j$d $r1;
+        g.j$M2 $r0;
+        g.j$L2 this;
+
+        this := @this: g.j$L2;
+
+        $r2 := @parameter0: java.util.function.Consumer;
+
+        $r0 = this.<g.j$L2: g.j$M2 a>;
+
+        $r1 = staticinvoke <f.j$d: f.j$d b(java.util.function.Consumer)>($r2);
+
+        interfaceinvoke $r0.<g.j$M2: 'void' b(f.j$e)>($r1);
+
+        return;
+    }
+
+    public final 'void' forEachOrdered(java.util.function.Consumer)
+    {
+        java.util.function.Consumer $r2;
+        f.j$d $r1;
+        g.j$M2 $r0;
+        g.j$L2 this;
+
+        this := @this: g.j$L2;
+
+        $r2 := @parameter0: java.util.function.Consumer;
+
+        $r0 = this.<g.j$L2: g.j$M2 a>;
+
+        $r1 = staticinvoke <f.j$d: f.j$d b(java.util.function.Consumer)>($r2);
+
+        interfaceinvoke $r0.<g.j$M2: 'void' e(f.j$d)>($r1);
+
+        return;
+    }
+
+    public final 'int' hashCode()
+    {
+        'int' $i0;
+        g.j$M2 $r0;
+        g.j$L2 this;
+
+        this := @this: g.j$L2;
+
+        $r0 = this.<g.j$L2: g.j$M2 a>;
+
+        $i0 = virtualinvoke $r0.<java.lang.Object: 'int' hashCode()>();
+
+        return $i0;
+    }
+
+    public final 'boolean' isParallel()
+    {
+        g.j$c $r1;
+        g.j$M2 $r0;
+        g.j$L2 this;
+        'boolean' $z0;
+
+        this := @this: g.j$L2;
+
+        $r0 = this.<g.j$L2: g.j$M2 a>;
+
+        $r1 = (g.j$c) $r0;
+
+        $z0 = virtualinvoke $r1.<g.j$c: 'boolean' isParallel()>();
+
+        return $z0;
+    }
+
+    public final java.util.Iterator iterator()
+    {
+        g.j$T1 $r2;
+        java.util.Iterator $r0;
+        g.j$M2 $r1;
+        g.j$L2 this;
+
+        this := @this: g.j$L2;
+
+        $r1 = this.<g.j$L2: g.j$M2 a>;
+
+        $r2 = (g.j$T1) $r1;
+
+        $r0 = virtualinvoke $r2.<g.j$T1: java.util.Iterator iterator()>();
+
+        return $r0;
+    }
+
+    public final java.util.stream.Stream limit('long')
+    {
+        g.j$T1 $r1;
+        'long' $l1;
+        java.lang.IllegalArgumentException $r3;
+        'int' $i0;
+        g.j$M2 $r0, $r0;
+        java.lang.String $r2;
+        g.j$L2 this, this;
+
+        this := @this: g.j$L2;
+
+        $l1 := @parameter0: 'long';
+
+        $r0 = this.<g.j$L2: g.j$M2 a>;
+
+        $r1 = (g.j$T1) $r0;
+
+        virtualinvoke $r1.<java.lang.Object: java.lang.Class getClass()>();
+
+        $i0 = $l1 cmp 0L;
+
+        if $i0 < 0 goto label1;
+
+        $r0 = staticinvoke <g.j$s0: g.j$M2 p0(g.j$T1,'long','long')>($r1, 0L, $l1);
+
+        this = staticinvoke <g.j$L2: g.j$L2 g(g.j$M2)>($r0);
+
+        return this;
+
+     label1:
+        $r3 = new java.lang.IllegalArgumentException;
+
+        $r2 = staticinvoke <java.lang.Long: java.lang.String toString('long')>($l1);
+
+        specialinvoke $r3.<java.lang.IllegalArgumentException: 'void' <init>(java.lang.String)>($r2);
+
+        throw $r3;
+    }
+
+    public final java.util.stream.Stream map(java.util.function.Function)
+    {
+        j$.util.function.Function $r2;
+        g.j$T1 $r3;
+        java.util.function.Function $r0;
+        'int' $i1, $i0, $i0;
+        g.j$M2 $r1;
+        g.j$L2 this, this;
+        g.j$P1 $r4;
+
+        this := @this: g.j$L2;
+
+        $r0 := @parameter0: java.util.function.Function;
+
+        $r1 = this.<g.j$L2: g.j$M2 a>;
+
+        $r2 = staticinvoke <j$.util.function.Function$VivifiedWrapper: j$.util.function.Function convert(java.util.function.Function)>($r0);
+
+        $r3 = (g.j$T1) $r1;
+
+        virtualinvoke $r3.<java.lang.Object: java.lang.Class getClass()>();
+
+        virtualinvoke $r2.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r4 = new g.j$P1;
+
+        $i0 = <g.j$P2: 'int' u>;
+
+        $i1 = <g.j$P2: 'int' s>;
+
+        $i0 = $i0 | $i1;
+
+        specialinvoke $r4.<g.j$P1: 'void' <init>(g.j$T1,'int',j$.util.function.Function,'int')>($r3, $i0, $r2, 0);
+
+        this = staticinvoke <g.j$L2: g.j$L2 g(g.j$M2)>($r4);
+
+        return this;
+    }
+
+    public final java.util.stream.DoubleStream mapToDouble(java.util.function.ToDoubleFunction)
+    {
+        g.j$B $r4;
+        g.j$T1 $r3;
+        j$.util.function.ToDoubleFunction $r2;
+        g.j$s $r5;
+        java.util.function.ToDoubleFunction $r0;
+        'int' $i1, $i0, $i0;
+        g.j$M2 $r1;
+        g.j$L2 this;
+
+        this := @this: g.j$L2;
+
+        $r0 := @parameter0: java.util.function.ToDoubleFunction;
+
+        $r1 = this.<g.j$L2: g.j$M2 a>;
+
+        $r2 = staticinvoke <j$.util.function.ToDoubleFunction$VivifiedWrapper: j$.util.function.ToDoubleFunction convert(java.util.function.ToDoubleFunction)>($r0);
+
+        $r3 = (g.j$T1) $r1;
+
+        virtualinvoke $r3.<java.lang.Object: java.lang.Class getClass()>();
+
+        virtualinvoke $r2.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r5 = new g.j$s;
+
+        $i0 = <g.j$P2: 'int' u>;
+
+        $i1 = <g.j$P2: 'int' s>;
+
+        $i0 = $i0 | $i1;
+
+        specialinvoke $r5.<g.j$s: 'void' <init>(g.j$c,'int',java.lang.Object,'int')>($r3, $i0, $r2, 6);
+
+        $r4 = staticinvoke <g.j$B: g.j$B g(g.j$C)>($r5);
+
+        return $r4;
+    }
+
+    public final java.util.stream.IntStream mapToInt(java.util.function.ToIntFunction)
+    {
+        j$.util.function.ToIntFunction $r2;
+        g.j$T1 $r3;
+        java.util.function.ToIntFunction $r0;
+        g.j$a0 $r4;
+        g.j$u $r5;
+        'int' $i1, $i0, $i0;
+        g.j$M2 $r1;
+        g.j$L2 this;
+
+        this := @this: g.j$L2;
+
+        $r0 := @parameter0: java.util.function.ToIntFunction;
+
+        $r1 = this.<g.j$L2: g.j$M2 a>;
+
+        $r2 = staticinvoke <j$.util.function.ToIntFunction$VivifiedWrapper: j$.util.function.ToIntFunction convert(java.util.function.ToIntFunction)>($r0);
+
+        $r3 = (g.j$T1) $r1;
+
+        virtualinvoke $r3.<java.lang.Object: java.lang.Class getClass()>();
+
+        virtualinvoke $r2.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r5 = new g.j$u;
+
+        $i0 = <g.j$P2: 'int' u>;
+
+        $i1 = <g.j$P2: 'int' s>;
+
+        $i0 = $i0 | $i1;
+
+        specialinvoke $r5.<g.j$u: 'void' <init>(g.j$c,'int',java.lang.Object,'int')>($r3, $i0, $r2, 6);
+
+        $r4 = staticinvoke <g.j$a0: g.j$a0 g(g.j$b0)>($r5);
+
+        return $r4;
+    }
+
+    public final java.util.stream.LongStream mapToLong(java.util.function.ToLongFunction)
+    {
+        j$.util.function.ToLongFunction $r2;
+        g.j$T1 $r3;
+        g.j$i0 $r5;
+        g.j$M2 $r1;
+        g.j$L2 this;
+        g.j$j0 $r4;
+        java.util.function.ToLongFunction $r0;
+
+        this := @this: g.j$L2;
+
+        $r0 := @parameter0: java.util.function.ToLongFunction;
+
+        $r1 = this.<g.j$L2: g.j$M2 a>;
+
+        $r2 = staticinvoke <j$.util.function.ToLongFunction$VivifiedWrapper: j$.util.function.ToLongFunction convert(java.util.function.ToLongFunction)>($r0);
+
+        $r3 = (g.j$T1) $r1;
+
+        $r4 = virtualinvoke $r3.<g.j$T1: g.j$j0 P0(j$.util.function.ToLongFunction)>($r2);
+
+        $r5 = staticinvoke <g.j$i0: g.j$i0 g(g.j$j0)>($r4);
+
+        return $r5;
+    }
+
+    public final java.util.Optional max(java.util.Comparator)
+    {
+        g.j$T1 $r2;
+        java.util.Optional $r4;
+        g.j$M2 $r1;
+        g.j$L2 this;
+        java.util.Comparator $r0;
+        f.j$a $r5;
+        e.j$m $r3;
+
+        this := @this: g.j$L2;
+
+        $r0 := @parameter0: java.util.Comparator;
+
+        $r1 = this.<g.j$L2: g.j$M2 a>;
+
+        $r2 = (g.j$T1) $r1;
+
+        virtualinvoke $r2.<java.lang.Object: java.lang.Class getClass()>();
+
+        virtualinvoke $r0.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r5 = new f.j$a;
+
+        specialinvoke $r5.<f.j$a: 'void' <init>(java.util.Comparator,'int')>($r0, 0);
+
+        $r3 = virtualinvoke $r2.<g.j$T1: e.j$m Q0(f.j$c)>($r5);
+
+        $r4 = staticinvoke <e.j$a: java.util.Optional t(e.j$m)>($r3);
+
+        return $r4;
+    }
+
+    public final java.util.Optional min(java.util.Comparator)
+    {
+        g.j$T1 $r2;
+        java.util.Optional $r4;
+        g.j$M2 $r1;
+        g.j$L2 this;
+        java.util.Comparator $r0;
+        f.j$a $r5;
+        e.j$m $r3;
+
+        this := @this: g.j$L2;
+
+        $r0 := @parameter0: java.util.Comparator;
+
+        $r1 = this.<g.j$L2: g.j$M2 a>;
+
+        $r2 = (g.j$T1) $r1;
+
+        virtualinvoke $r2.<java.lang.Object: java.lang.Class getClass()>();
+
+        virtualinvoke $r0.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r5 = new f.j$a;
+
+        specialinvoke $r5.<f.j$a: 'void' <init>(java.util.Comparator,'int')>($r0, 1);
+
+        $r3 = virtualinvoke $r2.<g.j$T1: e.j$m Q0(f.j$c)>($r5);
+
+        $r4 = staticinvoke <e.j$a: java.util.Optional t(e.j$m)>($r3);
+
+        return $r4;
+    }
+
+    public final 'boolean' noneMatch(java.util.function.Predicate)
+    {
+        f.j$S $r3;
+        g.j$T1 $r4;
+        java.util.function.Predicate $r1;
+        java.lang.Boolean $r7;
+        g.j$M2 $r2;
+        java.lang.Object $r6;
+        g.j$L2 this;
+        g.j$q0 $r5;
+        g.j$p0 $r0;
+        'boolean' $z0;
+
+        this := @this: g.j$L2;
+
+        $r1 := @parameter0: java.util.function.Predicate;
+
+        $r2 = this.<g.j$L2: g.j$M2 a>;
+
+        $r3 = staticinvoke <f.j$S: f.j$S a(java.util.function.Predicate)>($r1);
+
+        $r4 = (g.j$T1) $r2;
+
+        virtualinvoke $r4.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r0 = <g.j$p0: g.j$p0 e>;
+
+        $r5 = staticinvoke <g.j$s0: g.j$q0 o0(f.j$S,g.j$p0)>($r3, $r0);
+
+        $r6 = virtualinvoke $r4.<g.j$c: java.lang.Object v0(g.j$x3)>($r5);
+
+        $r7 = (java.lang.Boolean) $r6;
+
+        $z0 = virtualinvoke $r7.<java.lang.Boolean: 'boolean' booleanValue()>();
+
+        return $z0;
+    }
+
+    public final java.util.stream.BaseStream onClose(java.lang.Runnable)
+    {
+        g.j$c $r3;
+        java.util.stream.BaseStream $r0;
+        g.j$M2 $r2;
+        g.j$L2 this;
+        java.lang.Runnable $r1;
+
+        this := @this: g.j$L2;
+
+        $r1 := @parameter0: java.lang.Runnable;
+
+        $r2 = this.<g.j$L2: g.j$M2 a>;
+
+        $r3 = (g.j$c) $r2;
+
+        virtualinvoke $r3.<g.j$c: g.j$h D0(java.lang.Runnable)>($r1);
+
+        $r0 = staticinvoke <g.j$g: java.util.stream.BaseStream g(g.j$h)>($r3);
+
+        return $r0;
+    }
+
+    public final java.util.stream.BaseStream parallel()
+    {
+        g.j$c $r2;
+        java.util.stream.BaseStream $r0;
+        g.j$M2 $r1;
+        g.j$L2 this;
+
+        this := @this: g.j$L2;
+
+        $r1 = this.<g.j$L2: g.j$M2 a>;
+
+        $r2 = (g.j$c) $r1;
+
+        virtualinvoke $r2.<g.j$c: g.j$h I0()>();
+
+        $r0 = staticinvoke <g.j$g: java.util.stream.BaseStream g(g.j$h)>($r2);
+
+        return $r0;
+    }
+
+    public final java.util.stream.Stream peek(java.util.function.Consumer)
+    {
+        java.util.function.Consumer $r0;
+        f.j$d $r2;
+        g.j$T1 $r3;
+        g.j$t $r4;
+        g.j$M2 $r1;
+        g.j$L2 this, this;
+
+        this := @this: g.j$L2;
+
+        $r0 := @parameter0: java.util.function.Consumer;
+
+        $r1 = this.<g.j$L2: g.j$M2 a>;
+
+        $r2 = staticinvoke <f.j$d: f.j$d b(java.util.function.Consumer)>($r0);
+
+        $r3 = (g.j$T1) $r1;
+
+        virtualinvoke $r3.<java.lang.Object: java.lang.Class getClass()>();
+
+        virtualinvoke $r2.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r4 = new g.j$t;
+
+        specialinvoke $r4.<g.j$t: 'void' <init>(g.j$c,'int',java.lang.Object,'int')>($r3, 0, $r2, 3);
+
+        this = staticinvoke <g.j$L2: g.j$L2 g(g.j$M2)>($r4);
+
+        return this;
+    }
+
+    public final java.lang.Object reduce(java.lang.Object, java.util.function.BiFunction, java.util.function.BinaryOperator)
+    {
+        g.j$T1 $r6;
+        java.util.function.BiFunction $r2;
+        j$.util.function.BiFunction $r4;
+        java.util.function.BinaryOperator $r0;
+        f.j$b $r5;
+        g.j$M2 $r3;
+        java.lang.Object $r1, $r1;
+        g.j$L2 this;
+        g.j$r1 $r7;
+
+        this := @this: g.j$L2;
+
+        $r1 := @parameter0: java.lang.Object;
+
+        $r2 := @parameter1: java.util.function.BiFunction;
+
+        $r0 := @parameter2: java.util.function.BinaryOperator;
+
+        $r3 = this.<g.j$L2: g.j$M2 a>;
+
+        $r4 = staticinvoke <j$.util.function.BiFunction$VivifiedWrapper: j$.util.function.BiFunction convert(java.util.function.BiFunction)>($r2);
+
+        $r5 = staticinvoke <f.j$b: f.j$b a(java.util.function.BinaryOperator)>($r0);
+
+        $r6 = (g.j$T1) $r3;
+
+        virtualinvoke $r6.<java.lang.Object: java.lang.Class getClass()>();
+
+        virtualinvoke $r4.<java.lang.Object: java.lang.Class getClass()>();
+
+        virtualinvoke $r5.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r7 = new g.j$r1;
+
+        specialinvoke $r7.<g.j$r1: 'void' <init>('int',java.lang.Object,java.lang.Object,java.lang.Object,'int')>(1, $r5, $r4, $r1, 2);
+
+        $r1 = virtualinvoke $r6.<g.j$c: java.lang.Object v0(g.j$x3)>($r7);
+
+        return $r1;
+    }
+
+    public final java.lang.Object reduce(java.lang.Object, java.util.function.BinaryOperator)
+    {
+        g.j$T1 $r4;
+        java.util.function.BinaryOperator $r1;
+        f.j$b $r3;
+        g.j$M2 $r2;
+        java.lang.Object $r0, $r0;
+        g.j$L2 this;
+        g.j$r1 $r5;
+
+        this := @this: g.j$L2;
+
+        $r0 := @parameter0: java.lang.Object;
+
+        $r1 := @parameter1: java.util.function.BinaryOperator;
+
+        $r2 = this.<g.j$L2: g.j$M2 a>;
+
+        $r3 = staticinvoke <f.j$b: f.j$b a(java.util.function.BinaryOperator)>($r1);
+
+        $r4 = (g.j$T1) $r2;
+
+        virtualinvoke $r4.<java.lang.Object: java.lang.Class getClass()>();
+
+        virtualinvoke $r3.<java.lang.Object: java.lang.Class getClass()>();
+
+        virtualinvoke $r3.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r5 = new g.j$r1;
+
+        specialinvoke $r5.<g.j$r1: 'void' <init>('int',java.lang.Object,java.lang.Object,java.lang.Object,'int')>(1, $r3, $r3, $r0, 2);
+
+        $r0 = virtualinvoke $r4.<g.j$c: java.lang.Object v0(g.j$x3)>($r5);
+
+        return $r0;
+    }
+
+    public final java.util.Optional reduce(java.util.function.BinaryOperator)
+    {
+        g.j$T1 $r3;
+        f.j$b $r2;
+        java.util.Optional $r5;
+        g.j$M2 $r1;
+        g.j$L2 this;
+        java.util.function.BinaryOperator $r0;
+        e.j$m $r4;
+
+        this := @this: g.j$L2;
+
+        $r0 := @parameter0: java.util.function.BinaryOperator;
+
+        $r1 = this.<g.j$L2: g.j$M2 a>;
+
+        $r2 = staticinvoke <f.j$b: f.j$b a(java.util.function.BinaryOperator)>($r0);
+
+        $r3 = (g.j$T1) $r1;
+
+        $r4 = virtualinvoke $r3.<g.j$T1: e.j$m Q0(f.j$c)>($r2);
+
+        $r5 = staticinvoke <e.j$a: java.util.Optional t(e.j$m)>($r4);
+
+        return $r5;
+    }
+
+    public final java.util.stream.BaseStream sequential()
+    {
+        g.j$c $r2;
+        java.util.stream.BaseStream $r0;
+        g.j$M2 $r1;
+        g.j$L2 this;
+
+        this := @this: g.j$L2;
+
+        $r1 = this.<g.j$L2: g.j$M2 a>;
+
+        $r2 = (g.j$c) $r1;
+
+        virtualinvoke $r2.<g.j$c: g.j$h J0()>();
+
+        $r0 = staticinvoke <g.j$g: java.util.stream.BaseStream g(g.j$h)>($r2);
+
+        return $r0;
+    }
+
+    public final java.util.stream.Stream skip('long')
+    {
+        g.j$T1 $r4;
+        'long' $l1;
+        java.lang.IllegalArgumentException $r3;
+        'int' $i0;
+        g.j$M2 $r0, $r0;
+        java.lang.Object $r2;
+        java.lang.String $r1;
+        g.j$L2 this, this;
+
+        this := @this: g.j$L2;
+
+        $l1 := @parameter0: 'long';
+
+        $r0 = this.<g.j$L2: g.j$M2 a>;
+
+        $r2 = (g.j$T1) $r0;
+
+        virtualinvoke $r2.<java.lang.Object: java.lang.Class getClass()>();
+
+        $i0 = $l1 cmp 0L;
+
+        if $i0 < 0 goto label3;
+
+        if $i0 != 0 goto label1;
+
+        goto label2;
+
+     label1:
+        $r4 = (g.j$T1) $r2;
+
+        $r2 = staticinvoke <g.j$s0: g.j$M2 p0(g.j$T1,'long','long')>($r4, $l1, -1L);
+
+     label2:
+        $r0 = (g.j$M2) $r2;
+
+        this = staticinvoke <g.j$L2: g.j$L2 g(g.j$M2)>($r0);
+
+        return this;
+
+     label3:
+        $r3 = new java.lang.IllegalArgumentException;
+
+        $r1 = staticinvoke <java.lang.Long: java.lang.String toString('long')>($l1);
+
+        specialinvoke $r3.<java.lang.IllegalArgumentException: 'void' <init>(java.lang.String)>($r1);
+
+        throw $r3;
+    }
+
+    public final java.util.stream.Stream sorted()
+    {
+        g.j$v2 $r2;
+        g.j$T1 $r1;
+        g.j$M2 $r0;
+        g.j$L2 this, this;
+
+        this := @this: g.j$L2;
+
+        $r0 = this.<g.j$L2: g.j$M2 a>;
+
+        $r1 = (g.j$T1) $r0;
+
+        virtualinvoke $r1.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r2 = new g.j$v2;
+
+        specialinvoke $r2.<g.j$v2: 'void' <init>(g.j$T1)>($r1);
+
+        this = staticinvoke <g.j$L2: g.j$L2 g(g.j$M2)>($r2);
+
+        return this;
+    }
+
+    public final java.util.stream.Stream sorted(java.util.Comparator)
+    {
+        g.j$v2 $r3;
+        g.j$T1 $r2;
+        g.j$M2 $r1;
+        g.j$L2 this, this;
+        java.util.Comparator $r0;
+
+        this := @this: g.j$L2;
+
+        $r0 := @parameter0: java.util.Comparator;
+
+        $r1 = this.<g.j$L2: g.j$M2 a>;
+
+        $r2 = (g.j$T1) $r1;
+
+        virtualinvoke $r2.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r3 = new g.j$v2;
+
+        specialinvoke $r3.<g.j$v2: 'void' <init>(g.j$T1,java.util.Comparator)>($r2, $r0);
+
+        this = staticinvoke <g.j$L2: g.j$L2 g(g.j$M2)>($r3);
+
+        return this;
+    }
+
+    public final java.util.Spliterator spliterator()
+    {
+        e.j$J $r2;
+        g.j$c $r1;
+        g.j$M2 $r0;
+        g.j$L2 this;
+        java.util.Spliterator $r3;
+
+        this := @this: g.j$L2;
+
+        $r0 = this.<g.j$L2: g.j$M2 a>;
+
+        $r1 = (g.j$c) $r0;
+
+        $r2 = virtualinvoke $r1.<g.j$c: e.j$J spliterator()>();
+
+        $r3 = staticinvoke <e.j$I: java.util.Spliterator a(e.j$J)>($r2);
+
+        return $r3;
+    }
+
+    public final java.lang.Object[] toArray()
+    {
+        g.j$T1 $r1;
+        java.lang.Object[] $r3;
+        g.j$B0 $r2, $r2;
+        g.j$F0 $r4;
+        g.j$M2 $r0;
+        g.j$L2 this;
+
+        this := @this: g.j$L2;
+
+        $r0 = this.<g.j$L2: g.j$M2 a>;
+
+        $r1 = (g.j$T1) $r0;
+
+        virtualinvoke $r1.<java.lang.Object: java.lang.Class getClass()>();
+
+        $r4 = new g.j$F0;
+
+        specialinvoke $r4.<g.j$F0: 'void' <init>('int')>(6);
+
+        $r2 = virtualinvoke $r1.<g.j$c: g.j$B0 w0(f.j$v)>($r4);
+
+        $r2 = staticinvoke <g.j$s0: g.j$B0 Y(g.j$B0,f.j$v)>($r2, $r4);
+
+        $r3 = interfaceinvoke $r2.<g.j$B0: java.lang.Object[] n(f.j$v)>($r4);
+
+        return $r3;
+    }
+
+    public final java.lang.Object[] toArray(java.util.function.IntFunction)
+    {
+        f.j$u $r2;
+        g.j$T1 $r3;
+        java.lang.Object[] $r5;
+        g.j$B0 $r4, $r4;
+        g.j$M2 $r1;
+        g.j$L2 this;
+        java.util.function.IntFunction $r0;
+
+        this := @this: g.j$L2;
+
+        $r0 := @parameter0: java.util.function.IntFunction;
+
+        $r1 = this.<g.j$L2: g.j$M2 a>;
+
+        $r2 = staticinvoke <f.j$u: f.j$u a(java.util.function.IntFunction)>($r0);
+
+        $r3 = (g.j$T1) $r1;
+
+        $r4 = virtualinvoke $r3.<g.j$c: g.j$B0 w0(f.j$v)>($r2);
+
+        $r4 = staticinvoke <g.j$s0: g.j$B0 Y(g.j$B0,f.j$v)>($r4, $r2);
+
+        $r5 = interfaceinvoke $r4.<g.j$B0: java.lang.Object[] n(f.j$v)>($r2);
+
+        return $r5;
+    }
+
+    public final java.util.stream.BaseStream unordered()
+    {
+        g.j$T1 $r1;
+        g.j$h $r2;
+        java.util.stream.BaseStream $r3;
+        g.j$M2 $r0;
+        g.j$L2 this;
+
+        this := @this: g.j$L2;
+
+        $r0 = this.<g.j$L2: g.j$M2 a>;
+
+        $r1 = (g.j$T1) $r0;
+
+        $r2 = virtualinvoke $r1.<g.j$T1: g.j$h unordered()>();
+
+        $r3 = staticinvoke <g.j$g: java.util.stream.BaseStream g(g.j$h)>($r2);
+
+        return $r3;
+    }
+}

@@ -1,0 +1,262 @@
+[
+  {
+    "artifact_sha256": "09b58b4d3af51a22316ff8d8501f68fdd9ff33edab19db596bdf8cc1a4372e37",
+    "confidence": "medium",
+    "coverage_gaps": [],
+    "cross_validation": {
+      "confidence": "high",
+      "judgment": "agree",
+      "model_used": "glm-4.5-air",
+      "reasoning": "The code correctly identifies a real vulnerability where a security check (isAllowed) is performed but its return value is ignored, allowing any URL to be loaded in the WebView."
+    },
+    "engines": [
+      "llm"
+    ],
+    "entry": {},
+    "evidence_chain": [
+      {
+        "description": "Discovered by ['llm'] engine(s)",
+        "engines": [
+          "llm"
+        ],
+        "evidence_level": "static_llm_analysis",
+        "step": "discovery",
+        "timestamp_note": "See run.json for timing"
+      },
+      {
+        "description": "Attacker-controlled data enters at this point",
+        "engine_anchor": "llm:外部 DeepLink 数据到达 WebView.loadUrl",
+        "location": {
+          "line": 23,
+          "method_signature": "onCreate",
+          "path": "dev/ampkit/fixture/guardignored/MainActivity.java"
+        },
+        "step": "source"
+      },
+      {
+        "description": "No automated taint path available",
+        "path": [],
+        "path_available": false,
+        "step": "taint_propagation"
+      },
+      {
+        "description": "Data reaches dangerous API: onCreate",
+        "engine_anchor": "llm:外部 DeepLink 数据到达 WebView.loadUrl",
+        "location": {
+          "line": 30,
+          "method_signature": "onCreate",
+          "path": "dev/ampkit/fixture/guardignored/MainActivity.java"
+        },
+        "method_signature": "onCreate",
+        "step": "sink"
+      },
+      {
+        "description": "Guard status: seen_not_proven (policy: android.deeplink-webview)",
+        "llm_description": "isAllowed() method checks if URL has scheme 'https' and host 'allowed.invalid'",
+        "policy": "android.deeplink-webview",
+        "proof_obligations": {},
+        "proven": false,
+        "status": "seen_not_proven",
+        "step": "guard"
+      },
+      {
+        "confidence": "high",
+        "description": "Cross-validation judgment: agree",
+        "judgment": "agree",
+        "reasoning": "The code correctly identifies a real vulnerability where a security check (isAllowed) is performed but its return value is ignored, allowing any URL to be loaded in the WebView.",
+        "step": "cross_validation"
+      }
+    ],
+    "evidence_level": "static_llm_analysis",
+    "evidence_refs": [
+      "stage/llm/response.json"
+    ],
+    "extensions": {
+      "llm_analysis": {
+        "confidence": "high",
+        "model_used": "glm-4.5-air",
+        "severity": "high",
+        "taint_flow_description": "DeepLink URI containing 'url' query parameter -> extract via getIntent().getData().getQueryParameter('url') -> passed directly to WebView.loadUrl()",
+        "vulnerability_type": "外部 DeepLink 数据到达 WebView.loadUrl"
+      }
+    },
+    "finding_id": "fnd_b67846fbbc55f22c83b1",
+    "guard": {
+      "llm_description": "isAllowed() method checks if URL has scheme 'https' and host 'allowed.invalid'",
+      "policy": "android.deeplink-webview",
+      "status": "seen_not_proven"
+    },
+    "location": {
+      "file": null,
+      "line": null,
+      "method_signature": null,
+      "precision": "approximate"
+    },
+    "remediation": "Use the return value of isAllowed() to control whether URL is loaded into WebView, or implement proper validation logic that fails closed.",
+    "scenario_id": "android.deeplink-webview",
+    "schema_version": "finding/v1",
+    "sink": {
+      "display": {
+        "line": 30,
+        "method_signature": "onCreate",
+        "path": "dev/ampkit/fixture/guardignored/MainActivity.java"
+      },
+      "engine_anchor": "llm:外部 DeepLink 数据到达 WebView.loadUrl",
+      "method_signature": "onCreate"
+    },
+    "source": {
+      "display": {
+        "line": 23,
+        "method_signature": "onCreate",
+        "path": "dev/ampkit/fixture/guardignored/MainActivity.java"
+      },
+      "engine_anchor": "llm:外部 DeepLink 数据到达 WebView.loadUrl"
+    },
+    "taint_path": null,
+    "title": "Exported Activity with BROWSABLE intent-filter extracts URL from deep link via query parameter and passes it directly to WebView.loadUrl() without using the return value of the isAllowed() guard method.",
+    "verdict": "suppressed",
+    "verdict_grading": {
+      "graded_verdict": "needs_review",
+      "grading_rules_applied": [
+        "R5: llm_analysis (cv=agree)"
+      ],
+      "original_verdict": "suppressed"
+    }
+  },
+  {
+    "artifact_sha256": "09b58b4d3af51a22316ff8d8501f68fdd9ff33edab19db596bdf8cc1a4372e37",
+    "confidence": "high",
+    "coverage_gaps": [],
+    "engines": [
+      "appshark"
+    ],
+    "entry": {
+      "exported_browsable": true,
+      "method": "<dev.ampkit.fixture.guardignored.MainActivity: void onCreate(android.os.Bundle)>",
+      "package": "dev.ampkit.fixture.guardignored"
+    },
+    "evidence_level": "static_taint_path",
+    "evidence_refs": [
+      "stage/android.deeplink-webview/appshark/results.json",
+      "stage/android.deeplink-webview/appshark/completion.json",
+      "stage/semgrep/results.json",
+      "stage/android.deeplink-webview/judge/guard-traces.json"
+    ],
+    "evidence_type": "static_taint_path",
+    "finding_id": "fnd_d02d42044e67fe027349",
+    "guard": {
+      "evidence_ref": "stage/judge/guard-traces.json",
+      "policy": "deeplink-webview-allowlist/v1",
+      "status": "seen_not_proven"
+    },
+    "location": {
+      "file": "dev/ampkit/fixture/guardignored/MainActivity.java",
+      "line": 24,
+      "method_signature": "<dev.ampkit.fixture.guardignored.MainActivity: void onCreate(android.os.Bundle)>",
+      "precision": "exact"
+    },
+    "remediation": "仅允许业务需要的 https host；校验失败立即返回，并复测本场景。",
+    "scenario_id": "android.deeplink-webview",
+    "schema_version": "finding/v2",
+    "sink": {
+      "display": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 29,
+        "path": "dev/ampkit/fixture/guardignored/MainActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "engine_anchor": [
+        "<dev.ampkit.fixture.guardignored.MainActivity: void onCreate(android.os.Bundle)>->$r5_2"
+      ],
+      "method_signature": "<android.webkit.WebView: void loadUrl(java.lang.String)>"
+    },
+    "source": {
+      "display": {
+        "column": 55,
+        "engine": "semgrep",
+        "line": 24,
+        "path": "dev/ampkit/fixture/guardignored/MainActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "engine_anchor": [
+        "<dev.ampkit.fixture.guardignored.MainActivity: void onCreate(android.os.Bundle)>->$r5_2"
+      ]
+    },
+    "taint_path": [
+      "<dev.ampkit.fixture.guardignored.MainActivity: void onCreate(android.os.Bundle)>->$r5_2"
+    ],
+    "title": "DeepLink 数据到达 WebView，但 guard 未能证明有效",
+    "verdict": "needs_review"
+  },
+  {
+    "artifact_sha256": "09b58b4d3af51a22316ff8d8501f68fdd9ff33edab19db596bdf8cc1a4372e37",
+    "confidence": "high",
+    "coverage_gaps": [],
+    "engines": [
+      "flowdroid"
+    ],
+    "entry": {
+      "exported_browsable": true,
+      "method": "<dev.ampkit.fixture.guardignored.MainActivity: void onCreate(android.os.Bundle)>",
+      "package": "dev.ampkit.fixture.guardignored"
+    },
+    "evidence_level": "static_taint_path",
+    "evidence_refs": [
+      "stage/android.deeplink-webview/flowdroid/results.json",
+      "stage/semgrep/results.json",
+      "stage/android.deeplink-webview/judge/guard-traces.json"
+    ],
+    "evidence_type": "static_taint_path",
+    "finding_id": "fnd_b430f2fd5425dc15da43",
+    "guard": {
+      "evidence_ref": "stage/judge/guard-traces.json",
+      "policy": "deeplink-webview-allowlist/v1",
+      "status": "seen_not_proven"
+    },
+    "location": {
+      "file": "dev/ampkit/fixture/guardignored/MainActivity.java",
+      "line": 24,
+      "method_signature": "<dev.ampkit.fixture.guardignored.MainActivity: void onCreate(android.os.Bundle)>",
+      "precision": "exact"
+    },
+    "remediation": "仅允许业务需要的 https host；校验失败立即返回，并复测本场景。",
+    "scenario_id": "android.deeplink-webview",
+    "schema_version": "finding/v2",
+    "sink": {
+      "display": {
+        "column": 9,
+        "engine": "semgrep",
+        "line": 29,
+        "path": "dev/ampkit/fixture/guardignored/MainActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+      },
+      "engine_anchor": [
+        "virtualinvoke $r2.<android.webkit.WebView: void loadUrl(java.lang.String)>($r5)",
+        "<dev.ampkit.fixture.guardignored.MainActivity: void onCreate(android.os.Bundle)>",
+        "$r5"
+      ],
+      "method_signature": "<android.webkit.WebView: void loadUrl(java.lang.String)>"
+    },
+    "source": {
+      "display": {
+        "column": 55,
+        "engine": "semgrep",
+        "line": 24,
+        "path": "dev/ampkit/fixture/guardignored/MainActivity.java",
+        "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.source"
+      },
+      "engine_anchor": [
+        "$r5 = virtualinvoke $r4.<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)>(\"url\")",
+        "<dev.ampkit.fixture.guardignored.MainActivity: void onCreate(android.os.Bundle)>",
+        "$r5"
+      ]
+    },
+    "taint_path": [
+      "$r5 = virtualinvoke $r4.<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)>(\"url\")",
+      "virtualinvoke $r2.<android.webkit.WebView: void loadUrl(java.lang.String)>($r5)"
+    ],
+    "title": "DeepLink 数据到达 WebView，但 guard 未能证明有效",
+    "verdict": "needs_review"
+  }
+]
