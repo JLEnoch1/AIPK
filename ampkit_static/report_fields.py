@@ -11,6 +11,9 @@ import math
 import re
 from typing import Any
 
+# Jimple method signature: <com.example.A: void onCreate(android.os.Bundle)>
+_SOOT_METHOD_SIG = re.compile(r"<([^:>]+):\s+(.+?)\s+([\w$<>]+)\(([^)]*)\)>")
+
 
 OWASP_MOBILE_TOP_10_VERSION = "2024"
 OWASP_MOBILE_TOP_10 = {
@@ -167,7 +170,26 @@ def _normalized_anchor(anchor: Any) -> dict[str, Any]:
     if not isinstance(anchor, dict):
         return {}
     display = anchor.get("display")
-    return display if isinstance(display, dict) else anchor
+    if isinstance(display, dict):
+        return display
+    # When display is None/missing, the anchor dict itself may be the
+    # parent container (e.g. finding["source"] with keys method_signature,
+    # engine_anchor, display=None).  Try to construct a usable display
+    # from the method_signature so code_locations_for() can still produce
+    # a file-level anchor.
+    method_sig = anchor.get("method_signature")
+    if method_sig and isinstance(method_sig, str):
+        sig_match = _SOOT_METHOD_SIG.search(method_sig)
+        if sig_match:
+            class_name = sig_match.group(1)
+            relative = class_name.replace(".", "/") + ".java"
+            return {
+                "path": relative,
+                "line": anchor.get("line"),
+                "method_signature": method_sig,
+                "precision": "signature_only",
+            }
+    return anchor
 
 
 def _rule_ids(finding: dict[str, Any]) -> set[str]:
@@ -284,6 +306,77 @@ def impact_for(finding: dict[str, Any]) -> str:
     )
 
 
+def _short_method_name(method_signature: str | None) -> str | None:
+    """Extract a short method name like 'Class.method()' from a Jimple signature.
+
+    <com.example.A: void onCreate(android.os.Bundle)> → A.onCreate()
+    Returns None if the signature cannot be parsed.
+    """
+    if not method_signature:
+        return None
+    match = _SOOT_METHOD_SIG.search(method_signature)
+    if not match:
+        return None
+    class_name = match.group(1).rsplit(".", 1)[-1] if "." in match.group(1) else match.group(1)
+    method_name = match.group(3)
+    return f"{class_name}.{method_name}()"
+
+
+def _finding_specific_context(finding: dict[str, Any]) -> list[str]:
+    """Generate finding-specific context lines for remediation.
+
+    These lines describe the concrete source method, sink API, and guard
+    status, making the remediation immediately actionable rather than
+    generic scenario-level advice.
+
+    Returns a list of 0-3 context strings, or empty list if insufficient
+    data is available (graceful degradation).
+    """
+    context: list[str] = []
+
+    # ── Source method context ──
+    source = finding.get("source") or {}
+    source_display = _normalized_anchor(source)
+    source_short = _short_method_name(
+        source.get("method_signature")
+        or source_display.get("method_signature")
+    )
+    if source_short:
+        entry = finding.get("entry") or {}
+        entry_hint = ""
+        if entry.get("component_exported"):
+            entry_hint = "（入口组件已导出）"
+        elif entry.get("exported_browsable"):
+            entry_hint = "（DeepLink 入口可浏览）"
+        context.append(f"受影响方法：`{source_short}`{entry_hint}")
+
+    # ── Sink API context ──
+    sink = finding.get("sink") or {}
+    sink_display = _normalized_anchor(sink)
+    sink_short = _short_method_name(
+        sink.get("method_signature")
+        or sink_display.get("method_signature")
+    )
+    if sink_short:
+        context.append(f"危险 API：`{sink_short}`")
+
+    # ── Guard context ──
+    guard = finding.get("guard") or {}
+    guard_status = guard.get("status") or ""
+    _GUARD_CONTEXT = {
+        "not_seen": "当前未检测到防护逻辑，需在数据入口或传播路径添加校验",
+        "seen_not_proven": "存在类似防护代码但未证明有效，需确认防护是否覆盖所有路径",
+        "heuristic": "启发式检测到防护逻辑但未形式化验证",
+        "proven": "已证明存在有效防护（Guard 已验证），该路径已被抑制",
+        "not_evaluated": "防护状态未评估，需人工确认",
+    }
+    guard_text = _GUARD_CONTEXT.get(guard_status)
+    if guard_text:
+        context.append(f"防护状态：{guard_text}")
+
+    return context
+
+
 def remediation_steps_for(finding: dict[str, Any]) -> list[str]:
     explicit = finding.get("remediation_steps")
     if isinstance(explicit, list):
@@ -299,8 +392,28 @@ def remediation_steps_for(finding: dict[str, Any]) -> list[str]:
     ]
     scenario = str(finding.get("scenario_id") or "")
     title = str(finding.get("title") or "")
-    if not steps or remediation in {"按具体风险类型整改。", "按具体配置风险类型整改。", "按具体 Manifest 攻击面风险整改。", "按具体 WebView 安全风险整改。", "按具体加密风险整改。", "按具体网络安全风险整改。", "按具体数据存储风险整改。", "按具体运行时保护缺失整改。", "按具体 SDK 风险整改。", "按具体隐私合规风险整改。"}:
-        generic_by_scenario = {
+    kind = str(finding.get("kind") or "")
+    evidence_level = str(finding.get("evidence_level") or "")
+    verdict = str(finding.get("verdict") or "")
+
+    # Generic umbrella placeholders — when scenario.remediation is a catch-all,
+    # replace with a scenario-specific fallback that is more actionable.
+    _GENERIC_PLACEHOLDERS = frozenset({
+        "按具体风险类型整改。",
+        "按具体配置风险类型整改。",
+        "按具体 Manifest 攻击面风险整改。",
+        "按具体 WebView 安全风险整改。",
+        "按具体加密风险整改。",
+        "按具体网络安全风险整改。",
+        "按具体数据存储风险整改。",
+        "按具体运行时保护缺失整改。",
+        "按具体 SDK 风险整改。",
+        "按具体隐私合规风险整改。",
+    })
+    if not steps or remediation in _GENERIC_PLACEHOLDERS:
+        _GENERIC_BY_SCENARIO = {
+            "android.code-security": "审查硬编码密钥、不安全算法和明文凭据；替换为 Android Keystore、现代加密和加密存储",
+            "android.config-risk": "审查 SSL 绕过、明文通信和 WebView 安全配置；恢复证书校验并强制 HTTPS",
             "android.crypto-risk": "替换为经批准的现代算法、随机源、密钥长度和工作模式，并将密钥移出客户端代码",
             "android.network-risk": "恢复系统证书与主机名校验，移除信任全部证书逻辑，并强制使用 HTTPS",
             "android.storage-risk": "将敏感数据迁移到应用私有且加密的存储，并删除外部或全局可读写副本",
@@ -308,18 +421,78 @@ def remediation_steps_for(finding: dict[str, Any]) -> list[str]:
             "android.sdk-risk": "确认 SDK 归属与版本，升级或移除高风险依赖，并复核其数据采集行为",
             "android.privacy-risk": "将数据采集收敛到最小必要范围，补充授权、告知、保存期限和删除机制",
             "android.webview-risk": "关闭非必要 WebView 能力，并对加载来源、文件访问和脚本桥接实施最小权限",
+            "android.injection-command": "对所有命令输入进行白名单验证；避免使用 shell 命令执行",
+            "android.injection-reflection": "对反射目标类名和方法名使用白名单验证",
+            "android.injection-deserialization": "使用白名单验证反序列化类型；或使用 JSON 序列化替代",
+            "android.injection-xxe": "禁用 XML 外部实体解析；设置 disallow-doctype-decl 特性",
+            "android.injection-zipslip": "验证解压路径不包含路径遍历；使用 getCanonicalPath 检查",
+            "android.injection-sql": "使用参数化查询替代字符串拼接；禁止外部输入拼接到 SQL",
+            "android.manifest-attack": "修复 Manifest 中导出组件、自定义 permission 和网络安全配置的风险",
         }
-        steps = [generic_by_scenario.get(
+        steps = [_GENERIC_BY_SCENARIO.get(
             scenario, f"按“{title}”对应的安全基线修改受影响代码或配置"
         )]
 
-    prefix = "确认报告中的代码锚点、攻击入口和受影响业务路径"
-    verification = "新增正向、拒绝分支和绕过用例，验证修复在异常输入下保持 fail-closed"
-    rescan = "重新构建 APK 并运行对应 AMPKIT 场景，确认 finding 消失或 Guard 被机器证据证明有效"
+    # ── Differentiated prefix by evidence_level ──
+    # The first step should tell the reader *what kind of evidence* they are
+    # looking at, so they know how to interpret the rest of the steps.
+    _PREFIX_BY_EVIDENCE = {
+        "static_taint_path": "沿污点路径逐节点确认数据流入口、传播节点和出口",
+        "callgraph_verified_llm": "确认 LLM 标注且经调用图验证的方法签名可达路径",
+        "cha_reachable": "确认 CHA 调用图验证的 source→sink 可达路径",
+        "llm_semantic_analysis": "确认 LLM 语义分析标注的风险方法及其调用上下文",
+        "static_manifest": "确认 Manifest 中受影响组件及其导出状态",
+        "static_incomplete": "工具链未完成完整分析，以下为基于现有证据的临时建议",
+    }
+    # static_heuristic and static_heuristic_no_taint_path* share a prefix
+    if evidence_level.startswith("static_heuristic"):
+        if kind in ("source", "sink"):
+            prefix = f"确认 Semgrep 检测到的 {kind} 锚点是否构成真实风险路径"
+        else:
+            prefix = "确认 Semgrep 检测到的源/汇锚点是否构成真实风险路径"
+    else:
+        prefix = _PREFIX_BY_EVIDENCE.get(
+            evidence_level, "确认报告中标注的风险位置和受影响业务路径"
+        )
+
+    # ── Differentiated verification suffix by verdict ──
+    # Proven findings require Guard proof; info/not_seen need no verification;
+    # needs_review just needs a rescan.
+    _SUFFIX_BY_VERDICT: dict[str, list[str]] = {
+        "proven": [
+            "实现 Guard 并通过形式化验证器证明其有效（fail-closed）",
+        ],
+        "suppressed": [
+            "确认 Guard 证明仍然有效；如 Guard 失效则提升为 proven",
+        ],
+        "needs_review": [
+            "修复后重新构建 APK 并运行 AMPKIT 对应场景，确认 finding 消失",
+        ],
+        "inconclusive": [
+            "修复工具链或提高受控资源后重扫；当前结果不能解释为安全",
+        ],
+        "info": [],
+        "not_seen": [],
+        "heuristic_only": [
+            "修复后重扫验证；建议启用 IFDS 分析以获得更精确的判定",
+        ],
+        "actionable_static": [
+            "修复后重新构建 APK 并运行 AMPKIT 对应场景，确认 finding 消失",
+        ],
+    }
+    suffixes = _SUFFIX_BY_VERDICT.get(verdict, ["修复后重扫验证"])
+
+    # ── Finding-specific context ──
+    # Insert concrete source method, sink API, and guard status after the
+    # prefix so the developer knows *what* to fix, not just *how* to verify.
+    finding_context = _finding_specific_context(finding)
+
     result: list[str] = []
-    for step in [prefix, *steps, verification, rescan]:
+    seen_normalized: set[str] = set()
+    for step in [prefix, *finding_context, *steps, *suffixes]:
         normalized = step.strip().rstrip("。")
-        if normalized and normalized not in result:
+        if normalized and normalized not in seen_normalized:
+            seen_normalized.add(normalized)
             result.append(normalized + "。")
     return result
 
@@ -439,14 +612,41 @@ def code_locations_for(finding: dict[str, Any]) -> list[dict[str, Any]]:
         if not path or (str(path), line) in seen:
             continue
         seen.add((str(path), line))
-        result.append(
-            {
-                "label": label,
-                "file": str(path),
-                "line": line,
-                "method_signature": anchor.get("method_signature"),
-            }
-        )
+        precision = anchor.get("precision", "statement")
+        entry: dict[str, Any] = {
+            "label": label,
+            "file": str(path),
+            "line": line,
+            "method_signature": anchor.get("method_signature"),
+        }
+        if precision and precision != "statement":
+            entry["precision"] = precision
+        result.append(entry)
+    # Intermediate taint path nodes — already mapped by source_mapper
+    _SKIP_PRECISION = frozenset(("unmapped", "class_only", "class_not_found"))
+    mapped = finding.get("taint_path_mapped") or []
+    if len(mapped) > 2:
+        for idx, node in enumerate(mapped):
+            if idx == 0 or idx == len(mapped) - 1:
+                continue  # source/sink already covered above
+            precision = node.get("precision", "unmapped")
+            if precision in _SKIP_PRECISION:
+                continue
+            path = node.get("source_file")
+            line = node.get("line_number")
+            if not path or line is None or (str(path), line) in seen:
+                continue
+            seen.add((str(path), line))
+            approx = "" if precision == "statement" else ", approx"
+            result.append(
+                {
+                    "label": f"Propagation ({idx + 1}{approx})",
+                    "file": str(path),
+                    "line": line,
+                    "method_signature": node.get("method_signature"),
+                    "precision": precision,
+                }
+            )
     return result
 
 
@@ -479,6 +679,15 @@ def api_trace_for(finding: dict[str, Any]) -> list[str]:
             append(item)
     else:
         append(sink_anchor)
+    # CHA reachability-confirmed signatures (BFS path hints)
+    cha = finding.get("cha_reachability") or {}
+    for src_sig in (cha.get("reachable_sources") or [])[:1]:
+        append(src_sig)
+    for snk_sig in (cha.get("reachable_sinks") or [])[:1]:
+        append(snk_sig)
+    for hint in (cha.get("path_hints") or [])[:3]:
+        depth = hint.get("depth", "?")
+        append(f"[BFS depth={depth}] {hint.get('source', '?')} → {hint.get('sink', '?')}")
     return trace
 
 

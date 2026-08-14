@@ -37,21 +37,25 @@ def _jimple_to_display(sig: str) -> str:
 def _markdown_code_snippets(
     report_fields: dict[str, Any], source_root: Path | None
 ) -> list[str]:
-    """Render at most two bounded JADX snippets without trusting arbitrary paths."""
+    """Render bounded JADX snippets from code locations (source, sink, and
+    intermediate propagation nodes).  Method-precision locations use ≈ marker
+    to distinguish them from statement-precision exact lines."""
     lines: list[str] = []
     locations = ((report_fields.get("evidence") or {}).get("code_locations") or [])
-    for location in locations[:2]:
+    for location in locations[:5]:
         relative_path = str(location.get("file") or "")
+        precision = str(location.get("precision") or "statement")
         line_value = location.get("line")
         try:
             line_number = int(line_value) if line_value is not None else None
         except (TypeError, ValueError):
             line_number = None
         label = str(location.get("label") or "Code")
+        approx_note = " (方法级定位，非精确语句行)" if precision == "method" else ""
         display_location = (
             f"{relative_path}:{line_number}" if line_number is not None else relative_path
         )
-        lines.append(f"**{label}** — `{display_location or '位置不可用'}`")
+        lines.append(f"**{label}** — `{display_location or '位置不可用'}`{approx_note}")
         if source_root is None or not relative_path or line_number is None:
             lines.append("")
             lines.append("当前证据包未提供可读取的 JADX 代码片段。")
@@ -75,10 +79,11 @@ def _markdown_code_snippets(
             lines.append("代码行号超出当前 JADX 文件范围。")
             lines.append("")
             continue
+        marker = "≈" if precision == "method" else ">"
         start = max(1, line_number - 4)
         end = min(len(source_lines), line_number + 4)
         snippet = "\n".join(
-            f"{number:>5} {'>' if number == line_number else ' '} "
+            f"{number:>5} {marker if number == line_number else ' '} "
             f"{source_lines[number - 1]}"
             for number in range(start, end + 1)
         )
