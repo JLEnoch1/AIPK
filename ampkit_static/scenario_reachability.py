@@ -154,6 +154,7 @@ def _bfs_reachability(
     reverse_edges: dict[str, set[str]] | None = None,
     short_sig_index: dict[str, set[str]] | None = None,
     max_depth: int = MAX_BFS_DEPTH,
+    max_visited: int = 50_000,
 ) -> list[dict[str, Any]]:
     """BFS from start signatures to find reachable target signatures.
 
@@ -172,7 +173,11 @@ def _bfs_reachability(
 
     The BFS explores both forward (caller→callee) and uses fuzzy matching
     for CHA virtual dispatch resolution.
+
+    Uses collections.deque for O(1) popleft (vs list.pop(0) which is O(N)).
+    Limits visited nodes to max_visited to prevent runaway BFS on huge CHA graphs.
     """
+    from collections import deque
     # Build reverse edges if not provided
     if reverse_edges is None:
         reverse_edges: dict[str, set[str]] = {}
@@ -223,9 +228,9 @@ def _bfs_reachability(
         if not bfs_roots:
             continue
 
-        # BFS from all roots
+        # BFS from all roots (using deque for O(1) popleft)
         visited: set[str] = set()
-        queue: list[tuple[str, int]] = []
+        queue: deque[tuple[str, int]] = deque()
 
         for root, depth in bfs_roots:
             if root not in visited:
@@ -233,7 +238,9 @@ def _bfs_reachability(
                 queue.append((root, depth))
 
         while queue:
-            current, depth = queue.pop(0)
+            if len(visited) > max_visited:
+                break  # Safety limit for huge CHA graphs
+            current, depth = queue.popleft()
             if depth >= max_depth:
                 continue
 

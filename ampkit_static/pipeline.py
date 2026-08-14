@@ -1486,10 +1486,12 @@ def scan_apk(
     # ── Scenario reachability check (default path: CHA edges) ──
     # When using cha_exporter (default path), we can still run scenario
     # reachability triage against the CHA edges for observability.
+    _log_progress("stage: reachability — starting (loading CHA edges)")
     scenario_reachability_results: list[dict[str, Any]] = []
     scenario_solver_actions: dict[str, str] = {}
     if cha_edges_path and not enable_ifds and selected_taint_scenario_ids:
         try:
+            _t_reach_start = time.monotonic()
             from ampkit_static.scenario_reachability import (
                 check_scenario_reachability_from_file,
                 solver_scenario_filter,
@@ -1501,6 +1503,7 @@ def scan_apk(
             reachability = check_scenario_reachability_from_file(
                 cha_edges_path, reachable_scenarios,
             )
+            _t_reach_elapsed = time.monotonic() - _t_reach_start
             scenario_reachability_results = [r.to_dict() for r in reachability]
             scenario_solver_actions = solver_scenario_filter(
                 reachability, selected_taint_scenario_ids,
@@ -1510,7 +1513,8 @@ def scan_apk(
                 f"stage: reachability — "
                 f"P0={summary['p0_count']}, P1={summary['p1_count']}, "
                 f"P2={summary['p2_count']} "
-                f"(solver candidates: {summary['solver_candidates']})"
+                f"(solver candidates: {summary['solver_candidates']}) "
+                f"[{ _t_reach_elapsed:.1f}s]"
             )
             # Persist reachability data for shadow comparison
             write_json(
@@ -1750,6 +1754,8 @@ def scan_apk(
     # This reviewer is independent operationally, but its output is not a
     # machine taint path and cannot substitute for FlowDroid/AppShark evidence.
     # Failures do not block the deterministic engines.
+    _log_progress("stage: pre-llm — building intermediate contexts")
+    _t_pre_llm = time.monotonic()
     llm_per_scenario: dict[str, dict[str, Any]] = {}
     llm_findings: list[dict[str, Any]] = []
     # Build taint_paths_per_scenario from FlowDroid + AppShark results for LLM context.
@@ -1904,6 +1910,8 @@ def scan_apk(
         )
     ]
     if llm_enabled and llm_review_scenario_ids:
+        _t_ctx_elapsed = time.monotonic() - _t_pre_llm
+        _log_progress(f"stage: pre-llm — contexts built ({_t_ctx_elapsed:.1f}s, {len(llm_review_scenario_ids)} scenarios)")
         from ampkit_static.llm_adapter import LLMConfig, run_llm_multi_scenario
         llm_config = LLMConfig.from_env()
         llm_config.enabled = True
