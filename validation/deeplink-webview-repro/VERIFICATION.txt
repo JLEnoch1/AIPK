@@ -1,0 +1,105 @@
+DEEPLINK-WEBVIEW REPRODUCTION VERIFICATION
+generated_at_local=2026-08-14 Asia/Shanghai
+branch=003-taintBFS
+changed_field=FlowDroid launcher.mode
+changed_branch=raw-fat-jar -> classpath-first-patched-main
+
+FOUR REQUIRED ARTIFACTS
+MODIFIED_FILE=/Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/MODIFIED_FILE
+DIFF_FILE=/Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/DIFF_FILE
+VERIFICATION.txt=/Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/VERIFICATION.txt
+ROLLBACK.sh=/Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/ROLLBACK.sh
+
+PRESERVED BASELINE
+ORIGINAL_FILE=/Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/ORIGINAL_FILE
+ORIGINAL_FILE_SHA256=91867ae4457a9b7b11db13d0881452b0549c78b2c9bd175839814b1fd185eedb
+MODIFIED_FILE_SHA256=f3d326ce0c908b547a5b9e4108b3c2c4b61321aba74f6aafa603e962097ae133
+DIFF_FILE_SHA256=104671930ef6ffde9068c2ac8f41814c1e41d2b186e367b6c6b74640d35f04f0
+ROLLBACK.sh_SHA256=fee719f1cf2e38e24c176ccd3ff48b0b1d8d1e2dd258ecf2cb5874303af548aa
+
+FIXED INPUTS
+APK=/Users/zcy/Downloads/1__prod__ONLINE__testing_main_20260421__20260422174319.apk
+APK_SHA256=8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63
+FLOWDROID_JAR=/Users/zcy/Documents/AIPK/.tools/flowdroid/soot-infoflow-cmd-jar-with-dependencies.jar
+FLOWDROID_JAR_SHA256=1d71c2788bc78e0399f39bb35f338528eb55eda38976d5f0f25205a2a6d9e96a
+SOOT_PATCH_JAR=/Users/zcy/Documents/AIPK/tools/soot-patches.jar
+SOOT_PATCH_JAR_SHA256=e1b29061d67b6561b11164ec762629a7b0c90b0219c9f85734fb2cbe6e624cc7
+ANDROID_PLATFORMS=/Users/zcy/Documents/AIPK/.tools/appshark/config/tools/platforms
+JAVA=/opt/homebrew/opt/openjdk@17/bin/java
+JAVA_VERSION_LITERAL=openjdk version "17.0.20" 2026-07-21
+INVARIANTS_LITERAL=-Xmx10g -cp --implicit ALL -r -ne -dt 600 --cgalgo CHA
+
+BASELINE
+BASELINE_COMMAND_1=/Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/ORIGINAL_FILE deeplink_qp_loadurl_string
+BASELINE_INPUT_1=<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)> -> _SOURCE_; <android.webkit.WebView: void loadUrl(java.lang.String)> -> _SINK_
+BASELINE_INPUT_FILE_1=/Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/baseline/deeplink_qp_loadurl_string/SourcesAndSinks.txt
+BASELINE_INPUT_SHA256_1=20524a11b1d85d9be7f5c8d9c1abea61c24417fbf623316549ca8f63f90ad0b9
+BASELINE_LITERAL_OUTPUT_1=Callgraph has 8762063 edges; Source lookup done, found 94 sources and 41 sinks.; Index 3 out of bounds for length 2; Exception during data flow analysis; Found 0 leaks from 0 sources
+BASELINE_RESULT_1=INCOMPLETE_EXCEPTION_NO_XML elapsed_seconds=693
+BASELINE_EXIT_STATUS_1=0
+BASELINE_LOG_1=/Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/baseline/deeplink_qp_loadurl_string/stderr.txt
+
+BASELINE_COMMAND_2=/Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/ORIGINAL_FILE deeplink_qp_loadurl_map
+BASELINE_INPUT_2=<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)> -> _SOURCE_; <android.webkit.WebView: void loadUrl(java.lang.String,java.util.Map)> -> _SINK_
+BASELINE_INPUT_FILE_2=/Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/baseline/deeplink_qp_loadurl_map/SourcesAndSinks.txt
+BASELINE_INPUT_SHA256_2=f926b18394ebb6ddddb95d2273d43e22b4b01441f607c34f1e623fed45d583c2
+BASELINE_LITERAL_OUTPUT_2=Callgraph has 8762063 edges; Source lookup done, found 94 sources and 17 sinks.; Triggering memory warning at 9917 MB; Running out of memory, solvers terminated; IFDS problem with 536516 forward and 12915942 backward edges solved in 44 seconds, processing 7 results...; Found 2 leaks from 2 sources
+BASELINE_RESULT_2=DataFlowOutOfMemory; result_count=2; elapsed_seconds=554
+BASELINE_EXIT_STATUS_2=0
+BASELINE_XML_2=/Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/baseline/deeplink_qp_loadurl_map/FlowDroid-results.xml
+BASELINE_LOG_2=/Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/baseline/deeplink_qp_loadurl_map/stderr.txt
+
+BASELINE_COMMAND_3=/Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/ORIGINAL_FILE deeplink_data_loadurl_string
+BASELINE_INPUT_3=<android.content.Intent: android.net.Uri getData()> -> _SOURCE_; <android.webkit.WebView: void loadUrl(java.lang.String)> -> _SINK_
+BASELINE_INPUT_FILE_3=/Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/baseline/deeplink_data_loadurl_string/SourcesAndSinks.txt
+BASELINE_INPUT_SHA256_3=dd64b906699b5239195837bb7923ec0619468dc65e6c631d26ca780a06368d52
+BASELINE_LITERAL_OUTPUT_3=Callgraph has 8762063 edges; Source lookup done, found 38 sources and 41 sinks.; Triggering memory warning at 9765 MB; Running out of memory, solvers terminated; IFDS problem with 328468 forward and 8253861 backward edges solved in 26 seconds, processing 7 results...; Found 3 leaks from 6 sources
+BASELINE_RESULT_3=DataFlowOutOfMemory; result_count=3; source_count=6; elapsed_seconds=481
+BASELINE_EXIT_STATUS_3=0
+BASELINE_XML_3=/Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/baseline/deeplink_data_loadurl_string/FlowDroid-results.xml
+BASELINE_LOG_3=/Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/baseline/deeplink_data_loadurl_string/stderr.txt
+
+BASELINE_COMMAND_4=/Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/ORIGINAL_FILE deeplink_data_loadurl_map
+BASELINE_INPUT_4=<android.content.Intent: android.net.Uri getData()> -> _SOURCE_; <android.webkit.WebView: void loadUrl(java.lang.String,java.util.Map)> -> _SINK_
+BASELINE_INPUT_FILE_4=/Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/baseline/deeplink_data_loadurl_map/SourcesAndSinks.txt
+BASELINE_INPUT_SHA256_4=9a4fd1533c809b3f82b64abcb11f1d595055f31453815fed2d3467df1273f35e
+BASELINE_LITERAL_OUTPUT_4=Callgraph has 8762063 edges; Source lookup done, found 38 sources and 17 sinks.; Index 4 out of bounds for length 3; Exception during data flow analysis; Found 0 leaks from 0 sources
+BASELINE_RESULT_4=INCOMPLETE_EXCEPTION_NO_XML elapsed_seconds=484
+BASELINE_EXIT_STATUS_4=0
+BASELINE_LOG_4=/Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/baseline/deeplink_data_loadurl_map/stderr.txt
+
+BASELINE_EXACT_JAVA_ARGV=Each exact generated Java argv is stored as the JSON array in /Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/baseline/<pair>/command.json.
+BASELINE_DRIVER_LITERAL=BASELINE_START/BASELINE_END for all four pairs, with exit_status=0, is recorded in /Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/baseline-driver.log.
+BASELINE_RESTORED_BEHAVIOR_STATUS=raw-fat-jar mode reproduced the original unstable behavior: two AbstractHost exceptions and two memory-terminated partial XML files; process exit 0 did not mean semantic completion.
+
+MODIFIED
+MODIFIED_COMMAND=/Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/MODIFIED_FILE deeplink_qp_loadurl_map
+MODIFIED_INPUT=<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)> -> _SOURCE_; <android.webkit.WebView: void loadUrl(java.lang.String,java.util.Map)> -> _SINK_
+MODIFIED_INPUT_FILE=/Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/modified/deeplink_qp_loadurl_map/SourcesAndSinks.txt
+MODIFIED_INPUT_SHA256=f926b18394ebb6ddddb95d2273d43e22b4b01441f607c34f1e623fed45d583c2
+MODIFIED_LITERAL_OUTPUT=soot.tagkit.AbstractHost source: file:/Users/zcy/Documents/AIPK/tools/soot-patches.jar; Callgraph has 8762077 edges; Source lookup done, found 94 sources and 17 sinks.; Triggering memory warning at 9826 MB; Running out of memory, solvers terminated; IFDS problem with 365308 forward and 9087175 backward edges solved in 31 seconds, processing 10 results...; Found 2 leaks from 2 sources
+MODIFIED_RESULT=DataFlowOutOfMemory; result_count=2; AbstractHost_AIOOBE_absent=true; elapsed_seconds=605
+MODIFIED_EXIT_STATUS=0
+MODIFIED_EXACT_JAVA_ARGV=/Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/modified/deeplink_qp_loadurl_map/command.json
+MODIFIED_STDOUT=/Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/modified/deeplink_qp_loadurl_map/stdout.txt
+MODIFIED_STDERR=/Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/modified/deeplink_qp_loadurl_map/stderr.txt
+MODIFIED_XML=/Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/modified/deeplink_qp_loadurl_map/FlowDroid-results.xml
+MODIFIED_BEHAVIOR_STATUS=classpath-first loaded soot-patches.jar and avoided the observed AbstractHost race in this representative run, but the overall analysis remained incomplete because the low-memory monitor terminated IFDS.
+
+ROLLBACK
+ROLLBACK_TEST_COPY=/Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/rollback-copy
+ROLLBACK_COMMAND=cp /Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/MODIFIED_FILE /Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/rollback-copy && /Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/ROLLBACK.sh /Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/rollback-copy
+ROLLBACK_INPUT=rollback-copy initially byte-identical to MODIFIED_FILE; restore source was ORIGINAL_FILE
+ROLLBACK_LITERAL_OUTPUT=ROLLBACK_RESULT=restored baseline runner; cmp=identical; exit_status=0
+ROLLBACK_EXIT_STATUS=0
+ROLLBACK_RESULT=cmp ORIGINAL_FILE rollback-copy succeeded; rollback-copy_SHA256=91867ae4457a9b7b11db13d0881452b0549c78b2c9bd175839814b1fd185eedb
+ROLLBACK_RESTORED_BEHAVIOR_STATUS=rollback-copy again launches FlowDroid with raw -jar and no classpath-first patch; MODIFIED_FILE remains changed and still launches the patched main class.
+ROLLBACK_LOG=/Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/rollback-test.txt
+
+INTERPRETATION
+1. A FlowDroid process exit status of 0 is insufficient. A result is complete only when XML exists, TerminationState is not a timeout/OOM state, no internal data-flow exception is logged, and the expected input pair was actually loaded.
+2. The AbstractHost failure is located at soot.tagkit.AbstractHost.getOrComputeTag(AbstractHost.java:186), reached through SystemClassHandler -> AliasProblem -> InfoflowSolver -> IFDSSolver.processCall. The patch serializes this tag computation and removed that exception in the modified representative run.
+3. The patch does not reduce the 8.76-million-edge callgraph, callback expansion, implicit-flow domain, flow-sensitive alias facts, or backward IFDS edges. Therefore it cannot remove the 9.8-9.9 GB memory pressure, so changing only the launcher/AbstractHost patch is ineffective as a full stability fix.
+4. The two qparam->loadUrl(Map) XML paths are the strongest local witnesses: the same Jimple local returned by getQueryParameter("url") is passed to loadUrl. They are still partial because the XML termination state is DataFlowOutOfMemory.
+5. The getData()->loadUrl(String) paths cross control-flow/boolean/callback boundaries and the XML path elements do not carry an AccessPath attribute. They are hypotheses requiring local source-level witness verification, not yet final same-value proofs.
+6. The guard stage was not reproduced as a path-specific proof. /Users/zcy/Documents/AIPK/out/prod-scan-1/stage/android.deeplink-webview/judge/guard-traces.json contains [], so Semgrep guard hits must not be reported as dominating-sink guard proof.

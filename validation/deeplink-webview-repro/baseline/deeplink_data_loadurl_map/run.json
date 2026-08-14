@@ -1,0 +1,7 @@
+{
+  "pair": "deeplink_data_loadurl_map",
+  "source": "<android.content.Intent: android.net.Uri getData()>",
+  "sink": "<android.webkit.WebView: void loadUrl(java.lang.String,java.util.Map)>",
+  "exit_status": 0,
+  "elapsed_seconds": 484
+}

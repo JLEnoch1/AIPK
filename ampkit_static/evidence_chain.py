@@ -209,6 +209,13 @@ def score_dataflow(finding: dict[str, Any]) -> tuple[int, str]:
             return (0, "callgraph-verified LLM trace: graph edges confirmed but endpoint is not a scenario sink")
         return (1, "callgraph-verified LLM trace: method reachability confirmed by CHA callgraph")
 
+    # CHA reachability-confirmed heuristic (symmetric to callgraph_verified_llm):
+    # The scenario's source→sink pair has been confirmed reachable in the CHA
+    # callgraph by BFS. This is the same type of evidence as callgraph_verified_llm
+    # (method reachability, not data flow). dataflow=1 (partial).
+    if evidence_level == "cha_reachable":
+        return (1, "CHA callgraph reachability: source→sink path confirmed by BFS")
+
     # No data-flow evidence
     return (0, "no data-flow evidence")
 
@@ -353,6 +360,10 @@ def score_completeness(finding: dict[str, Any]) -> tuple[int, str]:
     # possible.
     if evidence_level == "callgraph_verified_llm":
         return (1, "degraded: callgraph-verified LLM analysis (no automated taint path)")
+
+    # CHA reachability-confirmed heuristic (symmetric to callgraph_verified_llm)
+    if evidence_level == "cha_reachable":
+        return (1, "degraded: CHA reachability confirmed (no automated taint path)")
 
     # Default
     if evidence_level == "static_taint_path":
@@ -547,6 +558,12 @@ def _derive_confidence(
             return "high"
         return "medium"
 
+    # CHA reachability-confirmed heuristic (symmetric to callgraph_verified_llm)
+    if evidence_level == "cha_reachable":
+        if cv_judgment in ("corroborated", "tool_confirmed"):
+            return "high"
+        return "medium"
+
     # Low confidence: inconclusive or heuristic_only
     if evidence_level in ("static_incomplete", "static_absence"):
         return "low"
@@ -680,6 +697,12 @@ def grade_verdict(
     elif evidence_level == "callgraph_verified_llm":
         graded_verdict = "needs_review"
 
+    # Rule 6c: CHA reachability-confirmed heuristic → needs_review
+    # Symmetric to callgraph_verified_llm (Rule 6b): both confirm method
+    # reachability via the CHA callgraph, not data flow.
+    elif evidence_level == "cha_reachable":
+        graded_verdict = "needs_review"
+
     # Rule 7: manifest → heuristic_only
     elif evidence_level == "static_manifest":
         graded_verdict = "heuristic_only"
@@ -784,6 +807,8 @@ def _applied_rules(
         rules.append("R6a: needs_review (LLM semantic analysis)")
     elif evidence_level == "callgraph_verified_llm":
         rules.append("R6b: needs_review (callgraph-verified LLM trace)")
+    elif evidence_level == "cha_reachable":
+        rules.append("R6c: needs_review (CHA reachability-confirmed heuristic)")
     elif evidence_level == "static_manifest":
         rules.append("R7: heuristic_only (manifest)")
     elif evidence_level == "static_incomplete":

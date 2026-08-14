@@ -785,3 +785,64 @@ class TestEvidenceChainSinkMatch:
         }
         score, rationale = score_dataflow(finding)
         assert score == 1
+
+    # ── cha_reachable (symmetric to callgraph_verified_llm) ──
+
+    def test_cha_reachable_dataflow_score_is_1(self) -> None:
+        """CHA reachability confirms source→sink path in callgraph → dataflow=1."""
+        from ampkit_static.evidence_chain import score_dataflow
+        finding = {
+            "evidence_level": "cha_reachable",
+            "taint_path": [],
+        }
+        score, rationale = score_dataflow(finding)
+        assert score == 1
+        assert "CHA" in rationale or "BFS" in rationale
+
+    def test_cha_reachable_completeness_is_1(self) -> None:
+        """CHA reachability is degraded (no automated taint path) → completeness=1."""
+        from ampkit_static.evidence_chain import score_completeness
+        finding = {
+            "evidence_level": "cha_reachable",
+        }
+        score, rationale = score_completeness(finding)
+        assert score == 1
+
+    def test_cha_reachable_verdict_is_needs_review(self) -> None:
+        """CHA reachability → verdict=needs_review (Rule 6c)."""
+        from ampkit_static.evidence_chain import grade_verdict
+        finding = {
+            "evidence_level": "cha_reachable",
+            "verdict": "info",
+            "guard": {"status": "not_seen"},
+        }
+        graded = grade_verdict(finding)
+        assert graded["verdict"] == "needs_review"
+
+    def test_cha_reachable_confidence_is_medium(self) -> None:
+        """CHA reachability → confidence=medium (structural evidence, no taint path)."""
+        from ampkit_static.evidence_chain import _derive_confidence
+        assert _derive_confidence("cha_reachable", "not_seen", "unconfirmed", []) == "medium"
+
+    def test_cha_reachable_applied_rules_includes_R6c(self) -> None:
+        """Rule 6c label appears in applied_rules."""
+        from ampkit_static.evidence_chain import _applied_rules
+        rules = _applied_rules("cha_reachable", [], "not_seen", "unconfirmed")
+        assert any("R6c" in r for r in rules)
+
+    def test_cha_reachable_symmetric_with_callgraph_verified_llm(self) -> None:
+        """Both evidence levels produce the same dataflow and verdict."""
+        from ampkit_static.evidence_chain import score_dataflow, grade_verdict
+        for el in ("cha_reachable", "callgraph_verified_llm"):
+            finding = {
+                "evidence_level": el,
+                "verdict": "info",
+                "taint_path": [],
+                "guard": {"status": "not_seen"},
+            }
+            if el == "callgraph_verified_llm":
+                finding["callgraph_verification"] = {}
+            df_score, _ = score_dataflow(finding)
+            graded = grade_verdict(finding)
+            assert df_score == 1, f"{el}: expected dataflow=1"
+            assert graded["verdict"] == "needs_review", f"{el}: expected needs_review"

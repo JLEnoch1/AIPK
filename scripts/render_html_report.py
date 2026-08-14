@@ -387,10 +387,27 @@ def render_finding_card(finding: dict, index: int, source_root: Path | None = No
         trace_table_html = f"""<div class="trace"><div><span>Source</span><code>{_esc(source_stmt or '—')}</code></div><div><span>→</span><strong>数据流</strong></div><div><span>Sink</span><code>{_esc(sink_stmt or '—')}</code></div></div>"""
 
     # API trace
+    cha_reach = finding.get("cha_reachability") or {}
     if taint_path and isinstance(taint_path, list):
         trace_items = "".join(f"<li><code>{_esc(str(p.get('method_signature', p.get('method', '?'))))}</code></li>" for p in taint_path if isinstance(p, dict))
     elif analysis_state.get("reachability") == "path_confirmed":
         trace_items = f"<li><code>{_esc(source_method or 'source')}</code></li><li><code>{_esc(sink_method or 'sink')}</code></li>"
+    elif cha_reach.get("priority") == "P0" and (cha_reach.get("reachable_sources") or cha_reach.get("reachable_sinks")):
+        # CHA reachability-confirmed trace: show BFS-confirmed source→sink signatures
+        cha_srcs = cha_reach.get("reachable_sources") or []
+        cha_snks = cha_reach.get("reachable_sinks") or []
+        cha_hints = cha_reach.get("path_hints") or []
+        trace_parts = []
+        for src_sig in cha_srcs[:1]:
+            trace_parts.append(f'<li><code>{_esc(src_sig)}</code> <span class="trace-label">Source (CHA)</span></li>')
+        for hint in cha_hints[:3]:
+            depth = hint.get("depth", "?")
+            fuzzy = " (fuzzy)" if hint.get("fuzzy") else ""
+            trace_parts.append(f'<li class="trace-propagation"><code>{_esc(hint.get("sink", "?"))}</code> <span class="trace-label">depth={depth}{fuzzy}</span></li>')
+        if not cha_hints and cha_snks:
+            for snk_sig in cha_snks[:1]:
+                trace_parts.append(f'<li><code>{_esc(snk_sig)}</code> <span class="trace-label">Sink (CHA)</span></li>')
+        trace_items = "".join(trace_parts) if trace_parts else '<li class="empty">未获得机器可验证的 API 传播路径。</li>'
     else:
         trace_items = '<li class="empty">未获得机器可验证的 API 传播路径；当前结论不得解释为已证明可达。</li>'
 

@@ -387,6 +387,7 @@ def judge_heuristic(
                     "title", f"{scenario.scenario_id}: source-to-sink"
                 ),
                 "remediation": mapping.get("remediation", scenario.remediation),
+                "kind": "source-to-sink",
             })
             # Preserve the existing one-finding-per-kind behavior and keep the
             # report manageable on SDK-heavy APKs.
@@ -434,6 +435,7 @@ def judge_heuristic(
             "evidence_refs": ["stage/semgrep/results.json"],
             "title": mapping.get("title", f"{scenario.scenario_id}: {kind}"),
             "remediation": mapping.get("remediation", scenario.remediation),
+            "kind": kind,
         })
 
     # ─── Manifest fact-based findings ───
@@ -474,6 +476,7 @@ def judge_heuristic(
             "evidence_refs": ["stage/manifest/manifest_xmltree.txt"],
             "title": mapping.get("title", f"{scenario.scenario_id}: {kind}"),
             "remediation": mapping.get("remediation", scenario.remediation),
+            "kind": kind,
         })
 
     return findings
@@ -614,6 +617,7 @@ EVIDENCE_TYPE_MAP = {
     "static_heuristic_no_taint_path_sink_only": "static_heuristic_no_taint_path_sink_only",
     "static_manifest": "static_manifest",
     "static_incomplete": "static_incomplete",
+    "cha_reachable": "cha_reachable",
 }
 
 # confidence assignment based on evidence_type and verdict
@@ -626,6 +630,7 @@ CONFIDENCY_MAP = {
     "static_incomplete": "low",
     "static_pattern": "medium",
     "static_absence": "low",
+    "cha_reachable": "medium",
 }
 
 
@@ -701,6 +706,30 @@ def _mapped_display(node: dict[str, Any] | None) -> dict[str, Any] | None:
         "method_signature": node.get("method_signature"),
         "statement": node.get("statement"),
         "precision": node.get("precision", "unmapped"),
+    }
+
+
+def _display_from_signature(method_signature: str | None) -> dict[str, Any] | None:
+    """Construct a minimal display dict from a Jimple method signature.
+
+    Used as last-resort fallback when both source_mapper and Semgrep
+    fail to provide a code anchor.  The path is derived from the class
+    name (com.example.A → com/example/A.java), and precision is
+    "signature_only" to signal that the file path is inferred, not
+    confirmed by file-system lookup.
+    """
+    if not method_signature:
+        return None
+    class_match = re.match(r"<([^:]+):", method_signature)
+    if not class_match:
+        return None
+    class_name = class_match.group(1)
+    relative = class_name.replace(".", "/") + ".java"
+    return {
+        "path": relative,
+        "line": None,
+        "method_signature": method_signature,
+        "precision": "signature_only",
     }
 
 
@@ -976,8 +1005,8 @@ def judge(
                             "exported_browsable"
                         ),
                     },
-                    "source": source_fact["anchor"] if source_fact else None,
-                    "sink": sink_fact["anchor"] if sink_fact else None,
+                    "source": {"engine_anchor": None, "display": source_fact["anchor"]} if source_fact else None,
+                    "sink": {"method_signature": "", "engine_anchor": None, "display": sink_fact["anchor"]} if sink_fact else None,
                     "taint_path": None,
                     "guard": {"status": "heuristic", "policy": scenario.scenario_id},
                     "coverage_gaps": appshark.get("errors") or ["AppShark incomplete"],
@@ -987,6 +1016,7 @@ def judge(
                     ],
                     "title": scenario.inconclusive_title.replace("未完成", "需人工审查").replace("incomplete", "needs review"),
                     "remediation": scenario.remediation,
+                    "kind": "heuristic-fallback",
                 }
             )
             return findings, guard_traces
@@ -1013,14 +1043,15 @@ def judge(
                         "exported_browsable"
                     ),
                 },
-                "source": source_fact["anchor"] if source_fact else None,
-                "sink": sink_fact["anchor"] if sink_fact else None,
+                "source": {"engine_anchor": None, "display": source_fact["anchor"]} if source_fact else None,
+                "sink": {"method_signature": "", "engine_anchor": None, "display": sink_fact["anchor"]} if sink_fact else None,
                 "taint_path": None,
                 "guard": {"status": "not_evaluated"},
                 "coverage_gaps": appshark.get("errors") or ["AppShark incomplete"],
                 "evidence_refs": ["stage/appshark/completion.json"],
                 "title": scenario.inconclusive_title,
                 "remediation": scenario.inconclusive_remediation,
+                "kind": "inconclusive",
             }
         )
         return findings, guard_traces
@@ -1071,6 +1102,7 @@ def judge(
                 f"{scenario.remediation} 当前 source/sink 仅为候选；"
                 "请结合反编译误差、动态加载/反射范围决定是否人工复核。"
             ),
+            "kind": "analyzed-no-path",
         })
         return findings, guard_traces
 
@@ -1126,19 +1158,36 @@ def judge(
         )
         mapped_source_display = _mapped_display(mapped_source)
         mapped_sink_display = _mapped_display(mapped_sink)
+        # ── Source/sink display selection ──
+        # Priority: mapped display (any precision with path) > Semgrep anchor >
+        # signature-derived display (fallback when both fail).
+        # Previous logic only used mapped_source_display when precision was
+        # "statement", which meant method/class_only displays were discarded
+        # when a Semgrep fact was missing — resulting in display=None and
+        # zero code_locations in the report.
         source_display = (
             mapped_source_display
-            if (mapped_source_display or {}).get("precision") == "statement"
+            if (mapped_source_display or {}).get("path")
             else path_source_fact["anchor"]
             if path_source_fact
-            else mapped_source_display
+            else _display_from_signature(
+                _configured_endpoint_signature(
+                    path, "source", scenario.flowdroid_source_signatures
+                )
+                or position
+            )
         )
         sink_display = (
             mapped_sink_display
-            if (mapped_sink_display or {}).get("precision") == "statement"
+            if (mapped_sink_display or {}).get("path")
             else path_sink_fact["anchor"]
             if path_sink_fact
-            else mapped_sink_display
+            else _display_from_signature(
+                _configured_endpoint_signature(
+                    path, "sink", scenario.flowdroid_sink_signatures
+                )
+                or scenario.sink_method_signature
+            )
         )
         finding_dict = {
             "schema_version": SCHEMA_VERSIONS["finding"],
@@ -1213,6 +1262,7 @@ def judge(
             ),
             "title": title,
             "remediation": scenario.remediation,
+            "kind": "source-to-sink",
         }
 
         # Add extensions.intent_redirect for intent-redirect findings
@@ -2436,6 +2486,78 @@ def scan_apk(
             finding["process_signal"] = flowdroid_process_signal
             finding["process_failed"] = flowdroid_process_failed
 
+    # ── P0 reachability upgrade ──
+    # When scenario_reachability reports P0 (source→sink path confirmed in CHA
+    # callgraph), upgrade heuristic findings to evidence_level="cha_reachable".
+    # This gives them dataflow=1 and verdict=needs_review, symmetric with
+    # callgraph_verified_llm which proves the same type of evidence.
+    p0_scenario_ids: set[str] = set()
+    for r in scenario_reachability_results:
+        if r.get("priority") == "P0" and r.get("reachable"):
+            p0_scenario_ids.add(str(r.get("scenario_id") or ""))
+    if p0_scenario_ids:
+        _log_progress(
+            f"stage: reachability — P0 upgrade for {len(p0_scenario_ids)} scenario(s): "
+            f"{', '.join(sorted(p0_scenario_ids))}"
+        )
+        for finding in merged_findings:
+            sid = str(finding.get("scenario_id") or "")
+            if sid not in p0_scenario_ids:
+                continue
+            el = str(finding.get("evidence_level") or "")
+            # Only upgrade heuristic findings — taint_path and LLM findings
+            # already have their own evidence level.
+            if el.startswith("static_heuristic"):
+                finding["evidence_level"] = "cha_reachable"
+                finding["evidence_type"] = "cha_reachable"
+                # Inject BFS-confirmed signatures into source/sink so that
+                # api_trace_for() and code_locations_for() can extract them.
+                # Heuristic findings may have source/sink as bare Semgrep
+                # anchors (no method_signature); the BFS reachability
+                # provides the Jimple method signatures confirmed by CHA.
+                reach_data = next(
+                    (r for r in scenario_reachability_results
+                     if r.get("scenario_id") == sid and r.get("priority") == "P0"),
+                    {},
+                )
+                reachable_sources = reach_data.get("reachable_sources", [])
+                reachable_sinks = reach_data.get("reachable_sinks", [])
+                path_hints = reach_data.get("path_hints", [])
+
+                # Upgrade source: add method_signature from BFS if missing
+                source = finding.get("source") or {}
+                if not source.get("method_signature") and reachable_sources:
+                    display = source.get("display") if isinstance(source.get("display"), dict) else source
+                    source = {
+                        "method_signature": reachable_sources[0],
+                        "engine_anchor": source.get("engine_anchor"),
+                        "display": display,
+                    }
+                    finding["source"] = source
+
+                # Upgrade sink: add method_signature from BFS if missing
+                sink = finding.get("sink") or {}
+                if not sink.get("method_signature") and reachable_sinks:
+                    display = sink.get("display") if isinstance(sink.get("display"), dict) else sink
+                    sink = {
+                        "method_signature": reachable_sinks[0],
+                        "engine_anchor": sink.get("engine_anchor"),
+                        "display": display,
+                    }
+                    finding["sink"] = sink
+
+                finding["cha_reachability"] = {
+                    "priority": "P0",
+                    "source": "scenario_reachability",
+                    "reachable_sources": reachable_sources,
+                    "reachable_sinks": reachable_sinks,
+                    "path_hints": path_hints,
+                }
+                _log_progress(
+                    f"stage: reachability — upgraded {sid} finding "
+                    f"{finding.get('finding_id', '?')} to cha_reachable"
+                )
+
     # ─── Domain-aware filtering ───
     # DEC-028: taint_required scenarios without a real taint path are not security
     # vulnerabilities.  A Semgrep source+sink pair is a prioritization signal,
@@ -2464,19 +2586,19 @@ def scan_apk(
         if scenario_id in pack._scenarios:
             sc = pack.scenario(scenario_id)
             if sc.requires_taint_analysis and finding.get("evidence_level") != "static_taint_path":
-                # DEC-028 amendment: preserve LLM semantic findings when taint
-                # solver didn't run. The LLM read Jimple + Callgraph and produced
-                # a semantic taint trace — this is the best available evidence.
-                # Also preserve callgraph-verified LLM findings (DEC-028):
-                # these have evidence_level=callgraph_verified_llm, meaning
-                # their method signature chain was verified against the CHA
-                # callgraph. They should NOT be demoted — they have structural
-                # evidence of method reachability.
-                if (
+                # DEC-028 amendment: preserve findings with structural evidence
+                # of method reachability. These have confirmed source→sink
+                # reachability via the CHA callgraph and should not be demoted.
+                # - cha_reachable: scenario source/sink confirmed by BFS
+                # - callgraph_verified_llm: LLM trace verified by CHA
+                # - llm_semantic_analysis: LLM semantic (only when solver didn't run)
+                if finding.get("evidence_level") == "cha_reachable":
+                    pass  # CHA reachability is structural evidence, never demote
+                elif (
                     flowdroid_was_callgraph_only
                     and finding.get("evidence_level") in ("llm_semantic_analysis", "callgraph_verified_llm")
                 ):
-                    pass  # Preserve verdict (needs_review from grade_verdict)
+                    pass  # Preserve LLM findings when solver didn't run
                 else:
                     # Demote: no real taint path → not a confirmed vulnerability
                     original_verdict = finding.get("verdict", "unknown")
