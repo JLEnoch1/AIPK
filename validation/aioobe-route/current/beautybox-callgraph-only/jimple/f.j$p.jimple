@@ -1,5 +1,0 @@
-public interface  f.j$P extends java.lang.Object
-{
-
-    public abstract 'void' p('int', java.lang.Object);
-}

@@ -1,5 +1,0 @@
-public interface  g.j$Y1 extends java.lang.Object implements g.j$b2, f.j$i
-{
-
-    public abstract 'void' s(java.lang.Double);
-}

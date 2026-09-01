@@ -1,9 +1,0 @@
-public interface  e.j$D extends java.lang.Object implements e.j$H
-{
-
-    public abstract 'boolean' g(f.j$t);
-
-    public abstract 'void' l(f.j$t);
-
-    public abstract e.j$D trySplit();
-}

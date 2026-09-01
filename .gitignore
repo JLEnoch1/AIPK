@@ -27,7 +27,17 @@ Thumbs.db
 evidence/
 work/
 out/
+data/
+tmp/
+output/
+prototype/scn-001/
+validation/aioobe-route/
 .pytest_cache/
+
+# Deployment shards (rebuilt by pack.sh, never committed)
+aipk-*.tar.gz
+aipk-*.tar.gz.bak
+aipk-web-*.tar.gz
 
 # Claude Code runtime
 .agents/

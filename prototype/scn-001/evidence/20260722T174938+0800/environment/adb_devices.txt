@@ -1,3 +1,0 @@
-List of devices attached
-492b05e2               device usb:1-1.2 product:gemini model:MI_5 device:gemini transport_id:3
-

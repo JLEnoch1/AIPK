@@ -1,1 +1,0 @@
-{"candidate_id": "cand_a9a1789baa4d8a00d573", "coverage": {"jadx": "complete", "manifest": "complete", "semgrep": "degraded"}, "deep_rule_ids": ["DeepLinkWebView"], "facts": [], "scenario_id": "android.deeplink-webview", "schema_version": "candidate/v1", "selected": true, "selection_reason": "coverage_degraded_force_deep"}

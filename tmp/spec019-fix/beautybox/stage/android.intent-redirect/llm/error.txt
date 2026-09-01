@@ -1,3 +1,0 @@
-HTTP 400: event:error
-data:{"code":"InvalidParameter","message":"<400> InternalError.Algo.InvalidParameter: 'max_tokens' or 'max_completion_tokens' is too large: 4096. This model's maximum context length is 131072 tokens and your request has 129316 input tokens (4096 > 131072 - 129316). None","request_id":"6d7a45bf-ff65-9e5e-a5e1-b420610fd0f1"}
-

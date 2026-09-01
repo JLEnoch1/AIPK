@@ -1,5 +1,0 @@
-public interface  j$.util.function.Function extends java.lang.Object
-{
-
-    public abstract java.lang.Object a(java.lang.Object);
-}

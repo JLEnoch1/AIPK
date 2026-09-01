@@ -1,5 +1,0 @@
-public interface  g.j$w0 extends java.lang.Object implements g.j$b2
-{
-
-    public abstract g.j$B0 a();
-}

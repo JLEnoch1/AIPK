@@ -1,5 +1,0 @@
-interface  c.j$g extends java.lang.Object
-{
-
-    public abstract 'boolean' a(c.j$r, java.lang.StringBuilder);
-}

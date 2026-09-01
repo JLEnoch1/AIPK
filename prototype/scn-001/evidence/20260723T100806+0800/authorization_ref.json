@@ -1,8 +1,0 @@
-{
-  "authorization_version": "1.0",
-  "source_run_id": "20260723T091016+0800",
-  "source_evidence": "../20260723T091016+0800/authorization.json",
-  "authorized_uri": "zcy://app/client?eUrl=https%3A%2F%2Fscn001-20260722-001.invalid%2F",
-  "marker": "scn001-20260722-001",
-  "status": "not_executed"
-}
