@@ -1,5 +1,0 @@
-public interface  j$.util.function.ToLongFunction extends java.lang.Object
-{
-
-    public abstract 'long' c(java.lang.Object);
-}

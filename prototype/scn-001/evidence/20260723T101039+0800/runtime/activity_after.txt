@@ -1,3 +1,0 @@
-  mResumedActivity=ActivityRecord{f6010b5 u0 cn.gov.zcy.gpcclient/.ui.activity.ZcyMainActivity t237}
-      intent={act=android.intent.action.VIEW cat=[android.intent.category.BROWSABLE] dat=zcy://app/client?eUrl=https%3A%2F%2Fscn001-20260722-001.invalid%2F flg=0x10000000 cmp=cn.gov.zcy.gpcclient/.ui.activity.SchemaActivity}
-      realActivity=cn.gov.zcy.gpcclient/.ui.activity.SchemaActivity

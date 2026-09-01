@@ -1,6 +1,0 @@
-package defpackage;
-
-/* JADX INFO: loaded from: classes2.dex */
-public interface mm3 {
-    void d(int i, int i2);
-}

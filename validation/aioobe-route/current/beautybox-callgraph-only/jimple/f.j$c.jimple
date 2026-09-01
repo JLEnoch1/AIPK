@@ -1,5 +1,0 @@
-public interface  f.j$C extends java.lang.Object
-{
-
-    public abstract 'long' k('long', 'long');
-}

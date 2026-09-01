@@ -1,1 +1,0 @@
-ERROR - Incorrect arguments: Unknown option: --definitely-invalid-option

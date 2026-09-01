@@ -1,3 +1,0 @@
-HTTP 400: event:error
-data:{"code":"InvalidParameter","message":"<400> InternalError.Algo.InvalidParameter: Range of input tokens should be [1, 98304]","request_id":"7239adba-93f3-9982-9a05-7aa60bba89ee"}
-

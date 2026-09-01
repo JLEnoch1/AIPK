@@ -1,9 +1,0 @@
-interface  g.j$x3 extends java.lang.Object
-{
-
-    public abstract java.lang.Object g(g.j$s0, e.j$J);
-
-    public abstract 'int' k();
-
-    public abstract java.lang.Object l(g.j$s0, e.j$J);
-}

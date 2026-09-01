@@ -1,9 +1,0 @@
-public interface  g.j$h extends java.lang.Object implements java.lang.AutoCloseable
-{
-
-    public abstract java.util.Iterator iterator();
-
-    public abstract e.j$J spliterator();
-
-    public abstract g.j$h unordered();
-}
