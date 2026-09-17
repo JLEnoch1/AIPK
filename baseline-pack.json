@@ -1,0 +1,3002 @@
+{
+  "schema_version": "1.0.0",
+  "pack_id": "baseline-37",
+  "pack_revision": 1,
+  "status": "skeleton",
+  "description": "通用合规基准层：把《覆盖范围.md》37 项客户端安全测试基准（原由商业机构人工渗透测试完成）用静态扫描器自动化。本文件是 37 项的唯一结构化事实源。",
+  "governance": {
+    "decision": "DEC-034",
+    "requirements_doc": "12_baseline_compliance_requirements.md",
+    "source_baseline_doc": "覆盖范围.md",
+    "supersedes": "10_goal_scope_taint_llm.md §2.1 用户 37 项清单 crosswalk",
+    "ground_truth_source": "docs/findings/2026-09-15-gpcclient-4.80.1-verification.md",
+    "independence": "漏洞报告（ampkit scan）保持 pipeline.py:1509-1515 的 is_security 过滤不动；本 pack 不经 scenario-pack。flowdroid_adapter / flutter.pub_fetcher / flutter.surface_extract / flutter.flutter_detect 只读复用，不改一行。",
+    "naming_warning": "compliance 一词已被占用（scenario_pack.py:115 is_compliance、domain:compliance、union_aggregator.py:32 的 fact 注释）。本功能一律用 baseline。禁止出现 ampkit_static/compliance/。",
+    "maintenance_note": "判据字面量清单（items[].detectors.*）可直接修改而不需发版（D19 的目的）。改动须递增 pack_revision。见需求文档 O6：清单维护责任人与更新周期未定，清单落后会让 hit_is_safe 十项产生假阳性（R10）。"
+  },
+  "counts": {
+    "reported_item_count": 37,
+    "record_count": 37,
+    "phase1_covered_records": 24,
+    "phase1_covered_items": 22,
+    "phase1_proxy_records": 1,
+    "phase1_not_applicable_records": 1,
+    "phase2_records": 3,
+    "phase3_records": 3,
+    "phase4_records": 1,
+    "floor_records": 6
+  },
+  "verdict_scale": {
+    "covered": "判定依据完整，可定案。可输出「风险」或「安全」。",
+    "proxy": "动态项的静态代理指标。必须附 proxy_of + proxy_strength。proxy_strength=weak 时禁止输出「安全」。",
+    "not_applicable": "检测方法对该技术栈结构性失效。禁止输出「风险」或「安全」，必须附失效理由与外部依据。",
+    "floor": "需运行时 / 服务端 / 账号 / 双机，静态不可定案。禁止输出「安全」，必须输出「未检测 + 原因」。",
+    "未检测": "取证面部分失败/未闭环，无法定案（absence-witness 不满足）。禁止输出「安全」；正面命中任一面仍可输出「风险」。"
+  },
+  "coverage_counting_rule": "覆盖率只报 covered（内部规划参考，不进报告作 KPI，A8/A9）。proxy 与 structural 档不计入对外 covered 计数。分母恒为 37。五档（covered/未检测/proxy/not_applicable/floor）分开计数并同时显示分母与地板项。",
+  "judgment_bases": {
+    "presence": "防护/机制代码存在性。穷举式字面量清单命中即成立。",
+    "artifact": "二进制/文件工件事实（魔数、ELF 结构、资源文件、字符串池、签名方案）。",
+    "config": "manifest / NSC / 资源 XML 配置事实。",
+    "absence": "保护 API 缺失 + 敏感操作存在（合取）。",
+    "pattern": "危险 API 模式 + 归属包分析 + 死代码判定。",
+    "taint": "source→sink 机器路径（只读复用 flowdroid_adapter）。",
+    "branch": "分支完备性审查（LLM 窄口）。",
+    "classify": "语义数据分类（LLM 窄口）。",
+    "structural": "结构性推理。须独立标签，不计入对外 covered 率。",
+    "not_applicable": "方法对该技术栈失效。",
+    "floor": "需运行时/服务端。",
+    "none": "无判定依据。仅 3.1.7 使用（D9：动态注入检测不进入 presence 类，只出线索）。schema 必须允许 judgment_basis = none。"
+  },
+  "polarities": {
+    "hit_is_risk": "命中判据 = 风险；未命中 = 安全（须满足 absence-witness）。",
+    "hit_is_safe": "命中判据 = 安全（防护存在）；未命中 = 风险（防护缺失，须满足 §6.2 前置，W1–W6 按记录裁剪）。"
+  },
+  "polarity_rule": "⚠️ polarity 与 judgment_basis 正交，不可由判定依据推导。经验规则：3.1 逆向工程防护（除 3.1.7）+ 3.2.2 SQLite 加密 = 防护要求 → hit_is_safe；3.2.1/3.2.3 + 3.3~3.7 = 缺陷禁止 → hit_is_risk。反例：3.1.3 与 3.1.5 的 judgment_basis 是 artifact，但 polarity 是 hit_is_safe（未加壳/未混淆 = 风险）。A14：polarity 记录级（撤字段级，3.1.2b 砍后无实例）。",
+  "hit_is_safe_records": [
+    "3.1.1",
+    "3.1.2",
+    "3.1.3",
+    "3.1.4",
+    "3.1.5",
+    "3.1.6",
+    "3.1.8",
+    "3.1.9",
+    "3.2.2"
+  ],
+  "surface_result_states": {
+    "success": "取证面解析成功，结论可用。",
+    "failed": "取证面适用但解析失败（混淆、加壳、超时、工具缺失）。触发退化声明。",
+    "not_applicable": "取证面对本样本不适用（如非 Flutter APK 的 dart_surface / pub_deps）。不计入「全部面成功」的分母。"
+  },
+  "surface_conclusion_rule": {
+    "summary": "负面结论需要全部取证面成功；正面命中只需一面。",
+    "positive_hit": "任一 applicable 面命中即可定案（hit_is_risk 项判「风险」／hit_is_safe 项判「安全」）。其余面失败不削弱该结论，但须在报告声明未覆盖面。",
+    "negative_conclusion": "判「安全」（hit_is_risk 项）或「风险（防护缺失）」（hit_is_safe 项）需全部 not_applicable 之外的面都是 success 且 0 命中。",
+    "all_applicable_means": "全部 surface_result != not_applicable 的面都是 success。",
+    "not_applicable_source": "flutter.flutter_detect.detect_flutter() 返回 is_flutter=False / is_aot=False → dart_surface 与 pub_deps 为 not_applicable（不是 failed）。否则每个非 Flutter APK 的所有项都会判「未检测」，违反 C5。",
+    "rejected_alternative": "「全部必需，一面失败整项未检测」已否决（D16）。该规则下 Dart 混淆样本或离线跑 CI，期1 covered 从 22/37 掉到 12/37 = 32.4%；且会吞掉 V1（assets 明文 appSecret，取证面仅 apk_zip，完全不依赖 Dart 面）。",
+    "report_example": "3.5.4 不安全 HTTP → 风险（加固）｜取证面: aapt2=success(NSC cleartextTrafficPermitted=true 命中) apk_zip=success(.sunmaoHost=http:// 命中) dart_surface=failed(obfuscate=true)｜结论依据: 正面命中，任一面成立即定案｜未覆盖面: dart_surface 混淆 → Dart 侧 http 端点可能漏检（已声明缺口，不影响本结论）"
+  },
+  "evidence_surfaces": [
+    {
+      "id": "apk_zip",
+      "desc": "枚举 APK 条目：assets/**、res/**、lib/<abi>/**、证书、META-INF、DEX 计数",
+      "tool": "unzip / python zipfile",
+      "reuse": "新建",
+      "phase": 1,
+      "applies_when": "always"
+    },
+    {
+      "id": "aapt2",
+      "desc": "dump badging / dump xmltree / dump resources（含 NSC 资源 ID → 混淆文件名解析）",
+      "tool": "aapt2",
+      "reuse": "部分复用 stages/manifest.py（manifest 属性提取）",
+      "phase": 1,
+      "applies_when": "always",
+      "finder_required": true
+    },
+    {
+      "id": "apksigner",
+      "desc": "签名方案 V1/V2/V3 + 证书主体",
+      "tool": "apksigner",
+      "reuse": "新建",
+      "phase": 1,
+      "applies_when": "always",
+      "finder_required": true
+    },
+    {
+      "id": "elf",
+      "desc": "ELF 符号表 / 节区 / 动态符号 / strip 状态 / Dart 快照容器判定 / stack_chk",
+      "tool": "python struct",
+      "reuse": "新建",
+      "phase": 1,
+      "applies_when": "lib/<abi>/*.so 存在"
+    },
+    {
+      "id": "smali",
+      "desc": "归属包分析（动作2）+ new-instance 引用图死代码判定（动作3）+ pattern grep",
+      "tool": "apktool",
+      "reuse": "半成品 report_admission.py（THIRD_PARTY_PREFIXES、classify_component_ownership）",
+      "phase": 1,
+      "applies_when": "always",
+      "finder_required": true
+    },
+    {
+      "id": "dex",
+      "desc": "DEX 魔数校验 + classes*.dex 计数 + 加密 blob 识别 + 加壳判定（魔数 dex\\n035\\0 vs 加密 blob + apktool 反编译失败双源，B3 砍 APKiD）",
+      "tool": "python struct",
+      "reuse": "新建",
+      "phase": 1,
+      "applies_when": "always"
+    },
+    {
+      "id": "dart_surface",
+      "desc": "libapp.so strings / snapshot flags / pub-cache 路径泄漏 / channel 名 / URL",
+      "tool": "strings + regex",
+      "reuse": "只读复用 flutter/surface_extract.py + flutter/flutter_detect.py（inspect_snapshot_flags）",
+      "phase": 1,
+      "applies_when": "detect_flutter().is_aot == True"
+    },
+    {
+      "id": "pub_deps",
+      "desc": "依赖包精确版本 → 镜像拉源码 → grep",
+      "tool": "HTTP",
+      "reuse": "只读复用 flutter/pub_fetcher.py（_PUB_MIRROR_HOSTS 含 pub.cai-inc.com / pub.flutter-io.cn / pub.dev）",
+      "phase": 1,
+      "applies_when": "detect_flutter().is_aot == True 且 pub-cache 泄漏已提取"
+    },
+    {
+      "id": "jadx_semgrep",
+      "desc": "现有 JADX 源码树 + Semgrep source/sink/guard facts",
+      "tool": "JADX + Semgrep",
+      "reuse": "只读复用主功能产物",
+      "phase": 1,
+      "applies_when": "always"
+    },
+    {
+      "id": "taint",
+      "desc": "FlowDroid source→sink 机器路径",
+      "tool": "FlowDroid",
+      "reuse": "只读复用 flowdroid_adapter.py",
+      "phase": 2,
+      "applies_when": "DEX 面 success 且未加固"
+    },
+    {
+      "id": "semantic",
+      "desc": "LLM 窄口：分支完备性审查 + 语义数据分类",
+      "tool": "LLM",
+      "reuse": "新建（禁复用 flutter/agent_auditor 的 LLM↔LLM 闭环，违反 DEC-021/027）",
+      "phase": 3,
+      "applies_when": "对应源码面 success"
+    }
+  ],
+  "tool_finder_rule": "⚠️ 所有 finder_required=true 的工具必须照 stages/jadx.py::find_jadx() 实现：*_BIN 环境变量 → 部署树 .tools/<tool> → PATH → mac 开发机 fallback。禁止裸路径（DEC-032 / CLAUDE.md Known Issue #0 / 需求文档 R1）。一手验证的复现命令用了 ~/Library/Android/sdk/build-tools/37.0.0/aapt2，禁止照抄。",
+  "witness_prereqs": {
+    "W1_dex_unpacked": "apktool 反编译成功 且 未加固（3.1.3 判定结果 = 无壳）",
+    "W2_dart_unobfuscated": "flutter_detect.inspect_snapshot_flags()['obfuscate'] == False",
+    "W3_all_abi_parsed": "全部 ABI 的 .so 均解析成功（elf 面无 failed）",
+    "W4_deps_reachable": "pub-cache 泄漏已提取 且 PubFetcher.errors 为空（或已逐条记录到报告）",
+    "W5_nsc_resolved": "NSC 经资源 ID 解析成功（非按固定文件名查找）。AndResGuard 会把 networkSecurityConfig 指向随机名 res/*.xml；按固定名找不到 ≠ 不存在（R2）",
+    "W6_scope_enumerated": "搜索范围完整枚举：全部 ABI / 全部资源扩展名 / 全部层（DEX+smali+assets+res+native+dart+deps）"
+  },
+  "witness_rule_negative_conclusion": "任何负面结论（hit_is_risk 项判「安全」／hit_is_safe 项判「风险（防护缺失）」）必须满足：本记录 witness_prereqs_for_negative 全部成立 + absence_witness 打印搜索范围 + 0 命中。任一不成立 → 输出「未检测 + 原因」，禁止输出该负面结论。",
+  "moan_negative_witness_failures": [
+    "3.5.6 判「安全」，证据写「搜索 crt，不存在」——但 assets/ag_sdk_cbg_root.cer 存在。只搜 .crt 漏 .cer → W6 不成立",
+    "3.7.1 判「安全」，证据写「未查看到调试日志」——实测方法是 logcat，未读 pub 依赖源码 → 取证面缺失",
+    "3.3.1 判「安全」——只搜 Java/smali 加解密密钥，未搜 assets JSON → 取证面缺失。注：V1 assets 明文 appSecret 是真漏洞但非 crypto 密钥 scope（JR/T §5.4），入漏洞清单第②章非 3.3.1。",
+    "3.5.4 判「安全」——NSC 资源名被 AndResGuard 混淆，未按资源 ID 解析 → W5 不成立",
+    "3.6.2 判「安全」，证据写「数据加密故无法判断」——把「我无法判断」写成了「安全」→ floor 项禁止输出安全"
+  ],
+  "degradations": {
+    "G1_dart_obfuscated": {
+      "detect": "inspect_snapshot_flags()['obfuscate'] == True",
+      "failed_surfaces": [
+        "dart_surface"
+      ],
+      "degraded_records": [
+        "3.1.1",
+        "3.1.2",
+        "3.1.4",
+        "3.1.8",
+        "3.1.9",
+        "3.3.1",
+        "3.5.4",
+        "3.7.1",
+        "3.7.3",
+        "3.7.4"
+      ],
+      "action": "相关记录按 §6.7 非对称规则处理：正面命中仍可定案，负面结论降为「未检测」"
+    },
+    "G2_packed": {
+      "detect": "3.1.3 判定 = 有壳（DEX 魔数异常 / 壳 .so 特征）",
+      "failed_surfaces": [
+        "dex",
+        "smali",
+        "taint"
+      ],
+      "degraded_records": [
+        "3.1.1",
+        "3.1.2",
+        "3.1.4",
+        "3.1.8",
+        "3.1.9",
+        "3.2.2",
+        "3.2.3",
+        "3.3.1",
+        "3.3.2",
+        "3.4.1",
+        "3.4.2",
+        "3.4.3",
+        "3.4.4",
+        "3.4.5",
+        "3.4.6",
+        "3.5.1",
+        "3.5.2",
+        "3.5.3",
+        "3.5.5",
+        "3.5.7",
+        "3.7.1",
+        "3.7.4"
+      ],
+      "action": "DEX 面全退化；仅 manifest / 资源 / native 面可用；相关记录降未检测 或「未检测」"
+    },
+    "G3_not_flutter": {
+      "detect": "detect_flutter().is_flutter == False",
+      "not_applicable_surfaces": [
+        "dart_surface",
+        "pub_deps"
+      ],
+      "degraded_records": [
+        "3.7.5"
+      ],
+      "action": "3.7.5 从 not_applicable 变为 covered（对真实 C/C++ .so 查 __stack_chk_fail）。见 O5"
+    },
+    "G4_pub_unreachable": {
+      "detect": "PubFetcher.errors 非空 且 无任一镜像成功",
+      "failed_surfaces": [
+        "pub_deps"
+      ],
+      "degraded_records": [
+        "3.1.1",
+        "3.1.2",
+        "3.1.4",
+        "3.1.8",
+        "3.1.9",
+        "3.2.2",
+        "3.2.3",
+        "3.3.1",
+        "3.7.1",
+        "3.7.4"
+      ],
+      "action": "开源依赖仍可从 pub.dev 拉（_PUB_MIRROR_HOSTS 有 fallback）；私有依赖源码丢失 → 3.7.1b 降未检测"
+    },
+    "G5_resource_names_obfuscated": {
+      "detect": "aapt2 dump resources 显示 res/*.xml 为随机名（AndResGuard）",
+      "failed_surfaces": [],
+      "degraded_records": [
+        "3.5.4",
+        "3.7.2"
+      ],
+      "action": "必须经资源 ID 解析（W5）；未按固定文件名找到 ≠ 不存在"
+    }
+  },
+  "report_contract": {
+    "required_fields_from_baseline_doc": [
+      "检测项编号",
+      "检测项名称",
+      "风险等级",
+      "检测结果",
+      "检测描述",
+      "检测依据",
+      "影响说明",
+      "整改建议",
+      "Evidence refs",
+      "工具输出摘要",
+      "未检测或无法确定原因"
+    ],
+    "additional_fields": [
+      "档位",
+      "判定依据",
+      "polarity",
+      "evidence_surfaces_tri_state",
+      "conclusion_direction",
+      "absence_witness",
+      "proxy_of",
+      "proxy_strength",
+      "degradation",
+      "ownership",
+      "method_variant"
+    ],
+    "detection_result_values": [
+      "风险",
+      "安全",
+      "无法确定",
+      "未检测",
+      "不适用"
+    ],
+    "admission_gate_exemption": "合规矩阵豁免 report_admission.py 的 severity 门与 ownership 门。第三方 SDK 命中必须标注而非过滤（否则 3.3.2「DES 命中全在三方 SDK」会被吃成「安全」，正是默安假阳性的成因）。",
+    "report_structure": "一份两章节：① 37 项合规矩阵（豁免 gate）② 漏洞清单（受 gate 约束）"
+  },
+  "items": [
+    {
+      "id": "3.1.1",
+      "reported_as": "3.1.1",
+      "aggregates_to": null,
+      "name": "应用完整性检测",
+      "intent": "App 是否自校验完整性（防重打包）。判定目标为「自校验存在性」，不是「重打包抵抗性」（D18：不预留 floor 子项）。",
+      "judgment_basis": "presence",
+      "polarity": "hit_is_safe",
+      "tier": "covered",
+      "phase": 1,
+      "evidence_surfaces": [
+        "smali",
+        "dex",
+        "dart_surface",
+        "pub_deps"
+      ],
+      "witness_prereqs_for_negative": [
+        "W1_dex_unpacked",
+        "W2_dart_unobfuscated",
+        "W3_all_abi_parsed",
+        "W4_deps_reachable",
+        "W6_scope_enumerated"
+      ],
+      "degradations": [
+        "G1_dart_obfuscated",
+        "G2_packed",
+        "G4_pub_unreachable"
+      ],
+      "detectors": {
+        "apis": [
+          "PackageManager.getPackageInfo",
+          "GET_SIGNATURES",
+          "GET_SIGNING_CERTIFICATES",
+          "PackageInfo.signatures",
+          "Signature.toByteArray",
+          "Signature.hashCode",
+          "Signature.toCharsString",
+          "ApplicationInfo.sourceDir",
+          "PackageInfo.applicationInfo.publicSourceDir",
+          "MessageDigest.getInstance",
+          "ZipFile",
+          "ZipEntry.getCrc",
+          "ZipEntry.getSize",
+          "DexFile",
+          "PathClassLoader",
+          "BaseDexClassLoader"
+        ],
+        "digest_algos": [
+          "SHA-1",
+          "SHA-256",
+          "SHA1",
+          "SHA256",
+          "MD5",
+          "CRC32"
+        ],
+        "integrity_keywords_in_channel_names": [
+          "integrity",
+          "signature",
+          "sign_check",
+          "verifyApk",
+          "apkVerify",
+          "checkSign",
+          "checksum",
+          "tamper"
+        ],
+        "shell_or_integrity_sdk_classes": [
+          "com.stub.StubApp",
+          "com.secneo.apkwrapper.ApplicationWrapper",
+          "com.secneo.sdk.Helper",
+          "com.qihoo.util.StubApplication",
+          "com.qihoo360.replugin",
+          "com.shell.SuperApplication",
+          "com.jiagu.JiaguApplication",
+          "com.ijiami.SuperApplication",
+          "cn.securitystack.stee.SteeApplication",
+          "com.bangcle.classes.util.BangcleApplication",
+          "com.sprotect.SProtectShell",
+          "com.nagain.protect",
+          "com.tencent.StubShell.TxAppEntry",
+          "com.kiwisec.KiwiSec",
+          "com.lovebizhi",
+          "com.tongfeng.myapp"
+        ],
+        "flutter_plugins": [
+          "package_info_plus",
+          "PackageInfo.fromPlatform",
+          "package_info",
+          "app_check",
+          "integrity_check"
+        ]
+      },
+      "report": {
+        "risk_level": "TODO(期1)",
+        "description": "TODO(期1)",
+        "impact": "TODO(期1)",
+        "remediation": "TODO(期1)",
+        "inconclusive_reason_template": "TODO(期1)"
+      },
+      "ground_truth": [],
+      "moan_reference": {
+        "item": "3.1.1",
+        "moan_method": "真机重打包装机（组2）",
+        "note": "默安归为需真机。存在性口径下纯静态可定案（D8）。"
+      },
+      "notes": "Flutter 上 Dart 层无法调 PackageManager，实现必然经过 pub 插件 / MethodChannel / 纯原生三条瓶颈之一，均留痕迹（需求文档 §3.6）。"
+    },
+    {
+      "id": "3.1.2",
+      "reported_as": "3.1.2",
+      "aggregates_to": null,
+      "name": "应用签名校验检测（App 自校验）",
+      "intent": "App 是否在运行时校验自身签名（App 自校验）。presence，hit_is_safe。A12：APK 签名方案（V1/V2/V3、Janus）归 3.7.6，不在此项。",
+      "judgment_basis": "presence",
+      "polarity": "hit_is_safe",
+      "tier": "covered",
+      "phase": 1,
+      "evidence_surfaces": [
+        "smali",
+        "dart_surface",
+        "pub_deps"
+      ],
+      "witness_prereqs_for_negative": [
+        "W1_dex_unpacked",
+        "W2_dart_unobfuscated",
+        "W4_deps_reachable",
+        "W6_scope_enumerated"
+      ],
+      "degradations": [
+        "G1_dart_obfuscated",
+        "G2_packed",
+        "G4_pub_unreachable"
+      ],
+      "detectors": {
+        "apis": [
+          "GET_SIGNATURES",
+          "GET_SIGNING_CERTIFICATES",
+          "PackageInfo.signatures",
+          "Signature.toByteArray",
+          "Signature.hashCode",
+          "Signature.toCharsString",
+          "SigningInfo.getApkContentsSigners",
+          "getPackageInfo"
+        ],
+        "hardcoded_digest_constants": "smali 中长度 32/40/64 的十六进制 const-string 且邻近 Signature/MessageDigest 调用",
+        "channel_keywords": [
+          "signature",
+          "sign",
+          "cert",
+          "getSign",
+          "checkSign"
+        ]
+      },
+      "report": {
+        "risk_level": "TODO(期1)",
+        "description": "TODO(期1)",
+        "impact": "TODO(期1)",
+        "remediation": "TODO(期1)"
+      },
+      "ground_truth": [],
+      "moan_reference": {
+        "item": "3.1.2",
+        "moan_method": "真机重签名（组2）"
+      },
+      "notes": "3.1.2b 已砍（V1-only Janus 风险归 3.7.6、签名方案完整性镀金去），避免与 3.7.6 重复。"
+    },
+    {
+      "id": "3.1.3",
+      "reported_as": "3.1.3",
+      "aggregates_to": null,
+      "name": "DEX 代码加密程度检测",
+      "intent": "是否加壳 / DEX 是否加密。artifact，但 polarity 是 hit_is_safe：命中加固特征 = 安全，未命中（裸 DEX）= 风险。",
+      "judgment_basis": "artifact",
+      "polarity": "hit_is_safe",
+      "tier": "covered",
+      "phase": 1,
+      "evidence_surfaces": [
+        "dex",
+        "apk_zip",
+        "smali"
+      ],
+      "witness_prereqs_for_negative": [
+        "W6_scope_enumerated"
+      ],
+      "degradations": [],
+      "detectors": {
+        "dex_magic_valid_hex": [
+          "6465780a30333500",
+          "6465780a30333700",
+          "6465780a30333800",
+          "6465780a30333900"
+        ],
+        "dex_magic_valid_readable": [
+          "dex\\n035\\0",
+          "dex\\n037\\0",
+          "dex\\n038\\0",
+          "dex\\n039\\0"
+        ],
+        "encrypted_blob_rule": "assets/*.dex 或 *.jar 的前 8 字节不匹配任一 dex_magic_valid → 加密 blob",
+        "shell_so_names": [
+          "libDexHelper.so",
+          "libDexHelper-x86.so",
+          "libsecexe.so",
+          "libsecmain.so",
+          "libsecshell.so",
+          "libjiagu.so",
+          "libjiagu_art.so",
+          "libjiagu_a64.so",
+          "libtup.so",
+          "libtosprotection.so",
+          "libshellx-super.2019.so",
+          "libprotectClass.so",
+          "libbaiduprotect.so",
+          "libnesec.so",
+          "libmobisec.so",
+          "libmobisec_y.so",
+          "libx3g.so",
+          "libxguardian.so",
+          "libAppGuard.so",
+          "libkiwi.so",
+          "libNSaferOnly.so",
+          "libnqshield.so",
+          "libegis.so"
+        ],
+        "shell_assets": [
+          "bangcle_classes.jar",
+          "secData0.jar",
+          "secShell.jar",
+          "ijiami.dat",
+          "ijiami_aarxj",
+          "SProtectShell",
+          "classes0.jar",
+          "mp.jar",
+          "o0oooOO0oOo.dat",
+          "tencent_stub"
+        ],
+        "shell_smali_classes": "见 3.1.1 detectors.shell_or_integrity_sdk_classes",
+        "false_positive_guard": "⚠️ MSA OAID SDK 会被误判为壳：assets/A3AEECD8.dex（魔数 cf77 4cc7，是加密 blob）+ libA3AEECD8.so，但 so 内含 com/bun/miitmdid（移动安全联盟匿名设备标识符）。判定为壳前必须排除 com/bun/miitmdid 归属。见 findings §3 R3（已撤回的推断）。",
+        "normal_dex_rule": "classes.dex ~ classesN.dex 全部魔数合法 且 总体积可观（gpcclient 实测 45 MB / 6 个 dex）→ 未加固"
+      },
+      "report": {
+        "risk_level": "TODO(期1)",
+        "description": "TODO(期1)",
+        "impact": "TODO(期1)",
+        "remediation": "TODO(期1)"
+      },
+      "ground_truth": [
+        {
+          "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+          "apk": "cn.gov.zcy.gpcclient 4.80.1",
+          "expected": "风险",
+          "evidence_ref": "classes.dex~classes6.dex 共 45 MB 全部魔数合法，无壳 → 未加固 = 本项风险",
+          "note": "默安判「不安全(高)」，一手验证 ✅ 判对"
+        }
+      ],
+      "moan_reference": {
+        "item": "3.1.3",
+        "moan_verdict": "不安全(高)",
+        "first_hand": "一致 ✅"
+      },
+      "notes": "本项是 G2_packed 退化的判定来源：本项判「有壳」→ dex/smali/taint 三面 failed，22 条记录退化。"
+    },
+    {
+      "id": "3.1.4",
+      "reported_as": "3.1.4",
+      "aggregates_to": null,
+      "name": "DEX 动态调试检测",
+      "intent": "App 是否检测 Java 层调试器。presence，hit_is_safe。",
+      "judgment_basis": "presence",
+      "polarity": "hit_is_safe",
+      "tier": "covered",
+      "phase": 1,
+      "evidence_surfaces": [
+        "smali",
+        "elf",
+        "dart_surface",
+        "pub_deps"
+      ],
+      "witness_prereqs_for_negative": [
+        "W1_dex_unpacked",
+        "W2_dart_unobfuscated",
+        "W3_all_abi_parsed",
+        "W4_deps_reachable",
+        "W6_scope_enumerated"
+      ],
+      "degradations": [
+        "G1_dart_obfuscated",
+        "G2_packed",
+        "G4_pub_unreachable"
+      ],
+      "detectors": {
+        "apis": [
+          "android.os.Debug.isDebuggerConnected",
+          "Debug.isDebuggerConnected",
+          "android.os.Debug.waitingForDebugger",
+          "Debug.waitingForDebugger",
+          "Debug.threadCpuTimeNanos",
+          "dalvik.system.VMDebug",
+          "ApplicationInfo.FLAG_DEBUGGABLE",
+          "ApplicationInfo.flags",
+          "Build.TYPE"
+        ],
+        "build_type_values_flagged": [
+          "eng",
+          "userdebug"
+        ],
+        "jdwp_thread_detection": [
+          "Thread.getAllStackTraces",
+          "getThreadGroup",
+          "JDWP",
+          "jdwp"
+        ],
+        "native_side": [
+          "TracerPid",
+          "/proc/self/status"
+        ],
+        "system_properties": [
+          "ro.debuggable"
+        ],
+        "flutter_plugins": [
+          "flutter_anti_debug",
+          "app_security",
+          "safe_device"
+        ],
+        "exclusion_note": "⚠️ android:debuggable 是 config 事实，归 3.7.1a，不计入本项判据"
+      },
+      "report": {
+        "risk_level": "TODO(期1)",
+        "description": "TODO(期1)",
+        "impact": "TODO(期1)",
+        "remediation": "TODO(期1)"
+      },
+      "ground_truth": [],
+      "moan_reference": {
+        "item": "3.1.4",
+        "moan_method": "真机 jdb attach（组2）"
+      },
+      "notes": "crosswalk 旧状态 partial（I02，只检查 pattern 缺失，不验证绕过）。存在性口径下升 covered。"
+    },
+    {
+      "id": "3.1.5",
+      "reported_as": "3.1.5",
+      "aggregates_to": null,
+      "name": "Native 层代码加固检测",
+      "intent": ".so 是否加固 / 是否 strip / 是否为 Dart AOT 快照容器。artifact，hit_is_safe：命中加固或混淆特征 = 安全，裸符号 = 风险。",
+      "judgment_basis": "artifact",
+      "polarity": "hit_is_safe",
+      "tier": "covered",
+      "phase": 1,
+      "evidence_surfaces": [
+        "elf",
+        "apk_zip"
+      ],
+      "witness_prereqs_for_negative": [
+        "W3_all_abi_parsed",
+        "W6_scope_enumerated"
+      ],
+      "degradations": [],
+      "detectors": {
+        "elf_fields": [
+          "e_shnum（节区数）",
+          ".symtab 是否存在",
+          "符号总数",
+          "strip 状态",
+          "PT_GNU_STACK（NX）",
+          "PT_GNU_RELRO",
+          "DT_BIND_NOW（Full RELRO）",
+          ".note.gnu.property",
+          "DT_NEEDED",
+          "JNI_OnLoad 是否存在",
+          "节名异常（加固 .so 常只有极少节区）"
+        ],
+        "dart_snapshot_markers": [
+          "_kDartIsolateSnapshotInstructions",
+          "_kDartIsolateSnapshotData",
+          "_kDartVmSnapshotData",
+          "_kDartVmSnapshotInstructions",
+          "_kDartSnapshotBuildId"
+        ],
+        "dart_snapshot_rule": "若某 .so 符号数 ≤ 10 且全部匹配 _kDart* → 它是 Dart AOT 快照容器，不是 C/C++ 编译产物。此时本项按 snapshot flags 的 obfuscate 位判定（obfuscate=true → 安全；false → 风险），并把该 .so 传给 3.7.5 判 not_applicable。",
+        "flutter_files": [
+          "libapp.so",
+          "libflutter.so"
+        ],
+        "snapshot_flags": [
+          "product",
+          "obfuscate",
+          "dedup_instructions",
+          "no_causal_async_stacks",
+          "no_code_comments"
+        ],
+        "shell_so_names": "见 3.1.3 detectors.shell_so_names"
+      },
+      "report": {
+        "risk_level": "TODO(期1)",
+        "description": "TODO(期1)",
+        "impact": "TODO(期1)",
+        "remediation": "TODO(期1)"
+      },
+      "ground_truth": [
+        {
+          "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+          "apk": "cn.gov.zcy.gpcclient 4.80.1",
+          "expected": "风险",
+          "evidence_ref": "libapp.so ELF 符号表仅 5 个符号且全为 _kDart*Snapshot* → Dart AOT 快照容器；snapshot flags 有 product/dedup_instructions 但无 obfuscate → 确未混淆",
+          "note": "默安判「不安全(高)」，一手验证 ✅ 判对"
+        }
+      ],
+      "moan_reference": {
+        "item": "3.1.5",
+        "moan_verdict": "不安全(高)",
+        "first_hand": "一致 ✅"
+      },
+      "notes": "⚠️ 报告须注明：Dart 混淆（--obfuscate）是 opt-in，绝大多数 Flutter 生产包未开启，本项在 Flutter 样本上预期高频命中风险。这不是误报。"
+    },
+    {
+      "id": "3.1.6",
+      "reported_as": "3.1.6",
+      "aggregates_to": null,
+      "name": "Native 层动态调试检测",
+      "intent": "App 是否在 native 层检测调试器。presence，hit_is_safe。",
+      "judgment_basis": "presence",
+      "polarity": "hit_is_safe",
+      "tier": "covered",
+      "phase": 1,
+      "evidence_surfaces": [
+        "elf",
+        "smali"
+      ],
+      "witness_prereqs_for_negative": [
+        "W1_dex_unpacked",
+        "W3_all_abi_parsed",
+        "W6_scope_enumerated"
+      ],
+      "degradations": [
+        "G2_packed"
+      ],
+      "detectors": {
+        "elf_symbols": [
+          "ptrace",
+          "PTRACE_TRACEME",
+          "PTRACE_ATTACH",
+          "PTRACE_DETACH",
+          "PTRACE_PEEKDATA",
+          "PTRACE_POKEDATA",
+          "syscall",
+          "__system_property_get",
+          "inotify_init",
+          "inotify_add_watch",
+          "fork",
+          "wait",
+          "waitpid",
+          "mprotect",
+          "dladdr",
+          "dl_iterate_phdr",
+          "sigaction"
+        ],
+        "strings": [
+          "TracerPid",
+          "/proc/self/status",
+          "/proc/self/mem",
+          "/proc/self/maps",
+          "/proc/self/task",
+          "/proc/self/cmdline",
+          "/proc/sys/kernel/yama/ptrace_scope",
+          "sysctl",
+          "kern.boottime",
+          "anti-debug",
+          "antidbg"
+        ],
+        "combination_rule": "ptrace + fork 组合，或 ptrace(PTRACE_TRACEME) 自占，或读 /proc/self/status 解析 TracerPid，或 inotify 监控 /proc/self/mem → 命中"
+      },
+      "report": {
+        "risk_level": "TODO(期1)",
+        "description": "TODO(期1)",
+        "impact": "TODO(期1)",
+        "remediation": "TODO(期1)"
+      },
+      "ground_truth": [],
+      "moan_reference": {
+        "item": "3.1.6",
+        "moan_method": "真机 gdbserver（组2）"
+      },
+      "notes": "Dart 层无法调 ptrace，实现必然在 .so 内 → elf 面是主判据。"
+    },
+    {
+      "id": "3.1.7",
+      "reported_as": "3.1.7",
+      "aggregates_to": null,
+      "name": "动态注入检测",
+      "intent": "⚠️ 本项判定目标为防护「有效性」，静态不可定案（D9：不进入 presence 类）。只出线索，不出「安全/风险」定案。",
+      "judgment_basis": "none",
+      "polarity": null,
+      "tier": "proxy",
+      "proxy_of": "3.1.7",
+      "proxy_strength": "medium",
+      "phase": 1,
+      "evidence_surfaces": [
+        "smali",
+        "elf",
+        "dart_surface",
+        "pub_deps"
+      ],
+      "witness_prereqs_for_negative": [],
+      "degradations": [
+        "G1_dart_obfuscated",
+        "G2_packed",
+        "G4_pub_unreachable"
+      ],
+      "detectors": {
+        "frida": [
+          "27042",
+          "27043",
+          "frida",
+          "frida-agent",
+          "frida-agent-64.so",
+          "frida-agent-main",
+          "frida-gadget",
+          "frida-gadget.so",
+          "gum-js-loop",
+          "gmain",
+          "linjector",
+          "gumbus",
+          "re.frida.server",
+          "/data/local/tmp/re.frida.server",
+          "frida-helper",
+          "frida-server"
+        ],
+        "xposed": [
+          "de.robv.android.xposed",
+          "de.robv.android.xposed.XposedBridge",
+          "XposedBridge.jar",
+          "/system/framework/XposedBridge.jar",
+          "/system/lib/libxposed_art.so",
+          "de.robv.android.xposed.installer",
+          "com.elderdrivers.riru.edxposed",
+          "org.meowcat.edxposed.manager"
+        ],
+        "substrate": [
+          "com.saurik.substrate",
+          "libsubstrate.so",
+          "SubstrateLoader"
+        ],
+        "hook_frameworks": [
+          "riru",
+          "zygisk",
+          "libriru",
+          "/data/adb/modules",
+          "com.lody.virtual",
+          "io.va.exposed",
+          "com.parallel.space.lite",
+          "com.android.vending.billing.InAppBillingService.LUCK"
+        ],
+        "native_techniques": [
+          "/proc/self/maps 扫描",
+          "dlopen 守卫",
+          "dl_iterate_phdr",
+          "mprotect 校验"
+        ],
+        "flutter_plugins": [
+          "flutter_anti_frida",
+          "app_security"
+        ]
+      },
+      "report": {
+        "risk_level": "TODO(期1)",
+        "description": "TODO(期1)",
+        "impact": "TODO(期1)",
+        "remediation": "TODO(期1)",
+        "mandatory_disclaimer": "本项判定目标为防护有效性，静态不可定案。相邻 3.1.4/3.1.6/3.1.8/3.1.9 采用存在性口径，本项不采用，不可直接对比。"
+      },
+      "ground_truth": [],
+      "moan_reference": {
+        "item": "3.1.7",
+        "moan_method": "真机 frida-trace（组2）"
+      },
+      "notes": "唯一一条 judgment_basis = none 的记录（D9）。schema 必须允许，否则本项无法表达。"
+    },
+    {
+      "id": "3.1.8",
+      "reported_as": "3.1.8",
+      "aggregates_to": null,
+      "name": "模拟器检测",
+      "intent": "App 是否检测模拟器环境。presence，hit_is_safe。",
+      "judgment_basis": "presence",
+      "polarity": "hit_is_safe",
+      "tier": "covered",
+      "phase": 1,
+      "evidence_surfaces": [
+        "smali",
+        "dex",
+        "dart_surface",
+        "pub_deps"
+      ],
+      "witness_prereqs_for_negative": [
+        "W1_dex_unpacked",
+        "W2_dart_unobfuscated",
+        "W4_deps_reachable",
+        "W6_scope_enumerated"
+      ],
+      "degradations": [
+        "G1_dart_obfuscated",
+        "G2_packed",
+        "G4_pub_unreachable"
+      ],
+      "detectors": {
+        "build_fields": [
+          "Build.FINGERPRINT",
+          "Build.MODEL",
+          "Build.MANUFACTURER",
+          "Build.BRAND",
+          "Build.DEVICE",
+          "Build.PRODUCT",
+          "Build.HARDWARE",
+          "Build.BOARD",
+          "Build.BOOTLOADER",
+          "Build.TAGS",
+          "Build.HOST",
+          "Build.USER",
+          "Build.ID",
+          "Build.SERIAL",
+          "Build.DISPLAY",
+          "Build.isEmulator"
+        ],
+        "build_values": [
+          "generic",
+          "unknown",
+          "goldfish",
+          "ranchu",
+          "vbox86",
+          "test-keys",
+          "sdk",
+          "sdk_x86",
+          "sdk_gphone",
+          "google_sdk",
+          "Emulator",
+          "Android Emulator",
+          "droid4x",
+          "NOX",
+          "nox",
+          "bignox",
+          "BlueStacks",
+          "bluestacks",
+          "Genymotion",
+          "genymotion",
+          "vphone",
+          "TTVM",
+          "Andy",
+          "memu",
+          "MEmu",
+          "ldplayer",
+          "microvirt",
+          "cesium",
+          "intel",
+          "amd",
+          "m64",
+          "middaugh",
+          "hihdgqbox",
+          "Android SDK built for x86"
+        ],
+        "emulator_files": [
+          "/dev/qemu_pipe",
+          "/dev/goldfish_pipe",
+          "/dev/socket/qemud",
+          "/dev/socket/genyd",
+          "/dev/xde",
+          "/dev/socket/baseband",
+          "/system/lib/libc_malloc_debug_qemu.so",
+          "/sys/qemu_trace",
+          "/system/bin/qemu-props",
+          "/system/lib/egl/libEGL_emulation.so",
+          "/system/lib/egl/libGLESv1_CM_emulation.so",
+          "/system/lib/egl/libEGL_swiftshader.so",
+          "init.goldfish.rc",
+          "fstab.goldfish.rc",
+          "fstab.ranchu.rc",
+          "ueventd.goldfish.rc",
+          "/system/bin/nox-prop",
+          "/system/bin/ttVM-prop",
+          "/system/bin/droid4x-prop",
+          "/system/lib/libnoxspeedup.so",
+          "/system/lib/libdroid4x.so",
+          "/system/bin/windroyed",
+          "/system/bin/microvirtd",
+          "/data/data/com.bignox.virtualphone.prop",
+          "/data/data/com.vphone.gaga"
+        ],
+        "proc_markers": [
+          "/proc/cpuinfo 含 Goldfish / Genymotion / vbox / qemu / Android SDK",
+          "/proc/tty/drivers",
+          "/sys/devices/virtual/thermal 缺失"
+        ],
+        "sensor_rule": "SensorManager.getSensorList().size() < 3，或 TYPE_ACCELEROMETER / TYPE_GYROSCOPE 缺失",
+        "telephony_markers": [
+          "310260000000000",
+          "000000000000000",
+          "+15555555555",
+          "15555215554",
+          "getNetworkOperatorName == 'Android'",
+          "getSimOperatorName 为空"
+        ],
+        "flutter_plugins": [
+          "device_info_plus",
+          "flutter_device_type",
+          "emulators",
+          "device_detector"
+        ]
+      },
+      "report": {
+        "risk_level": "TODO(期1)",
+        "description": "TODO(期1)",
+        "impact": "TODO(期1)",
+        "remediation": "TODO(期1)"
+      },
+      "ground_truth": [],
+      "moan_reference": {
+        "item": "3.1.8",
+        "moan_method": "真机模拟器（组2）"
+      },
+      "notes": "crosswalk 旧状态 partial（I05）。存在性口径下升 covered。"
+    },
+    {
+      "id": "3.1.9",
+      "reported_as": "3.1.9",
+      "aggregates_to": null,
+      "name": "Root 环境检测",
+      "intent": "App 是否检测 root 环境。presence，hit_is_safe。",
+      "judgment_basis": "presence",
+      "polarity": "hit_is_safe",
+      "tier": "covered",
+      "phase": 1,
+      "evidence_surfaces": [
+        "smali",
+        "dex",
+        "dart_surface",
+        "pub_deps"
+      ],
+      "witness_prereqs_for_negative": [
+        "W1_dex_unpacked",
+        "W2_dart_unobfuscated",
+        "W4_deps_reachable",
+        "W6_scope_enumerated"
+      ],
+      "degradations": [
+        "G1_dart_obfuscated",
+        "G2_packed",
+        "G4_pub_unreachable"
+      ],
+      "detectors": {
+        "su_paths": [
+          "/sbin/su",
+          "/system/bin/su",
+          "/system/xbin/su",
+          "/system/sd/xbin/su",
+          "/system/bin/failsafe/su",
+          "/system/xbin/mu",
+          "/su/bin/su",
+          "/data/local/su",
+          "/data/local/bin/su",
+          "/data/local/xbin/su",
+          "/cache/su",
+          "/vendor/bin/su",
+          "/odm/bin/su",
+          "/product/bin/su",
+          "/apex/com.android.runtime/bin/su",
+          "/debug_ramdisk/su",
+          "/system/usr/we-need-root/su",
+          "/system/etc/init.d/99SuperSUDaemon",
+          "/system/bin/.ext/.su",
+          "/system/xbin/daemonsu",
+          "/system/xbin/sugov",
+          "/system/lib/libsupol.so",
+          "/magisk/.core/bin/su",
+          "/data/adb/magisk/su",
+          "/data/adb/magisk/magisk",
+          "/data/adb/magisk/busybox",
+          "/data/adb/ksu/bin/ksud",
+          "/data/adb/ksud",
+          "/data/adb/ap/bin/magisk32",
+          "/data/adb/ap/bin/magisk64",
+          "/system/app/Superuser.apk",
+          "/system/app/SuperSU.apk"
+        ],
+        "root_packages": [
+          "com.noshufou.android.su",
+          "com.noshufou.android.su.elite",
+          "eu.chainfire.supersu",
+          "eu.chainfire.supersu.pro",
+          "com.koushikdutta.superuser",
+          "com.thirdparty.superuser",
+          "com.yellowes.su",
+          "com.topjohnwu.magisk",
+          "com.kingroot.kinguser",
+          "com.kingo.root",
+          "com.smedialink.oneclickroot",
+          "com.zhiqupk.root.global",
+          "com.alephzain.framaroot",
+          "com.devadvance.rootcloak",
+          "com.devadvance.rootcloakplus",
+          "com.amphoras.hidemyroot",
+          "com.formyhm.hideroot",
+          "com.zachspong.temprootremovejb",
+          "com.ramdroid.appquarantine",
+          "com.ramdroid.appquarantinepro",
+          "me.phh.superuser",
+          "org.meowcat.edxposed.manager",
+          "de.robv.android.xposed.installer",
+          "com.saurik.substrate"
+        ],
+        "system_properties": [
+          "ro.debuggable",
+          "ro.secure",
+          "ro.build.type",
+          "ro.build.tags",
+          "service.adb.root",
+          "ro.boot.verifiedbootstate",
+          "ro.boot.flash.locked",
+          "ro.boot.veritymode"
+        ],
+        "binaries": [
+          "su",
+          "busybox",
+          "magisk",
+          "magiskhide",
+          "resetprop",
+          "daemonsu",
+          "Superuser",
+          "which"
+        ],
+        "commands": [
+          "which su",
+          "su -c",
+          "su --version",
+          "id",
+          "mount",
+          "getprop"
+        ],
+        "apis": [
+          "Runtime.getRuntime().exec",
+          "ProcessBuilder",
+          "File.exists",
+          "PackageManager.getPackageInfo",
+          "System.getProperty",
+          "Build.TAGS"
+        ],
+        "flutter_plugins": [
+          "flutter_jailbreak_detection",
+          "flutter_root_detector",
+          "safe_device",
+          "root_detector",
+          "device_security",
+          "is_device_rooted",
+          "flutter_device_security"
+        ]
+      },
+      "report": {
+        "risk_level": "TODO(期1)",
+        "description": "TODO(期1)",
+        "impact": "TODO(期1)",
+        "remediation": "TODO(期1)"
+      },
+      "ground_truth": [],
+      "moan_reference": {
+        "item": "3.1.9",
+        "moan_method": "真机 root 机（组2）"
+      },
+      "notes": "crosswalk 旧状态 partial（I01）。存在性口径下升 covered。R10：su 路径与包名清单会随新 root 方案落后，0 命中时降 partial 而非直接判风险（除非 witness 四前置全满足）。"
+    },
+    {
+      "id": "3.2.1",
+      "reported_as": "3.2.1",
+      "aggregates_to": null,
+      "name": "内存明文存储敏感信息",
+      "intent": "敏感数据是否明文驻留内存。",
+      "judgment_basis": "structural",
+      "polarity": "hit_is_risk",
+      "tier": "covered",
+      "structural_label_required": "结构性成立，爆炸半径需人工确认。不计入对外 covered 率（R3/R4）。",
+      "phase": 4,
+      "evidence_surfaces": [
+        "dart_surface",
+        "smali",
+        "jadx_semgrep",
+        "pub_deps"
+      ],
+      "witness_prereqs_for_negative": [
+        "W6_scope_enumerated"
+      ],
+      "degradations": [
+        "G1_dart_obfuscated",
+        "G2_packed"
+      ],
+      "detectors": {
+        "flutter_structural_rule": "Dart String 不可变、由 GC 回收、无法清零 → 任何持有 token/密码的 Dart 变量必然以明文驻留堆。此为结构性必然，在每个 Flutter APK 上命中。",
+        "java_secure_patterns_hit_is_safe": [
+          "char[] 而非 String 持有密码",
+          "Arrays.fill(...,\\u0000) 清零",
+          "byte[] + 手动清零",
+          "Editable 而非 String",
+          "EditText.getText() 直接消费不转 String"
+        ],
+        "java_insecure_patterns": [
+          "EditText.getText().toString()",
+          "String password",
+          "String token",
+          "static String 持有凭据"
+        ],
+        "moan_reference_note": "默安 3.2.1 判「安全」但证据是「Apk 启动未监控到包名」——测试根本没跑起来（findings §4 报告自身质量问题）"
+      },
+      "report": {
+        "risk_level": "TODO(期4)",
+        "description": "TODO(期4)",
+        "impact": "TODO(期4)",
+        "remediation": "TODO(期4)",
+        "mandatory_disclaimer": "本项在 Flutter 应用上结构性必然命中，不代表可利用。真实利用需内存 dump（root 或同 UID）。"
+      },
+      "ground_truth": [],
+      "moan_reference": {
+        "item": "3.2.1",
+        "moan_verdict": "安全",
+        "moan_evidence": "Apk启动未监控到包名",
+        "first_hand": "报告自身质量问题：测试未跑起来却给负结论"
+      },
+      "notes": "O2：期4 是否执行未定。若执行必须带独立标签，否则每个 Flutter APK 都报同一条「风险」，重犯默安「报出来的不成立」。"
+    },
+    {
+      "id": "3.2.2",
+      "reported_as": "3.2.2",
+      "aggregates_to": null,
+      "name": "SQLite 数据库文件存储敏感信息",
+      "intent": "SQLite 是否加密存储。absence 依据 + classify 精修「敏感」。",
+      "judgment_basis": "classify",
+      "polarity": "hit_is_safe",
+      "tier": "covered",
+      "phase": 3,
+      "evidence_surfaces": [
+        "jadx_semgrep",
+        "smali",
+        "pub_deps",
+        "dart_surface"
+      ],
+      "witness_prereqs_for_negative": [
+        "W1_dex_unpacked",
+        "W2_dart_unobfuscated",
+        "W4_deps_reachable",
+        "W6_scope_enumerated"
+      ],
+      "degradations": [
+        "G1_dart_obfuscated",
+        "G2_packed",
+        "G4_pub_unreachable"
+      ],
+      "detectors": {
+        "safe_apis": [
+          "net.zetetic:android-database-sqlcipher",
+          "net.sqlcipher.database.SQLiteDatabase",
+          "SQLiteDatabase.openOrCreateDatabase(File, String password, ...)",
+          "RekeyDatabase",
+          "SupportFactory(SQLiteDatabaseHook)",
+          "sqflite_sqlcipher",
+          "flutter_secure_storage",
+          "drift + encrypt"
+        ],
+        "risk_apis": [
+          "SQLiteDatabase.openOrCreateDatabase(File, CursorFactory) 无 password 重载",
+          "SQLiteOpenHelper 子类且无加密包装",
+          "Dart openDatabase( 无 password 参数",
+          "getDatabasesPath"
+        ],
+        "sensitive_column_or_key_hints": "见 3.2.3 detectors.sensitive_keys",
+        "conjunction_rule": "无 safe_apis 命中 且 有 risk_apis 命中 且 存在敏感字段写入 → 风险"
+      },
+      "report": {
+        "risk_level": "TODO(期3)",
+        "description": "TODO(期3)",
+        "impact": "TODO(期3)",
+        "remediation": "TODO(期3)"
+      },
+      "ground_truth": [],
+      "moan_reference": {
+        "item": "3.2.2",
+        "moan_method": "真机取 DB 文件（组2）"
+      },
+      "notes": "crosswalk 旧状态 partial（G03/G04，只识别外部 DB/硬编码口令，不检查 DB 内容）。静态只能判「有无加密机制」，不能判 DB 实际内容——后者需真机。"
+    },
+    {
+      "id": "3.2.3",
+      "reported_as": "3.2.3",
+      "aggregates_to": null,
+      "name": "Shared Preference 文件明文存储敏感信息",
+      "intent": "SP 是否用加密存储。absence 依据，hit_is_safe。 A13：维持默安缺陷口径（无敏感数据→安全），= hit_is_risk。",
+      "judgment_basis": "absence",
+      "polarity": "hit_is_risk",
+      "tier": "covered",
+      "phase": 1,
+      "evidence_surfaces": [
+        "jadx_semgrep",
+        "smali",
+        "pub_deps",
+        "dart_surface"
+      ],
+      "witness_prereqs_for_negative": [
+        "W1_dex_unpacked",
+        "W2_dart_unobfuscated",
+        "W4_deps_reachable",
+        "W6_scope_enumerated"
+      ],
+      "degradations": [
+        "G1_dart_obfuscated",
+        "G2_packed",
+        "G4_pub_unreachable"
+      ],
+      "detectors": {
+        "safe_apis": [
+          "EncryptedSharedPreferences",
+          "MasterKey",
+          "MasterKeys.getOrCreate",
+          "androidx.security.crypto",
+          "com.google.crypto.tink",
+          "flutter_secure_storage",
+          "FlutterSecureStorage",
+          "KeyStore.getInstance('AndroidKeyStore')",
+          "EncryptedFile",
+          "Cipher.getInstance 用于 SP 值加密"
+        ],
+        "risk_apis": [
+          "SharedPreferences.edit().putString",
+          "getSharedPreferences(",
+          "PreferenceManager.getDefaultSharedPreferences",
+          "MODE_WORLD_READABLE",
+          "MODE_WORLD_WRITEABLE",
+          "Dart SharedPreferences.getInstance()",
+          ".setString(",
+          ".setInt(",
+          "MMKV"
+        ],
+        "sensitive_keys": [
+          "token",
+          "access_token",
+          "accessToken",
+          "refresh_token",
+          "refreshToken",
+          "password",
+          "passwd",
+          "pwd",
+          "secret",
+          "idcard",
+          "id_card",
+          "identity",
+          "phone",
+          "mobile",
+          "credential",
+          "session",
+          "sessionId",
+          "cookie",
+          "auth",
+          "authorization",
+          "bankcard",
+          "card_no",
+          "cvv",
+          "pin",
+          "private_key",
+          "appSecret"
+        ],
+        "conjunction_rule": "无 safe_apis 命中 且 有 risk_apis 以敏感键写入 → 风险"
+      },
+      "report": {
+        "risk_level": "TODO(期1)",
+        "description": "TODO(期1)",
+        "impact": "TODO(期1)",
+        "remediation": "TODO(期1)"
+      },
+      "ground_truth": [],
+      "moan_reference": {
+        "item": "3.2.3",
+        "moan_method": "真机取 SP 文件（组2）"
+      },
+      "notes": "⚠️ 极性发现：本项与 3.1.x 六项同向（命中保护机制 = 安全）。需求文档初版把 hit_is_safe 写成 6 项，漏了本项与 3.2.2；填骨架时修正为 10 项。crosswalk 旧状态 partial（E08/G01）。"
+    },
+    {
+      "id": "3.3.1",
+      "reported_as": "3.3.1",
+      "aggregates_to": null,
+      "name": "密钥硬编码",
+      "intent": "加密密钥硬编码（crypto，JR/T §5.4 窄口径）。C1：明文凭据（appSecret 等）非 crypto 密钥，另入漏洞清单第②章，不计 3.3.1。",
+      "judgment_basis": "artifact",
+      "polarity": "hit_is_risk",
+      "tier": "covered",
+      "phase": 1,
+      "evidence_surfaces": [
+        "apk_zip",
+        "aapt2",
+        "dex",
+        "smali",
+        "dart_surface",
+        "pub_deps",
+        "elf"
+      ],
+      "witness_prereqs_for_negative": [
+        "W1_dex_unpacked",
+        "W2_dart_unobfuscated",
+        "W4_deps_reachable",
+        "W6_scope_enumerated"
+      ],
+      "degradations": [
+        "G1_dart_obfuscated",
+        "G2_packed",
+        "G4_pub_unreachable"
+      ],
+      "detectors": {
+        "file_targets": [
+          "assets/**/*.json",
+          "assets/**/*.js",
+          "assets/**/*.xml",
+          "assets/**/*.properties",
+          "assets/**/*.yml",
+          "assets/**/*.yaml",
+          "assets/**/*.txt",
+          "assets/**/*.conf",
+          "res/values/strings.xml",
+          "res/xml/*.xml",
+          "lib/**/*.so（strings）",
+          "META-INF/**",
+          "*.dex（strings）",
+          "根目录 *.cer/*.pem/*.key/*.p12/*.bks/*.jks"
+        ],
+        "field_keys": [
+          "appSecret",
+          "app_secret",
+          "appKey",
+          "app_key",
+          "clientSecret",
+          "client_secret",
+          "client_id",
+          "clientId",
+          "apiSecret",
+          "api_secret",
+          "apiKey",
+          "api_key",
+          "accessToken",
+          "access_token",
+          "refreshToken",
+          "refresh_token",
+          "secretKey",
+          "secret_key",
+          "privateKey",
+          "private_key",
+          "password",
+          "passwd",
+          "pwd",
+          "secret",
+          "token",
+          "authorization",
+          "credentials",
+          "accessKeyId",
+          "accessKeySecret",
+          "dsn"
+        ],
+        "value_patterns": [
+          "Basic [A-Za-z0-9+/=]{8,}",
+          "Bearer [A-Za-z0-9._-]{10,}",
+          "AKIA[0-9A-Z]{16}",
+          "LTAI[A-Za-z0-9]{12,24}",
+          "ghp_[A-Za-z0-9]{36}",
+          "gh[ousr]_[A-Za-z0-9]{36}",
+          "xox[baprs]-[A-Za-z0-9-]{10,}",
+          "sk-[A-Za-z0-9]{20,}",
+          "AIza[0-9A-Za-z_-]{35}",
+          "ya29\\.[0-9A-Za-z_-]+",
+          "https://[0-9a-f]{32}@[a-z0-9.]+/\\d+",
+          "[0-9a-f]{32}",
+          "[0-9a-f]{64}",
+          "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+        ],
+        "dead_param_test": "若凭据值作为字符串字面量编入 libapp.so（strings 命中 ≥1 次）而其解码后明文形态 0 命中 → 代码直接引用预制值，不是死形参。反之若某字符串从未被任何代码消费 → 可能是死形参（A1 教训），须降级。",
+        "external_consumer_rule": "⭐ 验证方是外部服务（微信 / 阿里云 / 厂商推送服务器）的凭据，泄露本身即危害，不适用死形参豁免——攻击者拿密钥直接打第三方 API，与 App 内调用路径无关。这是 A1 死形参教训的边界条件。",
+        "moan_failure": "默安只搜 Java/smali → 判「安全」，漏掉 assets/appBuildConfig_android.json 里 10+ 组明文 appSecret"
+      },
+      "report": {
+        "risk_level": "TODO(期1)",
+        "description": "TODO(期1)",
+        "impact": "TODO(期1)",
+        "remediation": "TODO(期1)",
+        "credential_handling_rule": "报告只记录位置 + 字段路径 + 格式，不复述明文值。修复动作是轮换密钥，不需要报告持有值。"
+      },
+      "ground_truth": [
+        {
+          "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+          "apk": "cn.gov.zcy.gpcclient 4.80.1",
+          "expected": "风险",
+          "evidence_ref": "assets/appBuildConfig_android.json → .baseInfo.authorization(Basic b64) · .harmony.wechat.appSecret(32-hex) · .harmony.aliCloud.appKey/.appSecret · .harmony.ohos.clientSecret(64-hex) · .android.thirdSdkInfo.{xiaomiSecret,huaweiAppSecret,oppoAppSecret,vivoAppSecret,meizuAppSecret,mobDingdingAppSecret,mobShareSecret,tbsReaderLicenseKey,baidu_app_key} · .flutter.sentry.dsn · .sunmaoHost(http:// 内网) · .android.signInfo.signAlias",
+          "note": "默安判「安全」→ ❌ 假阴性。这是本次唯一无前置条件成立的发现。"
+        }
+      ],
+      "moan_reference": {
+        "item": "3.3.1",
+        "moan_verdict": "安全",
+        "first_hand": "❌ 假阴性"
+      },
+      "notes": "动作1（非代码资产凭据枚举）的落点。§6.7 非对称规则的典型受益者：apk_zip 一面命中即定案，dart_surface 混淆失败不影响结论。"
+    },
+    {
+      "id": "3.3.2",
+      "reported_as": "3.3.2",
+      "aggregates_to": null,
+      "name": "未合理配置加密算法",
+      "intent": "弱算法 / ECB 模式 / 硬编码 IV / 不安全随机数 / 弱密钥派生。",
+      "judgment_basis": "pattern",
+      "polarity": "hit_is_risk",
+      "tier": "covered",
+      "phase": 1,
+      "evidence_surfaces": [
+        "jadx_semgrep",
+        "smali"
+      ],
+      "witness_prereqs_for_negative": [
+        "W1_dex_unpacked",
+        "W6_scope_enumerated"
+      ],
+      "degradations": [
+        "G2_packed"
+      ],
+      "detectors": {
+        "weak_algorithms": [
+          "DES",
+          "DESede",
+          "3DES",
+          "DES/ECB",
+          "RC2",
+          "RC4",
+          "RC5",
+          "RC6",
+          "ARCFOUR",
+          "MD2",
+          "MD4",
+          "MD5",
+          "SHA-1（用于签名或 MAC）",
+          "Blowfish",
+          "AES/ECB",
+          "RSA/ECB",
+          "/ECB/",
+          "NoPadding 与 ECB 组合"
+        ],
+        "cipher_default_ecb": "Cipher.getInstance(\"AES\") 或 Cipher.getInstance(\"DES\") 无 mode → 部分 provider 默认 ECB",
+        "weak_random": [
+          "java.util.Random 用于密码学用途",
+          "SecureRandom.setSeed(常量)",
+          "SecureRandom.getInstance(\"SHA1PRNG\") 在 Android N+ 的种子问题",
+          "Math.random"
+        ],
+        "hardcoded_iv": [
+          "IvParameterSpec 传入字面量字节",
+          "new IvParameterSpec(\"<16 字符>\")",
+          "静态 final byte[] IV"
+        ],
+        "weak_kdf": [
+          "PBKDF2WithHmacSHA1 迭代次数 < 1000",
+          "PBEWithMD5AndDES",
+          "PBEWithMD5AndDESede",
+          "无盐的密钥派生"
+        ],
+        "short_key": [
+          "SecretKeySpec 密钥 < 128 bit",
+          "RSA 密钥 < 2048 bit"
+        ],
+        "ownership_rule_required": "⭐ 必须做归属包分析（动作2）：命中点路径前缀 → 一方包名 vs 三方 SDK。三方命中 → 报「风险，归属三方 SDK，整改责任在 SDK 供应商 / 需升级依赖」，不得直接判一方风险。复用 report_admission.THIRD_PARTY_PREFIXES。",
+        "dead_code_rule_required": "命中类须过 new-instance 引用图（动作3）：类是否被实例化 / 引用者是否构成孤立环 → 死代码则降级",
+        "moan_failure": "默安 DES 命中 24 处全在三方（com/netease 9、com/google 5、com/icinfo 4、com/baidu 2、com/huawei 1、com/fluttercandies 1、com/bytedance 1、androidx/lifecycle 1），一方 cn/gov/zcy 0 命中，却判「不安全(中)」→ 假阳性"
+      },
+      "report": {
+        "risk_level": "TODO(期1)",
+        "description": "TODO(期1)",
+        "impact": "TODO(期1)",
+        "remediation": "TODO(期1)"
+      },
+      "ground_truth": [
+        {
+          "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+          "apk": "cn.gov.zcy.gpcclient 4.80.1",
+          "expected": "安全（一方）",
+          "evidence_ref": "DES 命中 24 处归属包：com/netease 9、com/google 5、com/icinfo 4、com/baidu 2、com/huawei 1、com/fluttercandies 1、com/bytedance 1、androidx/lifecycle 1；一方 cn/gov/zcy 0 命中",
+          "note": "默安判「不安全(中)」→ ❌ 假阳性"
+        },
+        {
+          "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+          "apk": "cn.gov.zcy.gpcclient 4.80.1",
+          "expected": "未验项",
+          "evidence_ref": "ru4.smali（混淆类，DES 命中 1 处）归属未定 → findings U5。若为一方则本项需重判",
+          "note": "负向断言：夹具必须记录 U5 未闭合，不得默认判安全"
+        }
+      ],
+      "moan_reference": {
+        "item": "3.3.2",
+        "moan_verdict": "不安全(中)",
+        "first_hand": "❌ 假阳性（归属三方）"
+      },
+      "notes": "crosswalk 旧状态 partial（E04-E09）。归属 + 死代码两条规则补齐后升 covered。"
+    },
+    {
+      "id": "3.4.1",
+      "reported_as": "3.4.1",
+      "aggregates_to": null,
+      "name": "导出组件 Content Provider 目录遍历",
+      "intent": "openFile() 路径未校验导致目录穿越。",
+      "judgment_basis": "taint",
+      "polarity": "hit_is_risk",
+      "tier": "covered",
+      "phase": 2,
+      "evidence_surfaces": [
+        "jadx_semgrep",
+        "aapt2",
+        "taint"
+      ],
+      "witness_prereqs_for_negative": [
+        "W1_dex_unpacked",
+        "W6_scope_enumerated"
+      ],
+      "degradations": [
+        "G2_packed"
+      ],
+      "detectors": {
+        "config_side": [
+          "<provider android:exported='true'>",
+          "android:grantUriPermissions",
+          "path-permission",
+          "FileProvider <root-path path='.'/>",
+          "<external-path>",
+          "<files-path>",
+          "<cache-path>"
+        ],
+        "code_side": [
+          "ContentProvider.openFile 实现",
+          "ParcelFileDescriptor.open",
+          "new File(uri.getPath())",
+          "File.getCanonicalPath 缺失",
+          "startsWith 校验缺失"
+        ],
+        "existing_scenario": "android.provider-path-traversal（C04，已有机器 source/sink 模型）",
+        "unverified_item": "findings U4：provide_file_paths = res/NJ.xml（FileProvider）是否 <root-path path='.'/> + provider exported / grantUriPermissions，未在 4.80.1 复验"
+      },
+      "report": {
+        "risk_level": "TODO(期2)",
+        "description": "TODO(期2)",
+        "impact": "TODO(期2)",
+        "remediation": "TODO(期2)"
+      },
+      "ground_truth": [],
+      "moan_reference": {
+        "item": "3.4.1",
+        "moan_method": "drozer（组2）"
+      },
+      "notes": "Provider 全在 Java 宿主层，Flutter 化不削弱本项。这是组2 里最不该被归为纯动态的五项之一。"
+    },
+    {
+      "id": "3.4.2",
+      "reported_as": "3.4.2",
+      "aggregates_to": null,
+      "name": "导出组件 Content Provider SQL 注入漏洞",
+      "intent": "selection / projection / sortOrder 参数注入。",
+      "judgment_basis": "taint",
+      "polarity": "hit_is_risk",
+      "tier": "covered",
+      "phase": 2,
+      "evidence_surfaces": [
+        "jadx_semgrep",
+        "aapt2",
+        "taint"
+      ],
+      "witness_prereqs_for_negative": [
+        "W1_dex_unpacked",
+        "W6_scope_enumerated"
+      ],
+      "degradations": [
+        "G2_packed"
+      ],
+      "detectors": {
+        "params": [
+          "selection",
+          "selectionArgs",
+          "projection",
+          "sortOrder",
+          "Bundle queryArgument"
+        ],
+        "sinks": [
+          "SQLiteDatabase.rawQuery",
+          "SQLiteDatabase.execSQL",
+          "SQLiteDatabase.query 拼接",
+          "SQLiteQueryBuilder.query 未设StrictMode",
+          "ContentProvider.query/delete/update"
+        ],
+        "existing_scenario": "android.provider-sqli（C01 selection / C02 projection / C03 sortOrder，均有机器模型）"
+      },
+      "report": {
+        "risk_level": "TODO(期2)",
+        "description": "TODO(期2)",
+        "impact": "TODO(期2)",
+        "remediation": "TODO(期2)"
+      },
+      "ground_truth": [],
+      "moan_reference": {
+        "item": "3.4.2",
+        "moan_method": "drozer（组2）"
+      },
+      "notes": "污点分析对 37 项覆盖率的边际贡献主要就在本项与 3.4.1（+2 项）。"
+    },
+    {
+      "id": "3.4.3",
+      "reported_as": "3.4.3",
+      "aggregates_to": null,
+      "name": "导出 Content Provider 数据泄露",
+      "intent": "exported 且无 permission 保护的 Provider。",
+      "judgment_basis": "config",
+      "polarity": "hit_is_risk",
+      "tier": "covered",
+      "phase": 1,
+      "evidence_surfaces": [
+        "aapt2"
+      ],
+      "witness_prereqs_for_negative": [
+        "W6_scope_enumerated"
+      ],
+      "degradations": [],
+      "detectors": {
+        "manifest_fields": [
+          "<provider android:exported>",
+          "android:permission",
+          "android:readPermission",
+          "android:writePermission",
+          "android:authorities",
+          "android:grantUriPermissions",
+          "<path-permission>",
+          "targetSdkVersion"
+        ],
+        "protection_level_rule": "所用 permission 的 android:protectionLevel 必须是 signature 或 signatureOrSystem；normal / dangerous → 风险",
+        "exported_default_rule": "targetSdk < 17 → 有 intent-filter 即隐式 exported；targetSdk >= 31 → 必须显式声明 exported",
+        "existing_scenario": "android.provider-exposure（C05/A04）"
+      },
+      "report": {
+        "risk_level": "TODO(期1)",
+        "description": "TODO(期1)",
+        "impact": "TODO(期1)",
+        "remediation": "TODO(期1)"
+      },
+      "ground_truth": [],
+      "moan_reference": {
+        "item": "3.4.3",
+        "moan_method": "drozer（组2）"
+      },
+      "notes": "crosswalk 旧状态 covered，结论限于 exported/permission 配置。"
+    },
+    {
+      "id": "3.4.4",
+      "reported_as": "3.4.4",
+      "aggregates_to": null,
+      "name": "导出 Activity 组件拒绝服务攻击",
+      "intent": "导出 Activity 拒绝服务（崩溃输入/异常路径）。D5：静态确认不了崩溃，需 drozer 运行时 → floor。exported 由 aapt2 提供线索。",
+      "judgment_basis": "floor",
+      "polarity": null,
+      "tier": "floor",
+      "structural_label_required": "结构性成立（未见防御），不等于已证明崩溃。不计入对外 covered 率。",
+      "phase": null,
+      "evidence_surfaces": [
+        "jadx_semgrep",
+        "aapt2"
+      ],
+      "witness_prereqs_for_negative": [],
+      "degradations": [],
+      "report": {
+        "risk_level": "TODO(期4)",
+        "description": "TODO(期4)",
+        "impact": "TODO(期4)",
+        "remediation": "TODO(期4)"
+      },
+      "ground_truth": [],
+      "moan_reference": {
+        "item": "3.4.4",
+        "moan_method": "drozer（组2）"
+      },
+      "notes": "crosswalk 旧状态 unsupported（无崩溃输入/异常路径 detector）。"
+    },
+    {
+      "id": "3.4.5",
+      "reported_as": "3.4.5",
+      "aggregates_to": null,
+      "name": "导出 Service 组件拒绝服务攻击",
+      "intent": "导出 Service 拒绝服务（崩溃输入/异常路径）。D5：静态确认不了崩溃，需 drozer 运行时 → floor。exported 由 aapt2 提供线索。",
+      "judgment_basis": "floor",
+      "polarity": null,
+      "tier": "floor",
+      "structural_label_required": "同 3.4.4。",
+      "phase": null,
+      "evidence_surfaces": [
+        "jadx_semgrep",
+        "aapt2"
+      ],
+      "witness_prereqs_for_negative": [],
+      "degradations": [],
+      "report": {
+        "risk_level": "TODO(期4)",
+        "description": "TODO(期4)",
+        "impact": "TODO(期4)",
+        "remediation": "TODO(期4)"
+      },
+      "ground_truth": [],
+      "moan_reference": {
+        "item": "3.4.5",
+        "moan_method": "drozer（组2）"
+      },
+      "notes": "crosswalk 旧状态 unsupported。"
+    },
+    {
+      "id": "3.4.6",
+      "reported_as": "3.4.6",
+      "aggregates_to": null,
+      "name": "动态注册全局 BroadcastReceiver",
+      "intent": "registerReceiver 是否导出且无 permission 保护。",
+      "judgment_basis": "config",
+      "polarity": "hit_is_risk",
+      "tier": "covered",
+      "phase": 1,
+      "evidence_surfaces": [
+        "smali",
+        "jadx_semgrep"
+      ],
+      "witness_prereqs_for_negative": [
+        "W1_dex_unpacked",
+        "W6_scope_enumerated"
+      ],
+      "degradations": [
+        "G2_packed"
+      ],
+      "detectors": {
+        "call_sites": [
+          "registerReceiver(",
+          "registerReceiverForBroadcast(",
+          "Context.registerReceiver"
+        ],
+        "safe_indicators": [
+          "LocalBroadcastManager.getInstance(...).registerReceiver",
+          "androidx.localbroadcastmanager",
+          "Context.RECEIVER_NOT_EXPORTED",
+          "registerReceiver(receiver, filter, permission, scheduler) 带 permission 参数"
+        ],
+        "risk_indicators": [
+          "Context.RECEIVER_EXPORTED",
+          "registerReceiver(receiver, filter) 两参重载且 targetSdk >= 34",
+          "registerReceiver(null, filter) 用于读取 sticky broadcast",
+          "第三参 permission 为 null"
+        ],
+        "targetsdk_rule": "targetSdk >= 34（Android 14）强制要求 RECEIVER_EXPORTED / RECEIVER_NOT_EXPORTED 之一；未传 → 编译期或运行期异常，须报告",
+        "not_equivalent": "⚠️ B06 Sticky broadcast 滥用不是本项的等价检测（crosswalk 已明确指出）"
+      },
+      "report": {
+        "risk_level": "TODO(期1)",
+        "description": "TODO(期1)",
+        "impact": "TODO(期1)",
+        "remediation": "TODO(期1)"
+      },
+      "ground_truth": [],
+      "moan_reference": {
+        "item": "3.4.6",
+        "moan_group": "组1（静态可判）"
+      },
+      "notes": "crosswalk 旧状态 unsupported。Dart 无 registerReceiver API，本项天然落在宿主 Java 层。"
+    },
+    {
+      "id": "3.5.1",
+      "reported_as": "3.5.1",
+      "aggregates_to": null,
+      "name": "使用 ALLOW_ALL_HOSTNAME_VERIFIER 忽略 SSL 证书域名验证",
+      "intent": "是否使用系统提供的放行一切的主机名校验器。",
+      "judgment_basis": "pattern",
+      "polarity": "hit_is_risk",
+      "tier": "covered",
+      "phase": 1,
+      "evidence_surfaces": [
+        "jadx_semgrep",
+        "smali"
+      ],
+      "witness_prereqs_for_negative": [
+        "W1_dex_unpacked",
+        "W6_scope_enumerated"
+      ],
+      "degradations": [
+        "G2_packed"
+      ],
+      "detectors": {
+        "patterns": [
+          "SSLSocketFactory.ALLOW_ALL_HOSTNAME_VERIFIER",
+          "AllowAllHostnameVerifier",
+          "BrowserCompatHostnameVerifier",
+          "HttpsURLConnection.setDefaultHostnameVerifier",
+          "setHostnameVerifier(",
+          "StrictHostnameVerifier 被替换"
+        ],
+        "ownership_rule_required": "同 3.3.2：命中须做归属包分析，三方 SDK 命中标注归属",
+        "existing_rule": "F03"
+      },
+      "report": {
+        "risk_level": "TODO(期1)",
+        "description": "TODO(期1)",
+        "impact": "TODO(期1)",
+        "remediation": "TODO(期1)"
+      },
+      "ground_truth": [],
+      "moan_reference": {
+        "item": "3.5.1",
+        "moan_group": "组1"
+      },
+      "notes": "crosswalk 旧状态 covered（F03，pattern 证据）。"
+    },
+    {
+      "id": "3.5.2",
+      "reported_as": "3.5.2",
+      "aggregates_to": null,
+      "name": "自定义 HostnameVerifier 忽略 SSL 证书域名验证",
+      "intent": "自定义 verify() 是否所有分支都返回 true。",
+      "judgment_basis": "branch",
+      "polarity": "hit_is_risk",
+      "tier": "covered",
+      "phase": 3,
+      "evidence_surfaces": [
+        "jadx_semgrep",
+        "semantic"
+      ],
+      "witness_prereqs_for_negative": [
+        "W1_dex_unpacked",
+        "W6_scope_enumerated"
+      ],
+      "degradations": [
+        "G2_packed"
+      ],
+      "detectors": {
+        "entry_patterns": [
+          "implements HostnameVerifier",
+          "HostnameVerifier() {",
+          "override fun verify(",
+          "OkHostnameVerifier 子类"
+        ],
+        "branch_completeness_rule": "⭐ 必须判断 verify(String, SSLSession) 的**所有**分支返回值。任一路径 return true 且无 host 比对 → 风险；全部路径都经 host 白名单/后缀比对 → 安全。pattern 匹配做不到，这是 LLM 窄口的正当理由。",
+        "correct_pattern_examples": [
+          "endsWith(\".example.com\")（带前导点）",
+          "host.equalsIgnoreCase(...)",
+          "Uri.parse(url).getHost() 后比对"
+        ],
+        "incorrect_pattern_examples": [
+          "endsWith(\"example.com\")（无前导点 → evil-example.com 可绕）",
+          "正则 .*.example.com$（. 未转义 → evilexample.com 可绕）",
+          "直接 return true"
+        ],
+        "flutter_side": [
+          "badCertificateCallback: (cert) => true",
+          "HttpClient()..badCertificateCallback",
+          "onHttpClientRequest"
+        ],
+        "regex_eval_action": "动作8（surfaces/regex_eval.py）：解码 → 括号平衡检查 → 用攻击者域名 + 合法主域实测 hasMatch",
+        "existing_rule": "F03"
+      },
+      "report": {
+        "risk_level": "TODO(期3)",
+        "description": "TODO(期3)",
+        "impact": "TODO(期3)",
+        "remediation": "TODO(期3)"
+      },
+      "ground_truth": [
+        {
+          "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+          "apk": "cn.gov.zcy.gpcclient 4.80.1",
+          "expected": "方法论参照（非本项直接真值）",
+          "evidence_ref": "Dart 层白名单 .*.zcygov.cn$ 未转义 . → evilexample 类域名可绕；但 Java 层 ZcyMainActivity.smali:3310,3332 用 endsWith(\".zcygov.cn\") 带前导点，写法正确 → 深链入口被挡住（V3 定级加固而非漏洞）",
+          "note": "⚠️ Java 层与 Dart 层白名单必须分开看。findings §3 R1 已撤回「Java 侧无独立校验」的推断。"
+        }
+      ],
+      "moan_reference": {
+        "item": "3.5.2",
+        "moan_group": "组1"
+      },
+      "notes": "crosswalk 旧状态 partial（需判断 verify() 所有分支返回值）—— 这正是 branch 依据要解决的。"
+    },
+    {
+      "id": "3.5.3",
+      "reported_as": "3.5.3",
+      "aggregates_to": null,
+      "name": "自定义 X509TrustManager 未正确校验 SSL 证书链",
+      "intent": "checkServerTrusted 是否真校验证书链。",
+      "judgment_basis": "branch",
+      "polarity": "hit_is_risk",
+      "tier": "covered",
+      "phase": 3,
+      "evidence_surfaces": [
+        "jadx_semgrep",
+        "semantic"
+      ],
+      "witness_prereqs_for_negative": [
+        "W1_dex_unpacked",
+        "W6_scope_enumerated"
+      ],
+      "degradations": [
+        "G2_packed"
+      ],
+      "detectors": {
+        "entry_patterns": [
+          "implements X509TrustManager",
+          "extends X509TrustManager",
+          "X509ExtendedTrustManager",
+          "TrustManager[]",
+          "SSLContext.init"
+        ],
+        "risk_patterns": [
+          "checkServerTrusted 空方法体",
+          "checkServerTrusted 无 throw CertificateException",
+          "checkClientTrusted 空方法体",
+          "getAcceptedIssuers 返回 null",
+          "TrustManagerFactory.init((KeyStore) null) 后被绕过",
+          "SSLContext.init(null, new TrustManager[]{custom}, null)"
+        ],
+        "branch_completeness_rule": "⭐ 必须判断 checkServerTrusted 的所有路径是否都到达 throw CertificateException 或委托给系统 TrustManager。这是 LLM 窄口。",
+        "flutter_side": [
+          "SecurityContext(withTrustedRoots: false)",
+          "badCertificateCallback 返回 true",
+          "允许任意证书的 HttpClient 配置"
+        ],
+        "existing_rule": "F02"
+      },
+      "report": {
+        "risk_level": "TODO(期3)",
+        "description": "TODO(期3)",
+        "impact": "TODO(期3)",
+        "remediation": "TODO(期3)"
+      },
+      "ground_truth": [],
+      "moan_reference": {
+        "item": "3.5.3",
+        "moan_group": "组1"
+      },
+      "notes": "crosswalk 旧状态 partial（需判断完整证书链校验逻辑）。"
+    },
+    {
+      "id": "3.5.4",
+      "reported_as": "3.5.4",
+      "aggregates_to": null,
+      "name": "使用不安全的 HTTP 协议进行通信",
+      "intent": "明文流量是否被允许，且是否有实配 HTTP 端点。",
+      "judgment_basis": "config",
+      "polarity": "hit_is_risk",
+      "tier": "covered",
+      "phase": 1,
+      "evidence_surfaces": [
+        "aapt2",
+        "apk_zip",
+        "dart_surface",
+        "smali"
+      ],
+      "witness_prereqs_for_negative": [
+        "W5_nsc_resolved",
+        "W6_scope_enumerated"
+      ],
+      "degradations": [
+        "G1_dart_obfuscated",
+        "G5_resource_names_obfuscated"
+      ],
+      "detectors": {
+        "nsc_resolution_path": "⭐ 必须走：manifest android:networkSecurityConfig 资源 ID → aapt2 dump resources → 解析出实际（可能被混淆的）文件名 → aapt2 dump xmltree --file <resolved>。禁止按固定文件名 res/xml/network_security_config.xml 查找。",
+        "nsc_fields": [
+          "base-config cleartextTrafficPermitted",
+          "domain-config cleartextTrafficPermitted",
+          "trust-anchors certificates src（system|user）",
+          "debug-overrides trust-anchors",
+          "pin-set"
+        ],
+        "manifest_attrs": [
+          "android:usesCleartextTraffic"
+        ],
+        "targetsdk_default_rule": "无 NSC 且 usesCleartextTraffic 未声明 → targetSdk < 28 默认允许明文（风险）；targetSdk >= 28 默认禁止（安全）",
+        "corroborating_evidence": "枚举实配 http:// 端点（assets + libapp.so strings + smali const-string）→ 有实配端点则从「理论许可」升级为「实际存在明文端点」",
+        "mitigating_evidence": "trust-anchors 只有 system（用户 CA MITM 被封）+ debug-overrides 只在 debuggable 生效且 debuggable 未声明 → inert，应在报告中作为缓解因素记录",
+        "moan_failure": "默安判「安全」；一手验证 V4 实证 base-config cleartextTrafficPermitted='true' + .sunmaoHost 是 http:// 内网端点 → 假阴性"
+      },
+      "report": {
+        "risk_level": "TODO(期1)",
+        "description": "TODO(期1)",
+        "impact": "TODO(期1)",
+        "remediation": "TODO(期1)"
+      },
+      "ground_truth": [
+        {
+          "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+          "apk": "cn.gov.zcy.gpcclient 4.80.1",
+          "expected": "风险",
+          "evidence_ref": "networkSecurityConfig=0x7f150008 → res/4u.xml；<base-config cleartextTrafficPermitted='true'>；manifest usesCleartextTraffic='true'；assets/appBuildConfig_android.json .sunmaoHost = http:// 内网 host。缓解：trust-anchors 只有 system，debug-overrides 因 debuggable 未声明而 inert",
+          "note": "默安判「安全」→ ❌ 假阴性。937 个 res/*.xml 被 AndResGuard 混淆，按固定名查找必然失败（R2）"
+        }
+      ],
+      "moan_reference": {
+        "item": "3.5.4",
+        "moan_verdict": "安全",
+        "first_hand": "❌ 假阴性"
+      },
+      "notes": "crosswalk 旧状态 covered（A07/F01/F05）但未含 NSC 资源 ID 解析，故在混淆样本上会失败。"
+    },
+    {
+      "id": "3.5.5",
+      "reported_as": "3.5.5",
+      "aggregates_to": null,
+      "name": "WebClient 忽略 SSL 证书校验异常",
+      "intent": "onReceivedSslError 是否无条件 proceed。",
+      "judgment_basis": "pattern",
+      "polarity": "hit_is_risk",
+      "tier": "covered",
+      "phase": 1,
+      "evidence_surfaces": [
+        "jadx_semgrep",
+        "smali"
+      ],
+      "witness_prereqs_for_negative": [
+        "W1_dex_unpacked",
+        "W6_scope_enumerated"
+      ],
+      "degradations": [
+        "G2_packed"
+      ],
+      "detectors": {
+        "patterns": [
+          "onReceivedSslError + handler.proceed()",
+          "smali: if-eqz p2 → proceed()V（无条件放行）",
+          "onReceivedError + proceed",
+          "onReceivedHttpError + proceed",
+          "setCertificateErrorHandler",
+          "WebViewClient 子类"
+        ],
+        "dead_code_rule_required": "⭐ 必须做 new-instance 引用图（动作3）：命中类是否被实例化？唯一引用者是否与它构成孤立环？→ 死代码则本项不成立",
+        "moan_failure": "默安判「不安全(中)」：一方 ZcyWebView$a 确有 if-eqz p2 → proceed()V，但全 APK 无 new-instance ZcyWebView，唯一引用者 ji4.smali 与之构成孤立环 → 死代码 → 假阳性。另 com/icinfo/hxcertcore/HXWebViewClient 亦 proceed，但属三方 CA SDK。"
+      },
+      "report": {
+        "risk_level": "TODO(期1)",
+        "description": "TODO(期1)",
+        "impact": "TODO(期1)",
+        "remediation": "TODO(期1)"
+      },
+      "ground_truth": [
+        {
+          "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+          "apk": "cn.gov.zcy.gpcclient 4.80.1",
+          "expected": "安全（死代码）",
+          "evidence_ref": "ZcyWebView$a.onReceivedSslError 确有 proceed，但 grep 'new-instance Lcn/gov/zcy/gpcclient/views/ZcyWebView;' 全 APK 0 命中；唯一引用者 ji4.smali 与之构成孤立环 → 死代码。com/icinfo/hxcertcore/HXWebViewClient 亦 proceed 但属三方",
+          "note": "默安判「不安全(中)」→ ❌ 假阳性"
+        }
+      ],
+      "moan_reference": {
+        "item": "3.5.5",
+        "moan_verdict": "不安全(中)",
+        "first_hand": "❌ 假阳性（死代码）"
+      },
+      "notes": "crosswalk 旧状态 covered（D05，pattern 证据）——但缺死代码判定就是假阳性来源。动作3 是本项的必要条件，不是可选增强。"
+    },
+    {
+      "id": "3.5.6",
+      "reported_as": "3.5.6",
+      "aggregates_to": null,
+      "name": "证书明文存储",
+      "intent": "证书/私钥是否随包分发。C4：apk_zip 面内 python 解析（PEM 头/PRIVATE KEY 段），区分公钥证书（safe）vs 私钥材料（风险），砍 openssl 依赖。",
+      "judgment_basis": "artifact",
+      "polarity": "hit_is_risk",
+      "tier": "covered",
+      "phase": 1,
+      "evidence_surfaces": [
+        "apk_zip"
+      ],
+      "witness_prereqs_for_negative": [
+        "W6_scope_enumerated"
+      ],
+      "degradations": [],
+      "detectors": {
+        "extension_full_set": [
+          ".cer",
+          ".crt",
+          ".pem",
+          ".key",
+          ".p12",
+          ".pfx",
+          ".bks",
+          ".jks",
+          ".der",
+          ".p8",
+          ".csr",
+          ".p7b"
+        ],
+        "pem_markers": [
+          "-----BEGIN CERTIFICATE-----",
+          "-----BEGIN PRIVATE KEY-----",
+          "-----BEGIN RSA PRIVATE KEY-----",
+          "-----BEGIN EC PRIVATE KEY-----",
+          "-----BEGIN ENCRYPTED PRIVATE KEY-----",
+          "-----BEGIN PUBLIC KEY-----"
+        ],
+        "scope": [
+          "assets/**",
+          "res/**",
+          "lib/**",
+          "META-INF/**",
+          "APK 根目录"
+        ],
+        "severity_rule": "私钥（.key / .p12 / .pfx / BEGIN PRIVATE KEY）随包 = 高危；仅 CA 证书（.cer / .crt / 用于 pinning）= 低危或信息级，须区分",
+        "moan_failure": "默安判「安全」，证据写「搜索 crt，不存在」——但 assets/ag_sdk_cbg_root.cer 存在。只搜 .crt 漏 .cer → 假阴性",
+        "private_key_check": "python: 文件含 -----BEGIN PRIVATE KEY----- / RSA PRIVATE KEY → 风险；PEM -----BEGIN CERTIFICATE----- 且无私钥段 / .cer/.crt/.der → 公钥证书 safe"
+      },
+      "report": {
+        "risk_level": "TODO(期1)",
+        "description": "TODO(期1)",
+        "impact": "TODO(期1)",
+        "remediation": "TODO(期1)"
+      },
+      "ground_truth": [
+        {
+          "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+          "apk": "cn.gov.zcy.gpcclient 4.80.1",
+          "expected": "风险",
+          "evidence_ref": "assets/ag_sdk_cbg_root.cer 存在（农业银行 SDK 根证书）",
+          "note": "默安判「安全」→ ❌ 假阴性。absence-witness 的 W6（范围完整枚举）正是为拦住这类错误"
+        }
+      ],
+      "moan_reference": {
+        "item": "3.5.6",
+        "moan_verdict": "安全",
+        "moan_evidence": "搜索crt,不存在",
+        "first_hand": "❌ 假阴性"
+      },
+      "notes": "动作5 的落点。crosswalk 旧状态 unsupported（无证书/私钥资源内容分类）。"
+    },
+    {
+      "id": "3.5.7",
+      "reported_as": "3.5.7",
+      "aggregates_to": null,
+      "name": "敏感数据明文传输",
+      "intent": "敏感数据是否经明文信道发出。taint + classify。 C2：砍 LLM classify，敏感判定改 pattern（敏感字段清单 token/password/idcard/phone）。",
+      "judgment_basis": "taint + pattern",
+      "polarity": "hit_is_risk",
+      "tier": "covered",
+      "phase": 2,
+      "secondary_basis": "classify",
+      "evidence_surfaces": [
+        "jadx_semgrep",
+        "aapt2",
+        "taint",
+        "dart_surface",
+        "pub_deps"
+      ],
+      "witness_prereqs_for_negative": [
+        "W1_dex_unpacked",
+        "W5_nsc_resolved",
+        "W6_scope_enumerated"
+      ],
+      "degradations": [
+        "G1_dart_obfuscated",
+        "G2_packed",
+        "G5_resource_names_obfuscated"
+      ],
+      "detectors": {
+        "sensitive_sources": "见 3.2.3 detectors.sensitive_keys",
+        "network_sinks": [
+          "HttpURLConnection.getOutputStream",
+          "OkHttpClient.newCall",
+          "Retrofit",
+          "Socket.getOutputStream",
+          "WebView.postUrl",
+          "Dart http.post / dio.post"
+        ],
+        "config_side": "与 3.5.4 共用 NSC cleartextTrafficPermitted + 实配 http:// 端点",
+        "phase_note": "O4 未决：归期2（taint）还是期3（classify）。若不接 LLM，「敏感」无法分类，本项停在 partial。",
+        "flutter_limitation": "一方 Dart 主工程的网络调用不可见（surface-only）→ Dart 侧只能给 proxy 级线索",
+        "sensitive_field_pattern": [
+          "token",
+          "access_token",
+          "refresh_token",
+          "password",
+          "pwd",
+          "idcard",
+          "id_card",
+          "身份证",
+          "phone",
+          "mobile",
+          "sessionKey",
+          "secret"
+        ]
+      },
+      "report": {
+        "risk_level": "TODO(期2)",
+        "description": "TODO(期2)",
+        "impact": "TODO(期2)",
+        "remediation": "TODO(期2)"
+      },
+      "ground_truth": [],
+      "moan_reference": {
+        "item": "3.5.7",
+        "moan_method": "真机抓包（组2）"
+      },
+      "notes": "crosswalk 旧状态 partial（F01 + K/G 线索，缺少敏感数据到网络 sink 的分类路径）。"
+    },
+    {
+      "id": "3.6.1",
+      "reported_as": "3.6.1",
+      "aggregates_to": null,
+      "name": "未设置合理的登录设备绑定机制",
+      "intent": "设备绑定策略。需服务端 + 第二台设备。",
+      "judgment_basis": "floor",
+      "polarity": null,
+      "tier": "floor",
+      "phase": null,
+      "evidence_surfaces": [],
+      "clue_surfaces": [
+        "dart_surface",
+        "smali"
+      ],
+      "witness_prereqs_for_negative": [],
+      "degradations": [],
+      "detectors": {
+        "clue_patterns_only": [
+          "deviceId",
+          "androidId",
+          "Settings.Secure.ANDROID_ID",
+          "IMEI",
+          "getDeviceId",
+          "getImei",
+          "OAID",
+          "device_token",
+          "登录接口请求体中是否含设备标识"
+        ],
+        "why_floor": "绑定策略由服务端决定，且验证需第二台设备同账号登录（默安组3 的「双机同账号」）",
+        "forbidden_output": "⚠️ 禁止输出「安全」。必须输出「未检测 + 原因」。默安 3.6.2 判「安全」而证据写「数据加密故无法判断」——把「我无法判断」写成了「安全」。"
+      },
+      "report": {
+        "risk_level": "N/A",
+        "description": "TODO(期1)",
+        "impact": "TODO(期1)",
+        "remediation": "TODO(期1)",
+        "undetectable_reason": "需服务端策略 + 第二台设备同账号登录验证。静态仅能提供设备标识采集线索，不构成结论。"
+      },
+      "ground_truth": [],
+      "moan_reference": {
+        "item": "3.6.1",
+        "moan_method": "双机同账号（组3）"
+      },
+      "notes": "crosswalk 旧状态 dynamic/business_required。"
+    },
+    {
+      "id": "3.6.2",
+      "reported_as": "3.6.2",
+      "aggregates_to": null,
+      "name": "账户多次认证失败后未及时清除本地数据",
+      "intent": "认证状态机。",
+      "judgment_basis": "floor",
+      "polarity": null,
+      "tier": "floor",
+      "phase": null,
+      "evidence_surfaces": [],
+      "clue_surfaces": [
+        "smali",
+        "dart_surface"
+      ],
+      "witness_prereqs_for_negative": [],
+      "degradations": [],
+      "detectors": {
+        "clue_patterns_only": [
+          "认证失败分支",
+          "SharedPreferences.edit().clear()",
+          "deleteDatabase(",
+          "logout(",
+          "clearSession(",
+          "清除缓存调用"
+        ],
+        "why_floor": "认证状态机在一方 Dart 主工程逻辑里，surface-only 不可读（D5）；且「多次失败」阈值由服务端返回码驱动",
+        "forbidden_output": "⚠️ 禁止输出「安全」"
+      },
+      "report": {
+        "risk_level": "N/A",
+        "description": "TODO(期1)",
+        "impact": "TODO(期1)",
+        "remediation": "TODO(期1)",
+        "undetectable_reason": "认证状态机需运行时验证；一方 Dart 逻辑在 libapp.so 机器码内不可读。"
+      },
+      "ground_truth": [],
+      "moan_reference": {
+        "item": "3.6.2",
+        "moan_verdict": "安全",
+        "moan_evidence": "数据加密故无法判断",
+        "first_hand": "报告自身质量问题：把「无法判断」写成「安全」"
+      },
+      "notes": "crosswalk 旧状态 dynamic/business_required。本项是 floor 输出规则的负面教材。"
+    },
+    {
+      "id": "3.6.3",
+      "reported_as": "3.6.3",
+      "aggregates_to": null,
+      "name": "账户多次认证失败后未进行锁定",
+      "intent": "锁定策略，多由服务端决定。",
+      "judgment_basis": "floor",
+      "polarity": null,
+      "tier": "floor",
+      "phase": null,
+      "evidence_surfaces": [],
+      "clue_surfaces": [
+        "smali",
+        "dart_surface"
+      ],
+      "witness_prereqs_for_negative": [],
+      "degradations": [],
+      "detectors": {
+        "clue_patterns_only": [
+          "本地失败计数器",
+          "SharedPreferences 中的 fail_count / retry_count / lock_until 键",
+          "锁定提示文案字符串"
+        ],
+        "why_floor": "锁定策略主要在服务端；客户端计数可被清除数据绕过，需真机验证",
+        "forbidden_output": "⚠️ 禁止输出「安全」"
+      },
+      "report": {
+        "risk_level": "N/A",
+        "description": "TODO(期1)",
+        "impact": "TODO(期1)",
+        "remediation": "TODO(期1)",
+        "undetectable_reason": "锁定策略由服务端决定，需真机多次失败尝试验证。"
+      },
+      "ground_truth": [],
+      "moan_reference": {
+        "item": "3.6.3",
+        "moan_method": "真机多次失败（组3）"
+      },
+      "notes": "crosswalk 旧状态 dynamic/business_required。"
+    },
+    {
+      "id": "3.6.4",
+      "reported_as": "3.6.4",
+      "aggregates_to": null,
+      "name": "未合理设置会话过期策略",
+      "intent": "token / 服务端时效策略。",
+      "judgment_basis": "floor",
+      "polarity": null,
+      "tier": "floor",
+      "phase": null,
+      "evidence_surfaces": [],
+      "clue_surfaces": [
+        "smali",
+        "dart_surface",
+        "apk_zip"
+      ],
+      "witness_prereqs_for_negative": [],
+      "degradations": [],
+      "detectors": {
+        "clue_patterns_only": [
+          "expire",
+          "expires_in",
+          "expiration",
+          "timeout",
+          "ttl",
+          "maxAge",
+          "session_timeout",
+          "Cookie max-age",
+          "token 过期常量（如 1800 / 3600 / 86400）",
+          "SP 键名含 expire"
+        ],
+        "why_floor": "时效策略由服务端下发的 token TTL 决定；默安本项需静置 > 20 分钟观察",
+        "proxy_strength_if_upgraded": "weak（只能给线索，不得产生「安全」）",
+        "forbidden_output": "⚠️ 禁止输出「安全」"
+      },
+      "report": {
+        "risk_level": "N/A",
+        "description": "TODO(期1)",
+        "impact": "TODO(期1)",
+        "remediation": "TODO(期1)",
+        "undetectable_reason": "会话时效由服务端 token TTL 决定，需运行时静置观察。"
+      },
+      "ground_truth": [],
+      "moan_reference": {
+        "item": "3.6.4",
+        "moan_method": "真机静置 >20min（组3）"
+      },
+      "notes": "crosswalk 旧状态 dynamic/business_required。"
+    },
+    {
+      "id": "3.7.1",
+      "reported_as": "3.7.1",
+      "aggregates_to": null,
+      "name": "调试标记未关闭 + 敏感日志泄露",
+      "intent": "android:debuggable 是否关闭（config）+ print()/Log.x 是否输出敏感值（artifact）。A12 合一，两 detector 同向 hit_is_risk，按 §6.7 非对称合成。",
+      "judgment_basis": "config + artifact",
+      "polarity": "hit_is_risk",
+      "tier": "covered",
+      "phase": 1,
+      "evidence_surfaces": [
+        "aapt2",
+        "pub_deps",
+        "jadx_semgrep",
+        "dart_surface"
+      ],
+      "witness_prereqs_for_negative": [
+        "W6_scope_enumerated"
+      ],
+      "degradations": [],
+      "detectors": {
+        "config_debuggable": {
+          "manifest_attrs": [
+            "android:debuggable",
+            "android:testOnly"
+          ],
+          "other_indicators": [
+            "BuildConfig.DEBUG = true",
+            "ApplicationInfo.flags 含 FLAG_DEBUGGABLE",
+            "assets 中的 debug 配置文件"
+          ],
+          "existing_rule": "A06；stages/manifest.py:132-136 已提取 debuggable",
+          "name_method_mismatch_note": "⚠️ 默安此项名实错位：项名指 android:debuggable，实测方法却是 logcat。故拆为 3.7.1a（本条，config）+ 3.7.1b（敏感日志，artifact）。"
+        },
+        "artifact_sensitive_log": {
+          "log_apis": [
+            "print(",
+            "debugPrint(",
+            "log(",
+            "developer.log(",
+            "Log.d(",
+            "Log.e(",
+            "Log.i(",
+            "Log.v(",
+            "Log.w(",
+            "Log.wtf(",
+            "logger.",
+            "console.log",
+            "System.out.print"
+          ],
+          "sensitive_vars": [
+            "token",
+            "access_token",
+            "accessToken",
+            "refresh_token",
+            "password",
+            "secret",
+            "idcard",
+            "phone",
+            "authorization",
+            "Bearer",
+            "cookie",
+            "session",
+            "userInfo",
+            "loginInfo"
+          ],
+          "scope_must_include": [
+            "pub_deps 恢复的依赖 Dart 源码（⭐ 默安漏掉的就是这一层）",
+            "assets 中的 JS（console.log）",
+            "smali 中的 Log.x",
+            "libapp.so 字符串池（特征字符串如 emoji 前缀可作线索）"
+          ],
+          "severity_discount_rule": "Android 4.1+ 已限制跨 App 读 logcat → 需 adb / USB 调试 / 同 UID / root。故本项即使成立，定级为**加固**而非漏洞（六关门4 打折）。",
+          "moan_failure": "默安判「安全」，证据写「未查看到调试日志」——它跑的是 logcat，没有读依赖源码 → 假阴性"
+        }
+      },
+      "report": {
+        "risk_level": "TODO(期1)",
+        "description": "TODO(期1)",
+        "impact": "TODO(期1)",
+        "remediation": "TODO(期1)"
+      },
+      "ground_truth": [
+        {
+          "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+          "apk": "cn.gov.zcy.gpcclient 4.80.1",
+          "expected": "安全",
+          "evidence_ref": "manifest debuggable 未声明 → false；testOnly 未声明；构建元数据 isDebug=false / env=prod / envTag=ONLINE"
+        },
+        {
+          "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+          "apk": "cn.gov.zcy.gpcclient 4.80.1",
+          "expected": "风险（加固级）",
+          "evidence_ref": "flutter_official_webview-2.8.7/lib/channels/gpc/gpc_get_login_info.dart:44 print('🚀🚀🚀🚀🚀🚀$data') 打入参；:59 print('🛸🛸🛸🛸🛸🛸$res') 打含 access_token 的完整响应（token 来自 Koi.callSync('/flutter_user/getTokenInfo')）。同文件 @jsChannel.return 文档注释声明「无返回值」，与代码实际回写 5 个字段含 accessToken 矛盾",
+          "note": "默安判「安全」→ ❌ 假阴性（V2）"
+        }
+      ],
+      "moan_reference": {
+        "item": "3.7.1",
+        "moan_group": "组2（logcat）"
+      },
+      "notes": "A12 撤 a/b 拆分。实证：flutter_official_webview-2.8.7/lib/channels/gpc/gpc_get_login_info.dart:44,59 print(access_token)。默安判安全（跑 logcat 未读依赖源码）。"
+    },
+    {
+      "id": "3.7.2",
+      "reported_as": "3.7.2",
+      "aggregates_to": null,
+      "name": "备份开关未关闭",
+      "intent": "android:allowBackup 是否为 true。",
+      "judgment_basis": "config",
+      "polarity": "hit_is_risk",
+      "tier": "covered",
+      "phase": 1,
+      "evidence_surfaces": [
+        "aapt2"
+      ],
+      "witness_prereqs_for_negative": [
+        "W6_scope_enumerated"
+      ],
+      "degradations": [
+        "G5_resource_names_obfuscated"
+      ],
+      "detectors": {
+        "manifest_attrs": [
+          "android:allowBackup",
+          "android:fullBackupContent",
+          "android:dataExtractionRules"
+        ],
+        "default_rule": "allowBackup 未声明 → 默认 true → 风险",
+        "scope_note": "备份内容范围（fullBackupContent / dataExtractionRules 的 exclude 列表）需另审，不能只看开关",
+        "existing_rule": "A05/G06；stages/manifest.py:132-136 已提取 allowBackup"
+      },
+      "report": {
+        "risk_level": "TODO(期1)",
+        "description": "TODO(期1)",
+        "impact": "TODO(期1)",
+        "remediation": "TODO(期1)"
+      },
+      "ground_truth": [
+        {
+          "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+          "apk": "cn.gov.zcy.gpcclient 4.80.1",
+          "expected": "安全",
+          "evidence_ref": "allowBackup=false",
+          "note": "默安判「安全」→ ✅ 一致"
+        }
+      ],
+      "moan_reference": {
+        "item": "3.7.2",
+        "moan_verdict": "安全",
+        "first_hand": "一致 ✅"
+      },
+      "notes": "crosswalk 旧状态 covered。"
+    },
+    {
+      "id": "3.7.3",
+      "reported_as": "3.7.3",
+      "aggregates_to": null,
+      "name": "URL 硬编码",
+      "intent": "端点是否硬编码在包内。",
+      "judgment_basis": "artifact",
+      "polarity": "hit_is_risk",
+      "tier": "covered",
+      "phase": 1,
+      "evidence_surfaces": [
+        "apk_zip",
+        "dart_surface",
+        "smali",
+        "aapt2",
+        "pub_deps"
+      ],
+      "witness_prereqs_for_negative": [
+        "W6_scope_enumerated"
+      ],
+      "degradations": [
+        "G1_dart_obfuscated",
+        "G2_packed"
+      ],
+      "detectors": {
+        "schemes": [
+          "http://",
+          "https://",
+          "ws://",
+          "wss://",
+          "ftp://",
+          "socket://",
+          "mqtt://",
+          "file://",
+          "content://"
+        ],
+        "ip_literal_regex": "\\b(?:(?:25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\.){3}(?:25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\b",
+        "private_ip_ranges_flag_higher": [
+          "10.0.0.0/8",
+          "192.168.0.0/16",
+          "172.16.0.0/12",
+          "127.0.0.1",
+          "localhost"
+        ],
+        "deeplink_schemes": "自定义 scheme（如 gpcclient 的 zcy://app/client，来自 assets 配置 schemaProtocol + schemaHostName + schemaClientPath）",
+        "exclude_list": [
+          "schemas.android.com",
+          "www.w3.org",
+          "apache.org/licenses",
+          "ns.adobe.com",
+          "xmlpull.org",
+          "json-schema.org",
+          "purl.org",
+          "xml.org",
+          "example.com",
+          "*.googleapis.com/auth（OAuth scope）",
+          "schemas.microsoft.com",
+          "java.sun.com"
+        ],
+        "existing_rule": "F05",
+        "corroborating_note": "与 3.5.4 联动：硬编码的 http:// 端点是「明文流量不只是理论许可」的实证"
+      },
+      "report": {
+        "risk_level": "TODO(期1)",
+        "description": "TODO(期1)",
+        "impact": "TODO(期1)",
+        "remediation": "TODO(期1)"
+      },
+      "ground_truth": [
+        {
+          "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+          "apk": "cn.gov.zcy.gpcclient 4.80.1",
+          "expected": "风险",
+          "evidence_ref": "assets/appBuildConfig_android.json .sunmaoHost = http:// 内网 host；.android.schema.{schemaProtocol=zcy, schemaHostName=app, schemaClientPath=/client} → zcy://app/client"
+        }
+      ],
+      "moan_reference": {
+        "item": "3.7.3",
+        "moan_group": "组1"
+      },
+      "notes": "crosswalk 旧状态 covered（F05，pattern 证据），但只覆盖 Java 层；须扩到 assets + libapp.so 字符串池。"
+    },
+    {
+      "id": "3.7.4",
+      "reported_as": "3.7.4",
+      "aggregates_to": null,
+      "name": "测试信息泄露",
+      "intent": "测试 / mock / 内网信息是否进入生产包。 C2：classify→pattern（敏感/测试字段清单）。",
+      "judgment_basis": "artifact + pattern",
+      "polarity": "hit_is_risk",
+      "tier": "covered",
+      "phase": 1,
+      "secondary_basis": "classify",
+      "evidence_surfaces": [
+        "apk_zip",
+        "dart_surface",
+        "pub_deps",
+        "aapt2",
+        "smali"
+      ],
+      "witness_prereqs_for_negative": [
+        "W2_dart_unobfuscated",
+        "W4_deps_reachable",
+        "W6_scope_enumerated"
+      ],
+      "degradations": [
+        "G1_dart_obfuscated",
+        "G2_packed",
+        "G4_pub_unreachable"
+      ],
+      "detectors": {
+        "keywords": [
+          "test",
+          "testing",
+          "stage",
+          "staging",
+          "dev",
+          "debug",
+          "mock",
+          "sample",
+          "demo",
+          "sandbox",
+          "beta",
+          "alpha",
+          "internal",
+          "uat",
+          "sit",
+          "preprod",
+          "pre",
+          "daily",
+          "预发",
+          "测试"
+        ],
+        "private_hosts": [
+          "10.x",
+          "192.168.x",
+          "172.16-31.x",
+          "127.0.0.1",
+          "localhost",
+          "*.local",
+          "*.internal",
+          "*.test",
+          "*.dev",
+          "*.lan",
+          "内网域名后缀"
+        ],
+        "build_flags": [
+          "BuildConfig.DEBUG = true",
+          "android:testOnly",
+          "构建元数据 isDebug / env != prod / envTag != ONLINE"
+        ],
+        "mock_class_or_file_names": [
+          "mock_build_data.dart",
+          "MockData",
+          "FakeXxx",
+          "StubXxx",
+          "TestData",
+          "mock_*.json",
+          "*_mock.dart",
+          "demo_*.json"
+        ],
+        "test_account_patterns": [
+          "test@*.com",
+          "admin/admin",
+          "123456",
+          "password",
+          "test123",
+          "用户名/密码明文对"
+        ],
+        "todo_with_credentials": [
+          "TODO / FIXME 邻近凭据或内网地址"
+        ],
+        "empirical_note": "findings U3：gpcclient 的 libapp.so 中有一条括号不平衡（17 个 ( vs 16 个 )）的紧正则，来源待定为「生产默认值 vs config/lib/mock_build_data.dart 编入快照的 mock 数据」。若为后者，则本项命中——mock 数据进了生产包。"
+      },
+      "report": {
+        "risk_level": "TODO(期1)",
+        "description": "TODO(期1)",
+        "impact": "TODO(期1)",
+        "remediation": "TODO(期1)"
+      },
+      "ground_truth": [
+        {
+          "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+          "apk": "cn.gov.zcy.gpcclient 4.80.1",
+          "expected": "未验项",
+          "evidence_ref": "findings U3：紧正则来源（生产默认 vs mock_build_data）未定案",
+          "note": "负向断言：夹具必须记录 U3 未闭合，不得默认判安全"
+        }
+      ],
+      "moan_reference": {
+        "item": "3.7.4",
+        "moan_group": "组1"
+      },
+      "notes": "crosswalk 旧状态 partial（G05，只覆盖日志 pattern，不覆盖全部测试资源）。"
+    },
+    {
+      "id": "3.7.5",
+      "reported_as": "3.7.5",
+      "aggregates_to": null,
+      "name": "未使用编译器堆栈保护技术",
+      "intent": "stack canary 是否启用。",
+      "judgment_basis": "not_applicable",
+      "polarity": null,
+      "tier": "not_applicable",
+      "phase": 1,
+      "evidence_surfaces": [
+        "elf"
+      ],
+      "witness_prereqs_for_negative": [
+        "W3_all_abi_parsed"
+      ],
+      "degradations": [
+        "G3_not_flutter"
+      ],
+      "detectors": {
+        "symbols": [
+          "__stack_chk_fail",
+          "__stack_chk_guard",
+          "__stack_chk_fail_local"
+        ],
+        "flutter_rule": "⭐ 若 libapp.so 符号数 ≤ 10 且全部匹配 _kDart* → 它是 Dart AOT 快照容器，不是 C/C++ 编译产物 → 本项 not_applicable。Dart 通过数组边界检查与内存安全缓解缓冲区溢出，不使用 stack canary。",
+        "non_flutter_rule": "G3_not_flutter 触发时（非 Flutter APK），本项从 not_applicable 变为 covered：对真实 C/C++ .so 查 dynsym 是否含 __stack_chk_fail（checksec 语义）。见 O5。",
+        "third_party_so_rule": "对 libflutter.so 等三方 .so 的检查结果只作参考，不归属一方（gpcclient 实测 libflutter.so 457 个符号亦无 stack_chk）",
+        "external_basis": [
+          "MASTG-TEST-0229「The Flutter framework does not use stack canaries because of the way Dart mitigates buffer overflows」",
+          "flutter.dev/reference/security-false-positives「MobSF gets false positives here because it checks for any use of functions with a _chk suffix, but since Dart doesn't use these...」"
+        ],
+        "moan_failure": "默安判「不安全(低)」——方法错误。它把 Dart AOT 快照容器当 C/C++ 产物检查。"
+      },
+      "report": {
+        "risk_level": "N/A",
+        "description": "TODO(期1)",
+        "impact": "N/A",
+        "remediation": "无需整改：Dart AOT 不使用 stack canary，其内存安全由数组边界检查与 GC 保障。",
+        "not_applicable_reason": "libapp.so 是 Dart AOT 快照容器（ELF 符号表仅 5 个符号且全为 _kDart*Snapshot*），非 C/C++ 编译产物，stack canary 检查方法对其结构性失效。",
+        "method_variant": "原方法：查 .so 的 __stack_chk_fail。失效原因：Dart AOT 快照无 C/C++ 编译单元。外部依据：MASTG-TEST-0229、flutter.dev/reference/security-false-positives。"
+      },
+      "ground_truth": [
+        {
+          "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+          "apk": "cn.gov.zcy.gpcclient 4.80.1",
+          "expected": "不适用",
+          "evidence_ref": "libapp.so ELF 符号表仅 5 个符号且全为 _kDart*Snapshot*；对照 libflutter.so 457 个符号亦无 stack_chk",
+          "note": "默安判「不安全(低)」→ ❌ 方法错误。这是新增 not_applicable 档位的实证依据。"
+        }
+      ],
+      "moan_reference": {
+        "item": "3.7.5",
+        "moan_verdict": "不安全(低)",
+        "first_hand": "❌ 方法错误"
+      },
+      "notes": "C3/D3：elf 面条件判定，期1 实现，无新工具。Flutter→不适用；非 Flutter→covered。",
+      "method_variant": {
+        "flutter": "libapp.so 全 _kDart* → not_applicable",
+        "non_flutter": ".so 含 __stack_chk_fail/__stack_chk_guard → covered（elf 面查）"
+      }
+    },
+    {
+      "id": "3.7.6",
+      "reported_as": "3.7.6",
+      "aggregates_to": null,
+      "name": "Janus 漏洞检测",
+      "intent": "签名方案是否受 CVE-2017-13156 影响。",
+      "judgment_basis": "artifact",
+      "polarity": "hit_is_risk",
+      "tier": "covered",
+      "phase": 1,
+      "evidence_surfaces": [
+        "apksigner",
+        "aapt2",
+        "apk_zip"
+      ],
+      "witness_prereqs_for_negative": [
+        "W6_scope_enumerated"
+      ],
+      "degradations": [],
+      "detectors": {
+        "command": "apksigner verify -v <apk>",
+        "vulnerability_rule": "CVE-2017-13156 成立条件：minSdkVersion <= 26（Android 5.0~8.0 受影响）且 仅有 V1 签名（V2 = false 且 V3 = false）。V2 或 V3 任一为 true → 不成立。",
+        "supplementary_check": "ZIP 第一个条目是否为 classes.dex（Janus 利用要求 DEX 在 APK Signing Block 之前）",
+        "minSdk_source": "aapt2 dump badging → minSdkVersion",
+        "shares_evidence_with": "3.1.2b（同一份 apksigner 输出）"
+      },
+      "report": {
+        "risk_level": "TODO(期1)",
+        "description": "TODO(期1)",
+        "impact": "TODO(期1)",
+        "remediation": "TODO(期1)"
+      },
+      "ground_truth": [
+        {
+          "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+          "apk": "cn.gov.zcy.gpcclient 4.80.1",
+          "expected": "安全",
+          "evidence_ref": "apksigner: V1=true V2=true V3=false；minSdk=21 → V2 已启用，CVE-2017-13156 不成立",
+          "note": "默安判「安全」→ ✅ 一致"
+        }
+      ],
+      "moan_reference": {
+        "item": "3.7.6",
+        "moan_verdict": "安全",
+        "first_hand": "一致 ✅"
+      },
+      "notes": "crosswalk 旧状态 unsupported（需 APK signature scheme/version 检查）。一条 apksigner 命令即可，是 5 个「零新依赖即可从 unsupported 翻 covered」的项之一。"
+    }
+  ],
+  "ground_truth_fixture": {
+    "policy": "真值口径验收（D4）。禁止用默安或任何第三方厂商报告作为真值——已实证 58% 判错且双向出错。",
+    "primary_sample": {
+      "package": "cn.gov.zcy.gpcclient",
+      "versionName": "4.80.1",
+      "versionCode": "48001000",
+      "sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+      "size_bytes": 93274034,
+      "baseline": "targetSdk 30 · minSdk 21 · compileSdk 33 · 签名 V1✓ V2✓ V3✗ · 证书 CN=cai, OU=development, O=zcy.gov.cn",
+      "stack": "Flutter AOT（libapp.so 37 MB，ELF 符号表仅 5 个 _kDart* 符号）+ 45 MB 正常 DEX（classes.dex~classes6.dex，未加固，50,644 smali）+ 内嵌 H5（37 个 JS bridge 方法）",
+      "build": "env=prod / envTag=ONLINE / isDebug=false / branch=testing/main/20260421 / buildTimestamp=20260422174416",
+      "evidence_cache": "~/.cache/aipk-verify/gpcclient-4.80.1/（48 MB，刻意放在 repo 外：内含政采云内部专有 Dart 源码与生产凭据，不得入库）",
+      "verified_items": 12,
+      "moan_error_rate": "抽查 12 项 → 7 项判错（58%）：3 假阳性 + 4 假阴性"
+    },
+    "storage_strategy": {
+      "A_pointer_fixture": "入库。只存 {item, expected, evidence_ref, apk_sha256}，不存内容。有 APK 时跑完整回归，无 APK 时退化为 schema 校验。",
+      "B_synthetic_apk": "入库。自建 Dart 工程 + 自塞凭据 + 自签名，移植 12 项真值，保 CI 无条件常绿。代价：丢掉真实难点（AndResGuard 资源名混淆、45 MB 混合 DEX、私有 pub 镜像）。",
+      "recommendation": "A + B 并行"
+    },
+    "negative_assertions_required": [
+      "findings §3 R1：曾声称「Java 侧无独立校验 ⇒ 无需 XSS 的账号接管链」→ 已撤回。Java 侧 ZcyMainActivity.smali:3310/3332 用 endsWith('.zcygov.cn') 带前导点，写法正确。夹具必须防止复用此错误结论。",
+      "findings §3 R2：曾声称「assets/zcyJsBridge.js 是第二条活的 dsBridge 攻击面」→ 已撤回。zcyJsBridge 与 _dsbridge 在 libapp.so 0 命中，Java 侧无加载者，wendu 包不存在 → 死资产。",
+      "findings §3 R3：曾声称「libA3AEECD8.so + assets/A3AEECD8.dex 可能是加固壳」→ 已撤回。是 MSA OAID SDK（so 内含 com/bun/miitmdid；A3AEECD8.dex 魔数 cf77 4cc7 是加密 blob 但归属 OAID），且 classes.dex~classes6.dex 共 45 MB 正常 → 未加固。本条已固化为 3.1.3 的 false_positive_guard。",
+      "findings U5：ru4.smali（混淆类，DES 命中 1 处）归属未定 → 3.3.2 不得默认判安全。",
+      "findings U3：括号不平衡的紧正则来源（生产默认 vs mock_build_data）未定 → 3.7.4 不得默认判安全。"
+    ],
+    "known_limitation": "真值仅覆盖 12/37 项（32%），且默安报告针对 3.19.1（2022-08）而验证样本是 4.80.1（2026-04），跨 4 年，仅方法论可比。夹具是下限不是验收全集。后续应扩到 PLAN-010 的 7 个 APK，每项凑 ≥3 个真值。"
+  },
+  "open_items": {
+    "O2": "期4（structural 三项：3.2.1 / 3.4.4 / 3.4.5）是否执行。默认执行但不计入对外 covered 率。3.2.1 会在每个 Flutter APK 上命中。",
+    "O3": "是否引入 blutter。押后（D5）。引入后 3.2.2 / 3.6.x 可从 floor 升 proxy(中)，但 blutter 限制：arm64 only、需按目标 Dart 版本编译 runtime、维护滞后、不恢复控制流。",
+    "O4": "3.5.7 归期2（taint）还是期3（classify）。不接 LLM 则停在 partial。",
+    "O5": "非 Flutter APK 上 3.7.5 从 not_applicable 变 covered，期1 是否实现该分支。不实现则该样本会收到错误的「不适用」结论。",
+    "O6": "detectors 字面量清单（su 路径 / 包名 / Build 字段 / 壳特征）由谁维护、多久更新。清单落后会让 hit_is_safe 十项产生假阳性（R10）。"
+  },
+  "holes_found_while_filling_skeleton": [
+    "① 3.1.7 是唯一落不进任何 judgment_basis 的记录 → schema 必须允许 judgment_basis = none（D9 的直接结果，非分类漏洞）。",
+    "② polarity 与 judgment_basis 正交，不可由判定依据推导。需求文档 §3.4 初版把两者耦合（写成「artifact/config/pattern → hit_is_risk」），是错的：3.1.3 与 3.1.5 的 basis 是 artifact 但 polarity 是 hit_is_safe。",
+    "③ hit_is_safe 是 10 项不是 6 项也不是 7 项。除 3.1.x 六项外，3.1.3、3.1.5（加固/混淆 = 防护）与 3.2.2、3.2.3（加密存储 = 防护）同向。经验规则：3.1 逆向工程防护（除 3.1.7）+ 3.2 本地数据安全 = 防护要求；3.3~3.7 = 缺陷禁止。证据：findings §4 默安对 3.1.3 / 3.1.5 均判「不安全(高)」且一手验证 ✅ 判对，理由正是「无壳」「未混淆」。",
+    "④ 3.1.2 的两个字段极性相反（3.1.2a hit_is_safe / 3.1.2b hit_is_risk）→ polarity 必须字段级。",
+    "⑤ 3.5.4 与 3.7.2 的取证依赖 W5_nsc_resolved（资源 ID 解析），而初版 witness 四前置（W1~W4）未含此项 → 新增 W5、W6。"
+  ]
+}
