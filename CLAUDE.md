@@ -2,7 +2,7 @@
 
 > **This is the single source of truth for every new Claude session.**
 > Read this first, then branch into specific files as needed.
-> Last updated: 2026-08-13
+> Last updated: 2026-09-17
 
 ## What This Project Is
 
@@ -46,7 +46,7 @@ APK → preflight → manifest → JADX → Semgrep
 | `pipeline.py` | 2857 | Orchestrator — scan_apk() entry point, judge, evidence chain |
 | `stages/infra.py` | 174 | Shared utilities — ScanError, write_json, run_process |
 | `stages/manifest.py` | 258 | aapt2 XML tree parsing, component export extraction |
-| `stages/jadx.py` | 155 | JADX decompilation, source tree caching |
+| `stages/jadx.py` | 165 | JADX decompilation, source tree caching; find_jadx resolves deploy-tree `.tools` (DEC-032) |
 | `stages/semgrep.py` | 338 | Semgrep pattern analysis, source/sink anchors |
 | `stages/ifds.py` | 474 | IFDS path — AppShark + FlowDroid (gated by --enable-ifds) |
 | `stages/report.py` | 402 | Markdown + HTML report, evidence index, checkpoints |
@@ -65,7 +65,7 @@ APK → preflight → manifest → JADX → Semgrep
 | `source_mapper.py` | 253 | Jimple→JADX source mapping |
 | `scenario_pack.py` | 241 | Scenario-pack.json loader — scenarios, profiles, selectors |
 | `signature_discovery.py` | 179 | Semgrep source anchors → Soot signatures |
-| `cli.py` | 81 | CLI entry point — argparse, profile selection |
+| `cli.py` | 207 | CLI entry point — argparse, subparsers（scan / scan-flutter / baseline 待加）, profile selection |
 
 ## Verdict Levels
 
@@ -135,8 +135,14 @@ Superseded DECs are struck through. Only the **effective** decision matters:
 | DEC-028 | `callgraph_verified_llm` evidence level — implemented | — |
 | DEC-029 | AIOOBE/OOM/timeout/TerminationState≠Success → PARTIAL/ERROR; completeness=0; AbstractHost sync patch; Soot bootclasspath override | DEC-022 (solver_exception handling) |
 | DEC-030 | Classpath-first patch loading (no -Xbootclasspath/p); unified _classify_flowdroid_result(); two-pass AIOOBE parser; callgraph-only classification; result_reliability check; AMPKIT_VERIFY_SOOT_PATCH gate | DEC-029 (bootclasspath on JDK 17+) |
+| DEC-031 | AppShark 彻底删除; FlowDroid 改 Maven 在线拉取; android.jar 打包 part4 只留 android-30 | — |
+| DEC-032 | scan_id 单一来源(修复 submit 重复生成); find_jadx() 补部署树 .tools 路径(与 find_semgrep 对齐) | — |
+| DEC-033 | 公网入口大文件上传策略固化为 `platform-nginx.conf`：`client_max_body_size 256m` + 四个 600s 超时；`pack.sh` 纳入 part1 | — |
+| DEC-034 | **通用合规基准层（新功能轨）**：37 项基线用扫描器自动化；双轨（漏洞报告保持 `is_security` 过滤不动 / `ampkit baseline` 独立入口+pack+值域+报告，不经 scenario-pack）；追认并修正 `pipeline.py:1509` 的 DEC-028 误引；3.1.x 按「防护代码存在性」判定；3.1.7 例外保持 proxy(中)；取证面**非对称规则**（负面结论需全面成功 / 正面命中只需一面）+ **三态** `success\|failed\|not_applicable`；pack 37 条记录 = 对外 37 项（A12 撤 a/b 拆分）；polarity 记录级（A14 撤字段级），9 项 `hit_is_safe`（3.2.3 = hit_is_risk，A13）；五档 `covered/未检测/proxy/not_applicable/floor`（A10 砍 partial 并入未检测）；判据混合粒度（确定性类存字面量清单）。需求文档 `12_baseline_compliance_requirements.md` | 10_goal_scope §2.1 crosswalk |
 
 ## Known Issues & Open Questions
+
+0. **Toolchain binary lookup convention (DEC-032)** — `find_*()` must resolve via `*_BIN` env → deploy tree `.tools/...` → `PATH` → mac dev fallback. Do NOT rely on a bare hardcoded macOS path (`/opt/homebrew/bin/...`) or bare `PATH`; see `stages/jadx.py` `find_jadx()` as the canonical pattern.
 
 1. **pipeline.py is 2857 lines** — decomposed into 7 stage modules (PLAN-011); further reduction possible by extracting judge/evidence-chain
 2. ~~**implementation-run.json is stale**~~ — superseded by PLAN-001~011 tracking
@@ -202,8 +208,27 @@ pytest tests/ -v
 ```
 00-05 (frozen, M0 history)  ← never modify
 06-11 (milestone specs)     ← new milestones only
+12_baseline_compliance_requirements.md ← 合规基准层需求（DEC-034）
 decision_log.md             ← append-only, each DEC has status
-scenario-pack.json          ← version-incremented
+scenario-pack.json          ← version-incremented (漏洞轨, 28 scenarios)
+baseline-pack.json          ← version-incremented (合规轨, 37 记录 = 对外 37 项, A12 撤 a/b)
 specs/00-master-pipeline.md ← 19 spec execution plan
 docs/                       ← architecture docs, diagrams, onboarding
 ```
+
+## Two Product Tracks (DEC-034)
+
+| 轨 | 入口 | 配置 | 值域 | 产物 |
+|---|---|---|---|---|
+| **漏洞轨**（现有主功能） | `ampkit scan` | `scenario-pack.json`（28 scenarios，只跑 `domain: security` 的 25 个） | 6 级 verdict（proven/suppressed/…/not_seen） | 漏洞报告 |
+| **合规轨**（DEC-034 新增） | `ampkit baseline` ⚠️**未实现** | `baseline-pack.json`（37 条记录 = 对外 37 项，A12 撤 a/b；G1 已 regen）⚠️**仅骨架** | 5 档（covered/未检测/proxy/not_applicable/floor，A10 砍 partial）⚠️`not_applicable` 待新增 | 37 项合规矩阵 ⚠️**未实现** |
+
+**当前实现状态（2026-09-17）**：合规轨只完成了**需求文档 + DEC-034 + `baseline-pack.json` 骨架**。`ampkit_static/baseline/` 子包、`ampkit baseline` 子命令、`not_applicable` 档**均未实现**。期1（22 项 covered，0 LLM / 0 FlowDroid）是第一个可开工切片，见 `12_baseline_compliance_requirements.md` §14。
+
+**两轨互不干扰**：合规轨**不反转** `pipeline.py:1509-1515` 的 `is_security` 过滤，不经 scenario-pack，只把 `flowdroid_adapter` / `flutter/pub_fetcher` / `flutter/surface_extract` / `flutter/flutter_detect` 当**只读库**调用。`ampkit scan` 的输出在合规轨合并前后必须字节级一致。
+
+⚠️ **命名**：`compliance` 一词已被占用（`scenario_pack.py:115 is_compliance`、`domain: "compliance"`、`union_aggregator.py:32` 的 `fact` 注释），合规轨一律用 **`baseline`**。禁止出现 `ampkit_static/compliance/`。
+
+⚠️ **极性**：合规轨有 **9 项是 `polarity: hit_is_safe`**（3.1.1、3.1.2、3.1.3、3.1.4、3.1.5、3.1.6、3.1.8、3.1.9、3.2.2）——命中防护代码 = 安全，缺失 = 风险。3.2.3 = hit_is_risk（默安缺陷口径，A13）。polarity 是**记录级**（A14 撤字段级，3.1.2b 砍后无实例）。
+
+⚠️ **归属规则相反**：漏洞轨的 `report_admission.py` ownership 门把第三方 SDK 命中**排除出报告**；合规矩阵必须**标注而非过滤**（否则 3.3.2「DES 命中全在三方 SDK」会被吃成「安全」，正是默安假阳性的成因）。合规矩阵豁免 severity 门与 ownership 门。
