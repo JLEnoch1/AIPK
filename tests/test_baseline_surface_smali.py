@@ -286,3 +286,101 @@ def test_collect_literals_skips_rule_scalars(pack: BaselinePack):
     assert all(isinstance(x, str) for x in literals)
     # 规则描述文本（含空格的长句）不是清单字面量 —— 来自 list 的才收
     assert not any(" " in lit and len(lit) > 60 for lit in literals)
+
+
+# ── detector 层：pattern（3.3.2 归属标注 / 3.5.5 死代码合取）+ absence（3.2.3）──
+
+def _smali_result(literal_matches: dict, dead: list[str]) -> SurfaceResult:
+    return SurfaceResult(
+        surface_id="smali", state=SUCCESS,
+        facts={"decompile_ok": True, "literal_matches": literal_matches,
+               "dead_classes": dead},
+        scope={"truncated_classes": []},
+    )
+
+
+def test_pattern_332_annotates_third_party_not_filters(pack: BaselinePack, apk: Path, tmp_path: Path):
+    """UT-04a 全链：DES 命中全在三方 SDK → Hit 保留 + ownership 标注（默安
+    3.3.2 假阳性成因：命中被归属吃掉判「安全」是本项目要防的沉默错误）。"""
+    ctx = make_ctx(apk, tmp_path)
+    smali = _smali_result({
+        "DES": [
+            {"loc": "smali_classes3/com/netease/nis/sdk/ru4.smali:88",
+             "ownership": "third_party:com.netease", "domain": "string"},
+            {"loc": "smali_classes2/com/google/zxing/common/Enc.smali:12",
+             "ownership": "third_party:com.google.", "domain": "string"},
+        ],
+    }, dead=[])
+    outcome = detect(pack.record("3.3.2"), {"smali": smali}, ctx)
+    hits = outcome.live_hits
+    assert len(hits) == 2
+    assert all(h.ownership.startswith("third_party:") for h in hits)
+    assert any("ru4.smali" in h.location for h in hits)   # findings U5 一手形态
+
+
+def test_pattern_355_dead_live_conjunction(pack: BaselinePack, apk: Path, tmp_path: Path):
+    """UT-04b 全链：ZcyWebView$a（死，标注）vs HXWebViewClient（活，定案）。
+    文件级合取：同文件 onReceivedSslError ∧ SslErrorHandler;->proceed。"""
+    ctx = make_ctx(apk, tmp_path)
+    smali = _smali_result({
+        "onReceivedSslError": [
+            {"loc": "smali/cn/gov/zcy/app/ZcyWebView$a.smali:20",
+             "ownership": "first_party", "domain": "ref"},
+            {"loc": "smali_classes4/com/hx/wv/HXWebViewClient.smali:31",
+             "ownership": "third_party:com.hx", "domain": "ref"},
+        ],
+        "SslErrorHandler;->proceed": [
+            {"loc": "smali/cn/gov/zcy/app/ZcyWebView$a.smali:22",
+             "ownership": "first_party", "domain": "ref"},
+            {"loc": "smali_classes4/com/hx/wv/HXWebViewClient.smali:33",
+             "ownership": "third_party:com.hx", "domain": "ref"},
+        ],
+    }, dead=["cn/gov/zcy/app/ZcyWebView$a"])
+    outcome = detect(pack.record("3.5.5"), {"smali": smali}, ctx)
+    by_dead = {h.dead_code: h for h in outcome.all_hits}
+    assert by_dead[True].location.endswith("ZcyWebView$a.smali")     # 死代码仅标注
+    assert by_dead[False].location.endswith("HXWebViewClient.smali")  # 活代码定案
+    assert outcome.live_hits == [by_dead[False]]                     # gpcclient 真值 = 风险
+    assert by_dead[False].ownership.startswith("third_party:")       # §6.6 标注
+
+
+def test_pattern_355_single_literal_no_hit(pack: BaselinePack, apk: Path, tmp_path: Path):
+    """只 override 不 proceed → 合取不成立，不产 Hit。"""
+    ctx = make_ctx(apk, tmp_path)
+    smali = _smali_result({
+        "onReceivedSslError": [
+            {"loc": "smali/com/x/Safe.smali:10", "ownership": "first_party", "domain": "ref"},
+        ],
+    }, dead=[])
+    assert detect(pack.record("3.5.5"), {"smali": smali}, ctx).live_hits == []
+
+
+def test_absence_323_conjunction(pack: BaselinePack, apk: Path, tmp_path: Path):
+    """3.2.3：risk_apis 命中 ∧ safe_apis 0 命中 → Hit；保护 API 出现 → 无 Hit。"""
+    ctx = make_ctx(apk, tmp_path)
+    risky = _smali_result({
+        "getSharedPreferences(": [
+            {"loc": "smali/cn/gov/zcy/app/Prefs.smali:9",
+             "ownership": "first_party", "domain": "ref"},
+        ],
+    }, dead=[])
+    hits = detect(pack.record("3.2.3"), {"smali": risky}, ctx).live_hits
+    assert hits and hits[0].kind == "unprotected_sensitive_storage"
+    protected = _smali_result({
+        "getSharedPreferences(": [
+            {"loc": "smali/cn/gov/zcy/app/Prefs.smali:9",
+             "ownership": "first_party", "domain": "ref"},
+        ],
+        "EncryptedSharedPreferences": [
+            {"loc": "smali/cn/gov/zcy/app/Secure.smali:4",
+             "ownership": "first_party", "domain": "ref"},
+        ],
+    }, dead=[])
+    assert detect(pack.record("3.2.3"), {"smali": protected}, ctx).live_hits == []
+
+
+def test_mechanism_literals_injected_for_355(pack: BaselinePack):
+    """机制字面量（API 名，格式事实）随 scan_specs 注入，pack 无需携带。"""
+    from ampkit_static.baseline.detectors import MECHANISM_LITERALS, collect_scan_specs
+    specs = collect_scan_specs(pack, 1)
+    assert MECHANISM_LITERALS["smali"] <= specs["smali"]

@@ -33,6 +33,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -286,9 +287,17 @@ def collect_literals(detectors_spec: Any) -> list[str]:
 #: 需要判据注入（ctx.scan_specs）的字面量扫描面
 LITERAL_SCANNING_SURFACES = ("smali", "dart_surface", "pub_deps")
 
+#: 机制字面量：Android/smali **格式事实**（API 名、描述子片段），与 PEM_MARKERS、
+#: DEX 魔数同类 —— 由外部格式规范决定而非甲方约定，豁免「清单进 pack」（D19
+#: 管的是判据内容）。3.5.5 的文件级合取需要这两个 token 在 smali 面可匹配。
+MECHANISM_LITERALS: dict[str, frozenset[str]] = {
+    "smali": frozenset({"onReceivedSslError", "SslErrorHandler;->proceed"}),
+}
+
 
 def collect_scan_specs(pack: Any, current_phase: int) -> dict[str, frozenset[str]]:
-    """runner 侧收集：每个字面量扫描面 ← 声明它的全部当期记录的字面量并集。
+    """runner 侧收集：每个字面量扫描面 ← 声明它的全部当期记录的字面量并集
+    （+ 机制字面量）。
 
     面拿到的是匿名字符串集合（不知道记录），literal→record 的 join 在
     detect() 里完成 —— 判据知识不进 surface（design §11.1 Q2）。
@@ -301,6 +310,8 @@ def collect_scan_specs(pack: Any, current_phase: int) -> dict[str, frozenset[str
         for sid in record.evidence_surfaces:
             if sid in specs:
                 specs[sid].update(literals)
+    for sid, mechanism in MECHANISM_LITERALS.items():
+        specs.setdefault(sid, set()).update(mechanism)
     return {sid: frozenset(literals) for sid, literals in specs.items()}
 
 
@@ -649,13 +660,99 @@ def _artifact_376(record, surfaces, ctx) -> list[Hit]:
 
 
 def _pattern(record, surfaces, ctx) -> dict[str, list[Hit]]:
-    """pattern 基础（jadx_semgrep + smali 面落地后实现：弱算法/SSL bypass/proceed）。"""
-    return {}
+    """pattern 基础（3.3.2/3.5.1）：pack 清单 × smali 字面量匹配 + 归属标注
+    + 死代码标注（§6.6：标注而非过滤 —— 默安 3.3.2 假阳性成因的反面）。
+
+    3.5.5 走 RECORD_DETECTORS 特例（文件级合取，非清单匹配）。
+    jadx_semgrep 贡献（semgrep facts 对照 pack existing_rule）随后补。
+    """
+    hits: list[Hit] = []
+    smali = surfaces.get("smali")
+    if smali is not None and smali.state == "success":
+        dead = set(smali.facts.get("dead_classes", []))
+        matches = smali.facts.get("literal_matches", {})
+        for literal in collect_literals(record.detectors):
+            for match in matches.get(literal, [])[:3]:
+                klass = _class_from_loc(match["loc"])
+                hits.append(Hit(
+                    record_id=record.item_id, detector="pattern", surface_id="smali",
+                    kind="pattern_literal", location=match["loc"],
+                    evidence_ref=f"literal={literal!r} domain={match.get('domain', '?')}",
+                    ownership=match.get("ownership", "unknown"),
+                    dead_code=bool(klass and klass in dead),
+                ))
+    return _hits(record, "pattern", hits)
+
+
+def _class_from_loc(loc: str) -> str | None:
+    """'smali_classes2/com/x/Y$a.smali:12' → 'com/x/Y$a'（死代码图 join 键）。"""
+    path_part = loc.split(":", 1)[0]
+    if not path_part.endswith(".smali"):
+        return None
+    parts = Path(path_part).with_suffix("").parts
+    if parts and parts[0].startswith("smali"):
+        parts = parts[1:]
+    return "/".join(parts) or None
+
+
+def _pattern_355(record, surfaces, ctx) -> tuple[dict[str, list[Hit]], list[Hit]]:
+    """3.5.5 特例：文件级合取（override onReceivedSslError ∧ SslErrorHandler;->proceed）。
+
+    机制常量 = Android API 名（格式事实豁免，见 MECHANISM_LITERALS 注释）。
+    死代码用于**标注**（dead_code=True 的 Hit 保留在行内），活代码命中定案
+    —— gpcclient 真值形态：三方 HXWebViewClient（活）proceed → 风险，
+    一方 ZcyWebView$a（死）仅标注（moan_failure 撤回口径）。
+    """
+    hits: list[Hit] = []
+    smali = surfaces.get("smali")
+    if smali is not None and smali.state == "success":
+        matches = smali.facts.get("literal_matches", {})
+        dead = set(smali.facts.get("dead_classes", []))
+        by_file: dict[str, dict[str, Any]] = {}
+        for literal in ("onReceivedSslError", "SslErrorHandler;->proceed"):
+            for match in matches.get(literal, []):
+                file_key = match["loc"].split(":", 1)[0]
+                slot = by_file.setdefault(file_key, {"ownership": match.get("ownership", "unknown")})
+                slot[literal] = match["loc"]
+        for file_key, slot in sorted(by_file.items()):
+            if "onReceivedSslError" in slot and "SslErrorHandler;->proceed" in slot:
+                klass = _class_from_loc(file_key)
+                hits.append(Hit(
+                    record_id=record.item_id, detector="pattern", surface_id="smali",
+                    kind="ssl_error_proceed", location=file_key,
+                    evidence_ref="onReceivedSslError 内调用 SslErrorHandler.proceed()（同文件合取）",
+                    ownership=slot["ownership"],
+                    dead_code=bool(klass and klass in dead),
+                ))
+    return _hits(record, "pattern", hits), []
 
 
 def _absence(record, surfaces, ctx) -> dict[str, list[Hit]]:
-    """absence 基础（3.2.3：jadx_semgrep + smali 面落地后实现合取判据）。"""
-    return {}
+    """absence 基础（3.2.3）：合取 = 敏感操作存在（risk_apis 命中）∧ 保护
+    API 缺失（safe_apis 0 命中）。provisional：sensitive_keys 细化条件随
+    jadx_semgrep/dart 池深化补上（无账本真值压力）。"""
+    smali = surfaces.get("smali")
+    if smali is None or smali.state != "success":
+        return {}
+    matches = smali.facts.get("literal_matches", {})
+    safe_apis = {str(s) for s in record.detectors.get("safe_apis", []) if isinstance(s, str)}
+    risk_apis = {str(s) for s in record.detectors.get("risk_apis", []) if isinstance(s, str)}
+    for literal in sorted(safe_apis):
+        if matches.get(literal):
+            return {}          # 保护 API 存在 → 无命中，matrix 走负面路径（安全）
+    hits: list[Hit] = []
+    dead = set(smali.facts.get("dead_classes", []))
+    for literal in sorted(risk_apis):
+        for match in matches.get(literal, [])[:3]:
+            klass = _class_from_loc(match["loc"])
+            hits.append(Hit(
+                record_id=record.item_id, detector="absence", surface_id="smali",
+                kind="unprotected_sensitive_storage", location=match["loc"],
+                evidence_ref=f"risk_api={literal!r} ∧ safe_apis 0 命中（合取，§3.3 absence）",
+                ownership=match.get("ownership", "unknown"),
+                dead_code=bool(klass and klass in dead),
+            ))
+    return _hits(record, "absence", hits)
 
 
 _DETECTORS: dict[str, Callable[..., dict[str, list[Hit]]]] = {
@@ -712,6 +809,7 @@ def _dual_detector_371(record, surfaces, ctx) -> tuple[dict[str, list[Hit]], lis
 
 RECORD_DETECTORS: dict[str, Callable[..., tuple[dict[str, list[Hit]], list[Hit]]]] = {
     "3.7.1": _dual_detector_371,
+    "3.5.5": _pattern_355,
 }
 
 
