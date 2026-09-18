@@ -96,6 +96,17 @@ for f in \
   if [ -e "$WORKDIR/$f" ]; then echo "    ok     $f"; else echo "    MISS   $f"; fi
 done
 
+echo "==> [7/7] 校验合规轨工具片 (part5, DEC-034) — 缺失仅降级 ampkit baseline"
+for pat in ".tools/android-build-tools-*/aapt2" ".tools/android-build-tools-*/apksigner" ".tools/apktool-*/apktool"; do
+  found=$(ls $WORKDIR/$pat 2>/dev/null | head -1)
+  if [ -n "$found" ]; then
+    chmod +x "$found" 2>/dev/null || true
+    echo "    ok     ${found#$WORKDIR/}"
+  else
+    echo "    MISS   $pat — baseline 对应面将 failed(三态降级,不静默)"
+  fi
+done
+
 cat > "$WORKDIR/start.sh" <<'EOF'
 #!/bin/bash
 # 启动 AIPK Web 服务(前台)

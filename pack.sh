@@ -20,6 +20,9 @@
 # 分片边界（重要，别顺手多打）:
 #   part1 = 代码 + 小工具链（tools/ 4 个文件）                              [必选]
 #   part4 = android.jar（只留 android-30，生产政采云 targetSdk）            [必选]
+#   part5 = 合规轨工具片（aapt2+apksigner Linux + apktool jar，DEC-034）    [合规轨必需]
+#           Google build-tools 内网拉不到（同 android.jar 逻辑）→ 本机经代理
+#           预下载到 dist/tools-cache/ 后打包：bash pack.sh --fetch-tools
 #   AppShark 已彻底移除; FlowDroid 由 deploy.sh 从 Maven Central 拉取(不打包兜底片)。
 #   android.jar 官方源 Google 在政采云内网被墙 → 只能打包进 part4, 不能 sdkmanager 拉。
 set -euo pipefail
@@ -41,6 +44,14 @@ mkdir -p "$DIST_DIR"
 
 PART1="$DIST_DIR/aipk-${VERSION}-part1-code.tar.gz"
 PART4="$DIST_DIR/aipk-${VERSION}-part4-platforms-30.tar.gz"
+PART5="$DIST_DIR/aipk-${VERSION}-part5-compliance-tools.tar.gz"
+
+# part5 源缓存（gitignored）：build-tools r34 Linux 三件套 + apktool jar
+TOOLS_CACHE="$DIST_DIR/tools-cache"
+BUILD_TOOLS_ZIP="$TOOLS_CACHE/build-tools_r34-linux.zip"
+BUILD_TOOLS_URL="https://dl.google.com/android/repository/build-tools_r34-linux.zip"
+APKTOOL_JAR="$TOOLS_CACHE/apktool_2.9.3.jar"
+APKTOOL_URL="https://github.com/iBotPeaches/Apktool/releases/download/v2.9.3/apktool_2.9.3.jar"
 
 # part1 里的根级文件（部署/运行时数据，含修复所需的分类矩阵源文件）。
 # 注意 VERSION 不在此列——它是 pack_part1 里由 __version__ 生成后写入包内的。
@@ -53,6 +64,8 @@ MODE="${1:-pack}"
 case "$MODE" in
   --all)    MODE=all ;;
   --verify) MODE=verify ;;
+  --fetch-tools) MODE=--fetch-tools ;;
+  --part5)  MODE=part5 ;;
   --help|-h)
     sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'
     exit 0 ;;
@@ -122,6 +135,65 @@ pack_engines() {
   rm -rf "$tmp"
 }
 
+# ── part5：合规轨工具片（aapt2 + apksigner + apktool，Linux）─────────────────
+# 布局与 find_tools 的部署树模式对齐（DEC-032）：
+#   .tools/android-build-tools-34.0.0/{aapt2,apksigner,lib/apksigner.jar}
+#   .tools/apktool-2.9.3/{apktool(wrapper),apktool_2.9.3.jar}
+fetch_tools() {
+  say "==> 下载 part5 源到 $TOOLS_CACHE（build-tools 需代理：https_proxy=…）"
+  mkdir -p "$TOOLS_CACHE"
+  if [ ! -s "$BUILD_TOOLS_ZIP" ]; then
+    curl -sL --max-time 600 -o "$BUILD_TOOLS_ZIP" "$BUILD_TOOLS_URL" \
+      || { say "!! build-tools 下载失败（Google 需代理，试 https_proxy=http://127.0.0.1:7897 bash pack.sh --fetch-tools）"; exit 1; }
+  fi
+  if [ ! -s "$APKTOOL_JAR" ]; then
+    curl -sL --max-time 300 -o "$APKTOOL_JAR" "$APKTOOL_URL" || { say "!! apktool 下载失败"; exit 1; }
+  fi
+  (cd "$TOOLS_CACHE" && unzip -oq build-tools_r34-linux.zip \
+     "android-14/aapt2" "android-14/apksigner" "android-14/lib/apksigner.jar" -d extracted)
+  say "   -> 源就绪: $(du -sh "$TOOLS_CACHE" | cut -f1)"
+}
+
+pack_part5() {
+  say "==> 打包合规轨工具片 part5 (version=$VERSION)"
+  local ex="$TOOLS_CACHE/extracted/android-14"
+  for f in "$ex/aapt2" "$ex/apksigner" "$ex/lib/apksigner.jar" "$APKTOOL_JAR"; do
+    [ -s "$f" ] || { say "!! part5 源缺失: $f —— 先跑 bash pack.sh --fetch-tools"; exit 1; }
+  done
+  local tmp; tmp=$(mktemp -d)
+  local bt="$tmp/.tools/android-build-tools-34.0.0"
+  mkdir -p "$bt/lib" "$tmp/.tools/apktool-2.9.3"
+  cp "$ex/aapt2" "$bt/aapt2"
+  cp "$ex/apksigner" "$bt/apksigner"
+  cp "$ex/lib/apksigner.jar" "$bt/lib/apksigner.jar"
+  cp "$APKTOOL_JAR" "$tmp/.tools/apktool-2.9.3/apktool_2.9.3.jar"
+  cat > "$tmp/.tools/apktool-2.9.3/apktool" <<'WRAP'
+#!/bin/sh
+# apktool wrapper（find_apktool 部署树模式 .tools/apktool-*/apktool）
+exec java -jar "$(dirname "$0")/apktool_2.9.3.jar" "$@"
+WRAP
+  chmod 755 "$bt/aapt2" "$bt/apksigner" "$tmp/.tools/apktool-2.9.3/apktool"
+  # 内容清单（--verify 的比对基准）
+  (cd "$tmp" && find .tools -type f -not -name PART5-SHA256SUMS -exec shasum -a 256 {} \; | sort -k2) > "$tmp/.tools/PART5-SHA256SUMS"
+  [ -f "$PART5" ] && cp -p "$PART5" "$PART5.bak"
+  tar czf "$PART5" -C "$tmp" .tools
+  rm -rf "$tmp"
+  say "   -> $PART5 ($(wc -c < "$PART5") bytes)"
+}
+
+verify_part5() {
+  [ -f "$PART5" ] || { say "   ⚠️ 未找到 $PART5（合规轨部署必需；主功能不受影响）"; return 0; }
+  local tmp; tmp=$(mktemp -d)
+  tar xzf "$PART5" -C "$tmp"
+  local dirty=0
+  while read -r sha rel; do
+    [ -f "$tmp/$rel" ] || { say "   [part5 缺文件] $rel"; dirty=1; continue; }
+    echo "$sha  $tmp/$rel" | shasum -a 256 -c - >/dev/null 2>&1 || { say "   [part5 校验失败] $rel"; dirty=1; }
+  done < "$tmp/.tools/PART5-SHA256SUMS"
+  rm -rf "$tmp"
+  [ "$dirty" -eq 0 ] && say "   ✅ part5 完整（sha256 全部匹配）" || return 1
+}
+
 # ── 漂移检测：包内代码 vs 工作区 ───────────────────────────────────────────
 verify() {
   say "==> 检测 $PART1 是否落后于工作区 (version=$VERSION)"
@@ -161,7 +233,9 @@ verify() {
 }
 
 case "$MODE" in
-  all)    pack_part1; pack_engines ;;
-  verify) verify ;;
-  *)      pack_part1 ;;
+  all)         pack_part1; pack_engines; pack_part5 ;;
+  verify)      verify; verify_part5 ;;
+  --fetch-tools) fetch_tools ;;
+  part5)       pack_part5 ;;
+  *)           pack_part1 ;;
 esac
