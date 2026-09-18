@@ -46,3 +46,6 @@ aipk-web-*.tar.gz
 
 # Generated analysis logs
 /tmp/flowdroid-targeted-beautybox-classified-20260731/stderr.txt
+
+# 夹具 B 合成产物（zip 含构建时间戳，不可字节重现——由 build_synthetic_apk.sh 现场生成，测试用 tmp 内合成）
+tests/fixtures/synthetic/
