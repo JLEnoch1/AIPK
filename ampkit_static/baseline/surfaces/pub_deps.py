@@ -22,6 +22,7 @@ pack 清单（log_apis × sensitive_vars）合取匹配；Hit.evidence_ref 只�
 """
 from __future__ import annotations
 
+import os
 import re
 from typing import TYPE_CHECKING, Any
 
@@ -40,6 +41,8 @@ __all__ = ["scan_pub_deps", "SURFACE_ID"]
 _MAX_DEPS_FETCHED = 40
 _MAX_INDEX_LINES = 2000
 _MAX_LINE_CHARS = 200
+_CONTEXT_WINDOW = 5        # ±5 行窗口（合取判据在 detectors，见 _dual_detector_371）
+_MAX_SOURCE_BYTES_PER_DEP = 16_000_000   # PubFetcher 构造参数（默认 2MB 截断大包）
 
 #: 机制级预筛：任何 print/log 形态的调用行（判据清单在 pack 3.7.1 detectors）
 _LOG_LINE_RE = re.compile(
@@ -85,27 +88,58 @@ def scan_pub_deps(ctx: "SampleContext") -> SurfaceResult:
                     "敏感日志 detector 相关记录负面结论降未检测，正面命中不受阻（§6.7）"],
         )
 
-    fetcher = PubFetcher()
+    # timeout=4：40 deps × 3 镜像级联，10s 超时在死镜像上放大为 20 分钟
+    # （gpcclient 首跑实测）；4s 对内网镜像足够，级联最坏 ~8 分钟。
+    fetcher = PubFetcher(timeout=4.0, max_bytes=_MAX_SOURCE_BYTES_PER_DEP)
     index: list[dict[str, Any]] = []
     recovered: list[dict[str, Any]] = []
-    for dep in deps[:_MAX_DEPS_FETCHED]:
-        text = fetcher.fetch(dep)
-        if text is None:
-            continue
-        log_lines = 0
-        for line_no, line in enumerate(text.splitlines(), start=1):
-            if _LOG_LINE_RE.search(line):
-                log_lines += 1
-                if len(index) < _MAX_INDEX_LINES:
-                    index.append({
-                        "dep": f"{dep.name}-{dep.version}",
-                        "line": line_no,
-                        "text": line.strip()[:_MAX_LINE_CHARS],
-                    })
-        recovered.append({
-            "name": dep.name, "version": dep.version,
-            "chars": len(text), "log_lines_indexed": log_lines,
-        })
+    fetch_failures: list[str] = []
+    # 开发机代理 workaround：系统代理（Clash 等）会拦截内网镜像域名导致
+    # SSL UNEXPECTED_EOF（gpcclient 首跑 G4 误报根因）。no_proxy 值来自
+    # 泄漏 dep 自身的 pub_host —— 数据驱动零硬编码；生产内网无代理不受影响。
+    # PubFetcher 只读（IT-11），故在其调用侧临时置环境、fetch 完恢复。
+    mirror_hosts = sorted({d.pub_host for d in deps[:_MAX_DEPS_FETCHED] if d.pub_host})
+    saved_no_proxy = os.environ.get("no_proxy")
+    if mirror_hosts:
+        merged = ",".join(filter(None, [saved_no_proxy, *mirror_hosts]))
+        os.environ["no_proxy"] = merged
+    try:
+        for dep in deps[:_MAX_DEPS_FETCHED]:
+            try:
+                text = fetcher.fetch(dep)
+            except Exception as exc:  # noqa: BLE001 — 单包含器化（EOFError/解压异常等）
+                fetch_failures.append(f"{dep.name}-{dep.version}: {type(exc).__name__}: {str(exc)[:120]}")
+                continue
+            if text is None:
+                continue
+            lines = text.splitlines()
+            log_lines = 0
+            for line_no, line in enumerate(lines, start=1):
+                if _LOG_LINE_RE.search(line):
+                    log_lines += 1
+                    if len(index) < _MAX_INDEX_LINES:
+                        # ±窗口上下文：真值形态 print('🛸$res') 的敏感变量在
+                        # 插值变量/相邻调用里（getTokenInfo），不在同一行 ——
+                        # 合取窗口在 detector 层（判据），窗口载荷在这里（机制）。
+                        lo = max(0, line_no - 1 - _CONTEXT_WINDOW)
+                        hi = min(len(lines), line_no + _CONTEXT_WINDOW)
+                        index.append({
+                            "dep": f"{dep.name}-{dep.version}",
+                            "line": line_no,
+                            "text": line.strip()[:_MAX_LINE_CHARS],
+                            "context": [l.strip()[:_MAX_LINE_CHARS]
+                                        for l in lines[lo:hi] if l.strip()],
+                        })
+            recovered.append({
+                "name": dep.name, "version": dep.version,
+                "chars": len(text), "log_lines_indexed": log_lines,
+            })
+    finally:
+        if saved_no_proxy is None:
+            os.environ.pop("no_proxy", None)
+        else:
+            os.environ["no_proxy"] = saved_no_proxy
+    fetcher.errors.extend(fetch_failures)
     if len(deps) > _MAX_DEPS_FETCHED:
         scope["deps_not_fetched"] = len(deps) - _MAX_DEPS_FETCHED
 

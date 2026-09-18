@@ -859,17 +859,24 @@ def _dual_detector_371(record, surfaces, ctx) -> tuple[dict[str, list[Hit]], lis
         for entry in pub.facts.get("log_call_index", []):
             text = entry.get("text", "")
             lowered = text.lower()
+            # log api 必须在日志调用行本身；敏感变量允许 ±窗口上下文
+            # （真值形态：print('🛸$res') 打的是插值变量，access_token 字样
+            # 在相邻的 getTokenInfo 调用/响应处理行里，不在 print 行内）
+            context_lowered = " ".join(
+                str(c).lower() for c in entry.get("context", [])
+            )
             # 最长匹配优先：'access_token' 而非其子串 'token'（证据要最具体）
             api = next((a for a in sorted(log_apis, key=len, reverse=True)
                         if a.rstrip("(").lower() in lowered), None)
             var = next((v for v in sorted(sensitive_vars, key=len, reverse=True)
-                        if v.lower() in lowered), None)
+                        if v.lower() in lowered or v.lower() in context_lowered), None)
             if api and var:
+                where = "同行" if var.lower() in lowered else "±窗口上下文"
                 hits["artifact_sensitive_log"].append(Hit(
                     record_id=record.item_id, detector="artifact_sensitive_log",
                     surface_id="pub_deps", kind="sensitive_log",
                     location=f"{entry.get('dep', '?')}#L{entry.get('line', '?')}",
-                    evidence_ref=f"log_api={api!r} × sensitive_var={var!r}（原文已脱敏，UT-14d）",
+                    evidence_ref=f"log_api={api!r} × sensitive_var={var!r}（{where}；原文已脱敏，UT-14d）",
                 ))
     return hits, []
 

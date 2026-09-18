@@ -288,3 +288,22 @@ def test_regex_eval_legit_pattern_passes_samples():
     assert not outcome.refused
     assert len(outcome.matches_legit) == 2
     assert outcome.matches_attacker == [] and not outcome.bypassable
+
+
+def test_371_window_conjunction_catches_interpolated_vars(pack: BaselinePack, tmp_path: Path):
+    """真值形态（gpcclient V2）：print('🛸$res') 行内无敏感字样，
+    access_token 在 ±窗口上下文（getTokenInfo 调用行）→ 仍须命中。"""
+    ctx = make_ctx(tmp_path / "x.apk", tmp_path, sha="371w" * 8, is_flutter=True)
+    pub = _pub_result([
+        {"dep": "flutter_official_webview-2.8.7", "line": 59,
+         "text": "print('🛸🛸🛸🛸🛸🛸$res');",
+         "context": ["final res = await Koi.callSync('/flutter_user/getTokenInfo', params);",
+                     "print('🛸🛸🛸🛸🛸🛸$res');"]},
+        {"dep": "flutter_official_webview-2.8.7", "line": 9,
+         "text": "print('hello');", "context": ["var x = 1;"]},
+    ])
+    outcome = detect(pack.record("3.7.1"), {"pub_deps": pub}, ctx)
+    hits = outcome.hits_by_detector["artifact_sensitive_log"]
+    assert len(hits) == 1
+    assert "±窗口上下文" in hits[0].evidence_ref
+    assert "🛸" not in hits[0].evidence_ref          # 脱敏红线：原文不进证据
