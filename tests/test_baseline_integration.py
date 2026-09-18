@@ -254,8 +254,12 @@ def test_it07_non_flutter_full_report_no_dart_blockers(tmp_path: Path):
     assert matrix["surface_states"]["pub_deps"] == "not_applicable"
     for row in matrix["items"]:
         reason = row["reason"] or ""
-        assert "dart_surface" not in reason, f"{row['record_id']} 因 dart 面被挡（C5 破坏）"
-        assert "pub_deps" not in reason, f"{row['record_id']} 因 pub 面被挡（C5 破坏）"
+        # C5 破坏的精确形态：面**状态**（NA 被当 failed/未运行）或 W2/W4 挡了负面。
+        # detector 成熟度申报（INCOMPLETE_CRITERIA 文本提到层名）不是 C5 问题。
+        for blocker in ("面 dart_surface", "面 pub_deps",
+                        "W2_dart_unobfuscated", "W4_deps_reachable"):
+            assert blocker not in reason, \
+                f"{row['record_id']} 因 dart/pub 面状态被挡（C5 破坏）: {blocker}"
         # 三态字段同样不得把 NA 记成 failed
         for sid, state in row["surfaces_used"].items():
             if sid in ("dart_surface", "pub_deps"):
@@ -315,3 +319,46 @@ def test_e2e01_on_synthetic_flutter_apk(tmp_path: Path):
     assert matrix["apk_sha256"] == summary["apk_sha256"]
     # Flutter 样本：dart_surface 不得是 not_applicable
     assert matrix["surface_states"].get("dart_surface") in ("success", "failed")
+
+
+# ── IT-04：pack 驱动完整性（改清单 → 判定随之变化，无硬编码旁路）─────────────
+
+def test_it04_pack_literal_change_flips_detection(tmp_path: Path):
+    """R10①/D19：把 3.1.9 的 su_paths 整表换成哨兵字面量 → detector 只命中
+    哨兵、不再消费原清单首项 —— 证明判据内容零硬编码，非开发者改 pack 即生效。"""
+    from ampkit_static.baseline.context import SampleContext, ScanCacheProbe, Toolchain
+    from ampkit_static.baseline.detectors import detect
+    from ampkit_static.baseline.pack import DEFAULT_PACK_PATH
+    from ampkit_static.baseline.surfaces import SurfaceResult
+    from ampkit_static.flutter.flutter_detect import FlutterTarget
+
+    sentinel = "/data/ampkit-it04-sentinel/su"
+    cfg = json.loads(DEFAULT_PACK_PATH.read_text(encoding="utf-8"))
+    for record in cfg["items"]:
+        if record["id"] == "3.1.9":
+            record["detectors"]["su_paths"] = [sentinel]
+    mutated = tmp_path / "mutated-pack.json"
+    mutated.write_text(json.dumps(cfg, ensure_ascii=False), encoding="utf-8")
+    mutated_pack = BaselinePack.load(mutated)
+
+    apk = tmp_path / "it04.apk"
+    with zipfile.ZipFile(apk, "w") as archive:
+        archive.writestr("AndroidManifest.xml", b"<manifest/>")
+    ctx = SampleContext(
+        apk=apk, apk_sha256="0" * 64, tools=Toolchain(paths={}, versions={}),
+        flutter=FlutterTarget(is_flutter=False, snapshot_flags={}),
+        scan_cache=ScanCacheProbe.missing(), workdir=tmp_path,
+    )
+    # smali 面同时报告哨兵与原清单首项的命中——detector 只应消费 pack 现行清单
+    smali = SurfaceResult(
+        surface_id="smali", state="success",
+        facts={"decompile_ok": True, "literal_matches": {
+            sentinel: [{"loc": "smali/a.smali:1", "ownership": "first_party", "domain": "string"}],
+            "/system/bin/su": [{"loc": "smali/b.smali:2", "ownership": "first_party", "domain": "string"}],
+        }, "dead_classes": []},
+        scope={"truncated_classes": []},
+    )
+    outcome = detect(mutated_pack.record("3.1.9"), {"smali": smali}, ctx)
+    evidence = " ".join(h.evidence_ref for h in outcome.live_hits)
+    assert sentinel in evidence                 # 新清单生效
+    assert "/system/bin/su" not in evidence     # 旧清单不再被消费（无硬编码旁路）

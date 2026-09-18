@@ -465,3 +465,112 @@ def test_dead_code_hits_do_not_count_positive(pack, apk, tmp_path):
             evidence_ref="onReceivedSslError → proceed()", dead_code=True),
     ]
     assert outcome.live_hits == []      # 死代码不算正面命中
+
+
+# ── UT-08d：3.7.1 记录内双 detector 合成（§3.5 记录内非对称）─────────────────
+
+def test_371_dual_detector_any_hit_verdicts_risk(pack, apk, tmp_path):
+    """任一 detector 命中即风险 —— 即使另一 detector 的面 failed（记录内非对称）。"""
+    ctx = make_ctx(apk, tmp_path, is_flutter=True)
+    aapt2 = sr("aapt2", facts={"debuggable": True, "test_only": False})
+    pub = SurfaceResult(surface_id="pub_deps", state="success",
+                        facts={"log_call_index": [], "fetch_errors": []},
+                        scope={"truncated_classes": []})
+    surfaces = {"aapt2": aapt2, "pub_deps": pub}
+    outcome = detect(pack.record("3.7.1"), surfaces, ctx)
+    assert outcome.hits_by_detector["config_debuggable"]
+    # matrix 级：debuggable 命中 → 风险（其余声明面缺失不阻塞正面命中）
+    outcomes = {"3.7.1": outcome}
+    result = evaluate_all(pack, surfaces, outcomes, ctx)
+    row = next(i for i in result.items if i.record_id == "3.7.1")
+    assert row.result == RESULT_RISK
+    assert row.conclusion_direction == "positive_hit"
+
+
+def test_371_negative_blocked_until_scope_complete(pack, apk, tmp_path):
+    """全部门面过了也不关「安全」：3.7.1 判据 scope_must_include 四层只实现
+    pub_deps 一层 → INCOMPLETE_CRITERIA 诚实申报挡负面（§6.1「搜了一面没搜到
+    就判安全」防线）。四层齐后本测试翻转为断言 RESULT_SAFE（成熟度里程碑）。"""
+    ctx = make_ctx(apk, tmp_path, is_flutter=False)
+    surfaces = {
+        "aapt2": sr("aapt2", facts={"debuggable": False, "test_only": False}),
+        "pub_deps": SurfaceResult.not_applicable("pub_deps", "非 Flutter"),
+        "jadx_semgrep": sr("jadx_semgrep", facts={"semgrep_facts": []}),
+        "dart_surface": SurfaceResult.not_applicable("dart_surface", "非 Flutter"),
+    }
+    outcomes = {r.item_id: detect(r, surfaces, ctx) for r in pack.records}
+    result = evaluate_all(pack, surfaces, outcomes, ctx)
+    row = next(i for i in result.items if i.record_id == "3.7.1")
+    assert row.tier == TIER_UNTESTED and row.result == RESULT_UNTESTED
+    assert "判据未完整求值" in row.reason and "四层" in row.reason
+
+
+# ── UT-11b：witness 子集按记录裁剪（D2）──────────────────────────────────────
+
+def test_witness_subsets_are_record_scoped(pack, apk, tmp_path):
+    """3.1.3/3.1.5 不要求 W5（NSC 与其无关）；3.5.4 要求 W5 —— 子集来自 pack
+    声明而非一刀切（D2：一刀切会过宽 → 假未检测）。"""
+    ctx = make_ctx(apk, tmp_path)
+    surfaces = {
+        "dex": sr("dex", facts={"packed": False, "verdict": {}, "confidence": "high"}),
+        "apk_zip": sr("apk_zip", facts={"certificates": [], "credentials": []},
+                      scope={"truncated_classes": []}),
+        "smali": sr("smali", facts={"decompile_ok": True}),
+    }
+    outcomes = {r.item_id: detect(r, surfaces, ctx) for r in pack.records}
+    result = evaluate_all(pack, surfaces, outcomes, ctx)
+    row313 = next(i for i in result.items if i.record_id == "3.1.3")
+    assert "W5_nsc_resolved" not in row313.witnesses          # 不因 W5 判未检测
+    assert row313.result == RESULT_RISK                        # 防护缺失照常定案
+    assert set(pack.record("3.5.4").witness_prereqs) >= {"W5_nsc_resolved"}
+
+
+# ── UT-07a：37 条记录全表扫（合成输入，合法性 + 不变式无崩溃）────────────────
+
+def test_full_table_sweep_with_synthetic_success_surfaces(pack, apk, tmp_path):
+    """11 类判定依据 × 极性 × 三态的表驱动冒烟：全部声明面合成 success/NA，
+    37 条记录逐条过一遍 —— 只断言值域合法与档位自洽（具体 verdict 由各专项测）。"""
+    ctx = make_ctx(apk, tmp_path, is_flutter=False)
+    surfaces = {
+        "apk_zip": sr("apk_zip", facts={"certificates": [], "credentials": [], "urls": [],
+                                  "private_hosts": [], "test_info": []},
+                      scope={"truncated_classes": []}),
+        "dex": sr("dex", facts={"packed": False, "verdict": {}, "confidence": "high"}),
+        "elf": sr("elf", facts={"all_abis_parsed": True, "libraries": [],
+                          "libs_without_stack_chk": [], "anti_debug_hits": [],
+                          "has_dart_snapshot_container": False}),
+        "aapt2": sr("aapt2", facts={"min_sdk": 24, "target_sdk": 30, "debuggable": False,
+                              "test_only": False, "allow_backup": False,
+                              "uses_cleartext_traffic": False,
+                              "exported_providers": [], "exported_receivers": [],
+                              "nsc": {"absent": True, "resolved_by_resource_id": False,
+                                      "cleartext_global": None, "cleartext_domains": []}}),
+        "apksigner": sr("apksigner", facts={"v1": True, "v2": True, "v3": False}),
+        "smali": sr("smali", facts={"decompile_ok": True, "literal_matches": {},
+                              "dead_classes": []}),
+        "dart_surface": SurfaceResult.not_applicable("dart_surface", "非 Flutter"),
+        "pub_deps": SurfaceResult.not_applicable("pub_deps", "非 Flutter"),
+        "jadx_semgrep": sr("jadx_semgrep", facts={"semgrep_facts": [], "cache_found": True}),
+    }
+    outcomes = {r.item_id: detect(r, surfaces, ctx) for r in pack.records}
+    result = evaluate_all(pack, surfaces, outcomes, ctx)
+    assert len(result.items) == 37 and sum(result.counts.values()) == 37
+    legal = {"风险", "安全", "无法确定", "未检测", "不适用"}
+    for row in result.items:
+        assert row.result in legal, row.record_id
+        if row.tier == TIER_COVERED:
+            assert row.result in (RESULT_RISK, RESULT_SAFE), row.record_id
+        if row.tier == TIER_FLOOR:
+            assert row.result == RESULT_UNTESTED, row.record_id
+        if row.result == RESULT_SAFE and row.conclusion_direction == "negative_conclusion":
+            assert row.absence_witness is not None, row.record_id
+
+
+# ── UT-12c：structural 档（期4 预留位，R4 唯一测试落点，不得删除）────────────
+
+@pytest.mark.skip(reason="期4 structural（3.2.1）开工前占位 —— R4 的唯一测试落点，不得删除")
+def test_structural_tier_independent_label(pack, apk, tmp_path):
+    """3.2.1 → 独立标签「结构性成立，爆炸半径需人工确认」；不计入对外 covered
+    计数；在每个 Flutter APK 上命中的形态不产生「报出来的不成立」式风险定案。
+    期4 开工时把本 skip 摘除并实现断言（§6.5 / R4 / O2）。"""
+    raise NotImplementedError("期4")

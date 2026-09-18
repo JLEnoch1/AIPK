@@ -347,3 +347,67 @@ def test_376_apksigner_failed_blocks_safe(pack, apk, tmp_path):
     row = next(i for i in result.items if i.record_id == "3.7.6")
     assert row.result not in (RESULT_SAFE, RESULT_RISK)
     assert row.tier == "未检测"
+
+
+# ── UT-02a/b：scan_aapt2 exec 全链（mock run_process，golden 文本驱动）───────
+
+def _mock_aapt2(monkeypatch: pytest.MonkeyPatch, resources_dump: str = RESOURCES_DUMP):
+    """按 aapt2 子命令分发的 run_process 替身。"""
+    def fake_run_process(cmd, **kwargs):
+        joined = " ".join(str(c) for c in cmd)
+        if "badging" in joined:
+            stdout = BADGING
+        elif "resources" in joined:
+            stdout = resources_dump
+        elif "xmltree" in joined and "AndroidManifest.xml" in joined:
+            stdout = MANIFEST_XMLTREE
+        elif "xmltree" in joined and "res/4u.xml" in joined:
+            stdout = NSC_XMLTREE
+        else:
+            return {"returncode": 1, "stdout": "", "stderr": f"unexpected cmd: {joined}"}
+        return {"returncode": 0, "stdout": stdout, "stderr": ""}
+    monkeypatch.setattr(aapt2_nsc, "run_process", fake_run_process)
+
+
+def test_scan_aapt2_resolves_nsc_by_resource_id(apk: Path, tmp_path: Path,
+                                                monkeypatch: pytest.MonkeyPatch):
+    """UT-02a 全链：manifest 引用 0x7f150008 → dump resources → res/4u.xml →
+    xmltree 读取 cleartext=true。**不按固定文件名查找**（R2/W5）。"""
+    _mock_aapt2(monkeypatch)
+    fake = tmp_path / "fake-aapt2"
+    fake.write_text("#!/bin/sh\n", encoding="utf-8")
+    ctx = make_ctx(apk, tmp_path, tools={"aapt2": fake})
+    result = aapt2_nsc.scan_aapt2(ctx)
+    assert result.state == SUCCESS
+    nsc = result.facts["nsc"]
+    assert nsc["declared_ref"] == "0x7f150008"
+    assert nsc["resolved_by_resource_id"] is True
+    assert nsc["resolved_path"] == "res/4u.xml"
+    assert nsc["cleartext_global"] is True
+    assert result.facts["min_sdk"] == 21
+    assert result.facts["resource_names_obfuscated"] is True    # G5 检出
+    assert result.scope["commands"] and len(result.scope["commands"]) == 4
+
+
+def test_scan_aapt2_nsc_unresolved_sets_w5_false(apk: Path, tmp_path: Path,
+                                                 monkeypatch: pytest.MonkeyPatch):
+    """UT-02b：资源表无该 ID → resolved=false + parse_error；面仍 success
+    （manifest 事实成立，§6.7），但 W5 不满足 → 3.5.4 负面被拦。"""
+    _mock_aapt2(monkeypatch, resources_dump="Package Group 0\n")   # 空资源表
+    fake = tmp_path / "fake-aapt2"
+    fake.write_text("#!/bin/sh\n", encoding="utf-8")
+    ctx = make_ctx(apk, tmp_path, tools={"aapt2": fake})
+    result = aapt2_nsc.scan_aapt2(ctx)
+    assert result.state == SUCCESS                    # 非整面失败
+    assert result.facts["nsc"]["resolved_by_resource_id"] is False
+    assert "W5" in result.facts["nsc"]["parse_error"]
+    # matrix 级：W5 不满足 → 3.5.4 witnesses 记录 False
+    from ampkit_static.baseline.matrix import evaluate_all
+    from ampkit_static.baseline.pack import BaselinePack
+    from ampkit_static.baseline.detectors import detect
+    pack = BaselinePack.load()
+    surfaces = {"aapt2": result}
+    outcomes = {r.item_id: detect(r, surfaces, ctx) for r in pack.records}
+    matrix = evaluate_all(pack, surfaces, outcomes, ctx)
+    row = next(i for i in matrix.items if i.record_id == "3.5.4")
+    assert row.witnesses["W5_nsc_resolved"] is False
