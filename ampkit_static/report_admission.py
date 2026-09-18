@@ -15,6 +15,13 @@ report, and (where applicable) the Flutter report cannot drift apart:
 Labels are emitted in formal Chinese so no English verdict token (``not_seen``,
 ``needs_review``, ...) leaks into a Chinese report — this fixes the 中英文错位
 where a header listed ``not_seen=...`` beside a Chinese ``高危``.
+
+⚠️ Scope declaration (DEC-034 §6.6/§8.3): the severity gate and ownership gate
+govern the **vulnerability-list chapter only**. The baseline compliance track's
+37-item matrix is EXEMPT — matrix rows are annotated (ownership 标注), never
+filtered, otherwise "3.3.2 判安全因为 DES 命中全被归属门吃掉" (the silent
+error the requirement forbids). ``THIRD_PARTY_PREFIXES`` is imported
+read-only by ``baseline/surfaces/smali_ownership.py`` for that annotation.
 """
 from __future__ import annotations
 
@@ -55,6 +62,7 @@ VERDICT_ZH: dict[str, str] = {
     "inconclusive": "无法判定",
     "info": "信息",
     "fact": "事实",
+    "not_applicable": "不适用",  # DEC-034：方法对该技术栈结构性失效（如 3.7.5 之于 Flutter）
 }
 
 
