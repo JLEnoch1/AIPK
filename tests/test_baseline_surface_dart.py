@@ -250,3 +250,41 @@ def test_jadx_bad_schema_is_failed(tmp_path: Path, flutter_apk: Path):
                            semgrep_results=semgrep_path, jadx_sources=None, hint="")
     ctx = make_ctx(flutter_apk, tmp_path, sha="jbad" * 8, scan_cache=probe)
     assert jadx_semgrep.scan_jadx_semgrep(ctx).state == FAILED
+
+
+# ── UT-06：regex_eval（动作8，白名单正则安全求值）────────────────────────────
+
+def test_endswith_leading_dot_verdicts():
+    """UT-06a（V3 一手结论）：缺前导点可绕过；带前导点正确防护。"""
+    from ampkit_static.baseline.surfaces.regex_eval import analyze_endswith_domain
+    bypass = analyze_endswith_domain("zcygov.cn", "zcygov.cn")
+    assert bypass.bypassable and bypass.matches_attacker == ["evil-zcygov.cn"]
+    guarded = analyze_endswith_domain(".zcygov.cn", "zcygov.cn")
+    assert not guarded.bypassable and guarded.matches_attacker == []
+
+
+def test_regex_eval_refusals_are_data_not_exceptions():
+    """UT-06b：解码失败 / 括号不平衡 / ReDoS 形态 → 拒绝求值并标记，不 hang 不抛。"""
+    from ampkit_static.baseline.surfaces.regex_eval import (
+        evaluate_whitelist_pattern, is_redos_shape,
+    )
+    unbalanced = evaluate_whitelist_pattern(r"^(.*\.zcygov\.cn", legit_domains=[], attacker_domains=[])
+    assert unbalanced.refused and "括号" in unbalanced.refuse_reason
+    redos = evaluate_whitelist_pattern(r"^(a+)+$", legit_domains=["aaa"], attacker_domains=[])
+    assert redos.refused and "ReDoS" in redos.refuse_reason
+    assert is_redos_shape(r"(x*)*y")
+    assert not is_redos_shape(r"^https?://([^/]+\.)?zcygov\.cn$")
+    bad_decode = evaluate_whitelist_pattern("[z-a]", legit_domains=[], attacker_domains=[])
+    assert bad_decode.refused and "解码失败" in bad_decode.refuse_reason
+
+
+def test_regex_eval_legit_pattern_passes_samples():
+    from ampkit_static.baseline.surfaces.regex_eval import evaluate_whitelist_pattern
+    outcome = evaluate_whitelist_pattern(
+        r"^https?://([^/]+\.)?zcygov\.cn(/|$)",
+        legit_domains=["https://app.zcygov.cn/api", "https://zcygov.cn"],
+        attacker_domains=["https://evil-zcygov.cn", "https://zcygov.cn.evil.com"],
+    )
+    assert not outcome.refused
+    assert len(outcome.matches_legit) == 2
+    assert outcome.matches_attacker == [] and not outcome.bypassable
