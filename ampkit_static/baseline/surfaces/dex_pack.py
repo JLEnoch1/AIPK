@@ -31,7 +31,7 @@ from ampkit_static.baseline.surfaces import FAILED, SUCCESS, SurfaceResult
 
 __all__ = ["scan_dex_pack", "DexFileInfo", "PackerVerdict", "DEX_MAGICS"]
 
-SURFACE_ID = "dex_pack"
+SURFACE_ID = "dex"  # == baseline-pack.json evidence_surfaces[].id (bug-2: was "dex_pack")
 
 #: ``dex\n035\0`` … ``dex\n039\0``
 DEX_MAGICS: tuple[bytes, ...] = (

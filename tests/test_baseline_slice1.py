@@ -512,7 +512,7 @@ def test_version_key_orders_numerically():
 
 def test_describe_toolchain_reports_unavailable_not_silently():
     report = find_tools.describe_toolchain()
-    assert set(report) == {"aapt2", "apksigner", "apktool", "apkid"}
+    assert set(report) == {"aapt2", "apksigner", "apktool"}  # apkid cut (B3)
     for entry in report.values():
         assert entry["status"] in {"available", "unavailable"}
         assert entry["version"]
@@ -544,7 +544,7 @@ def test_no_bare_hardcoded_toolchain_paths(module):
 def test_slice1_surfaces_are_pure_python(apk: Path):
     """Slice 1 must need no external binary (§14: 0 LLM / 0 FlowDroid / 0 tools).
 
-    The toolchain reports aapt2/apksigner/apkid unavailable on a bare dev
+    The toolchain reports aapt2/apksigner/apktool unavailable on a bare dev
     machine, yet all three surfaces still succeed.
     """
     results = [apk_zip.scan_apk_zip(apk), dex_pack.scan_dex_pack(apk), elf.scan_elf(apk)]

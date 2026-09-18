@@ -19,7 +19,8 @@ Canonical pattern being mirrored: `stages/jadx.py::find_jadx()`.
 Slice-1 note: `apk_zip`, `dex_pack` and `elf` are **pure Python** and need none
 of these binaries. This module exists first because requirement R1 makes it a
 prerequisite for every later surface (aapt2 for 3.5.4/3.7.2, apksigner for
-3.1.2b/3.7.6, apktool for the smali surface).
+3.7.6, apktool for the smali surface). APKiD was cut (B3) — packer detection
+runs off DEX magic + apktool failure instead (dual-source, §4 `dex` surface).
 """
 from __future__ import annotations
 
@@ -30,7 +31,6 @@ from ampkit_static.stages.infra import ROOT, executable, tool_version
 
 __all__ = [
     "find_aapt2",
-    "find_apkid",
     "find_apksigner",
     "find_apktool",
     "describe_toolchain",
@@ -96,7 +96,7 @@ def _deploy_tree(binary: str, versioned_prefix: str | None = None) -> list[Path]
 # ── Finders ─────────────────────────────────────────────────────────────────
 
 def find_aapt2() -> Path | None:
-    """aapt2 — manifest/xmltree/resources dump (3.4.3, 3.4.6, 3.5.4, 3.7.1a, 3.7.2)."""
+    """aapt2 — manifest/xmltree/resources dump (3.4.3, 3.4.6, 3.5.4, 3.7.1, 3.7.2)."""
     return executable(
         [
             os.environ.get("AAPT2_BIN", ""),
@@ -109,7 +109,7 @@ def find_aapt2() -> Path | None:
 
 
 def find_apksigner() -> Path | None:
-    """apksigner — signature scheme V1/V2/V3 (3.1.2b, 3.7.6)."""
+    """apksigner — signature scheme V1/V2/V3 (3.7.6)."""
     return executable(
         [
             os.environ.get("APKSIGNER_BIN", ""),
@@ -133,25 +133,12 @@ def find_apktool() -> Path | None:
     )
 
 
-def find_apkid() -> Path | None:
-    """APKiD — packer / obfuscator fingerprint (3.1.3, 3.1.5)."""
-    return executable(
-        [
-            os.environ.get("APKID_BIN", ""),
-            ROOT / ".tools/apkid-venv/bin/apkid",
-            *_deploy_tree("apkid", "apkid"),
-            "apkid",
-        ]
-    )
-
-
 # ── Reporting ───────────────────────────────────────────────────────────────
 
 _FINDERS = {
     "aapt2": (find_aapt2, ["aapt2", "version"]),
     "apksigner": (find_apksigner, ["apksigner", "version"]),
     "apktool": (find_apktool, ["apktool", "--version"]),
-    "apkid": (find_apkid, ["apkid", "--version"]),
 }
 
 

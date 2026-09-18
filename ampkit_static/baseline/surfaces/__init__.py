@@ -22,8 +22,12 @@ of twelve.
 """
 from __future__ import annotations
 
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
+
+if TYPE_CHECKING:  # runtime back-import would close a cycle — see context.py docstring
+    from ampkit_static.baseline.context import SampleContext
 
 __all__ = [
     "SurfaceState",
@@ -31,6 +35,10 @@ __all__ = [
     "SUCCESS",
     "FAILED",
     "NOT_APPLICABLE",
+    "SurfaceFn",
+    "SURFACE_REGISTRY",
+    "run_surfaces",
+    "check_registry",
 ]
 
 SUCCESS = "success"
@@ -107,3 +115,69 @@ class SurfaceResult:
             "errors": list(self.errors),
             "truncated": self.truncated,
         }
+
+
+# ── Registry & scheduled execution (design §3.3) ─────────────────────────────
+
+SurfaceFn = Callable[["SampleContext"], SurfaceResult]
+
+
+def _build_registry() -> dict[str, SurfaceFn]:
+    """Implemented surfaces, keyed by baseline-pack `evidence_surfaces[].id`.
+
+    Keys MUST equal the pack ids — the historical `"dex_pack"` vs `"dex"` drift
+    (bug-2) would make the matrix silently drop a surface. `check_registry`
+    guards this at startup.
+
+    Later phases grow this table only (taint → 期2, semantic → 期3); runner and
+    matrix need no changes (AD-7). Slice-1 functions keep their `(apk, …)`
+    signatures — adapters here, tests untouched (AD-8).
+    """
+    from ampkit_static.baseline.surfaces import apk_zip, dex_pack, elf
+
+    return {
+        "apk_zip": lambda ctx: apk_zip.scan_apk_zip(ctx.apk, ctx.limits),
+        "dex": lambda ctx: dex_pack.scan_dex_pack(ctx.apk),
+        "elf": lambda ctx: elf.scan_elf(ctx.apk),
+    }
+
+
+SURFACE_REGISTRY: dict[str, SurfaceFn] = _build_registry()
+
+
+def check_registry(declared_ids: Iterable[str]) -> None:
+    """Startup drift guard: every *implemented* surface must be declared in the
+    pack. Declared-but-unimplemented ids are legal (later phases) — the runner
+    filters those out before calling `run_surfaces`."""
+    unknown = set(SURFACE_REGISTRY) - set(declared_ids)
+    if unknown:
+        raise ValueError(
+            "SURFACE_REGISTRY keys not declared in baseline-pack evidence_surfaces: "
+            f"{sorted(unknown)} — surface_id must match the pack id exactly"
+        )
+
+
+def run_surfaces(surface_ids: Iterable[str], ctx: "SampleContext") -> dict[str, SurfaceResult]:
+    """Run each requested surface exactly once.
+
+    This is the track's **only catch-all** (design §5): an unexpected exception
+    in a surface becomes a `failed` result — it must never kill the 37-item run.
+    `failed` (not a silent skip) also covers unregistered ids, so the matrix
+    always sees a tri-state for every surface a record declared.
+    """
+    results: dict[str, SurfaceResult] = {}
+    for surface_id in dict.fromkeys(surface_ids):  # dedupe, keep request order
+        fn = SURFACE_REGISTRY.get(surface_id)
+        if fn is None:
+            results[surface_id] = SurfaceResult.failed(
+                surface_id, f"surface '{surface_id}' is not implemented in this build"
+            )
+            continue
+        try:
+            results[surface_id] = fn(ctx)
+        except Exception as exc:  # noqa: BLE001 — containment point, see design §5
+            import traceback
+
+            traceback.print_exc()
+            results[surface_id] = SurfaceResult.failed(surface_id, f"internal error: {exc!r}")
+    return results
