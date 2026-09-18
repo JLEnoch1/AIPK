@@ -440,6 +440,7 @@ def _artifact(record, surfaces, ctx) -> dict[str, list[Hit]]:
         "3.5.6": _artifact_356,
         "3.7.3": _artifact_generic_urls,
         "3.7.4": _artifact_generic_test_info,
+        "3.7.6": _artifact_376,
     }
     fn = table.get(record.item_id)
     return _hits(record, "artifact", fn(record, surfaces, ctx) if fn else [])
@@ -453,9 +454,142 @@ def _none(record, surfaces, ctx) -> dict[str, list[Hit]]:
     return _hits(record, "none", _none_317(record, surfaces, ctx))
 
 
+def _config_372(record, surfaces, ctx) -> list[Hit]:
+    """3.7.2 备份开关：allowBackup 未关死（true 或未声明——平台默认 true）= Hit。"""
+    aapt2 = surfaces.get("aapt2")
+    if aapt2 is None or aapt2.state != "success":
+        return []
+    allow_backup = aapt2.facts.get("allow_backup")
+    if allow_backup is False:
+        return []
+    return [Hit(
+        record_id=record.item_id, detector="config", surface_id="aapt2",
+        kind="allow_backup_enabled", location="AndroidManifest.xml application",
+        evidence_ref=("android:allowBackup=true" if allow_backup
+                      else "allowBackup 未声明（平台默认 true）"),
+        detail={"inferred_from_default": allow_backup is None},
+    )]
+
+
+def _config_343(record, surfaces, ctx) -> list[Hit]:
+    """3.4.3 导出 Provider 无 permission 保护 = Hit（3.4.1/3.4.2 的 config 前置线索同源）。"""
+    aapt2 = surfaces.get("aapt2")
+    if aapt2 is None or aapt2.state != "success":
+        return []
+    hits = []
+    for provider in aapt2.facts.get("exported_providers", []):
+        protected = any(provider.get(key) for key in ("permission", "read_permission", "write_permission"))
+        if not protected:
+            hits.append(Hit(
+                record_id=record.item_id, detector="config", surface_id="aapt2",
+                kind="exported_provider_unprotected",
+                location=provider.get("name", "?"),
+                evidence_ref=f"authorities={provider.get('authorities', '?')} exported=true 无 permission",
+            ))
+    return hits
+
+
+def _config_346(record, surfaces, ctx) -> list[Hit]:
+    """3.4.6 静态部分：manifest 导出 receiver 无 permission = Hit。
+    动态 registerReceiver 部分随 smali 面落地（届时 hits 合并）。"""
+    aapt2 = surfaces.get("aapt2")
+    if aapt2 is None or aapt2.state != "success":
+        return []
+    hits = []
+    for receiver in aapt2.facts.get("exported_receivers", []):
+        if not receiver.get("permission"):
+            hits.append(Hit(
+                record_id=record.item_id, detector="config", surface_id="aapt2",
+                kind="exported_receiver_unprotected",
+                location=receiver.get("name", "?"),
+                evidence_ref="exported=true 无 permission（manifest 静态声明）",
+            ))
+    return hits
+
+
+def _config_354(record, surfaces, ctx) -> list[Hit]:
+    """3.5.4 不安全 HTTP —— 配置层三口径（默安假阴性的复现防线，A5）：
+    ① NSC base-config cleartextTrafficPermitted=true（全局）
+    ② manifest usesCleartextTraffic=true
+    ③ 无 NSC ∧ minSdk<24 ∧ 未显式禁 → 平台默认允许明文（UT-02d 双向：
+       minSdk≥24 无 NSC → 系统默认禁明文，不得产 Hit）
+    另：NSC domain-config 局部允许 cleartext → Hit（附注局部性）。
+    ⚠️ NSC 必须经资源 ID 解析（W5/R2）——解析失败时 nsc.resolved_by_resource_id
+    =False，matrix 的 W5 会挡住负面结论；正面命中（①②③）不受阻（§6.7）。
+    """
+    aapt2 = surfaces.get("aapt2")
+    if aapt2 is None or aapt2.state != "success":
+        return []
+    facts = aapt2.facts
+    nsc = facts.get("nsc") or {}
+    hits: list[Hit] = []
+    if nsc.get("resolved_by_resource_id") and nsc.get("cleartext_global") is True:
+        hits.append(Hit(
+            record_id=record.item_id, detector="config", surface_id="aapt2",
+            kind="nsc_cleartext_global", location=nsc.get("resolved_path") or "NSC",
+            evidence_ref="base-config cleartextTrafficPermitted=true（经资源 ID 解析，W5）",
+        ))
+    if nsc.get("resolved_by_resource_id") and nsc.get("cleartext_domains"):
+        hits.append(Hit(
+            record_id=record.item_id, detector="config", surface_id="aapt2",
+            kind="nsc_cleartext_domain", location=nsc.get("resolved_path") or "NSC",
+            evidence_ref=f"domain-config 局部允许 cleartext × {len(nsc['cleartext_domains'])}",
+        ))
+    if facts.get("uses_cleartext_traffic") is True:
+        hits.append(Hit(
+            record_id=record.item_id, detector="config", surface_id="aapt2",
+            kind="uses_cleartext_traffic", location="AndroidManifest.xml application",
+            evidence_ref="android:usesCleartextTraffic=true",
+        ))
+    min_sdk = facts.get("min_sdk")
+    if (nsc.get("absent") and isinstance(min_sdk, int) and min_sdk < 24
+            and facts.get("uses_cleartext_traffic") is not False):
+        hits.append(Hit(
+            record_id=record.item_id, detector="config", surface_id="aapt2",
+            kind="platform_default_cleartext", location="AndroidManifest.xml",
+            evidence_ref=f"无 NSC 且 minSdk={min_sdk}<24 → 平台默认允许明文流量",
+        ))
+    return hits
+
+
+_CONFIG_RULES: dict[str, Callable[..., list[Hit]]] = {
+    "3.7.2": _config_372,
+    "3.4.3": _config_343,
+    "3.4.6": _config_346,
+    "3.5.4": _config_354,
+}
+
+
 def _config(record, surfaces, ctx) -> dict[str, list[Hit]]:
-    """config 基础（aapt2 面落地后实现：debuggable/allowBackup/exported/NSC）。"""
-    return {}
+    """config 基础：aapt2 面事实直读。3.7.1 config_debuggable 在
+    RECORD_DETECTORS 双 detector 特例里（A12 合一）。"""
+    fn = _CONFIG_RULES.get(record.item_id)
+    return _hits(record, "config", fn(record, surfaces, ctx) if fn else [])
+
+
+def _artifact_376(record, surfaces, ctx) -> list[Hit]:
+    """3.7.6 Janus（CVE-2017-13156）：minSdk≤26 ∧ 仅 V1（V2=V3=false）→ Hit。
+    gpcclient 实测 V1✓V2✓ → 不成立（账本 expected=安全 的结构前提）。"""
+    signer = surfaces.get("apksigner")
+    if signer is None or signer.state != "success":
+        return []
+    facts = signer.facts
+    if facts.get("v1") is not True:
+        return []          # 连 V1 都没有 → 不是 Janus 形态（签名缺失是另一类问题）
+    if facts.get("v2") or facts.get("v3"):
+        return []          # V2/V3 任一启用 → CVE 不成立
+    aapt2 = surfaces.get("aapt2")
+    min_sdk = aapt2.facts.get("min_sdk") if aapt2 is not None and aapt2.state == "success" else None
+    if not isinstance(min_sdk, int):
+        return []          # minSdk 未知 → 无法定案条件成立，不产 Hit（matrix 负面门会挡）
+    if min_sdk <= 26:
+        return [Hit(
+            record_id=record.item_id, detector="artifact", surface_id="apksigner",
+            kind="janus_vulnerable", location="APK signature",
+            evidence_ref=f"仅 V1 签名 ∧ minSdk={min_sdk}≤26 → CVE-2017-13156 成立",
+            detail={"v1": True, "v2": False, "v3": False, "min_sdk": min_sdk},
+        )]
+    return []
 
 
 def _pattern(record, surfaces, ctx) -> dict[str, list[Hit]]:
