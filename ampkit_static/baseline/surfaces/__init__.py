@@ -35,6 +35,8 @@ __all__ = [
     "SUCCESS",
     "FAILED",
     "NOT_APPLICABLE",
+    "THIRD_PARTY_MARKER",
+    "is_third_party",
     "SurfaceFn",
     "SURFACE_REGISTRY",
     "run_surfaces",
@@ -46,6 +48,16 @@ FAILED = "failed"
 NOT_APPLICABLE = "not_applicable"
 
 SurfaceState = Literal["success", "failed", "not_applicable"]
+
+#: ownership 标注协议 "third_party:<prefix>"（§6.6 标注而非过滤）的单一事实源。
+#: 生产方 smali_ownership.classify_path_ownership；消费方 detectors（透传）、
+#: matrix._ownership_notes、report 章节② ownership gate。住在词汇层是因为
+#: 生产方在最下游 —— 常量放 detectors 会让 surface 反向 import（环）。
+THIRD_PARTY_MARKER = "third_party:"
+
+
+def is_third_party(ownership: str) -> bool:
+    return str(ownership).startswith(THIRD_PARTY_MARKER)
 
 
 @dataclass
@@ -80,9 +92,9 @@ class SurfaceResult:
         """True when this surface may contribute to a *negative* conclusion.
 
         保守默认（面级）。matrix 的 gate A 用**内容类**细分（scope 里的
-        `covers_classes`/`truncated_classes`）：截断只挡被截断的类，不相关类
-        的负面结论不受阻 —— 面级 truncated 一刀切是 §6.7 否决的「全部必需」
-        的温和复现（如 URL 命中上限挡凭据负面）。
+        `truncated_classes`；面→能力表单一事实源在 `detectors.SURFACE_COVERS`）：
+        截断只挡被截断的类，不相关类的负面结论不受阻 —— 面级 truncated
+        一刀切是 §6.7 否决的「全部必需」的温和复现（如 URL 命中上限挡凭据负面）。
         """
         return self.state == SUCCESS and not self.truncated
 

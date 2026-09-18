@@ -17,7 +17,9 @@ Vocabulary owned here:
 * Content-class model (W6) — which layers of the APK a record's negative
   conclusion must have covered, and which surface capability satisfies each
   layer. Derived from pack data (record detectors' scope globs + declared
-  surfaces), NOT hardcoded per record.
+  surfaces), NOT hardcoded per record. 能力表 `SURFACE_COVERS` 是面→内容类的
+  **单一事实源**（面侧只自报 `truncated_classes`，不重复自报能力——双写即漂移，
+  审计收敛）。
 
 Provisional notes (phase-1 walking skeleton, flagged for later migration):
 
@@ -36,6 +38,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+# 词汇层 re-export（单一事实源在 surfaces/__init__；matrix/report 从本模块取用）
+from ampkit_static.baseline.surfaces import THIRD_PARTY_MARKER, is_third_party
+
 if TYPE_CHECKING:
     from ampkit_static.baseline.context import SampleContext
     from ampkit_static.baseline.pack import BaselineRecord
@@ -49,8 +54,36 @@ __all__ = [
     "collect_scan_specs",
     "required_content_classes",
     "class_coverage",
+    "is_third_party",
     "CRYPTO_CALIBER_KEY_MARKERS",
+    "THIRD_PARTY_MARKER",
+    "KNOWN_HIT_KINDS",
 ]
+
+
+# ── 跨模块字符串协议的单一事实源（审计收敛：此前散落 4 处）───────────────────
+# ownership 标注格式 "third_party:<prefix>"（§6.6）定义在 surfaces/__init__
+# （生产方 smali_ownership 在最下游，常量必须住词汇层）；此处 re-export 供
+# matrix/report 消费。Hit.kind 词汇表留在本层（kind 由 detectors 生产）。
+
+#: Hit.kind 的登记词汇表。kind 由本模块生产、report 章节② 按 kind 定 severity
+#: （_CHAPTER2_SEVERITY）——未登记的 kind 会被守护测试拦（词汇漂移防线）。
+KNOWN_HIT_KINDS = frozenset({
+    # artifact（detectors._artifact_*）
+    "packer_detected", "shell_so", "dart_obfuscated",
+    "crypto_key_material", "crypto_key_hardcoded", "credential_appsecret",
+    "private_key", "keystore_material",
+    "hardcoded_url", "internal_endpoint", "test_info", "internal_test_endpoint",
+    "janus_vulnerable", "unprotected_native_lib",
+    # presence / pattern / absence / config
+    "presence_literal", "native_anti_debug", "pattern_literal",
+    "ssl_error_proceed", "unprotected_sensitive_storage",
+    "allow_backup_enabled", "exported_provider_unprotected",
+    "nsc_cleartext_global", "nsc_cleartext_domain",
+    "uses_cleartext_traffic", "platform_default_cleartext",
+    # 双 detector（3.7.1）与 proxy 线索（3.1.7）
+    "debuggable_true", "sensitive_log", "injection_clue",
+})
 
 
 # ── Vocabulary ───────────────────────────────────────────────────────────────
@@ -146,6 +179,8 @@ _SCOPE_CLASS_HINTS: tuple[tuple[str, str], ...] = (
     ("*.dex", "binary_content"),
     ("assets/**", "text_content"),
     ("res/**", "text_content"),
+    ("res/values/", "text_content"),
+    ("res/xml/", "text_content"),
     ("META-INF/**", "zip_entries"),
     ("APK 根目录", "zip_entries"),
     ("根目录 *.cer", "cert_content"),

@@ -29,6 +29,22 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+# 档位/结果字面量的单一事实源在 matrix（全轨禁止散写中文档位字面量——report
+# 此前硬编码映射键，审计收敛为常量引用）；ownership 协议 helper 来自 detectors。
+from ampkit_static.baseline.detectors import is_third_party
+from ampkit_static.baseline.matrix import (
+    RESULT_NA,
+    RESULT_RISK,
+    RESULT_SAFE,
+    RESULT_UNDETERMINED,
+    RESULT_UNTESTED,
+    TIER_COVERED,
+    TIER_FLOOR,
+    TIER_NA,
+    TIER_PROXY,
+    TIER_UNTESTED,
+)
+
 if TYPE_CHECKING:
     from ampkit_static.baseline.context import SampleContext
     from ampkit_static.baseline.matrix import ItemVerdict, MatrixResult
@@ -37,11 +53,11 @@ if TYPE_CHECKING:
 __all__ = ["render_report", "build_model", "ReportModel"]
 
 SARIF_KIND_BY_RESULT = {
-    "风险": ("fail", "warning"),
-    "安全": ("pass", "none"),
-    "无法确定": ("review", "none"),
-    "未检测": ("open", "none"),
-    "不适用": ("notApplicable", "none"),
+    RESULT_RISK: ("fail", "warning"),
+    RESULT_SAFE: ("pass", "none"),
+    RESULT_UNDETERMINED: ("review", "none"),
+    RESULT_UNTESTED: ("open", "none"),
+    RESULT_NA: ("notApplicable", "none"),
 }
 
 # 章节② severity 门（provisional：kind → 严重度。smali 归属面落地后接
@@ -136,7 +152,7 @@ def build_model(matrix: "MatrixResult", pack: "BaselinePack", ctx: "SampleContex
     tier_counts = {
         "分母": len(matrix.items),
         **{tier: matrix.counts[tier] for tier in
-           ("covered", "未检测", "proxy", "not_applicable", "floor")},
+           (TIER_COVERED, TIER_UNTESTED, TIER_PROXY, TIER_NA, TIER_FLOOR)},
         "proxy_detail": proxy_detail,          # proxy 单列并强制显示 strength（§8.4/R7）
         "仍需人工": matrix.manual_followup_count,
         # ⚠️ A8/A9：不输出任何 % KPI；禁止 covered+proxy 冒充 covered
@@ -147,7 +163,7 @@ def build_model(matrix: "MatrixResult", pack: "BaselinePack", ctx: "SampleContex
         severity = _CHAPTER2_SEVERITY.get(hit.kind)
         if severity is None:
             continue                            # severity 门：不可定级的不进章节②
-        if hit.ownership.startswith("third_party:"):
+        if is_third_party(hit.ownership):
             continue                            # ownership 门（仅章节②；矩阵章节标注不过滤）
         vulnerabilities.append({
             "kind": hit.kind, "severity": severity, "location": hit.location,

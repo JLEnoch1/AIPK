@@ -362,3 +362,56 @@ def test_it04_pack_literal_change_flips_detection(tmp_path: Path):
     evidence = " ".join(h.evidence_ref for h in outcome.live_hits)
     assert sentinel in evidence                 # 新清单生效
     assert "/system/bin/su" not in evidence     # 旧清单不再被消费（无硬编码旁路）
+
+
+# ── 架构守护（对抗性审计的收敛项，防回潮）────────────────────────────────────
+
+def test_chapter2_severity_kinds_are_registered():
+    """Hit.kind 词汇漂移防线：report 的 severity 映射不得用未登记 kind。"""
+    from ampkit_static.baseline.detectors import KNOWN_HIT_KINDS
+    from ampkit_static.baseline.report import _CHAPTER2_SEVERITY
+    assert set(_CHAPTER2_SEVERITY) <= KNOWN_HIT_KINDS
+
+
+def test_scope_class_hints_cover_every_pack_scope_string(pack: BaselinePack):
+    """SCOPE_CLASS_HINTS 脆性守护：pack 全部 scope/file_targets 串都必须能
+    派生内容类。新增 scope 形态悄悄漏配 = W6 失真（binary_content 静默变
+    可关闭），本测试是 hint 表 ↔ pack 数据的 round-trip 防线。"""
+    from ampkit_static.baseline.detectors import _SCOPE_CLASS_HINTS, _iter_scope_strings
+    for record in pack.records:
+        for scope_string in _iter_scope_strings(record):
+            assert any(hint in scope_string for hint, _ in _SCOPE_CLASS_HINTS), \
+                f"{record.item_id}: scope 串 {scope_string!r} 无内容类映射（补 hint 或改 pack 措辞）"
+
+
+def test_surfaces_never_import_context_at_runtime():
+    """import 纪律（context.py docstring）：surfaces 对 context 只允许
+    TYPE_CHECKING 引用 —— runtime import 会闭合 context↔surfaces 环。"""
+    import ast
+    surfaces_dir = ROOT / "ampkit_static" / "baseline" / "surfaces"
+    for path in sorted(surfaces_dir.glob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        guarded: set[int] = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.If):
+                test = node.test
+                is_tc = (isinstance(test, ast.Name) and test.id == "TYPE_CHECKING") or \
+                        (isinstance(test, ast.Attribute) and test.attr == "TYPE_CHECKING")
+                if is_tc:
+                    for sub in ast.walk(node):
+                        if isinstance(sub, (ast.Import, ast.ImportFrom)):
+                            guarded.add(id(sub))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and id(node) not in guarded:
+                assert "baseline.context" not in (node.module or ""), \
+                    f"{path.name}: runtime import of context（环风险，改 TYPE_CHECKING）"
+
+
+def test_ownership_marker_single_source():
+    """ownership 字符串协议单一事实源：smali 生产、matrix/report 消费同一常量。"""
+    from ampkit_static.baseline import detectors
+    from ampkit_static.baseline.surfaces import THIRD_PARTY_MARKER, smali_ownership
+    assert detectors.THIRD_PARTY_MARKER is THIRD_PARTY_MARKER
+    classified = smali_ownership.classify_path_ownership("com.tencent.mm.X", "cn.gov.zcy.app")
+    assert classified.startswith(THIRD_PARTY_MARKER)
+    assert detectors.is_third_party(classified)
