@@ -1,0 +1,585 @@
+# AIPK Project State — Evolving Knowledge Graph
+# Format: incremental deltas, never re-derive from scratch
+# Last updated: 2026-08-18
+
+meta:
+  project: AIPK
+  last_update: 2026-08-18
+  state_version: 1
+
+# ============================================================
+# GOALS — what we're trying to achieve
+# ============================================================
+goals:
+  - id: G1
+    name: "IFDS taint analysis works on large APKs (50MB+)"
+    status: abandoned          # active | achieved | blocked | abandoned
+    progress: 0.15
+    blockers: ["R1", "R3", "R6"]
+    note: "3 independent refutations: memory ∝ source×sink false, onecomponentatatime doesn't help, SootUp same O(n²)"
+    superseded_by: G2
+
+  - id: G2
+    name: "Callgraph-only pipeline (Plan B / DEC-028)"
+    status: active
+    progress: 0.55
+    sub_goals: [G2a, G2b, G2c]
+    blockers: []
+
+  - id: G2a
+    name: "CHA callgraph export + scenario reachability"
+    status: achieved
+    progress: 1.0
+    note: "PLAN-001/004/005/007/008 committed. 287 tests pass."
+
+  - id: G2b
+    name: "DEC-028 callgraph_verified_llm end-to-end"
+    status: active
+    progress: 0.4
+    blockers: [U3, U8]
+    note: "callgraph_verifier.py exists, not yet integrated end-to-end"
+
+  - id: G2c
+    name: "IFDS disabled by default, legacy preserved"
+    status: achieved
+    progress: 1.0
+    note: "PLAN-007 verdict state machine + PLAN-008 --enable-ifds switch"
+
+  - id: G3
+    name: "Production-ready DEC pipeline"
+    status: active
+    progress: 0.70
+    note: "pipeline decomposed 4456→2857, crash resilience, LLM perf fixes"
+
+  - id: G4
+    name: "Multi-layer compositional taint (Sahti + AppCallGraph)"
+    status: open
+    progress: 0.0
+    note: "Research complete, no implementation yet. P2 priority."
+
+# ============================================================
+# HYPOTHESES — what we believe might be true
+# ============================================================
+hypotheses:
+  # --- VERIFIED ---
+  - id: H1
+    claim: "Per-scenario narrowed S/S finds leaks monolithic misses"
+    status: verified
+    confidence: 0.95
+    evidence: ["P0-deeplink: 4 loadUrl vs monolithic 0", "P0-intent: 39 startActivity vs monolithic 7"]
+    experiment: EXP-07
+    enables: [G2b]
+
+  - id: H2
+    claim: "AliasProblem null injection is root cause of duplicate-args NPE"
+    status: verified
+    confidence: 0.90
+    evidence: ["bytecode verification: ifnull guards at offsets 463/676", "21 unit tests pass", "NPE=0 after fix"]
+    experiment: EXP-05
+
+  - id: H3
+    claim: "AbstractHost AIOOBE causes parallel IFDS to miss flows (shutdownNow cascade)"
+    status: verified
+    confidence: 0.90
+    evidence: ["unpatched: 0 leaks + AIOOBE", "patched: 20 results", "sequential: no AIOOBE"]
+    experiment: EXP-02
+
+  - id: H4
+    claim: "Both AliasProblem AND AbstractHost fixes required for parallel correctness"
+    status: verified
+    confidence: 0.85
+    evidence: ["two independent root causes → same shutdownNow cascade"]
+    experiment: EXP-06
+
+  - id: H5
+    claim: "CHA callgraph export via CallGraphExporter.java works for reachable APKs"
+    status: verified
+    confidence: 0.90
+    evidence: ["286K edges on 4.5MB APK", "scenario reachability in 3.3s", "287 tests"]
+    experiment: EXP-08
+
+  - id: H6
+    claim: "callgraph_only mode bypasses IFDS solver successfully"
+    status: verified
+    confidence: 0.95
+    evidence: ["16 FlowDroid tests pass", "pipeline.py integrated", "downstream LLM-only path"]
+    experiment: EXP-08
+
+  - id: H7
+    claim: "LLM per-method taint reasoning ≥70% accuracy"
+    status: verified
+    confidence: 0.80
+    evidence: ["80% any-correct on 10 methods (Plan D v1)"]
+    experiment: EXP-04
+    caveat: "混淆代码准确率最低; entry > exit 识别"
+
+  - id: H8
+    claim: "Pipeline crash resilience (error containment + checkpoint) prevents total loss"
+    status: verified
+    confidence: 0.85
+    evidence: ["business-m2-full 2.5h crash → would produce degraded report now"]
+
+  # --- REFUTED ---
+  - id: R1
+    claim: "onecomponentatatime reduces peak memory for IFDS solver"
+    status: refuted
+    confidence: 0.95
+    evidence: ["3921 vs 3901 MB on ThreadRunnable (11MB APK)", "91% results lost", "IFDS O(n²) state space is per-component-peak"]
+    experiment: EXP-01
+    blocks: [G1]
+
+  - id: R2
+    claim: "AIOOBE is caused by OOM / large solver state space"
+    status: refuted
+    confidence: 0.95
+    evidence: ["AbstractHost race condition (concurrent tag list mod)", "SimpleLocalDefs code defect (single-threaded AIOOBE)", "RSS stable ~3.3GB during crash"]
+    experiment: EXP-02
+
+  - id: R3
+    claim: "memory ∝ source×sink Cartesian product"
+    status: refuted
+    confidence: 0.95
+    evidence: ["1×1 pair still OOM on 8.76M-edge CHA graph", "0/9 TerminationState=Success", "solver state driven by callgraph topology"]
+    experiment: EXP-03
+    blocks: [G1]
+
+  - id: R4
+    claim: "Step-by-step LLM reasoning is more accurate than one-shot"
+    status: refuted
+    confidence: 0.90
+    evidence: ["50% vs 100% accuracy, -50% delta", "error accumulation per step", "near-exit bias"]
+    experiment: EXP-04
+
+  - id: R5
+    claim: "Java statement verification can catch LLM taint errors"
+    status: refuted
+    confidence: 0.90
+    evidence: ["0% catch rate on 2 LLM errors", "only checks standard API names, misses obfuscated"]
+    experiment: EXP-04
+
+  - id: R6
+    claim: "SootUp migration can solve IFDS memory problem"
+    status: refuted
+    confidence: 0.85
+    evidence: ["same O(n²) IFDS architecture inherited", "11MB toy APK needs 3.9GB → 50-100MB APK needs >>4GB"]
+    blocks: [G1]
+
+  - id: R7
+    claim: "nocallbacks fallback avoids SimpleLocalDefs AIOOBE"
+    status: refuted
+    confidence: 0.90
+    evidence: ["SimpleLocalDefs triggers via LocalSplitter during constructCallgraph (path 2)", "nocallbacks skips path 1 only"]
+
+  - id: R8
+    claim: "VirtualEdgeTargetCallerCalleeMapper is used in production"
+    status: refuted
+    confidence: 0.95
+    evidence: ["16928 diagnostic entries ALL IdentityMapper for BeautyBox", "0 primitive paramLocals"]
+
+  - id: R9
+    claim: "Plan D (BFS + step-by-step LLM reasoning) is viable"
+    status: refuted
+    confidence: 0.90
+    evidence: ["2/3 verification NO-GO (v2 -50%, v3 0%)"]
+
+  # --- OPEN ---
+  - id: U1
+    claim: "CHA callgraph + LLM semantic analysis can replace IFDS for taint detection"
+    status: open
+    impact: critical
+    blocked_by: [U3, U8]
+    experiment_needed: "End-to-end DEC-028 on production APK with ground truth"
+
+  - id: U2
+    claim: "Alias-null + AbstractHost patches survive production APK scale reliably"
+    status: open
+    impact: medium
+    note: "89MB test inconclusive (nondeterministic race). Need stress test."
+
+  - id: U3
+    claim: "callgraph_verifier correctly validates LLM taint traces end-to-end"
+    status: open
+    impact: critical
+    blocked_by: [U4]
+    note: "Module exists, JSONL loading works, full verification chain untested"
+
+  - id: U4
+    claim: "JADX dual-source extraction covers Jimple gaps for obfuscated APKs"
+    status: open
+    impact: high
+    experiment_needed: "Compare Jimple-only vs Jimple+JADX edge coverage on 89MB APK"
+
+  - id: U5
+    claim: "Sahti compositional per-method taint works at production scale"
+    status: open
+    impact: high
+    note: "Academic tool, no enterprise APK validation. P2 priority."
+
+  - id: U6
+    claim: "AppCallGraph improves callgraph quality over FlowDroid CHA"
+    status: open
+    impact: medium
+    note: "WALA-based, 2.3x more reachable methods in paper. P2 priority."
+
+  - id: U7
+    claim: "LLM guard evaluator covers edge cases adequately"
+    status: open
+    impact: medium
+    note: "IntentRedirectGuardEvaluator has 6 proof obligations, conservative fallback"
+
+  - id: U8
+    claim: "LLM produces reliable structured method signatures for DEC-028"
+    status: open
+    impact: high
+    experiment_needed: "Prompt LLM for structured output, verify against CHA edges"
+
+# ============================================================
+# EXPERIMENTS — what we actually did
+# ============================================================
+experiments:
+  - id: EXP-01
+    date: 2026-08-13
+    what: "onecomponentatatime memory test (ConditionalFlowTest 5.1MB, ThreadRunnable 11MB)"
+    result: "REFUTED R1 — 3921 vs 3901 MB, 91% result loss"
+    hypothesis_tested: R1
+    memory_ref: onecomponentatatime-verdict
+
+  - id: EXP-02
+    date: 2026-08-13
+    what: "AbstractHost AIOOBE root cause on 89MB APK (3 configs: onecomp+cb, onecomp+nocb, standard nocb)"
+    result: "VERIFIED H3 — AIOOBE from concurrent tag list, not OOM; REFUTED R2"
+    hypothesis_tested: [R2, H3]
+    memory_ref: flowdroid-aioobe-verdict
+
+  - id: EXP-03
+    date: 2026-08-13
+    what: "1×1 signature pair on 89MB APK (9 pairs, CHA+cb+implicit+FlowSensitive, Xmx10g)"
+    result: "REFUTED R3 — 0/9 Success, memory ∝ callgraph topology not S×S"
+    hypothesis_tested: R3
+    memory_ref: flowdroid-single-pair-verdict
+
+  - id: EXP-04
+    date: 2026-08-11
+    what: "Plan D v1/v2/v3 verification (per-method accuracy, step-by-step vs one-shot, Java verification)"
+    result: "VERIFIED H7 (80%), REFUTED R4 (-50%), REFUTED R5 (0% catch)"
+    hypothesis_tested: [H7, R4, R5]
+    memory_ref: plan-d-verification-results
+
+  - id: EXP-05
+    date: 2026-08-14
+    what: "AliasProblem null injection fix (bytecode verify + 21 unit tests + BeautyBox diagnostic)"
+    result: "VERIFIED H2 — null guards confirmed, NPE=0 after fix"
+    hypothesis_tested: H2
+    memory_ref: flowdroid-alias-null-fix
+
+  - id: EXP-06
+    date: 2026-08-14
+    what: "Parallel IFDS root cause (BeautyBox, 3 runs: unpatched/patched/sequential)"
+    result: "VERIFIED H4 — both fixes required, independent root causes"
+    hypothesis_tested: H4
+    memory_ref: parallel-ifds-root-cause-verified
+
+  - id: EXP-07
+    date: 2026-08-12
+    what: "Per-scenario narrowed S/S on 89MB APK (P0-deeplink 2×2, P0-intent 1×5, P2 71×193)"
+    result: "VERIFIED H1 — scenario leaks found that monolithic misses"
+    hypothesis_tested: H1
+    memory_ref: flowdroid-per-scenario-source-sink
+
+  - id: EXP-08
+    date: 2026-08-13
+    what: "CHA callgraph export + scenario reachability on fixture + BeautyBox"
+    result: "VERIFIED H5 + H6 — 286K edges, 3.3s reachability, callgraph_only works"
+    hypothesis_tested: [H5, H6]
+    memory_ref: [aipk-scenario-reachability, plan-001-cha-export-impl]
+
+  - id: EXP-09
+    date: 2026-08-13
+    what: "89MB APK AbstractHost patch verification (before/after with soot-patches.jar)"
+    result: "INCONCLUSIVE — AIOOBE=0 both runs (nondeterministic race)"
+    hypothesis_tested: ["H3"]
+    memory_ref: abstracthost-aioobe-verification
+
+# ============================================================
+# DECISIONS — architectural commitments
+# ============================================================
+decisions:
+  - id: DEC-013
+    name: "Static-only M0 (no real device)"
+    status: committed
+
+  - id: DEC-020
+    name: "FlowDroid mandatory, verdict max=proven"
+    status: superseded
+    note: "IFDS disabled by default in PLAN-008. Still available via --enable-ifds."
+
+  - id: DEC-021
+    name: "LLM ≠ formal taint path; DEC-020's '90%+' revoked"
+    status: committed
+
+  - id: DEC-026
+    name: "4-dim scoring replaces engine-count"
+    status: committed
+
+  - id: DEC-027
+    name: "LLM = semantic reviewer; 14 taint-required items"
+    status: committed
+
+  - id: DEC-028
+    name: "callgraph_verified_llm"
+    status: proposed
+    note: "LLM → structured signatures → Callgraph verifies reachability → dataflow=1"
+    blocked_by: [U3, U8]
+
+  - id: DEC-029
+    name: "AIOOBE/OOM/timeout → PARTIAL/ERROR; completeness=0 for solver_exception"
+    status: committed
+
+  - id: DEC-030
+    name: "Runtime validation fixes (classifier, callgraph-only, AIOOBE parser, class-load gate)"
+    status: committed
+
+# ============================================================
+# DELTA LOG — what changed, most recent first
+# ============================================================
+deltas:
+  - date: 2026-08-18
+    events:
+      - "AliasProblem null injection patch committed (a4a9dfc)"
+    experiments: []
+    evidence:
+      - "Patch file: docs/flowdroid-patches/alias-null-fix.patch"
+    conclusions:
+      - type: verified
+        claim: "AliasProblem null injection fix is production-ready (with caveat U2)"
+        confidence: 0.85
+    next_steps:
+      - "Verify alias-null + AbstractHost patches on production-scale APK under stress"
+      - "Complete DEC-028 end-to-end integration (U3 + U8)"
+      - "Design JADX dual-source extraction experiment (U4)"
+
+  - date: 2026-08-14
+    events:
+      - "Parallel IFDS root cause verified: both fixes required"
+      - "AliasProblem fix v2: cross-domain comparison removed"
+    experiments:
+      - what: "BeautyBox 3-run comparison (unpatched/patched/sequential)"
+        result: "VERIFIED H4"
+    evidence:
+      - "Unpatched: 0 leaks + AIOOBE → shutdownNow"
+      - "Patched: 20 results before OOM (1066s)"
+      - "Sequential: no AIOOBE, runs clean"
+    conclusions:
+      - type: verified
+        claim: "Two independent root causes both trigger shutdownNow cascade"
+        confidence: 0.90
+    next_steps: []
+
+  - date: 2026-08-13
+    events:
+      - "DEC-029/030 implemented and tested"
+      - "PLAN-001/004/005/007/008 committed"
+      - "PLAN-011 pipeline decomposition completed"
+      - "LLM perf fixes (5 bottlenecks, 10x speedup)"
+    experiments:
+      - what: "onecomponentatatime memory test"
+        result: "REFUTED R1"
+      - what: "AbstractHost AIOOBE root cause"
+        result: "VERIFIED H3, REFUTED R2"
+      - what: "1×1 signature pair"
+        result: "REFUTED R3"
+    evidence:
+      - "3921 vs 3901 MB, 91% result loss"
+      - "AIOOBE from concurrent tag list modification"
+      - "0/9 Success on 1×1 pairs"
+    conclusions:
+      - type: refuted
+        claim: "IFDS taint on large APKs via any current Soot path is infeasible"
+        confidence: 0.95
+      - type: verified
+        claim: "callgraph_only is the only viable path forward"
+        confidence: 0.85
+    next_steps: []
+
+  - date: 2026-08-12
+    events:
+      - "Per-scenario narrowed S/S experiment"
+      - "Taint analysis 100MB research completed"
+      - "Jimple incompleteness root cause identified"
+    experiments:
+      - what: "Per-scenario narrowed S/S on 89MB APK"
+        result: "VERIFIED H1"
+    evidence:
+      - "P0-deeplink: 4 loadUrl (monolithic: 0)"
+      - "P0-intent: 39 startActivity (monolithic: 7)"
+    conclusions:
+      - type: verified
+        claim: "Per-scenario narrowing is priority-discovery, not completeness"
+        confidence: 0.90
+    next_steps: []
+
+  - date: 2026-08-11
+    events:
+      - "Plan D verification (3 experiments)"
+      - "AIPK callgraph plan consolidated"
+    experiments:
+      - what: "Plan D v1/v2/v3"
+        result: "v1 GO (80%), v2 NO-GO (-50%), v3 NO-GO (0%)"
+    conclusions:
+      - type: refuted
+        claim: "Plan D (BFS + step-by-step LLM) is not viable"
+        confidence: 0.90
+      - type: decision
+        claim: "Stay with Plan B (one-shot LLM + callgraph verification)"
+        confidence: 0.80
+    next_steps: []
+
+# ============================================================
+# LABELS — 节点中文短标签（图渲染用，替代纯 ID）
+# ============================================================
+labels:
+  G1: "IFDS大APK污点分析"
+  G2: "Callgraph-only管线"
+  G2a: "CHA导出+可达性"
+  G2b: "DEC-028端到端"
+  G2c: "默认关闭IFDS"
+  G3: "生产级DEC管线"
+  G4: "多层组合式污点"
+  H1: "场景级收窄S/S找漏报"
+  H2: "AliasProblem空指针根因"
+  H3: "AbstractHost并发丢流"
+  H4: "两处补丁都必需"
+  H5: "CHA callgraph导出可行"
+  H6: "callgraph_only绕过IFDS"
+  H7: "LLM方法级推理≥70%"
+  H8: "管线崩溃韧性"
+  R1: "组件隔离省内存"
+  R2: "AIOOBE=内存不足"
+  R3: "内存∝source×sink"
+  R4: "逐步推理优于一次"
+  R5: "Java验证抓LLM错"
+  R6: "SootUp迁移解内存"
+  R7: "nocallbacks避开AIOOBE"
+  R8: "VirtualEdgeMapper被用"
+  R9: "方案D可行"
+  U1: "CHA+LLM替代IFDS"
+  U2: "补丁生产可靠性"
+  U3: "callgraph_verifier验证"
+  U4: "JADX双源补Jimple缺口"
+  U5: "Sahti组合式污点"
+  U6: "AppCallGraph提升"
+  U7: "LLM guard边界"
+  U8: "LLM结构化签名"
+  DEC-013: "纯静态M0"
+  DEC-020: "FlowDroid强制"
+  DEC-021: "LLM≠正式污点"
+  DEC-026: "4维评分"
+  DEC-027: "LLM=语义评审"
+  DEC-028: "callgraph验证LLM"
+  DEC-029: "AIOOBE失败分类"
+  DEC-030: "运行时验证"
+  EXP-01: "组件隔离内存测试"
+  EXP-02: "AIOOBE根因定位"
+  EXP-03: "1×1签名对测试"
+  EXP-04: "方案D三验证"
+  EXP-05: "AliasProblem补丁"
+  EXP-06: "并行IFDS根因"
+  EXP-07: "场景级收窄S/S"
+  EXP-08: "CHA导出+可达性"
+  EXP-09: "AbstractHost补丁验证"
+
+# ============================================================
+# DETERMINATIONS — 五视角「已确定状态」
+# 黑箱 → 概念 → 架构 → 算法 → 建设
+# 每个视角下: determined(已确定) / refuted(已否决) / open(待定)
+# ============================================================
+determinations:
+  blackbox:
+    title: "黑箱视角 — 这个项目是什么"
+    determined:
+      - "目标: 企业内部 Android 应用 → 静态安全扫描 → 漏洞报告(证据链+verdict分级)"
+      - "用户: 非安全专家的开发者"
+      - "输入: APK / 输出: 报告(finding+evidence chain+verdict)"
+      - "环境: 纯静态, 无真机/模拟器 (DEC-013)"
+    open:
+      - "Sahti/AppCallGraph 等外部工具能否提升覆盖 (待验证)"
+
+  concepts:
+    title: "概念视角 — 核心术语体系"
+    determined:
+      - "evidence_level: static_taint_path / llm_semantic_analysis / heuristic"
+      - "dataflow: 0(无数据流证据) / 1(有)"
+      - "verdict 状态机: needs_review/info/heuristic_only/not_seen/proven/suppressed"
+      - "completeness: 0/1/2 四级证据评分 (DEC-026)"
+      - "DEC-028: LLM产出结构化签名 → callgraph 验证可达性 → dataflow=1"
+    refuted:
+      - "方案D的「逐步推理+黑板」概念架构 (2/3验证No-Go)"
+
+  architecture:
+    title: "架构视角 — 模块与结构"
+    determined:
+      - "管线: preflight→manifest→JADX→Semgrep→selector→AppShark/FlowDroid→LLM→Judge→merge→cross-validation→evidence→report"
+      - "7个stage模块 (PLAN-011: pipeline.py 4456→2857行)"
+      - "默认路径 = CHA callgraph_only, IFDS 默认关闭(--enable-ifds开关)"
+      - "scenario_reachability: P0/P1/P2 场景分级"
+      - "双源callgraph: Jimple + JADX 合并 (PLAN-001 cha_exporter)"
+    refuted:
+      - "onecomponentatatime 组件隔离 (不省内存, 91%丢结果)"
+      - "callsite/component subgraph slicing (仅提议, 未验证有效)"
+
+  algorithms:
+    title: "算法视角 — 核心算法"
+    determined:
+      - "CHA callgraph 构建 (CallGraphExporter.java, JSONL流式输出)"
+      - "BFS 可达性 + short_sig_index (O(1)模糊查找, 286K边3.3秒)"
+      - "4维证据评分 (DEC-026)"
+      - "per-method LLM 污点推理 (80%准确率, 作为辅助)"
+    refuted:
+      - "IFDS solver 在大APK上 (AIOOBE+OOM, 三条证据链)"
+      - "逐步推理 BFS (误差累积, -50%)"
+
+  construction:
+    title: "建设视角 — 技术选型评估"
+    determined:
+      - "采用: FlowDroid 2.15.1-patched(自改3处), JADX, Semgrep, AppShark, LLM=glm-5.1"
+      - "自研: cha_exporter.py, callgraph_verifier.py, scenario_reachability.py, 7个stage模块"
+    refuted:
+      - "SootUp 迁移 (继承O(n²) IFDS架构)"
+      - "Sahti/AppCallGraph (仅论文级, 未验证企业APK)"
+    open:
+      - "Sahti 组合式污点 (ECOOP 2023, 待评估)"
+      - "AppCallGraph 组件感知callgraph (PACMPL 2024, 待评估)"
+
+# ============================================================
+# EXTRA EDGES — 补充依赖关系（补全孤立节点）
+# 这些关系在 hypothesis/decision 字段中未显式表达，
+# 在此统一补充，供图渲染器读取。
+# type: enables(支撑) / blocks(阻塞) / needs(依赖) / sub(子目标)
+# ============================================================
+extra_edges:
+  # —— 已验证假设 → 支撑目标 ——
+  - {source: H8, target: G3, type: enables}          # 管线崩溃韧性 → 生产级管线
+
+  # —— 待验证 → 阻塞目标 ——
+  - {source: U5, target: G4, type: blocks}           # Sahti 未验证 → 阻塞多层组合式
+  - {source: U6, target: G4, type: blocks}           # AppCallGraph 未验证 → 阻塞
+  - {source: U7, target: G3, type: blocks}           # LLM guard 边界 → 阻塞生产级质量
+
+  # —— 待验证 → 依赖已确认 ——
+  - {source: H2, target: U2, type: needs}            # 补丁可靠性依赖 AliasProblem 验证
+  - {source: H3, target: U2, type: needs}
+  - {source: H4, target: U2, type: needs}
+
+  # —— 已否决 → 阻塞/支撑 ——
+  - {source: R7, target: G1, type: blocks}           # nocallbacks 失败 → IFDS 路线
+  - {source: R8, target: G1, type: blocks}           # VirtualEdgeMapper 诊断 → IFDS
+  - {source: R9, target: G2, type: enables}          # 方案D否决 → 确认走方案B
+
+  # —— 决策 → 支撑目标 ——
+  - {source: DEC-013, target: G3, type: enables}     # 纯静态M0 → 生产级管线
+  - {source: DEC-020, target: G1, type: enables}     # FlowDroid强制 → IFDS路线(已废弃)
+  - {source: DEC-021, target: G2, type: enables}     # LLM≠正式污点 → callgraph管线
+  - {source: DEC-026, target: G3, type: enables}     # 4维评分 → 生产级管线
+  - {source: DEC-027, target: G2, type: enables}     # LLM=语义评审 → callgraph管线
+  - {source: DEC-029, target: G3, type: enables}     # AIOOBE分类 → 生产级管线
+  - {source: DEC-030, target: G3, type: enables}     # 运行时验证 → 生产级管线

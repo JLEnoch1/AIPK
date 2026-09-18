@@ -1,0 +1,9 @@
+# Platform ingress behavioral baseline fixture (not an exported live config).
+# Values reproduce the observed 100 MiB boundary and Nginx 60 s defaults.
+server {
+    client_max_body_size 100m;
+    client_body_timeout 60s;
+    proxy_send_timeout 60s;
+    proxy_read_timeout 60s;
+    send_timeout 60s;
+}

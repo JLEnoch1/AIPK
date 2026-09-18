@@ -1,0 +1,2 @@
+file=validation/web-file-origin-20260902/ORIGINAL_FILE mode=unguarded file_origin_check=false button_disabled=false http_guidance=false upload_guard=false startup_guard=false expected=unguarded result=PASS
+exit_status=0

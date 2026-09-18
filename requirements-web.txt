@@ -1,0 +1,8 @@
+# AIPK Web UI runtime dependencies (single-container deployment).
+# The scan engines themselves (JADX, Semgrep, Soot/FlowDroid, AppShark, aapt2)
+# are external binaries under .tools/ and are mounted at runtime, not pip-installed.
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+pyyaml>=6.0
+androguard>=4.1

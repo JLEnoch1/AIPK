@@ -14,7 +14,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Callable, Iterable
 
 ROOT = Path(__file__).resolve().parent.parent.parent  # ampkit_static/stages/ → project root
 
@@ -165,9 +165,27 @@ def tool_version(command: list[str]) -> str:
         return "unavailable"
 
 
+# A single optional sink for structured progress events. The CLI path leaves
+# this None so _log_progress stays a plain stderr writer; the web layer injects
+# a callback to forward each message to a per-scan event broker.
+#
+# Note: this is a module-global, not a contextvar. That is safe today because
+# the web layer serializes scans (concurrency = 1). If concurrent in-process
+# scans are ever introduced, migrate this to a contextvar keyed by scan.
+_progress_hook: Callable[[str], None] | None = None
+
+
+def set_progress_hook(fn: Callable[[str], None] | None) -> None:
+    """Install (or clear) the progress event sink. None restores stderr-only."""
+    global _progress_hook
+    _progress_hook = fn
+
+
 def _log_progress(message: str) -> None:
-    """Print a progress message to stderr."""
+    """Print a progress message to stderr and forward it to any installed hook."""
     print(f"[ampkit] {message}", file=sys.stderr, flush=True)
+    if _progress_hook is not None:
+        _progress_hook(message)
 
 
 # Also export ROOT for other stage modules

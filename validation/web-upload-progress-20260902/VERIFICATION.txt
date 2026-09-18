@@ -1,0 +1,95 @@
+AIPK Web upload observability verification
+Date: 2026-09-02 Asia/Shanghai
+
+变更分支/字段：Git 003-taintBFS / 前端 APK 上传分支：fetch + 仅计时提示 → XMLHttpRequest.upload 实际进度事件 + 明确上传生命周期
+
+FOUR ARTIFACT PATHS
+MODIFIED_FILE: /Users/zcy/Documents/AIPK/validation/web-upload-progress-20260902/MODIFIED_FILE
+DIFF_FILE: /Users/zcy/Documents/AIPK/validation/web-upload-progress-20260902/DIFF_FILE
+VERIFICATION.txt: /Users/zcy/Documents/AIPK/validation/web-upload-progress-20260902/VERIFICATION.txt
+ROLLBACK.sh: /Users/zcy/Documents/AIPK/validation/web-upload-progress-20260902/ROLLBACK.sh
+
+LIVE CHANGED FILE
+/Users/zcy/Documents/AIPK/ampkit_static/webapp/static/index.html
+
+HASHES
+ORIGINAL_FILE sha256: 121e2e8ea1fc7e4a1a5de4d5f3be8c06f8f199400387dd2b1c9ed8b5d9b23abc
+MODIFIED_FILE sha256: 26ccd39cd394d6307a5bf638cb418f7e8886001474c58674a9351885aa34011d
+Live changed file sha256: 26ccd39cd394d6307a5bf638cb418f7e8886001474c58674a9351885aa34011d
+
+CHANGED BEHAVIOR
+- 浏览器使用 XMLHttpRequest.upload progress 事件读取 event.loaded/event.total，不再用 fetch 伪装进度。
+- 页面持续展示精确百分比、已发送/总字节、平均速度、预计剩余时间和已用时间。
+- 100% 发送后单独显示“服务端正在校验并创建任务”，避免把网络发送完成误认为扫描完成。
+- 成功、HTTP 失败、网络失败、超时和用户取消均进入明确终态；按钮恢复可重试。
+- 应用 APK 上限在上传区常驻可见，并提示平台网关限制可能更低。
+- HTTP 413 会按响应是否携带 max_bytes 区分应用上限与平台网关上限，避免误报 200 MiB。
+- 上传期间提供取消按钮；进度条同步更新 aria-valuenow。
+
+BASELINE
+Exact command:
+python3 validation/web-upload-progress-20260902/progress_contract_probe.py validation/web-upload-progress-20260902/ORIGINAL_FILE --expect elapsed-only
+Input: ORIGINAL_FILE, sha256 121e2e8ea1fc7e4a1a5de4d5f3be8c06f8f199400387dd2b1c9ed8b5d9b23abc; original upload branch uses fetch plus elapsed-seconds text only.
+Literal output/result:
+file=validation/web-upload-progress-20260902/ORIGINAL_FILE mode=elapsed-only xhr=false progress_event=false visible_meter=false metrics=false cancel=false failure_state=false visible_limit=false expected=elapsed-only result=PASS
+Exit status: 0
+
+MODIFIED
+Exact command:
+python3 validation/web-upload-progress-20260902/progress_contract_probe.py validation/web-upload-progress-20260902/MODIFIED_FILE --expect xhr-progress
+Input: MODIFIED_FILE, sha256 26ccd39cd394d6307a5bf638cb418f7e8886001474c58674a9351885aa34011d; changed XMLHttpRequest upload branch.
+Literal output/result:
+file=validation/web-upload-progress-20260902/MODIFIED_FILE mode=xhr-progress xhr=true progress_event=true visible_meter=true metrics=true cancel=true failure_state=true visible_limit=true expected=xhr-progress result=PASS
+Exit status: 0
+
+ROLLBACK
+Exact commands:
+cp validation/web-upload-progress-20260902/MODIFIED_FILE validation/web-upload-progress-20260902/rollback-copy
+validation/web-upload-progress-20260902/ROLLBACK.sh validation/web-upload-progress-20260902/rollback-copy
+python3 validation/web-upload-progress-20260902/progress_contract_probe.py validation/web-upload-progress-20260902/rollback-copy --expect elapsed-only
+Input: a separate copy of MODIFIED_FILE; rollback target behavior is the original fetch + elapsed-only branch.
+Literal output/result:
+restored_file=validation/web-upload-progress-20260902/rollback-copy expected_sha256=121e2e8ea1fc7e4a1a5de4d5f3be8c06f8f199400387dd2b1c9ed8b5d9b23abc actual_sha256=121e2e8ea1fc7e4a1a5de4d5f3be8c06f8f199400387dd2b1c9ed8b5d9b23abc result=RESTORED
+file=validation/web-upload-progress-20260902/rollback-copy mode=elapsed-only xhr=false progress_event=false visible_meter=false metrics=false cancel=false failure_state=false visible_limit=false expected=elapsed-only result=PASS
+Exit status: 0
+Restored behavior/status: rollback SHA-256 matches ORIGINAL_FILE; the separate copy again has no XHR upload progress, visible progress meter, metrics, cancellation, explicit progress failure state, or visible limit.
+
+PROJECT TEST BASELINE
+Exact command:
+python3 -m pytest -q tests/test_webapp.py
+Input: project before this upload-progress change; 28 web tests.
+Literal output/result:
+............................                                             [100%]
+=============================== warnings summary ===============================
+tests/test_webapp.py::test_index_and_healthz
+  /opt/homebrew/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+28 passed, 1 warning in 0.20s
+Exit status: 0
+
+PROJECT TEST MODIFIED
+Exact command:
+python3 -m pytest -q tests/test_webapp.py
+Input: live changed index.html plus the new visible/specific upload-progress contract test.
+Literal output/result:
+.............................                                            [100%]
+=============================== warnings summary ===============================
+tests/test_webapp.py::test_index_and_healthz
+  /opt/homebrew/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+29 passed, 1 warning in 0.20s
+Exit status: 0
+
+JAVASCRIPT SYNTAX
+Exact command:
+node --check /tmp/aipk-webapp-index.js
+Input: inline script extracted verbatim from live changed index.html.
+Literal output/result: (empty; syntax accepted)
+Exit status: 0
+
+FINAL STATUS
+MODIFIED_FILE remains changed and byte-identical to the live index.html. Rollback was exercised only against rollback-copy.

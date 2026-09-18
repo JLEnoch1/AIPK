@@ -1,0 +1,2 @@
+file=validation/web-file-origin-20260902/MODIFIED_FILE mode=blocked-with-guidance file_origin_check=true button_disabled=true http_guidance=true upload_guard=true startup_guard=true expected=blocked-with-guidance result=PASS
+exit_status=0

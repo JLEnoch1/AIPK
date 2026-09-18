@@ -109,6 +109,38 @@ SCENARIO_DESCRIPTION = {
     "android.injection-zipslip": (
         "压缩条目名称参与目标路径构造，未能证明解压路径始终位于目标目录内。"
     ),
+    "android.webview-risk": (
+        "WebView 配置中存在已知不安全选项（文件访问、通用访问、混合内容或 URL 校验绕过），"
+        "攻击者可能利用 WebView 加载恶意内容或读取本地数据。"
+    ),
+    "android.config-risk": (
+        "应用配置中存在安全隐患，如 SSL 校验绕过、JavaScript 注入入口或明文通信配置，"
+        "可能降低应用整体安全防护等级。"
+    ),
+    "android.code-security": (
+        "源代码中存在安全编码问题，如硬编码密钥、敏感数据日志或不安全的 API 使用模式，"
+        "攻击者可通过逆向 APK 提取关键信息。"
+    ),
+    "android.crypto-risk": (
+        "密码学实现存在缺陷，包括弱算法、硬编码密钥/IV、不安全随机数或弱密钥派生，"
+        "加密保护可被暴力破解或侧信道攻击绕过。"
+    ),
+    "android.network-risk": (
+        "网络通信层存在安全隐患，如证书校验缺失、主机名验证绕过或明文传输，"
+        "中间人可窃听或篡改通信内容。"
+    ),
+    "android.storage-risk": (
+        "敏感数据以不安全方式持久化，如全局可读写模式、外部存储明文写入或数据库硬编码密码，"
+        "设备上的其他应用或攻击者可能读取这些数据。"
+    ),
+    "android.runtime-protection": (
+        "应用缺少足够的运行时保护措施，如 root 检测、调试检测或截屏防护，"
+        "可能提高逆向工程、动态调试或数据窃取的成功率。"
+    ),
+    "android.sdk-risk": (
+        "集成的第三方 SDK 存在已知漏洞、过度数据采集或供应链风险，"
+        "可能引入安全隐患或合规问题。"
+    ),
 }
 
 SCENARIO_IMPACT = {
@@ -274,14 +306,65 @@ def description_for(finding: dict[str, Any]) -> str:
         return "SQL 语句或查询结构由字符串拼接构造，可控参数可能改变查询语义。"
     if "硬编码密钥" in title or "hardcoded key" in lowered:
         return "加密或鉴权密钥直接存在于客户端代码中，任何获得 APK 的人员均可提取。"
+    if "弱加密" in title or "des" in lowered or "rc4" in lowered or "ecb" in lowered:
+        return (
+            "代码使用了已知不安全的加密算法或模式（DES、RC4、ECB 等）。"
+            "这些算法的密钥空间或分组模式无法抵抗现代暴力破解或统计分析。"
+        )
     if "ssl" in lowered or "trustmanager" in lowered or "hostnameverifier" in lowered:
         return "证书或主机名校验被绕过，应用可能接受攻击者控制的 TLS 连接。"
+    if "忽略 ssl" in title or "onreceivedsslerror" in lowered:
+        return (
+            "WebView 的 onReceivedSslError 处理中调用了 proceed()，"
+            "导致证书校验失败时仍继续加载页面，中间人可借此注入内容或窃取数据。"
+        )
+    if "允许文件访问" in title and "通用" not in title:
+        return (
+            "WebView 启用了 setAllowFileAccess(true)，允许通过 file:// URL "
+            "读取应用私有目录下的本地文件。若 WebView 加载的页面来源不可信，"
+            "攻击者可利用该能力读取 SharedPreferences、数据库或缓存文件。"
+        )
+    if "通用访问" in title or "universalaccess" in lowered:
+        return (
+            "WebView 启用了 setAllowUniversalAccessFromFileURLs(true)，"
+            "允许 file:// 页面通过 XMLHttpRequest 或 fetch 跨域访问任意来源的内容，"
+            "等同于在本地文件上下文中完全关闭同源策略。"
+        )
+    if "混合内容" in title or "mixedcontent" in lowered:
+        return (
+            "WebView 未设置 MIXED_CONTENT_NEVER_ALLOW，HTTPS 页面可能加载 HTTP 资源。"
+            "中间人可篡改 HTTP 子资源内容，破坏 HTTPS 页面的完整性。"
+        )
+    if "url 校验" in title or "contains" in title or "indexof" in title:
+        return (
+            "URL 校验逻辑使用了 contains() 或 indexOf() 等子串匹配方法，"
+            "攻击者可构造包含合法域名的恶意 URL（如 evil.com/legit.com）绕过校验。"
+            "应使用 equals() 或 URL parser 精确比较 host。"
+        )
+    if "生物识别" in title or "biometric" in lowered or "设备凭证" in title:
+        return (
+            "生物识别认证启用了设备凭证回退（setDeviceCredentialAllowed），"
+            "允许用户通过 PIN/图案/密码替代指纹或面容验证。"
+            "在安全敏感场景中，这可能降低认证强度。"
+        )
     if "http" in lowered:
         return "应用使用明文 HTTP 通信，传输数据缺少机密性与完整性保护。"
-    return SCENARIO_DESCRIPTION.get(
-        str(finding.get("scenario_id") or ""),
-        f"静态分析在代码或配置中发现与“{title}”一致的安全风险模式，"
-        "需结合入口可达性、参数来源和访问控制确认利用条件。",
+    # Fallback: include file location so the description is app-specific
+    loc = finding.get("location") or {}
+    loc_file = loc.get("file")
+    scenario_desc = SCENARIO_DESCRIPTION.get(
+        str(finding.get("scenario_id") or ""), ""
+    )
+    if loc_file:
+        return (
+            f"在 `{loc_file}` 中发现与「{title}」一致的安全风险模式。"
+            + (scenario_desc and f" {scenario_desc}" or "")
+            + " 需结合入口可达性、参数来源和访问控制确认利用条件。"
+        )
+    return (
+        scenario_desc
+        or f"静态分析在代码或配置中发现与「{title}」一致的安全风险模式，"
+           "需结合入口可达性、参数来源和访问控制确认利用条件。"
     )
 
 
@@ -297,10 +380,18 @@ def impact_for(finding: dict[str, Any]) -> str:
         return "本地凭证泄露，进而导致账号或会话被接管。"
     if "sql" in lowered:
         return "查询语义被篡改，造成越权读取、数据修改或服务异常。"
-    if "密钥" in title or "crypto" in lowered or "ecb" in lowered:
+    if "密钥" in title or "crypto" in lowered or "ecb" in lowered or "弱加密" in title:
         return "客户端密钥或加密保护被绕过，数据可能被解密或伪造。"
     if "ssl" in lowered or "http" in lowered:
         return "通信内容被中间人窃听或篡改。"
+    if "文件访问" in title or "通用访问" in title:
+        return "WebView 加载的页面可读取应用私有数据，造成信息泄露或跨域攻击。"
+    if "混合内容" in title:
+        return "HTTPS 页面的完整性被破坏，中间人可注入脚本或篡改子资源。"
+    if "url 校验" in title or "contains" in title:
+        return "恶意 URL 通过校验，加载攻击者控制的页面或触发非预期行为。"
+    if "生物识别" in title or "设备凭证" in title:
+        return "弱认证方式替代生物识别，可能降低身份验证的安全强度。"
     return SCENARIO_IMPACT.get(
         str(finding.get("scenario_id") or ""), "触发非预期安全敏感操作。"
     )

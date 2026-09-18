@@ -1,0 +1,23 @@
+spawn ssh -tt -o ConnectTimeout=12 -o StrictHostKeyChecking=accept-new -p 2222 snow@lingji.cai-inc.com
+
+Select a container:
+  [1] snow-creative-lab
+Enter number: ]0;root@f0bcb03e88e5:/workspace[?2004h[root@f0bcb03e88e5 workspace]# export PS2=; bind 'set enable-bracketed-paste off' 2>/dev/null; stty -echo
+[?2004l]0;root@f0bcb03e88e5:/workspace[root@f0bcb03e88e5 workspace]# 27df1977f06e787322a388c8994a12f6a62071c7ab1af458daffe6a9c2101da6  /data/platform-nginx.conf
+UPLOAD_RC=0
+]0;root@f0bcb03e88e5:/workspace[root@f0bcb03e88e5 workspace]# exit
+logout
+Connection to lingji.cai-inc.com closed.
+spawn ssh -tt -o ConnectTimeout=12 -o StrictHostKeyChecking=accept-new -p 2222 snow@lingji.cai-inc.com
+
+Select a container:
+  [1] snow-creative-lab
+Enter number: ]0;root@f0bcb03e88e5:/workspace[?2004h[root@f0bcb03e88e5 workspace]# echo c2V0IC1lOyBjcCAvZGF0YS9wbGF0Zm9ybS1uZ2lueC5jb25mIC93b3Jrc3BhY2UvcGxhdGZvcm0tbmdpbnguY29uZjsgc2hhMjU2c3VtIC9kYXRhL3BsYXRmb3JtLW5naW54LmNvbmYgL3dvcmtzcGFjZS9wbGF0Zm9ybS1uZ2lueC5jb25mOyBwcmludGYgJ1JFTU9URV9DT05GSUdfU1RBVFVTPVNUQUdFRFxuJw== | base64 -d | bash; printf '__REMOTE_EXIT=%s__
+[?2004l[?2004h> ' $?
+[?2004l27df1977f06e787322a388c8994a12f6a62071c7ab1af458daffe6a9c2101da6  /data/platform-nginx.conf
+27df1977f06e787322a388c8994a12f6a62071c7ab1af458daffe6a9c2101da6  /workspace/platform-nginx.conf
+REMOTE_CONFIG_STATUS=STAGED
+__REMOTE_EXIT=0__
+]0;root@f0bcb03e88e5:/workspace[?2004h[root@f0bcb03e88e5 workspace]# exit
+[?2004llogout
+Connection to lingji.cai-inc.com closed.

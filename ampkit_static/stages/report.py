@@ -132,20 +132,21 @@ def _render_finding_block(
     report_fields = finding.get("report")
     if not isinstance(report_fields, dict):
         report_fields = report_fields_for(finding)
-    owasp = report_fields.get("owasp_mobile_top_10") or []
-    owasp_text = "；".join(
-        f"{item.get('id')} {item.get('name')} ({item.get('version')})"
-        for item in owasp
-    ) or "未映射"
     cvss = report_fields.get("cvss") or {}
+    from ampkit_static.report_admission import (
+        confidence_zh,
+        conclusion_tier_zh,
+        guard_status_zh,
+        normalize_severity,
+    )
+
+    severity_zh = normalize_severity(report_fields.get("severity"))
     lines = [
         f"### {report_fields['finding_id']} · {report_fields['title']}",
         "",
-        f"- **Severity**：`{report_fields['severity']}`",
-        f"- **OWASP Mobile Top 10**：{owasp_text}",
-        f"- 分析结论：`{finding.get('verdict', 'unknown')}`",
-        f"- 证据类型：`{finding.get('evidence_type') or finding.get('evidence_level') or 'unknown'}`",
-        f"- 置信度：`{finding.get('confidence') or 'unknown'}`",
+        f"- **危险等级**：`{severity_zh}`",
+        f"- **结论口径**：`{conclusion_tier_zh(finding.get('verdict'))}`",
+        f"- **置信度**：`{confidence_zh(finding.get('confidence'))}`",
     ]
     # Cross-validation status
     cv = finding.get("cross_validation") or {}
@@ -161,12 +162,12 @@ def _render_finding_block(
         lines.append(f"- Sink 匹配：`{sink_match}` — {sink_note}")
     lines.extend([
         "",
-        "#### Description + Impact",
+        "#### 描述与影响",
         "",
-        f"- **Description**：{report_fields['description']}",
-        f"- **Impact**：{report_fields['impact']}",
+        f"- **描述**：{report_fields['description']}",
+        f"- **影响**：{report_fields['impact']}",
         "",
-        "#### Evidence",
+        "#### 证据",
         "",
         "##### 代码片段",
         "",
@@ -194,11 +195,11 @@ def _render_finding_block(
     lines.extend(
         [
             "",
-            f"- Guard 状态：`{guard.get('status', 'unknown')}`",
-            f"- Guard 策略：`{guard.get('policy', '未配置')}`",
+            f"- 防护状态：`{guard_status_zh(guard.get('status'))}`",
+            f"- 防护策略：`{guard.get('policy', '未配置')}`",
             f"- 原始证据引用：`{json.dumps(finding.get('evidence_refs') or [], ensure_ascii=False)}`",
             "",
-            "#### Remediation",
+            "#### 修复建议",
             "",
         ]
     )
@@ -208,7 +209,7 @@ def _render_finding_block(
     lines.extend(
         [
             "",
-            "#### CVSS Score",
+            "#### CVSS 评分",
             "",
             f"- **CVSS v{cvss.get('version', '3.1')} Base Score**：`{score if score is not None else 'N/A'}` ({cvss.get('rating', 'Info')})",
             f"- **Vector**：`{cvss.get('vector') or 'Not scored'}`",
@@ -233,8 +234,21 @@ def render_report(
         scenario = load_scenario_pack().first_scenario()
     if active_scenario_ids is None:
         active_scenario_ids = [scenario.scenario_id]
-    counts = Counter(finding["verdict"] for finding in findings)
-    evidence_type_counts = Counter(finding.get("evidence_type") or "unknown" for finding in findings)
+    from ampkit_static.report_admission import (
+        admitted_findings,
+        conclusion_tier_zh,
+        normalize_severity,
+        finding_severity,
+    )
+
+    # 准入：只保留 高危/中危/低危 且强证据且非第三方 SDK 的 finding。
+    vuln_findings = admitted_findings(findings)
+    severity_counts = Counter(
+        normalize_severity(finding_severity(f)) for f in vuln_findings
+    )
+    conclusion_counts = Counter(
+        conclusion_tier_zh(finding.get("verdict")) for finding in findings
+    )
     detection_summary = coverage.get("detection_items") or {}
     gap_summary = [
         {
@@ -252,22 +266,17 @@ def render_report(
         f"- 运行状态：`{state}`",
         f"- APK SHA-256：`{artifact['sha256']}`",
         f"- 场景：`{scenario_display}`",
-        f"- 结论：actionable_static={counts.get('actionable_static', 0)}，"
-        f"proven={counts.get('proven', 0)}，suppressed={counts.get('suppressed', 0)}，"
-        f"needs_review={counts.get('needs_review', 0)}，heuristic_only={counts.get('heuristic_only', 0)}，"
-        f"not_seen={counts.get('not_seen', 0)}，inconclusive={counts.get('inconclusive', 0)}",
-        f"- 证据类型：taint_path={evidence_type_counts.get('static_taint_path', 0)}，"
-        f"heuristic={evidence_type_counts.get('static_heuristic_no_taint_path', 0)}，"
-        f"manifest={evidence_type_counts.get('static_manifest', 0)}，"
-        f"llm={evidence_type_counts.get('static_llm_analysis', 0)}，"
-        f"gap={evidence_type_counts.get('llm_gap_analysis', 0)}，"
-        f"incomplete={evidence_type_counts.get('static_incomplete', 0)}",
+        f"- 结论：高危={severity_counts.get('高危', 0)}，"
+        f"中危={severity_counts.get('中危', 0)}，低危={severity_counts.get('低危', 0)}",
+        f"- 结论口径：确认={conclusion_counts.get('确认', 0)}，"
+        f"安全={conclusion_counts.get('安全', 0)}，"
+        f"人工审查={conclusion_counts.get('人工审查', 0)}，不存在={conclusion_counts.get('不存在', 0)}",
         (
-            f"- 70 项检测矩阵：resolved={detection_summary.get('resolved_count', 0)}/"
+            f"- 70 项检测矩阵：已解析={detection_summary.get('resolved_count', 0)}/"
             f"{detection_summary.get('item_count', 0)}，"
-            f"hit={detection_summary.get('result_counts', {}).get('hit', 0)}，"
-            f"not_seen={detection_summary.get('result_counts', {}).get('not_seen', 0)}，"
-            f"inconclusive={detection_summary.get('result_counts', {}).get('inconclusive', 0)}"
+            f"命中={detection_summary.get('result_counts', {}).get('hit', 0)}，"
+            f"未发现={detection_summary.get('result_counts', {}).get('not_seen', 0)}，"
+            f"无法判定={detection_summary.get('result_counts', {}).get('inconclusive', 0)}"
             if detection_summary
             else "- 70 项检测矩阵：本 profile 不适用"
         ),
@@ -283,17 +292,11 @@ def render_report(
             ]
         )
     lines.extend(["## Findings", ""])
-    # DEC-028: The security scanner only reports security vulnerabilities.
-    # Compliance facts and info items are excluded from the scanner scope
-    # entirely (filtered at active_scenario_ids level). Any remaining
-    # info/fact verdicts from edge cases are filtered out here.
-    vuln_findings = [f for f in findings if f.get("verdict") not in ("info", "fact")]
-    # Demoted findings (taint_required scenarios without real taint path) are
-    # shown in a separate "Information / Pending" section — they are NOT
-    # confirmed vulnerabilities, only source/sink candidates that need human
-    # review or tool-path confirmation.
-    info_findings = [f for f in findings if f.get("verdict") in ("info",) and f.get("verdict_demotion")]
-    if not vuln_findings and not info_findings:
+    # 准入规则已在 header 前完成（report_admission.admitted_findings）：
+    # 只保留 高危/中危/低危、强证据、非第三方 SDK。其余（needs_review /
+    # heuristic_only / not_seen / inconclusive / info / fact）仍在 findings-raw.json
+    # 供证据回放，但不进入报告。
+    if not vuln_findings:
         lines.extend(
             [
                 "本场景未产生候选或路径。请结合 coverage 判断；这不是全量安全结论。",
@@ -318,33 +321,6 @@ def render_report(
     else:
         for finding in vuln_findings:
             lines.extend(_render_finding_block(finding, source_root))
-    # ─── Information / Pending section ───
-    # Demoted findings (taint_required without real taint path) are NOT
-    # confirmed vulnerabilities.  They appear here as source/sink candidates
-    # that may warrant human review or tool-path confirmation.
-    if info_findings:
-        lines.extend([
-            "",
-            "## 待确认项（Information / Pending）",
-            "",
-            "> 以下发现仅为候选（source/sink 存在但未确认 taint path），不代表已确认的漏洞。",
-            "> 完整数据见 `findings.json`。",
-            "",
-        ])
-        for finding in info_findings:
-            demotion = finding.get("verdict_demotion") or {}
-            original_verdict = demotion.get("original_verdict", "?")
-            reason = demotion.get("reason", "")
-            evidence_level = finding.get("evidence_level", "unknown")
-            title = finding.get("title", "未命名")
-            scenario_id = finding.get("scenario_id", "?")
-            lines.extend([
-                f"- **{title}**（`{scenario_id}`）",
-                f"  - 原结论：`{original_verdict}` → 降级为 `info`",
-                f"  - 证据类型：`{evidence_level}`",
-                f"  - 降级原因：{reason}",
-                "",
-            ])
     lines.extend(
         [
             "## Coverage",

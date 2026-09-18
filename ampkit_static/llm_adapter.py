@@ -1368,6 +1368,7 @@ def _call_anthropic_httpx(
                     return {"status": "error", "error": f"HTTP {resp.status_code}: {body[:500]}", "response": None}
 
                 text_parts: list[str] = []
+                thinking_parts: list[str] = []
                 usage_info: dict[str, Any] = {}
                 for line in resp.iter_lines():
                     # SSE: handle both "data: {...}" and "data:{...}" (no space)
@@ -1387,7 +1388,8 @@ def _call_anthropic_httpx(
                         delta_type = delta.get("type", "")
                         if delta_type == "text_delta":
                             text_parts.append(delta.get("text", ""))
-                        # thinking_delta is ignored for the final response
+                        elif delta_type == "thinking_delta":
+                            thinking_parts.append(delta.get("thinking", ""))
                     elif evt_type == "message_delta" and data.get("usage"):
                         usage_info["output_tokens"] = data["usage"].get("output_tokens", 0)
                     elif evt_type == "message_start" and data.get("message", {}).get("usage"):
@@ -1395,7 +1397,11 @@ def _call_anthropic_httpx(
                         usage_info["input_tokens"] = msg_usage.get("input_tokens", 0)
 
                 text = "".join(text_parts)
-                return {"status": "complete", "response": text, "model": config.model, "usage": usage_info}
+                thinking = "".join(thinking_parts) if thinking_parts else ""
+                result: dict[str, Any] = {"status": "complete", "response": text, "model": config.model, "usage": usage_info}
+                if thinking:
+                    result["thinking"] = thinking
+                return result
     except httpx.TimeoutException:
         return {"status": "timeout", "error": "request timed out", "response": None}
     except httpx.HTTPStatusError as exc:
@@ -1989,7 +1995,15 @@ method calls are structurally possible. If you are uncertain about the exact
 signature, omit the field rather than guessing — an omitted field is treated
 as unverified, while a wrong signature is a false claim.
 
-If there is no reviewable deterministic candidate, return: {"findings": []}
+When the merged analysis view (callgraph edges + Java source) is provided, it
+constitutes a reviewable candidate even without formal taint engine paths. Trace
+source-to-sink flows through the callgraph edges, validate against the Java
+source bodies, and produce findings with method signatures for structural
+verification. These callgraph-traced findings are semantic hypotheses — they
+will be independently verified against the structural callgraph.
+
+If neither a merged view nor a machine taint path is available, return:
+{"findings": []}
 If you found no new source/sink methods, omit the discovered_sources/discovered_sinks arrays.
 Do NOT include explanations outside the JSON structure."""
 
@@ -2167,9 +2181,47 @@ def _build_intermediate_analysis_section(
     Semgrep anchors, and per-engine completion diagnostics.  It tells the model
     what is known without promoting co-located facts or a failed zero-path run
     into a data-flow witness.
+
+    When all taint engines are ``not_run`` (default CHA path), emit a compact
+    summary instead of verbose semgrep facts — the merged view is the primary
+    analysis context and the full fact dump overwhelms the model.
     """
     if not intermediate_context:
         return ""
+
+    flowdroid_ctx = intermediate_context.get("flowdroid") or {}
+    appshark_ctx = intermediate_context.get("appshark") or {}
+    engines_not_run = (
+        flowdroid_ctx.get("status") == "not_run"
+        and appshark_ctx.get("status") == "not_run"
+    )
+
+    if engines_not_run:
+        # Compact mode: fact counts + configured source/sink signatures
+        semgrep_facts = intermediate_context.get("semgrep_facts") or []
+        fact_counts = {}
+        for f in semgrep_facts:
+            kind = f.get("kind", "unknown")
+            fact_counts[kind] = fact_counts.get(kind, 0) + 1
+
+        compact = {
+            "analysis_requirement": intermediate_context.get("analysis_requirement"),
+            "taint_engines": "not_run (use merged view for callgraph-based analysis)",
+            "semgrep_fact_counts": fact_counts,
+            "configured_sources": flowdroid_ctx.get("configured_sources") or [],
+            "configured_sinks": flowdroid_ctx.get("configured_sinks") or [],
+        }
+        return "\n".join(
+            [
+                "\n**Analysis context**:",
+                "IFDS taint engines did not run. Analyze the merged view (callgraph + source)",
+                "to trace source→sink flows. Configured source/sink signatures below define",
+                "what to look for in the callgraph.",
+                "```json",
+                json.dumps(compact, ensure_ascii=False, indent=2, sort_keys=True),
+                "```",
+            ]
+        )
 
     bounded = {
         "analysis_requirement": intermediate_context.get(
@@ -2189,8 +2241,13 @@ def _build_intermediate_analysis_section(
             "- source/sink/guard facts are independent observations; they do not prove propagation.",
             "- a machine path is a witness, but still requires exposure and guard review.",
             "- complete_no_paths is bounded negative evidence for the configured model.",
-            "- timeout, OOM, solver/type error, missing definitions, or not-run means unknown.",
-            "- without a machine path, any LLM reachability conclusion is a semantic hypothesis only.",
+            "- timeout, OOM, solver/type error, missing definitions, or not-run means unknown —",
+            "  it is NOT negative evidence. Do not treat engine-not-run as absence of vulnerability.",
+            "- when the merged view (callgraph + source) is available, trace source→sink flows",
+            "  through the callgraph. Your findings with method signatures will be structurally",
+            "  verified. This is the primary analysis path when IFDS taint engines did not run.",
+            "- without any evidence (no merged view, no machine path), reachability conclusions",
+            "  are semantic hypotheses only.",
             "```json",
             json.dumps(bounded, ensure_ascii=False, indent=2, sort_keys=True),
             "```",
@@ -2709,7 +2766,7 @@ def run_llm_analysis(
             manifest_facts=manifest_facts,
         )
 
-    if not source_files and not structured_context:
+    if not source_files and not structured_context and not merged_view:
         return (
             {
                 "stage": "llm",
@@ -2799,6 +2856,7 @@ def run_llm_analysis(
                     "model": config.model,
                     "api": config.api,
                     "raw_response": raw_response,
+                    "thinking": llm_result.get("thinking", "")[:5000],
                     "usage": llm_result.get("usage", {}),
                     "findings_parsed": len(findings),
                 }, ensure_ascii=False, indent=2),

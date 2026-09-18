@@ -1,0 +1,2 @@
+root=validation/web-console-ui-20260902/original-tree mode=baseline bash_launcher=false gradient_progress=false terminal_panel=false live_stage_progress=false report_redirect=false responsive_console=false packaged_launcher=false deploy_uses_launcher=false expected=baseline result=PASS
+exit_status=0

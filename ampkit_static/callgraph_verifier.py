@@ -75,13 +75,11 @@ def _detect_jsonl(path: Path) -> bool:
     """Detect whether a file is JSONL or JSON.
 
     Returns True for JSONL, False for JSON.
-    """
-    # Extension-based heuristic
-    if path.suffix == ".jsonl":
-        return True
-    if path.suffix == ".json":
-        return False
 
+    Content peeks first: CallGraphExporter writes JSONL content under a
+    ".json" filename, so extension alone is unreliable. Peek at the first
+    non-blank line; only fall back to extension if the content is ambiguous.
+    """
     # Content-based: peek at first non-blank character
     try:
         with open(path, "r", encoding="utf-8") as f:
@@ -89,16 +87,23 @@ def _detect_jsonl(path: Path) -> bool:
                 stripped = line.strip()
                 if not stripped:
                     continue
-                # JSON starts with '{' and contains "edges" key
-                # JSONL starts with '{' but each line is a separate edge
+                # JSON starts with '{"edges"'
                 if stripped.startswith('{"edges"'):
                     return False  # JSON format
+                # JSONL is one {"src","tgt"} per line
                 if stripped.startswith('{"src"'):
                     return True  # JSONL format
                 # Unknown — try JSONL (more resilient)
                 return True
     except OSError:
-        return True  # Default to JSONL (streaming)
+        pass
+
+    # Extension-based fallback for empty or unreadable files
+    if path.suffix == ".jsonl":
+        return True
+    if path.suffix == ".json":
+        return False
+    return True  # Default to JSONL (streaming)
 
 
 def _load_jsonl(path: Path) -> dict[str, set[str]]:

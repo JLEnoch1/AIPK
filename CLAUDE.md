@@ -138,7 +138,7 @@ Superseded DECs are struck through. Only the **effective** decision matters:
 | DEC-031 | AppShark 彻底删除; FlowDroid 改 Maven 在线拉取; android.jar 打包 part4 只留 android-30 | — |
 | DEC-032 | scan_id 单一来源(修复 submit 重复生成); find_jadx() 补部署树 .tools 路径(与 find_semgrep 对齐) | — |
 | DEC-033 | 公网入口大文件上传策略固化为 `platform-nginx.conf`：`client_max_body_size 256m` + 四个 600s 超时；`pack.sh` 纳入 part1 | — |
-| DEC-034 | **通用合规基准层（新功能轨）**：37 项基线用扫描器自动化；双轨（漏洞报告保持 `is_security` 过滤不动 / `ampkit baseline` 独立入口+pack+值域+报告，不经 scenario-pack）；追认并修正 `pipeline.py:1509` 的 DEC-028 误引；3.1.x 按「防护代码存在性」判定；3.1.7 例外保持 proxy(中)；取证面**非对称规则**（负面结论需全面成功 / 正面命中只需一面）+ **三态** `success\|failed\|not_applicable`；pack 37 条记录 = 对外 37 项（A12 撤 a/b 拆分）；polarity 记录级（A14 撤字段级），9 项 `hit_is_safe`（3.2.3 = hit_is_risk，A13）；五档 `covered/未检测/proxy/not_applicable/floor`（A10 砍 partial 并入未检测）；判据混合粒度（确定性类存字面量清单）。需求文档 `12_baseline_compliance_requirements.md` | 10_goal_scope §2.1 crosswalk |
+| DEC-034 | **通用合规基准层（新功能轨）**：37 项基线用扫描器自动化；双轨（漏洞报告保持 `is_security` 过滤不动 / `ampkit baseline` 独立入口+pack+值域+报告，不经 scenario-pack）；追认并修正 `pipeline.py:1509` 的 DEC-028 误引；3.1.x 按「防护代码存在性」判定；3.1.7 例外保持 proxy(中)；取证面**非对称规则**（负面结论需全面成功 / 正面命中只需一面）+ **三态** `success\|failed\|not_applicable`；pack 37 条记录 = 对外 37 项（A12 撤 a/b 拆分）；polarity 记录级（A14 撤字段级），9 项 `hit_is_safe`（3.2.3 = hit_is_risk，A13）；五档 `covered/未检测/proxy/not_applicable/floor`（A10 砍 partial 并入未检测）；判据混合粒度（确定性类存字面量清单）；**A17 真值合成函数**（真值 = findings 裸观察 × A1 scope × §6.6 归属 × §6.7 合成；pack `counts.ground_truth_ledger` 14 记录 15 条 = 唯一机器可消费账本；验收门1 = 账本口径，D22）；**A18** 3.7.5 polarity=hit_is_risk（null 7 / risk 21 / safe 9，D21）。需求文档 `12_baseline_compliance_requirements.md` | 10_goal_scope §2.1 crosswalk |
 
 ## Known Issues & Open Questions
 
@@ -221,9 +221,9 @@ docs/                       ← architecture docs, diagrams, onboarding
 | 轨 | 入口 | 配置 | 值域 | 产物 |
 |---|---|---|---|---|
 | **漏洞轨**（现有主功能） | `ampkit scan` | `scenario-pack.json`（28 scenarios，只跑 `domain: security` 的 25 个） | 6 级 verdict（proven/suppressed/…/not_seen） | 漏洞报告 |
-| **合规轨**（DEC-034 新增） | `ampkit baseline` ⚠️**未实现** | `baseline-pack.json`（37 条记录 = 对外 37 项，A12 撤 a/b；G1 已 regen）⚠️**仅骨架** | 5 档（covered/未检测/proxy/not_applicable/floor，A10 砍 partial）⚠️`not_applicable` 待新增 | 37 项合规矩阵 ⚠️**未实现** |
+| **合规轨**（DEC-034 新增） | `ampkit baseline` ⚠️**未实现** | `baseline-pack.json`（37 条记录 = 对外 37 项，A12 撤 a/b；G1 已 regen；A17 语义修订 revision 2——ground_truth 按合成函数重写，账本 14 记录 15 条）⚠️**仅骨架+slice1 面** | 5 档（covered/未检测/proxy/not_applicable/floor，A10 砍 partial）⚠️`not_applicable` 待新增 | 37 项合规矩阵 ⚠️**未实现** |
 
-**当前实现状态（2026-09-17）**：合规轨只完成了**需求文档 + DEC-034 + `baseline-pack.json` 骨架**。`ampkit_static/baseline/` 子包、`ampkit baseline` 子命令、`not_applicable` 档**均未实现**。期1（22 项 covered，0 LLM / 0 FlowDroid）是第一个可开工切片，见 `12_baseline_compliance_requirements.md` §14。
+**当前实现状态（2026-09-18）**：合规轨已完成**需求文档（A17/A18 语义修订）+ DEC-034 + `baseline-pack.json`（revision 2，ground_truth 按合成函数重写）+ slice1 纯 python 取证面**（`baseline/find_tools.py`、`surfaces/{apk_zip,dex_pack,elf}.py`，40 测试全绿）+ 测试计划 `docs/test-plan-baseline-compliance.md`。`ampkit baseline` 子命令、`pack.py`/`matrix.py`/`report.py`、aapt2/apksigner/apktool/smali/dart 取证面、`not_applicable` 档**仍未实现**。期1（22 项 covered，0 LLM / 0 FlowDroid）是第一个可开工切片，见 `12_baseline_compliance_requirements.md` §14。
 
 **两轨互不干扰**：合规轨**不反转** `pipeline.py:1509-1515` 的 `is_security` 过滤，不经 scenario-pack，只把 `flowdroid_adapter` / `flutter/pub_fetcher` / `flutter/surface_extract` / `flutter/flutter_detect` 当**只读库**调用。`ampkit scan` 的输出在合规轨合并前后必须字节级一致。
 

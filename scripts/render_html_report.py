@@ -15,9 +15,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-SEVERITY_ORDER = ["critical", "high", "medium", "low", "info"]
+from ampkit_static.report_admission import (
+    admission_decision,
+    conclusion_tier_zh,
+    guard_status_zh,
+)
+
+# 只保留 高危/中危/低危 三档；critical 折叠进 high，info 不进入报告。
+SEVERITY_ORDER = ["high", "medium", "low"]
 SEVERITY_LABELS = {
-    "critical": "🟥 严重",
+    "critical": "🔴 高危",
     "high": "🔴 高危",
     "medium": "🟠 中危",
     "low": "🔵 低危",
@@ -163,12 +170,17 @@ def _severity_label(severity: str | None) -> str:
 
 
 def _finding_severity(finding: dict) -> str:
-    """Derive severity from verdict or explicit field."""
+    """Derive severity from verdict or explicit field (critical folds into high)."""
     report = finding.get("report") or {}
     explicit = report.get("severity") or finding.get("severity")
     if explicit:
-        return explicit.lower()
-    return VERDICT_SEVERITY.get(finding.get("verdict", ""), "info")
+        return _fold_critical(explicit.lower())
+    return _fold_critical(VERDICT_SEVERITY.get(finding.get("verdict", ""), "info"))
+
+
+def _fold_critical(severity: str) -> str:
+    """Critical 折叠进 high（只保留 高危/中危/低危 三档）。"""
+    return "high" if severity == "critical" else severity
 
 
 def _compute_cvss(finding: dict) -> dict:
@@ -333,10 +345,6 @@ def render_finding_card(finding: dict, index: int, source_root: Path | None = No
     loc_line = location.get("line") or source_line or sink_line
     loc_method = location.get("method_signature") or source_method or sink_method
 
-    # OWASP
-    owasp_items = report.get("owasp_mobile_top_10") or []
-    owasp_text = ", ".join(f"{item.get('id', '?')}" for item in owasp_items) if owasp_items else OWASP_MAPPINGS.get(scenario, "—")
-
     # CVSS
     cvss = _compute_cvss(finding)
     cvss_score = cvss.get("base_score")
@@ -432,25 +440,11 @@ def render_finding_card(finding: dict, index: int, source_root: Path | None = No
     # Guard display
     guard_html = ""
     if guard_status != "unknown":
-        guard_label = {
-            "proven": "✅ 已证明有效",
-            "seen_not_proven": "⚠️ 存在但未证明",
-            "not_seen": "❌ 未发现防护",
-            "not_evaluated": "— 未评估",
-        }.get(guard_status, guard_status)
+        guard_label = guard_status_zh(guard_status)
         guard_html = f'<div><span>防护状态</span><strong>{_esc(guard_label)}</strong></div>'
 
-    # Verdict display
-    verdict_label = {
-        "actionable_static": "🔴 可操作",
-        "proven": "🔴 可操作",
-        "needs_review": "🟠 需复核",
-        "suppressed": "🟢 已抑制",
-        "heuristic_only": "🔵 仅启发式",
-        "not_seen": "⚪ 未发现",
-        "info": "⚪ 信息",
-        "inconclusive": "⚪ 不确定",
-    }.get(verdict, verdict)
+    # Verdict display（结论口径：确认 / 安全 / 人工审查 / 不存在）
+    conclusion = conclusion_tier_zh(verdict)
 
     # Demotion notice
     demotion_html = ""
@@ -474,18 +468,18 @@ def render_finding_card(finding: dict, index: int, source_root: Path | None = No
         <div><span>文件</span><code>{_esc(loc_file or '—')}</code></div>
         <div><span>方法</span><strong>{_esc(loc_method or '—')}</strong></div>
         <div><span>行号</span><strong>{f'Line {loc_line}' if loc_line else '—'}</strong></div>
-        <div><span>OWASP Mobile Top 10</span><strong>{_esc(owasp_text)}</strong></div>
+        <div><span>结论口径</span><strong class="conclusion-{_esc('safe' if conclusion == '安全' else 'unsafe')}">{_esc(conclusion)}</strong></div>
         <div><span>CVSS v3.1</span><strong>{cvss_score} · {cvss_rating}</strong></div>
       </div>
       <section class="issue-section">
-        <h4>Description + Impact</h4>
+        <h4>描述与影响</h4>
         <dl class="description-impact">
-          <dt>Description</dt><dd>{_esc(description)}</dd>
-          <dt>Impact</dt><dd>{_esc(impact or '潜在的攻击面暴露，需结合业务场景评估实际影响。')}</dd>
+          <dt>描述</dt><dd>{_esc(description)}</dd>
+          <dt>影响</dt><dd>{_esc(impact or '潜在的攻击面暴露，需结合业务场景评估实际影响。')}</dd>
         </dl>
       </section>
       <section class="issue-section">
-        <h4>Evidence</h4>
+        <h4>证据</h4>
         <h5>代码片段</h5>
         <div class="code-grid">{code_blocks}</div>
         {trace_table_html}
@@ -496,7 +490,7 @@ def render_finding_card(finding: dict, index: int, source_root: Path | None = No
       </section>
       {remediation_html}
       <section class="issue-section cvss-panel">
-        <h4>CVSS Score</h4>
+        <h4>CVSS 评分</h4>
         <p><strong>CVSS v3.1 Base Score：{cvss_score} ({cvss_rating})</strong></p>
         {f'<p><code>{_esc(cvss_vector)}</code></p>' if cvss_vector else ''}
         <p class="section-note">基于报告中的静态攻击前提和潜在技术影响计算；不代替环境风险评估。</p>
@@ -539,26 +533,23 @@ def render_html_report(output_dir: Path, source_root: Path | None = None) -> str
                 source_root = candidate
                 break
 
-    # Separate vuln findings from info/demoted
-    vuln_findings = [f for f in findings if f.get("verdict") not in ("info", "fact")]
-    info_findings = [f for f in findings if f.get("verdict") in ("info",) and f.get("verdict_demotion")]
+    # 准入过滤：只保留 高危/中危/低危、强证据、非第三方 SDK 的 finding。
+    # 其余（needs_review / heuristic_only / not_seen / inconclusive / info / fact /
+    # 第三方 SDK）仍在 findings.json 供回放，但不进入报告。
+    vuln_findings = [f for f in findings if admission_decision(f)[0]]
 
-    # Severity counts
+    # Severity counts（三档：高危/中危/低危；critical 已折叠进 high）
     severity_counts = Counter(_finding_severity(f) for f in vuln_findings)
     total_vuln = len(vuln_findings)
-    critical_count = severity_counts.get("critical", 0)
     high_count = severity_counts.get("high", 0)
     medium_count = severity_counts.get("medium", 0)
     low_count = severity_counts.get("low", 0)
-    info_count = severity_counts.get("info", 0)
 
     # Risk bar widths
     total_for_bar = max(total_vuln, 1)
-    critical_pct = f"{critical_count / total_for_bar * 100:.1f}%"
     high_pct = f"{high_count / total_for_bar * 100:.1f}%"
     medium_pct = f"{medium_count / total_for_bar * 100:.1f}%"
     low_pct = f"{low_count / total_for_bar * 100:.1f}%"
-    info_pct = f"{info_count / total_for_bar * 100:.1f}%"
 
     # Build finding cards (sorted by severity)
     severity_rank = {s: i for i, s in enumerate(SEVERITY_ORDER)}
@@ -567,14 +558,6 @@ def render_html_report(output_dir: Path, source_root: Path | None = None) -> str
         key=lambda f: severity_rank.get(_finding_severity(f), 99),
     )
     cards_html = "\n".join(render_finding_card(f, i, source_root) for i, f in enumerate(sorted_findings))
-
-    # Info findings cards
-    info_cards_html = ""
-    if info_findings:
-        info_cards_html = "\n".join(
-            render_finding_card(f, len(sorted_findings) + i, source_root)
-            for i, f in enumerate(info_findings)
-        )
 
     # Issue list table rows
     table_rows = ""
@@ -598,11 +581,11 @@ def render_html_report(output_dir: Path, source_root: Path | None = None) -> str
 
     summary_text = (
         f"经过本次静态安全测试，{item_count} 项安全检测目录形成 "
-        f"<strong>{hit_count} hit / {not_seen_count} not_seen</strong> 结论，"
+        f"<strong>{hit_count} 命中 / {not_seen_count} 未发现</strong> 结论，"
         f"识别 <strong>{total_vuln} 项安全问题</strong>。"
     )
     if total_vuln:
-        summary_text += f"其中<strong>🟥 严重 {critical_count} 项、🔴 高危 {high_count} 项、🟠 中危 {medium_count} 项、🔵 低危 {low_count} 项、⚪ 信息 {info_count} 项</strong>。"
+        summary_text += f"其中<strong>🔴 高危 {high_count} 项、🟠 中危 {medium_count} 项、🔵 低危 {low_count} 项</strong>。"
 
     # APK size display
     apk_bytes = artifact.get("bytes", 0)
@@ -643,19 +626,6 @@ def render_html_report(output_dir: Path, source_root: Path | None = None) -> str
         c = severity_counts.get(s, 0)
         if c > 0:
             severity_filter_options += f'<option value="{s}">{_severity_label(s)}（{c}）</option>'
-
-    # Info section
-    info_section_html = ""
-    if info_findings:
-        info_section_html = f"""
-    <section class="section" id="info-pending">
-      <div class="section-title">
-        <h2>待确认项</h2>
-        <p>以下发现仅为候选（source/sink 存在但未确认 taint path），不代表已确认的漏洞。</p>
-      </div>
-      <div class="issue-list">{info_cards_html}</div>
-    </section>
-    """
 
     # Short SHA
     sha256 = artifact.get("sha256", "unknown")
@@ -842,11 +812,9 @@ def render_html_report(output_dir: Path, source_root: Path | None = None) -> str
       border-radius: 999px;
       background: #e8ecef;
     }}
-    .risk-bar .critical {{ width: {critical_pct}; background: var(--critical); }}
     .risk-bar .high {{ width: {high_pct}; background: var(--red); }}
     .risk-bar .medium {{ width: {medium_pct}; background: var(--amber); }}
     .risk-bar .low {{ width: {low_pct}; background: var(--blue); }}
-    .risk-bar .info {{ width: {info_pct}; background: var(--info); }}
     .scope-grid {{
       display: grid;
       grid-template-columns: minmax(0, 1.2fr) minmax(360px, .8fr);
@@ -1108,7 +1076,7 @@ def render_html_report(output_dir: Path, source_root: Path | None = None) -> str
       <div>
         <p class="kicker">ANDROID APPLICATION SECURITY ASSESSMENT</p>
         <h1>静态安全<br>测试报告</h1>
-        <p class="cover-summary">面向研发整改的安全问题清单，逐项给出 OWASP 映射、影响、证据、步骤级修复指南与 CVSS Score。</p>
+        <p class="cover-summary">面向研发整改的安全问题清单，逐项给出影响、证据、步骤级修复指南与 CVSS 评分。</p>
       </div>
       <aside class="artifact">
         <span>测试对象</span>
@@ -1139,21 +1107,19 @@ def render_html_report(output_dir: Path, source_root: Path | None = None) -> str
     <section class="section" id="overview">
       <div class="section-title">
         <h2>报告总览</h2>
-        <p>风险数量用于安排整改优先级；严重性保留 Critical / High / Medium / Low / Info 五级。</p>
+        <p>风险数量用于安排整改优先级；风险等级保留 高危 / 中危 / 低危 三档。</p>
       </div>
       <div class="summary-copy">
         <p>{summary_text}</p>
       </div>
       <div class="metrics">
-        <article class="metric"><span>安全问题总数</span><strong>{total_vuln}</strong><small>按严重性顺序排列</small></article>
-        <article class="metric critical"><span>严重风险</span><strong>{critical_count}</strong><small>🟥 立即处置</small></article>
+        <article class="metric"><span>安全问题总数</span><strong>{total_vuln}</strong><small>按风险等级排列</small></article>
         <article class="metric high"><span>高风险</span><strong>{high_count}</strong><small>🔴 优先修复与复核</small></article>
         <article class="metric medium"><span>中风险</span><strong>{medium_count}</strong><small>🟠 纳入近期整改</small></article>
         <article class="metric low"><span>低风险</span><strong>{low_count}</strong><small>🔵 结合业务计划处理</small></article>
-        <article class="metric info"><span>信息项</span><strong>{info_count}</strong><small>⚪ 记录状态与证据缺口</small></article>
       </div>
       <div class="risk-bar" aria-label="风险分布">
-        <span class="critical"></span><span class="high"></span><span class="medium"></span><span class="low"></span><span class="info"></span>
+        <span class="high"></span><span class="medium"></span><span class="low"></span>
       </div>
 
       <div class="scope-grid">
@@ -1201,13 +1167,11 @@ def render_html_report(output_dir: Path, source_root: Path | None = None) -> str
     <section class="section" id="details">
       <div class="section-title">
         <h2>漏洞详情</h2>
-        <p>以下问题按五级严重性排列。每项均提供 Finding ID、OWASP Mobile Top 10、Description + Impact、Evidence、步骤级 Remediation 与 CVSS Score。</p>
+        <p>以下问题按风险等级（高危/中危/低危）排列。每项均提供 Finding ID、描述与影响、证据、步骤级修复建议与 CVSS 评分。</p>
       </div>
       <p class="result-count" id="detail-count">显示 {total_vuln} / {total_vuln} 项</p>
       <div class="issue-list">{cards_html}</div>
     </section>
-
-    {info_section_html}
 
     <section class="section" id="traceability">
       <div class="section-title">

@@ -491,44 +491,77 @@ def _is_large_apk(apk: Path) -> bool:
 
 
 def _detect_xmx() -> str:
-    """Detect appropriate -Xmx for FlowDroid based on host memory.
+    """Detect appropriate -Xmx for FlowDroid based on container/host memory.
 
-    FlowDroid 2.15.1 with Soot 4.7.1 needs more memory for large APKs.
-    On a 16 GB host, we can safely allocate 10-12 GB. On 32+ GB, 24 GB.
+    In a container, /proc/meminfo reports the *host* memory, not the cgroup
+    limit — reading it naively makes a 1 TiB host return "-Xmx24g" while the
+    container is capped at 8 GiB, so the IFDS solver gets OOM-killed (SIGKILL)
+    mid-taint-analysis. Read the cgroup limit first (cgroup v2 memory.max,
+    then v1 memory.limit_in_bytes), and leave headroom below the cap.
+
+    FlowDroid 2.15.1 with Soot 4.7.1 needs more memory for large APKs, but the
+    -Xmx must never exceed the container ceiling or the solver is killed.
     """
+    total_gb: float | None = None
     try:
-        import sys
-        if sys.platform == "darwin":
-            # macOS: use sysctl to get physical memory
-            import subprocess
-            result = subprocess.run(
-                ["sysctl", "-n", "hw.memsize"],
-                capture_output=True, text=True, timeout=5,
-            )
-            if result.returncode == 0:
-                total_bytes = int(result.stdout.strip())
-                total_gb = total_bytes / (1024 ** 3)
-                if total_gb >= 32:
-                    return "24g"
-                elif total_gb >= 16:
-                    return "10g"
-                else:
-                    return "6g"
-        # Linux fallback
-        with open("/proc/meminfo") as f:
-            for line in f:
-                if line.startswith("MemTotal:"):
-                    total_kb = int(line.split()[1])
-                    total_gb = total_kb / (1024 ** 2)
-                    if total_gb >= 32:
-                        return "24g"
-                    elif total_gb >= 16:
-                        return "10g"
-                    else:
-                        return "6g"
+        # cgroup v2: a single "max" (unlimited) or byte count.
+        v2 = Path("/sys/fs/cgroup/memory.max")
+        if v2.is_file():
+            raw = v2.read_text(encoding="utf-8").strip()
+            if raw and raw != "max":
+                total_gb = int(raw) / (1024 ** 3)
+        # cgroup v1: byte count (huge value == effectively unlimited).
+        if total_gb is None:
+            v1 = Path("/sys/fs/cgroup/memory/memory.limit_in_bytes")
+            if v1.is_file():
+                raw = v1.read_text(encoding="utf-8").strip()
+                if raw.isdigit():
+                    lim = int(raw)
+                    # A limit at/above host RAM is "unlimited" — ignore it.
+                    if lim < (1 << 40):
+                        total_gb = lim / (1024 ** 3)
     except Exception:
-        pass
-    return "6g"  # safe default
+        total_gb = None
+
+    if total_gb is None:
+        # No usable cgroup limit — fall back to host memory.
+        try:
+            import sys
+            if sys.platform == "darwin":
+                import subprocess
+                result = subprocess.run(
+                    ["sysctl", "-n", "hw.memsize"],
+                    capture_output=True, text=True, timeout=5,
+                )
+                if result.returncode == 0:
+                    total_gb = int(result.stdout.strip()) / (1024 ** 3)
+            else:
+                with open("/proc/meminfo") as f:
+                    for line in f:
+                        if line.startswith("MemTotal:"):
+                            total_gb = int(line.split()[1]) / (1024 ** 2)
+                            break
+        except Exception:
+            total_gb = None
+
+    if total_gb is None:
+        return "6g"  # safe default
+
+    # Leave ~2 GiB headroom for JVM metaspace/threads + the web app + OS.
+    heap_gb = total_gb - 2.0
+    if heap_gb <= 2.0:
+        heap_gb = min(total_gb * 0.75, 2.0)
+    heap_gb = max(heap_gb, 1.0)
+
+    if heap_gb >= 20:
+        return "24g"
+    if heap_gb >= 10:
+        return "10g"
+    if heap_gb >= 6:
+        return "6g"
+    if heap_gb >= 4:
+        return "4g"
+    return f"{int(heap_gb)}g"
 
 
 def find_flowdroid() -> tuple[Path | None, Path | None, Path | None]:
@@ -2881,10 +2914,35 @@ def export_callgraph_edges(
             _logger.warning("CallGraphExporter: output file not created")
             return None
 
-        # Validate the output JSON
+        # Validate the output. CallGraphExporter writes JSONL by default
+        # (one {"src","tgt"} per line); json.loads on a JSONL file raises
+        # "Extra data: line 2 column 1" even though the export succeeded.
+        # Count edges line-by-line instead, so a valid JSONL export is not
+        # discarded (the downstream callgraph_verifier.load_callgraph_edges
+        # also parses JSONL).
         try:
-            data = json.loads(output_json.read_text(encoding="utf-8"))
-            edge_count = len(data.get("edges", []))
+            edge_count = 0
+            with output_json.open("r", encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        obj = json.loads(line)
+                    except json.JSONDecodeError:
+                        # Not JSONL — maybe legacy {"edges": [...]}. Fall back
+                        # to whole-file parse for the count only.
+                        obj = None
+                        break
+                    if obj and obj.get("src") and obj.get("tgt"):
+                        edge_count += 1
+            if edge_count == 0:
+                # Legacy JSON format ({"edges": [...]}) — recount from that.
+                try:
+                    data = json.loads(output_json.read_text(encoding="utf-8"))
+                    edge_count = len(data.get("edges", []))
+                except (json.JSONDecodeError, OSError):
+                    edge_count = 0
             _logger.info(f"CallGraphExporter: exported {edge_count} edges to {output_json}")
         except (json.JSONDecodeError, OSError) as e:
             _logger.warning(f"CallGraphExporter: invalid output JSON: {e}")

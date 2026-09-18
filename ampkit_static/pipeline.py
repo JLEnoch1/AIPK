@@ -314,6 +314,23 @@ def map_taint_path_to_source(
     )
 
 
+def _heuristic_evidence_level(scenario: Any) -> str:
+    """Map a non-taint scenario's analysis requirement to its evidence_level.
+
+    `judge_heuristic` only runs for scenarios whose `analysis.requirement` is
+    not `taint_required`.  The evidence_level reflects how the scenario's
+    finding is evidenced: a structural capability (static_structural), a
+    manifest configuration (static_manifest), or a semgrep pattern with
+    optional LLM code review (static_pattern).
+    """
+    return {
+        "structural": "static_structural",
+        "manifest": "static_manifest",
+        "pattern_or_configuration": "static_pattern",
+        "absence": "static_absence",
+    }.get(scenario.analysis_requirement, "static_heuristic")
+
+
 def judge_heuristic(
     artifact_sha: str,
     package_name: str | None,
@@ -328,6 +345,7 @@ def judge_heuristic(
     findings = []
     manifest_facts = manifest.get("facts", {})
     verdict_map = scenario.heuristic_verdict_map
+    evidence_level = _heuristic_evidence_level(scenario)
 
     # ─── Semgrep fact-based findings ───
     scenario_facts = [f for f in facts if f["scenario_id"] == scenario.scenario_id]
@@ -365,9 +383,9 @@ def judge_heuristic(
                 ),
                 "scenario_id": scenario.scenario_id,
                 "verdict": mapping.get("verdict", "needs_review"),
-                "evidence_level": "static_heuristic",
+                "evidence_level": evidence_level,
                 "evidence_type": EVIDENCE_TYPE_MAP.get(
-                    "static_heuristic", "static_heuristic_no_taint_path"
+                    evidence_level, evidence_level
                 ),
                 "confidence": "medium",
                 "location": _location_from_anchor(source_anchor, "approximate"),
@@ -401,12 +419,22 @@ def judge_heuristic(
 
     for fact in scenario_facts:
         kind = fact["kind"]
-        if kind in seen_kinds or kind not in verdict_map:
+        # Purpose-split rules (weak-algorithm.md5-checksum vs .md5-password,
+        # insecure-random.random-non-security) grade by `kind + "." + purpose`,
+        # falling back to the parent kind's verdict when no purpose key exists.
+        purpose = fact.get("purpose") or ""
+        eff_kind = f"{kind}.{purpose}" if purpose else kind
+        if eff_kind in seen_kinds:
             continue
-        seen_kinds.add(kind)
-        mapping = verdict_map[kind]
+        if eff_kind in verdict_map:
+            mapping = verdict_map[eff_kind]
+        elif kind in verdict_map:
+            mapping = verdict_map[kind]
+        else:
+            continue
+        seen_kinds.add(eff_kind)
         finding_id = "fnd_" + stable_hash(
-            artifact_sha, scenario.scenario_id, kind,
+            artifact_sha, scenario.scenario_id, eff_kind,
         )
         display = fact.get("anchor") or {}
         findings.append({
@@ -414,8 +442,8 @@ def judge_heuristic(
             "finding_id": finding_id,
             "scenario_id": scenario.scenario_id,
             "verdict": mapping.get("verdict", "needs_review"),
-            "evidence_level": "static_heuristic",
-            "evidence_type": EVIDENCE_TYPE_MAP.get("static_heuristic", "static_heuristic_no_taint_path"),
+            "evidence_level": evidence_level,
+            "evidence_type": EVIDENCE_TYPE_MAP.get(evidence_level, evidence_level),
             "confidence": "medium",
             "location": _location_from_anchor(display, "exact"),
             "artifact_sha256": artifact_sha,
@@ -435,7 +463,7 @@ def judge_heuristic(
             "evidence_refs": ["stage/semgrep/results.json"],
             "title": mapping.get("title", f"{scenario.scenario_id}: {kind}"),
             "remediation": mapping.get("remediation", scenario.remediation),
-            "kind": kind,
+            "kind": eff_kind,
         })
 
     # ─── Manifest fact-based findings ───
@@ -616,6 +644,9 @@ EVIDENCE_TYPE_MAP = {
     "static_heuristic_no_taint_path_source_only": "static_heuristic_no_taint_path_source_only",
     "static_heuristic_no_taint_path_sink_only": "static_heuristic_no_taint_path_sink_only",
     "static_manifest": "static_manifest",
+    "static_pattern": "static_pattern",
+    "static_structural": "static_structural",
+    "static_absence": "static_absence",
     "static_incomplete": "static_incomplete",
     "cha_reachable": "cha_reachable",
 }
@@ -629,6 +660,7 @@ CONFIDENCY_MAP = {
     "static_manifest": "low",
     "static_incomplete": "low",
     "static_pattern": "medium",
+    "static_structural": "medium",
     "static_absence": "low",
     "cha_reachable": "medium",
 }
@@ -986,6 +1018,41 @@ def judge(
             finding_id = "fnd_" + stable_hash(
                 artifact_sha, scenario.scenario_id, "heuristic-fallback"
             )
+            # ── Formal guard evaluation on the default (CHA) path ──
+            # This branch previously hardcoded guard.status="heuristic", so a
+            # provably guarded app and an unguarded app produced identical
+            # evidence unless --enable-ifds was used (the only other
+            # evaluate_guard caller).  Per evaluate_guard's hierarchy the
+            # formal evaluator takes precedence when one is registered for
+            # the scenario; run it here too when the JADX display source can
+            # be resolved from the semgrep anchor.  Scenarios without a
+            # registered evaluator, and unresolvable sources, keep the old
+            # heuristic status so their scoring is unchanged.
+            fallback_guard: dict[str, Any] = {
+                "status": "heuristic", "policy": scenario.scenario_id
+            }
+            from ampkit_static.guard_evaluators import GuardEvaluator
+            if sources is not None and GuardEvaluator.has_evaluator(scenario.scenario_id):
+                fallback_source_file = None
+                for _fact in (source_fact, sink_fact):
+                    _rel = ((_fact or {}).get("anchor") or {}).get("path")
+                    if _rel:
+                        _candidate = sources / str(_rel).lstrip("./")
+                        if _candidate.is_file():
+                            fallback_source_file = _candidate
+                            break
+                if fallback_source_file is not None:
+                    fallback_guard = evaluate_guard(
+                        fallback_source_file, scenario, scenario_facts
+                    )
+                    guard_traces.append(
+                        {
+                            "path_identity": stable_hash(
+                                "heuristic-fallback", scenario.scenario_id
+                            ),
+                            **fallback_guard,
+                        }
+                    )
             findings.append(
                 {
                     "schema_version": SCHEMA_VERSIONS["finding"],
@@ -1008,7 +1075,7 @@ def judge(
                     "source": {"engine_anchor": None, "display": source_fact["anchor"]} if source_fact else None,
                     "sink": {"method_signature": "", "engine_anchor": None, "display": sink_fact["anchor"]} if sink_fact else None,
                     "taint_path": None,
-                    "guard": {"status": "heuristic", "policy": scenario.scenario_id},
+                    "guard": fallback_guard,
                     "coverage_gaps": appshark.get("errors") or ["AppShark incomplete"],
                     "evidence_refs": [
                         "stage/semgrep/results.json",
@@ -1340,6 +1407,7 @@ def scan_apk(
     llm_api: str | None = None,
     enable_ifds: bool = False,
     resume: bool = False,
+    apk_name: str | None = None,
 ) -> dict[str, Any]:
     # LLM calls are opt-in at the CLI/API boundary. Environment variables may
     # configure a requested LLM, but must never silently enable network/model
@@ -1354,6 +1422,7 @@ def scan_apk(
     cache_dir = (cache_dir or ROOT / ".ampkit-cache").resolve()
     cache_dir.mkdir(parents=True, exist_ok=True)
     apk = apk.resolve()
+    resolved_apk_name = apk_name or apk.stem
     scan_id = new_scan_id()
     started_iso = now_iso()
     started = time.monotonic()
@@ -1437,9 +1506,14 @@ def scan_apk(
     }
 
     # ─── Phase 1: Selectors for all scenarios → collect selected rule names ───
-    # DEC-028: The security scanner only covers security vulnerabilities.
-    # Compliance and security_info scenarios are excluded from scanning
-    # and do not appear in the report.
+    # DEC-034: The vulnerability scanner only covers security vulnerabilities.
+    # Compliance and security_info scenarios are excluded from scanning and do
+    # not appear in the vulnerability report.  (This comment previously cited
+    # DEC-028, which is `callgraph_verified_llm` and unrelated; the exclusion
+    # itself was never recorded in decision_log.md until DEC-034 ratified it.)
+    # The 37-item compliance baseline is a SEPARATE track — `ampkit baseline` /
+    # baseline-pack.json — and deliberately does not go through scenario-pack.
+    # Do not reverse this filter to serve the baseline track.
     active_scenario_ids = [
         sid for sid in pack.scenario_ids_for_profile(profile)
         if pack.scenario(sid).is_security
@@ -2891,7 +2965,7 @@ def scan_apk(
         "state": state,
         "profile": profile,
         "scenario_pack": pack_id,
-        "artifact": {"path": str(apk), **artifact},
+        "artifact": {"name": resolved_apk_name, "path": str(apk), **artifact},
         "tool_lock": {
             "ampkit": "0.1.0",
             "appshark_commit": APPSHARK_COMMIT,

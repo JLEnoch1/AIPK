@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "pack_id": "baseline-37",
-  "pack_revision": 1,
+  "pack_revision": 2,
   "status": "skeleton",
   "description": "通用合规基准层：把《覆盖范围.md》37 项客户端安全测试基准（原由商业机构人工渗透测试完成）用静态扫描器自动化。本文件是 37 项的唯一结构化事实源。",
   "governance": {
@@ -24,7 +24,16 @@
     "phase2_records": 3,
     "phase3_records": 3,
     "phase4_records": 1,
-    "floor_records": 6
+    "floor_records": 6,
+    "ground_truth_ledger": {
+      "records_with_ground_truth": 14,
+      "total_entries": 15,
+      "verdict_entries": 11,
+      "open_entries": 1,
+      "negative_assertion_entries": 2,
+      "methodology_reference_entries": 1,
+      "note": "真值 = findings 裸观察 × A1 scope × §6.6 归属 × §6.7 合成（A17）。verdict = 记录级单值判定（唯一可 diff）；open = 未定/未闭环（3.5.6）；negative_assertion = 未验项/撤回推断守护（U3/U5，不得默认判安全）；methodology_reference = 不参与 verdict diff（3.5.2，期3）。夹具 A / E2E-02 / 验收门1 的唯一机器可消费账本。"
+    }
   },
   "verdict_scale": {
     "covered": "判定依据完整，可定案。可输出「风险」或「安全」。",
@@ -570,7 +579,8 @@
           "apk": "cn.gov.zcy.gpcclient 4.80.1",
           "expected": "风险",
           "evidence_ref": "classes.dex~classes6.dex 共 45 MB 全部魔数合法，无壳 → 未加固 = 本项风险",
-          "note": "默安判「不安全(高)」，一手验证 ✅ 判对"
+          "note": "默安判「不安全(高)」，一手验证 ✅ 判对",
+          "kind": "verdict"
         }
       ],
       "moan_reference": {
@@ -723,7 +733,8 @@
           "apk": "cn.gov.zcy.gpcclient 4.80.1",
           "expected": "风险",
           "evidence_ref": "libapp.so ELF 符号表仅 5 个符号且全为 _kDart*Snapshot* → Dart AOT 快照容器；snapshot flags 有 product/dedup_instructions 但无 obfuscate → 确未混淆",
-          "note": "默安判「不安全(高)」，一手验证 ✅ 判对"
+          "note": "默安判「不安全(高)」，一手验证 ✅ 判对",
+          "kind": "verdict"
         }
       ],
       "moan_reference": {
@@ -1494,7 +1505,7 @@
         ],
         "dead_param_test": "若凭据值作为字符串字面量编入 libapp.so（strings 命中 ≥1 次）而其解码后明文形态 0 命中 → 代码直接引用预制值，不是死形参。反之若某字符串从未被任何代码消费 → 可能是死形参（A1 教训），须降级。",
         "external_consumer_rule": "⭐ 验证方是外部服务（微信 / 阿里云 / 厂商推送服务器）的凭据，泄露本身即危害，不适用死形参豁免——攻击者拿密钥直接打第三方 API，与 App 内调用路径无关。这是 A1 死形参教训的边界条件。",
-        "moan_failure": "默安只搜 Java/smali → 判「安全」，漏掉 assets/appBuildConfig_android.json 里 10+ 组明文 appSecret"
+        "moan_failure": "初版口径已撤（A1/E9）：默安只搜 Java/smali、漏 assets 明文凭据——但该凭据是非 crypto 的 appSecret（V1 → 漏洞清单第②章）；3.3.1 crypto caliber 内「未找到密钥硬编码→安全」在其 scope 内成立。§6.7 非对称规则演示（apk_zip 一面命中即定案）随 V1 移至漏洞清单第②章条目。"
       },
       "report": {
         "risk_level": "TODO(期1)",
@@ -1505,19 +1516,21 @@
       },
       "ground_truth": [
         {
+          "kind": "verdict",
           "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
           "apk": "cn.gov.zcy.gpcclient 4.80.1",
-          "expected": "风险",
-          "evidence_ref": "assets/appBuildConfig_android.json → .baseInfo.authorization(Basic b64) · .harmony.wechat.appSecret(32-hex) · .harmony.aliCloud.appKey/.appSecret · .harmony.ohos.clientSecret(64-hex) · .android.thirdSdkInfo.{xiaomiSecret,huaweiAppSecret,oppoAppSecret,vivoAppSecret,meizuAppSecret,mobDingdingAppSecret,mobShareSecret,tbsReaderLicenseKey,baidu_app_key} · .flutter.sentry.dsn · .sunmaoHost(http:// 内网) · .android.signInfo.signAlias",
-          "note": "默安判「安全」→ ❌ 假阴性。这是本次唯一无前置条件成立的发现。"
+          "expected": "安全",
+          "caliber": "加密密钥（JR/T §5.4 窄口径，A1/E9）——不含 appSecret/Basic/DSN 等非 crypto 凭据",
+          "evidence_ref": "一手验证范围内未见 crypto 密钥（AES/DES/RSA 密钥等）硬编码。⚠️ assets/appBuildConfig_android.json 的 10+ 组明文 appSecret/Basic/sentry（V1）是真漏洞但非 crypto 密钥 → 归漏洞清单第②章，不作为 3.3.1 矩阵行真值",
+          "note": "默安判「安全」→ ✅ scope 内成立（caliber=加密密钥）。V1（动作1 产出）另入漏洞清单第②章判定（A1）"
         }
       ],
       "moan_reference": {
         "item": "3.3.1",
         "moan_verdict": "安全",
-        "first_hand": "❌ 假阴性"
+        "first_hand": "✅ scope 内成立（A1/E9：caliber=加密密钥；V1 明文凭据→漏洞清单第②章非本项）"
       },
-      "notes": "动作1（非代码资产凭据枚举）的落点。§6.7 非对称规则的典型受益者：apk_zip 一面命中即定案，dart_surface 混淆失败不影响结论。"
+      "notes": "动作1（非代码资产凭据枚举）的落点。§6.7 非对称规则的典型受益者：apk_zip 一面命中即定案，dart_surface 混淆失败不影响结论。（A17：本行真值 = crypto caliber 安全；V1 appSecret → 漏洞清单第②章）"
     },
     {
       "id": "3.3.2",
@@ -1585,7 +1598,7 @@
         ],
         "ownership_rule_required": "⭐ 必须做归属包分析（动作2）：命中点路径前缀 → 一方包名 vs 三方 SDK。三方命中 → 报「风险，归属三方 SDK，整改责任在 SDK 供应商 / 需升级依赖」，不得直接判一方风险。复用 report_admission.THIRD_PARTY_PREFIXES。",
         "dead_code_rule_required": "命中类须过 new-instance 引用图（动作3）：类是否被实例化 / 引用者是否构成孤立环 → 死代码则降级",
-        "moan_failure": "默安 DES 命中 24 处全在三方（com/netease 9、com/google 5、com/icinfo 4、com/baidu 2、com/huawei 1、com/fluttercandies 1、com/bytedance 1、androidx/lifecycle 1），一方 cn/gov/zcy 0 命中，却判「不安全(中)」→ 假阳性"
+        "moan_failure": "初版口径已撤（§1.1）：曾以「DES 命中 24 处全在三方、一方 0 命中」判默安「不安全(中)」为假阳性——命中事实在包内成立，默安同向。scanner 增量 = 归属标注（整改责任在 SDK 供应商）+ U5 ru4.smali 归属未定标注。"
       },
       "report": {
         "risk_level": "TODO(期1)",
@@ -1595,24 +1608,27 @@
       },
       "ground_truth": [
         {
+          "kind": "verdict",
           "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
           "apk": "cn.gov.zcy.gpcclient 4.80.1",
-          "expected": "安全（一方）",
-          "evidence_ref": "DES 命中 24 处归属包：com/netease 9、com/google 5、com/icinfo 4、com/baidu 2、com/huawei 1、com/fluttercandies 1、com/bytedance 1、androidx/lifecycle 1；一方 cn/gov/zcy 0 命中",
-          "note": "默安判「不安全(中)」→ ❌ 假阳性"
+          "expected": "风险",
+          "ownership": "三方 SDK（com/netease、com/google、com/icinfo、com/baidu 等）——标注而非过滤（§6.6）；整改责任 = SDK 供应商 / 需升级依赖",
+          "evidence_ref": "DES 命中 24 处全在包内：com/netease 9、com/google 5、com/icinfo 4、com/baidu 2、com/huawei 1、com/fluttercandies 1、com/bytedance 1、androidx/lifecycle 1；另 ru4.smali（混淆类）1 处归属未定（U5）；一方 cn/gov/zcy 0 命中",
+          "note": "默安判「不安全(中)」→ ✅ 同向成立（初版判其「假阳性」系过度纠正，已按 §1.1 撤回）。scanner 与默安的差异 = 归属 + 死代码标注"
         },
         {
+          "kind": "negative_assertion",
           "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
           "apk": "cn.gov.zcy.gpcclient 4.80.1",
           "expected": "未验项",
-          "evidence_ref": "ru4.smali（混淆类，DES 命中 1 处）归属未定 → findings U5。若为一方则本项需重判",
+          "evidence_ref": "ru4.smali（混淆类，DES 命中 1 处）归属未定 → findings U5。不阻塞记录级风险判定（三方活命中已成立），影响归属标注完整性",
           "note": "负向断言：夹具必须记录 U5 未闭合，不得默认判安全"
         }
       ],
       "moan_reference": {
         "item": "3.3.2",
         "moan_verdict": "不安全(中)",
-        "first_hand": "❌ 假阳性（归属三方）"
+        "first_hand": "✅ 同向成立（过度纠正已撤回 §1.1；标注而非过滤 §6.6）"
       },
       "notes": "crosswalk 旧状态 partial（E04-E09）。归属 + 死代码两条规则补齐后升 covered。"
     },
@@ -1988,7 +2004,8 @@
           "apk": "cn.gov.zcy.gpcclient 4.80.1",
           "expected": "方法论参照（非本项直接真值）",
           "evidence_ref": "Dart 层白名单 .*.zcygov.cn$ 未转义 . → evilexample 类域名可绕；但 Java 层 ZcyMainActivity.smali:3310,3332 用 endsWith(\".zcygov.cn\") 带前导点，写法正确 → 深链入口被挡住（V3 定级加固而非漏洞）",
-          "note": "⚠️ Java 层与 Dart 层白名单必须分开看。findings §3 R1 已撤回「Java 侧无独立校验」的推断。"
+          "note": "⚠️ Java 层与 Dart 层白名单必须分开看。findings §3 R1 已撤回「Java 侧无独立校验」的推断。",
+          "kind": "methodology_reference"
         }
       ],
       "moan_reference": {
@@ -2108,7 +2125,8 @@
           "apk": "cn.gov.zcy.gpcclient 4.80.1",
           "expected": "风险",
           "evidence_ref": "networkSecurityConfig=0x7f150008 → res/4u.xml；<base-config cleartextTrafficPermitted='true'>；manifest usesCleartextTraffic='true'；assets/appBuildConfig_android.json .sunmaoHost = http:// 内网 host。缓解：trust-anchors 只有 system，debug-overrides 因 debuggable 未声明而 inert",
-          "note": "默安判「安全」→ ❌ 假阴性。937 个 res/*.xml 被 AndResGuard 混淆，按固定名查找必然失败（R2）"
+          "note": "默安判「安全」→ ❌ 假阴性。937 个 res/*.xml 被 AndResGuard 混淆，按固定名查找必然失败（R2）",
+          "kind": "verdict"
         }
       ],
       "moan_reference": {
@@ -2149,7 +2167,7 @@
           "WebViewClient 子类"
         ],
         "dead_code_rule_required": "⭐ 必须做 new-instance 引用图（动作3）：命中类是否被实例化？唯一引用者是否与它构成孤立环？→ 死代码则本项不成立",
-        "moan_failure": "默安判「不安全(中)」：一方 ZcyWebView$a 确有 if-eqz p2 → proceed()V，但全 APK 无 new-instance ZcyWebView，唯一引用者 ji4.smali 与之构成孤立环 → 死代码 → 假阳性。另 com/icinfo/hxcertcore/HXWebViewClient 亦 proceed，但属三方 CA SDK。"
+        "moan_failure": "初版口径已撤（§1.1）：曾以「一方 ZcyWebView$a 死代码」判默安假阳性——三方 HXWebViewClient 为活代码且 proceed，命中成立、默安同向。动作3（new-instance 死代码判定）用于标注（一方=死代码），不用于过滤命中。"
       },
       "report": {
         "risk_level": "TODO(期1)",
@@ -2159,19 +2177,21 @@
       },
       "ground_truth": [
         {
+          "kind": "verdict",
           "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
           "apk": "cn.gov.zcy.gpcclient 4.80.1",
-          "expected": "安全（死代码）",
-          "evidence_ref": "ZcyWebView$a.onReceivedSslError 确有 proceed，但 grep 'new-instance Lcn/gov/zcy/gpcclient/views/ZcyWebView;' 全 APK 0 命中；唯一引用者 ji4.smali 与之构成孤立环 → 死代码。com/icinfo/hxcertcore/HXWebViewClient 亦 proceed 但属三方",
-          "note": "默安判「不安全(中)」→ ❌ 假阳性"
+          "expected": "风险",
+          "ownership": "三方 SDK 活代码命中（com/icinfo/hxcertcore/HXWebViewClient）；一方 ZcyWebView$a = 死代码标注（不作定案依据）",
+          "evidence_ref": "HXWebViewClient.onReceivedSslError proceed = 三方活代码命中；ZcyWebView$a.onReceivedSslError 确有 proceed（if-eqz p2 → proceed()V），但 grep new-instance ZcyWebView 全 APK 0 命中、唯一引用者 ji4.smali 与之构成孤立环 → 死代码",
+          "note": "默安判「不安全(中)」→ ✅ 同向成立（初版判其「假阳性」系过度纠正，已按 §1.1 撤回）。scanner 增量 = 死代码 + 归属标注"
         }
       ],
       "moan_reference": {
         "item": "3.5.5",
         "moan_verdict": "不安全(中)",
-        "first_hand": "❌ 假阳性（死代码）"
+        "first_hand": "✅ 同向成立（过度纠正已撤回；三方活命中 + 一方死代码标注）"
       },
-      "notes": "crosswalk 旧状态 covered（D05，pattern 证据）——但缺死代码判定就是假阳性来源。动作3 是本项的必要条件，不是可选增强。"
+      "notes": "crosswalk 旧状态 covered（D05，pattern 证据）。动作3（死代码判定）是本项必要环节——用于死代码/归属标注（§6.6），不用于排除命中；初版据此判默安假阳性，已按 §1.1 撤回。"
     },
     {
       "id": "3.5.6",
@@ -2221,7 +2241,7 @@
           "APK 根目录"
         ],
         "severity_rule": "私钥（.key / .p12 / .pfx / BEGIN PRIVATE KEY）随包 = 高危；仅 CA 证书（.cer / .crt / 用于 pinning）= 低危或信息级，须区分",
-        "moan_failure": "默安判「安全」，证据写「搜索 crt，不存在」——但 assets/ag_sdk_cbg_root.cer 存在。只搜 .crt 漏 .cer → 假阴性",
+        "moan_failure": "默安证据「搜索 crt，不存在」——实际 assets/ag_sdk_cbg_root.cer 存在（只搜 .crt 漏 .cer，W6 范围枚举缺失）。但该文件 = 华为 CBG 公钥根 CA（无私钥）= safe artifact（§6.1 公钥证书只记 artifact 不触发风险），默安「安全」结论碰巧同向、证据不成立。记录级真值 = 未定（私钥面未闭环）。",
         "private_key_check": "python: 文件含 -----BEGIN PRIVATE KEY----- / RSA PRIVATE KEY → 风险；PEM -----BEGIN CERTIFICATE----- 且无私钥段 / .cer/.crt/.der → 公钥证书 safe"
       },
       "report": {
@@ -2232,18 +2252,19 @@
       },
       "ground_truth": [
         {
+          "kind": "open",
           "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
           "apk": "cn.gov.zcy.gpcclient 4.80.1",
-          "expected": "风险",
-          "evidence_ref": "assets/ag_sdk_cbg_root.cer 存在（农业银行 SDK 根证书）",
-          "note": "默安判「安全」→ ❌ 假阴性。absence-witness 的 W6（范围完整枚举）正是为拦住这类错误"
+          "expected": "未定（未闭环）",
+          "evidence_ref": "assets/ag_sdk_cbg_root.cer = 华为 CBG 自签根 CA（openssl 闭环：CA:TRUE、公钥无私钥）→ pinning 信任锚随包分发是正常做法 = safe artifact，不触发风险结论（§6.1）。全 APK 私钥面因原 APK 缺失未闭环 → 不判 safe/risk（§1.1、完成标准4）",
+          "note": "默安判「安全」、证据「搜索 crt，不存在」→ ⚠️ 结论碰巧同向但证据不成立：只搜 .crt 漏 .cer（W6 范围枚举缺失，absence-witness 应拦）；且该 .cer 是公钥非风险。初版「expected=风险 / ❌ 假阴性」口径已按 A17 撤回"
         }
       ],
       "moan_reference": {
         "item": "3.5.6",
         "moan_verdict": "安全",
         "moan_evidence": "搜索crt,不存在",
-        "first_hand": "❌ 假阴性"
+        "first_hand": "⚠️ 未定/未闭环（默安同向但证据缺 W6；.cer=华为 CBG 公钥根 CA 非风险；私钥面未闭环）"
       },
       "notes": "动作5 的落点。crosswalk 旧状态 unsupported（无证书/私钥资源内容分类）。"
     },
@@ -2580,22 +2601,23 @@
       },
       "ground_truth": [
         {
+          "kind": "verdict",
           "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
           "apk": "cn.gov.zcy.gpcclient 4.80.1",
-          "expected": "安全",
-          "evidence_ref": "manifest debuggable 未声明 → false；testOnly 未声明；构建元数据 isDebug=false / env=prod / envTag=ONLINE"
-        },
-        {
-          "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
-          "apk": "cn.gov.zcy.gpcclient 4.80.1",
-          "expected": "风险（加固级）",
-          "evidence_ref": "flutter_official_webview-2.8.7/lib/channels/gpc/gpc_get_login_info.dart:44 print('🚀🚀🚀🚀🚀🚀$data') 打入参；:59 print('🛸🛸🛸🛸🛸🛸$res') 打含 access_token 的完整响应（token 来自 Koi.callSync('/flutter_user/getTokenInfo')）。同文件 @jsChannel.return 文档注释声明「无返回值」，与代码实际回写 5 个字段含 accessToken 矛盾",
-          "note": "默安判「安全」→ ❌ 假阴性（V2）"
+          "expected": "风险",
+          "detector_observations": {
+            "config_debuggable": "安全——manifest debuggable 未声明 → false；testOnly 未声明；构建元数据 isDebug=false / env=prod / envTag=ONLINE",
+            "artifact_sensitive_log": "风险——flutter_official_webview-2.8.7/lib/channels/gpc/gpc_get_login_info.dart:44 print('🚀🚀🚀🚀🚀🚀$data') 打入参；:59 print('🛸🛸🛸🛸🛸🛸$res') 打含 access_token 的完整响应（token 来自 Koi.callSync('/flutter_user/getTokenInfo')）；同文件 @jsChannel.return 注释声明「无返回值」与实际回写 5 字段含 accessToken 矛盾（V2）"
+          },
+          "evidence_ref": "§6.7 记录内非对称合成：任一 detector 命中即风险。artifact_sensitive_log 命中（pub 依赖源码）、config_debuggable 未命中",
+          "note": "默安判「安全」（只跑 logcat、未读 pub 依赖源码）→ ❌ 假阴性（V2）。初版存两条 detector 级矛盾 expected，A17 合成单值"
         }
       ],
       "moan_reference": {
         "item": "3.7.1",
-        "moan_group": "组2（logcat）"
+        "moan_group": "组2（logcat）",
+        "moan_verdict": "安全",
+        "first_hand": "❌ 假阴性（V2：print(access_token) 在 pub 依赖源码，logcat 看不到）"
       },
       "notes": "A12 撤 a/b 拆分。实证：flutter_official_webview-2.8.7/lib/channels/gpc/gpc_get_login_info.dart:44,59 print(access_token)。默安判安全（跑 logcat 未读依赖源码）。"
     },
@@ -2640,7 +2662,8 @@
           "apk": "cn.gov.zcy.gpcclient 4.80.1",
           "expected": "安全",
           "evidence_ref": "allowBackup=false",
-          "note": "默安判「安全」→ ✅ 一致"
+          "note": "默安判「安全」→ ✅ 一致",
+          "kind": "verdict"
         }
       ],
       "moan_reference": {
@@ -2723,7 +2746,8 @@
           "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
           "apk": "cn.gov.zcy.gpcclient 4.80.1",
           "expected": "风险",
-          "evidence_ref": "assets/appBuildConfig_android.json .sunmaoHost = http:// 内网 host；.android.schema.{schemaProtocol=zcy, schemaHostName=app, schemaClientPath=/client} → zcy://app/client"
+          "evidence_ref": "assets/appBuildConfig_android.json .sunmaoHost = http:// 内网 host；.android.schema.{schemaProtocol=zcy, schemaHostName=app, schemaClientPath=/client} → zcy://app/client",
+          "kind": "verdict"
         }
       ],
       "moan_reference": {
@@ -2836,7 +2860,8 @@
           "apk": "cn.gov.zcy.gpcclient 4.80.1",
           "expected": "未验项",
           "evidence_ref": "findings U3：紧正则来源（生产默认 vs mock_build_data）未定案",
-          "note": "负向断言：夹具必须记录 U3 未闭合，不得默认判安全"
+          "note": "负向断言：夹具必须记录 U3 未闭合，不得默认判安全",
+          "kind": "negative_assertion"
         }
       ],
       "moan_reference": {
@@ -2852,7 +2877,7 @@
       "name": "未使用编译器堆栈保护技术",
       "intent": "stack canary 是否启用。",
       "judgment_basis": "not_applicable",
-      "polarity": null,
+      "polarity": "hit_is_risk",
       "tier": "not_applicable",
       "phase": 1,
       "evidence_surfaces": [
@@ -2893,7 +2918,8 @@
           "apk": "cn.gov.zcy.gpcclient 4.80.1",
           "expected": "不适用",
           "evidence_ref": "libapp.so ELF 符号表仅 5 个符号且全为 _kDart*Snapshot*；对照 libflutter.so 457 个符号亦无 stack_chk",
-          "note": "默安判「不安全(低)」→ ❌ 方法错误。这是新增 not_applicable 档位的实证依据。"
+          "note": "默安判「不安全(低)」→ ❌ 方法错误。这是新增 not_applicable 档位的实证依据。",
+          "kind": "verdict"
         }
       ],
       "moan_reference": {
@@ -2901,10 +2927,10 @@
         "moan_verdict": "不安全(低)",
         "first_hand": "❌ 方法错误"
       },
-      "notes": "C3/D3：elf 面条件判定，期1 实现，无新工具。Flutter→不适用；非 Flutter→covered。",
+      "notes": "C3/D3：elf 面条件判定，期1 实现，无新工具。Flutter→不适用；非 Flutter→covered。（A18/D21：记录级 polarity=hit_is_risk，仅非 Flutter covered 分支消费；Flutter 侧 tier=not_applicable 不出判定）",
       "method_variant": {
-        "flutter": "libapp.so 全 _kDart* → not_applicable",
-        "non_flutter": ".so 含 __stack_chk_fail/__stack_chk_guard → covered（elf 面查）"
+        "flutter": "libapp.so 全 _kDart* → not_applicable（Dart AOT 快照容器非 C/C++ 产物；MASTG-TEST-0229）",
+        "non_flutter": "covered（elf 面查 __stack_chk_fail/__stack_chk_guard）。A18/D21：polarity=hit_is_risk——命中 = 存在缺 __stack_chk_fail 的未保护 native 库 → 风险；0 命中 + W3 全 ABI 解析成功 → 安全（absence-witness）"
       }
     },
     {
@@ -2945,7 +2971,8 @@
           "apk": "cn.gov.zcy.gpcclient 4.80.1",
           "expected": "安全",
           "evidence_ref": "apksigner: V1=true V2=true V3=false；minSdk=21 → V2 已启用，CVE-2017-13156 不成立",
-          "note": "默安判「安全」→ ✅ 一致"
+          "note": "默安判「安全」→ ✅ 一致",
+          "kind": "verdict"
         }
       ],
       "moan_reference": {
@@ -2957,7 +2984,7 @@
     }
   ],
   "ground_truth_fixture": {
-    "policy": "真值口径验收（D4）。禁止用默安或任何第三方厂商报告作为真值——已实证 58% 判错且双向出错。",
+    "policy": "真值口径验收（D4）。禁止用默安或任何第三方厂商报告作为真值——一手抽证实证双向出错：12 项 3 实错（25%），另 2 项过度纠正已撤回（默安实对）、2 项未定/未闭环（初版「7 错」比率口径已撤，§1.1）。",
     "primary_sample": {
       "package": "cn.gov.zcy.gpcclient",
       "versionName": "4.80.1",
@@ -2969,7 +2996,7 @@
       "build": "env=prod / envTag=ONLINE / isDebug=false / branch=testing/main/20260421 / buildTimestamp=20260422174416",
       "evidence_cache": "~/.cache/aipk-verify/gpcclient-4.80.1/（48 MB，刻意放在 repo 外：内含政采云内部专有 Dart 源码与生产凭据，不得入库）",
       "verified_items": 12,
-      "moan_error_rate": "抽查 12 项 → 7 项判错（58%）：3 假阳性 + 4 假阴性"
+      "moan_error_rate": "抽查 12 项 → 3 项实错（25%）：3.7.1 假阴性(V2) / 3.7.5 方法错误 / 3.5.4 假阴性(V4)；另 2 项过度纠正已撤回（3.3.2 / 3.5.5，默安实对同向）；2 项未定/未闭环（3.3.1 V1→漏洞清单第②章、3.5.6 私钥面未闭环）；默安对 5 项（3.1.3 / 3.1.5 / 3.4.x / 3.7.2 / 3.7.6）。初版「7 错」比率口径已撤（§1.1）"
     },
     "storage_strategy": {
       "A_pointer_fixture": "入库。只存 {item, expected, evidence_ref, apk_sha256}，不存内容。有 APK 时跑完整回归，无 APK 时退化为 schema 校验。",

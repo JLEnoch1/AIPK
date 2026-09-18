@@ -1,0 +1,3 @@
+restored_file=validation/web-upload-progress-20260902/rollback-copy expected_sha256=121e2e8ea1fc7e4a1a5de4d5f3be8c06f8f199400387dd2b1c9ed8b5d9b23abc actual_sha256=121e2e8ea1fc7e4a1a5de4d5f3be8c06f8f199400387dd2b1c9ed8b5d9b23abc result=RESTORED
+file=validation/web-upload-progress-20260902/rollback-copy mode=elapsed-only xhr=false progress_event=false visible_meter=false metrics=false cancel=false failure_state=false visible_limit=false expected=elapsed-only result=PASS
+exit_status=0

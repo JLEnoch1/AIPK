@@ -349,12 +349,15 @@ rules:
 
   - id: ampkit.android.webview-risk.url-bypass.sink
     languages: [java]
-    message: URL validation uses contains/substring — may be bypassed (e.g., evil.com/allowed-host.com)
+    message: URL validation uses contains/indexOf — may be bypassed (e.g., evil.com/allowed-host.com)
     severity: WARNING
-    pattern-either:
-      - pattern: $URL.contains($ALLOWED)
-      - pattern: $URL.indexOf($ALLOWED)
-      - pattern: $URL.substring(...)
+    patterns:
+      - pattern-either:
+          - pattern: $URL.contains($ALLOWED)
+          - pattern: $URL.indexOf($ALLOWED)
+      - metavariable-regex:
+          metavariable: $URL
+          regex: (?i).*(url|uri|host|domain|link|href|redirect|endpoint).*
 
   - id: ampkit.android.webview-risk.url-bypass.guard
     languages: [java]
@@ -445,21 +448,49 @@ rules:
       - pattern: $ED.putString("auth_token", $VAL)
       - pattern: $ED.putString("credential", $VAL)
 
-  # ─── E04: Weak algorithm (DES/MD5/SHA1/RC4) ───
-  - id: ampkit.android.crypto-weak-algo.weak-algorithm
+  # ─── E04: Weak algorithm (DES/RC4/ECB cipher + MD5/SHA1 digest) ───
+  # Split by *purpose*: a weak cipher is always a vulnerability, but MD5/SHA1
+  # is only unsafe when it feeds a password/key-derivation boundary, not when
+  # used as a file fingerprint / integrity checksum.  The password variant uses
+  # taint mode (MD5/SHA1 source → SecretKeySpec/PBEKeySpec sink); the checksum
+  # variant is a plain pattern and downgrades to `info` in the verdict map.
+  - id: ampkit.android.crypto-weak-algo.weak-cipher
     languages: [java]
-    message: Weak cryptographic algorithm — DES/MD5/SHA1/RC4 are not secure for modern applications
+    message: Weak cipher — DES/RC4/ECB are not secure; use AES-256-GCM
     severity: WARNING
     pattern-either:
       - pattern: Cipher.getInstance("DES/...")
       - pattern: Cipher.getInstance("DES")
-      - pattern: MessageDigest.getInstance("MD5")
-      - pattern: MessageDigest.getInstance("SHA1")
-      - pattern: MessageDigest.getInstance("SHA-1")
       - pattern: Cipher.getInstance("RC4")
       - pattern: KeyGenerator.getInstance("DES")
       - pattern: KeyGenerator.getInstance("RC4")
       - pattern: Cipher.getInstance("AES/ECB/...")
+
+  - id: ampkit.android.crypto-weak-algo.md5-password
+    mode: taint
+    languages: [java]
+    message: Weak digest — MD5/SHA1 used for password hashing or key derivation; use bcrypt/argon2 or PBKDF2WithHmacSHA256
+    severity: WARNING
+    pattern-sources:
+      - patterns:
+          - pattern: MessageDigest.getInstance($ALGO)
+          - metavariable-regex:
+              metavariable: $ALGO
+              regex: .*(MD5|SHA-?1).*
+    pattern-sinks:
+      - pattern-either:
+          - pattern: new SecretKeySpec($DIGEST, ...)
+          - pattern: new PBEKeySpec($PASSWORD, ...)
+
+  - id: ampkit.android.crypto-weak-algo.md5-checksum
+    languages: [java]
+    message: MD5/SHA1 used for file fingerprint / integrity checksum — not a security boundary
+    severity: INFO
+    patterns:
+      - pattern: MessageDigest.getInstance($ALGO)
+      - metavariable-regex:
+          metavariable: $ALGO
+          regex: .*(MD5|SHA-?1).*
 
   # ─── E05: ECB mode ───
   - id: ampkit.android.crypto-ecb.ecb-mode
@@ -480,12 +511,37 @@ rules:
       - pattern: new IvParameterSpec($IV)
 
   # ─── E07: Insecure random (java.util.Random for security) ───
+  # Split by *purpose*: java.util.Random is only unsafe when its output feeds a
+  # security boundary (key/IV).  Used for temp-file naming or jitter it is
+  # harmless and downgrades to `info` in the scenario-pack verdict map.
+  #
+  # Note: semgrep taint cannot propagate `random.nextBytes(buffer)` into a
+  # mutated byte[] (that flow is intra-procedural mutation, not a tainted return
+  # value), so the sensitive variant only catches *direct* Random → key/IV
+  # construction.  The overwhelming majority of real-world `new Random()` uses
+  # are benign, so the non-security variant is the common case.
   - id: ampkit.android.crypto-insecure-random.insecure-random
+    mode: taint
     languages: [java]
     message: java.util.Random used in security context — use SecureRandom instead
     severity: WARNING
+    pattern-sources:
+      - pattern-either:
+          - pattern: new java.util.Random()
+          - pattern: new Random()
+    pattern-sinks:
+      - pattern-either:
+          - pattern: new SecretKeySpec($KEY, ...)
+          - pattern: new IvParameterSpec($IV)
+          - pattern: new PBEKeySpec($PASSWORD, ...)
+
+  - id: ampkit.android.crypto-insecure-random.random-non-security
+    languages: [java]
+    message: java.util.Random used in a non-security context (temp naming / jitter)
+    severity: INFO
     pattern-either:
       - pattern: new java.util.Random()
+      - pattern: new Random()
       - pattern: $RAND.nextBytes($KEY)
 
   # ─── E08: Plaintext key storage (SharedPreferences) ───

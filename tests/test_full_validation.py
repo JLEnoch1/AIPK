@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 from ampkit_static.full_validation import (
     TAINT_REQUIRED_ITEMS,
     build_detection_matrix,
@@ -33,6 +35,24 @@ def test_taxonomy_has_70_configured_items():
     assert not configured_detector_gaps()
     assert len(TAINT_REQUIRED_ITEMS) == 14
     assert configured_taint_engine_gaps() == []
+
+
+def test_taxonomy_falls_back_when_markdown_file_missing():
+    # Regression: a stripped `09_coverage_taxonomy.md` used to raise
+    # FileNotFoundError, which the pipeline swallowed → the 70-item matrix
+    # silently collapsed into "0 命中 / 0 未发现 / 证据契约 未通过".
+    items = load_taxonomy(Path("/nonexistent/09_coverage_taxonomy.md"))
+    assert len(items) == 70
+    assert len({item["item_id"] for item in items}) == 70
+
+
+def test_taxonomy_fallback_matches_markdown_source():
+    real = {item["item_id"]: item for item in load_taxonomy()}
+    fallback = {
+        item["item_id"]: item
+        for item in load_taxonomy(Path("/nonexistent/09_coverage_taxonomy.md"))
+    }
+    assert real == fallback
 
 
 def test_complete_negative_scan_resolves_all_70_items():

@@ -1,0 +1,4 @@
+==> 打包 dist/aipk-2.0.0-part1-code.tar.gz (version=2.0.0)
+tar: Failed to set default locale
+   -> dist/aipk-2.0.0-part1-code.tar.gz (  307799 bytes)
+exit_status=0
