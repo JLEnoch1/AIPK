@@ -70,9 +70,16 @@ def literal_match_forms(literal: str) -> tuple[list[str], list[str]]:
     """一个 pack 字面量 → (A 域形态, B 域形态)。
 
     A 域（const-string 内容）：原始字面量。
-    B 域（代码引用）：点号字面量的 smali 形态 ——
-      `Debug.isDebuggerConnected`       → `Debug;->isDebuggerConnected`
-      `android.os.Debug.isDebugger…`    → 上者 + `android/os/Debug;->isDebugger…`
+    B 域（代码引用，全文匹配）——三类形态：
+      1. 点号字面量的 smali 成员形态：
+         `Debug.isDebuggerConnected`    → `Debug;->isDebuggerConnected`
+         `android.os.Debug.isDebugger…` → 上者 + `android/os/Debug;->isDebugger…`
+      2. 代码形状 token（含 `;->` / `(` 等标点）：原文进 B 域
+         （`getSharedPreferences(`、`SslErrorHandler;->proceed`）
+      3. 长标识符（≥8 字符，如 `AllowAllHostnameVerifier`）：原文进 B 域
+         —— smali 描述子 `Lorg/…/AllowAllHostnameVerifier;` 内含该 token。
+    短 token（`DES`/`MD5`/`MMKV`）**只进 A 域**：全文匹配会让 `DESede`
+    之类的标识符子串误命中，hit_is_risk 记录吃进假阳性。
     """
     a_forms = [literal]
     b_forms: list[str] = []
@@ -82,6 +89,8 @@ def literal_match_forms(literal: str) -> tuple[list[str], list[str]]:
             b_forms.append(f"{parts[-2]};->{parts[-1]}")
         if len(parts) >= 3:
             b_forms.append("/".join(parts[:-1]) + ";->" + parts[-1])
+    if re.search(r"[;>()]", literal) or re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{7,}", literal):
+        b_forms.append(literal)
     return a_forms, b_forms
 
 
