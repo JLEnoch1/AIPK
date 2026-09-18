@@ -66,7 +66,6 @@ _CHAPTER2_SEVERITY = {
     "credential_appsecret": "high",
     "private_key": "high",
     "crypto_key_material": "high",
-    "keystore_material": "medium",
     "internal_endpoint": "low",
 }
 

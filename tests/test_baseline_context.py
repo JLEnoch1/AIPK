@@ -155,3 +155,13 @@ def test_probe_scan_cache_sha_match_but_stage_missing(apk: Path, tmp_path: Path)
     probe = probe_scan_cache(sha, extra_roots=[root])
     assert not probe.found
     assert "缺失" in probe.hint  # 找到了目录但 stage 产物不可读 → 如实报
+
+
+def test_run_process_contract_keys():
+    """真实契约守护：surfaces 读 exit_code —— mock 与实现同错曾让 aapt2/apktool
+    在真机上被全量误判 failed（gpcclient 首跑教训：契约必须对真身验一次）。"""
+    from ampkit_static.stages.infra import run_process
+    result = run_process(["/bin/echo", "contract"], timeout_seconds=10)
+    assert result["exit_code"] == 0
+    assert "stdout" in result and "stderr" in result
+    assert "returncode" not in result

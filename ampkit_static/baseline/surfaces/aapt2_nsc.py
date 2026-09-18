@@ -243,9 +243,9 @@ def parse_nsc_xmltree(elements: list[dict[str, Any]]) -> dict[str, Any]:
 def _run(aapt2: Path, args: list[str], apk: Path) -> tuple[str | None, str]:
     """Run aapt2; return (stdout, error)。超时/非零退出 → (None, reason)。"""
     result = run_process([str(aapt2), *args, str(apk)], timeout_seconds=120)
-    if result.get("returncode", 1) != 0:
+    if result.get("exit_code", 1) != 0:
         stderr = (result.get("stderr") or "").strip()[:300]
-        return None, f"aapt2 {' '.join(args)} failed (rc={result.get('returncode')}): {stderr}"
+        return None, f"aapt2 {' '.join(args)} failed (rc={result.get('exit_code')}): {stderr}"
     return result.get("stdout", ""), ""
 
 

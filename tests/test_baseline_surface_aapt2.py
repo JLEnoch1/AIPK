@@ -213,7 +213,7 @@ def test_apksigner_no_scheme_lines_is_failed(apk: Path, tmp_path: Path,
     fake.write_text("#!/bin/sh\n", encoding="utf-8")
     ctx = make_ctx(apk, tmp_path, tools={"apksigner": fake})
     monkeypatch.setattr(apksigner, "run_process",
-                        lambda *a, **k: {"returncode": 1, "stdout": "", "stderr": "boom"})
+                        lambda *a, **k: {"exit_code": 1, "stdout": "", "stderr": "boom"})
     result = apksigner.scan_apksigner(ctx)
     assert result.state == "failed"
     assert "no scheme lines" in result.errors[0]
@@ -364,8 +364,8 @@ def _mock_aapt2(monkeypatch: pytest.MonkeyPatch, resources_dump: str = RESOURCES
         elif "xmltree" in joined and "res/4u.xml" in joined:
             stdout = NSC_XMLTREE
         else:
-            return {"returncode": 1, "stdout": "", "stderr": f"unexpected cmd: {joined}"}
-        return {"returncode": 0, "stdout": stdout, "stderr": ""}
+            return {"exit_code": 1, "stdout": "", "stderr": f"unexpected cmd: {joined}"}
+        return {"exit_code": 0, "stdout": stdout, "stderr": ""}
     monkeypatch.setattr(aapt2_nsc, "run_process", fake_run_process)
 
 

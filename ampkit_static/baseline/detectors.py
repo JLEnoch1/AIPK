@@ -72,7 +72,7 @@ KNOWN_HIT_KINDS = frozenset({
     # artifact（detectors._artifact_*）
     "packer_detected", "shell_so", "dart_obfuscated",
     "crypto_key_material", "crypto_key_hardcoded", "credential_appsecret",
-    "private_key", "keystore_material",
+    "private_key",
     "hardcoded_url", "internal_endpoint", "test_info", "internal_test_endpoint",
     "janus_vulnerable", "unprotected_native_lib",
     # presence / pattern / absence / config
@@ -255,7 +255,7 @@ def _is_crypto_caliber(field_label: str) -> bool:
 
 # ── Basis evaluators ─────────────────────────────────────────────────────────
 #
-# Signature: fn(record, surfaces, ctx) -> list[Hit] for ONE detector (named by
+# Signature: fn(record, surfaces, ctx, outcome) -> list[Hit] for ONE detector (named by
 # the basis). Special multi-detector records go through RECORD_DETECTORS.
 
 BasisEvaluator = Callable[..., dict[str, list[Hit]]]
@@ -265,7 +265,7 @@ def _hits(record, detector: str, hits: list[Hit]) -> dict[str, list[Hit]]:
     return {detector: hits} if hits else {}
 
 
-def _presence(record, surfaces, ctx) -> dict[str, list[Hit]]:
+def _presence(record, surfaces, ctx, outcome) -> dict[str, list[Hit]]:
     """存在性口径（§5.2）：防护代码命中即 Hit。
 
     判据字面量来自 pack（record.detectors 的清单值），匹配机制在 smali 面
@@ -290,11 +290,20 @@ def _presence(record, surfaces, ctx) -> dict[str, list[Hit]]:
                 ))
     elf = surfaces.get("elf")
     if elf is not None and elf.state == "success" and record.item_id == "3.1.6":
+        # pack combination_rule 机器化：ptrace/inotify 符号或 /proc·TracerPid
+        # 字符串才算强信号；泛用 libc 符号（syscall/mprotect/dl_iterate_phdr/
+        # sigaction/fork 单独出现）每个 SDK .so 都有 —— 计入即假「安全」
+        # （hit_is_safe 极性的最危险形态）。gpcclient 首跑 34 个假命中教训。
         for entry in elf.facts.get("anti_debug_hits", []):
+            symbols = [str(s) for s in entry.get("symbols", [])]
+            strings = [str(s) for s in entry.get("strings", [])]
+            strong_symbol = any(s.lower().startswith(("ptrace", "inotify")) for s in symbols)
+            if not (strong_symbol or strings):
+                continue
             hits.append(Hit(
                 record_id=record.item_id, detector="presence", surface_id="elf",
                 kind="native_anti_debug", location=entry["path"],
-                evidence_ref=f"symbols={entry['symbols'][:3]} strings={entry['strings'][:3]}",
+                evidence_ref=f"symbols={symbols[:3]} strings={strings[:3]}",
                 ownership="unknown",  # .so 归属待 smali/native 归属面细化
             ))
     return _hits(record, "presence", hits)
@@ -351,7 +360,7 @@ def collect_scan_specs(pack: Any, current_phase: int) -> dict[str, frozenset[str
     return {sid: frozenset(literals) for sid, literals in specs.items()}
 
 
-def _artifact_313(record, surfaces, ctx) -> list[Hit]:
+def _artifact_313(record, surfaces, ctx, outcome) -> list[Hit]:
     """3.1.3 DEX 加密程度（hit_is_safe：壳特征/加密 DEX 命中 = 防护存在）。"""
     hits: list[Hit] = []
     dex = surfaces.get("dex")
@@ -366,7 +375,7 @@ def _artifact_313(record, surfaces, ctx) -> list[Hit]:
     return hits
 
 
-def _artifact_315(record, surfaces, ctx) -> list[Hit]:
+def _artifact_315(record, surfaces, ctx, outcome) -> list[Hit]:
     """3.1.5 Native 加固（hit_is_safe）。
 
     防护命中 = Dart 快照 obfuscate 开启 / 壳 .so 特征。⚠️ 单纯 stripped 不算
@@ -396,23 +405,30 @@ def _artifact_315(record, surfaces, ctx) -> list[Hit]:
     return hits
 
 
-def _artifact_331(record, surfaces, ctx, chapter2: list[Hit]) -> list[Hit]:
+def _artifact_331(record, surfaces, ctx, outcome) -> list[Hit]:
     """3.3.1 密钥硬编码 — crypto caliber only（A1/E9）。
 
     appSecret/apiKey 类明文凭据 → chapter2（漏洞清单第②章 feed），绝不作为
     本矩阵行的 Hit：gpcclient 真值 expected=安全 而 V1 有 10+ 组 appSecret，
     混淆两者会直接翻转账本（IT-16 语义守护的口径）。
+
+    keystore 文件（.bks/.jks）**不是硬编码密钥判据**（有口令保护、多为 SDK
+    信任库）——记 artifact 注记供报告呈现，不产 Hit。gpcclient 首跑教训：
+    把华为 grs/hms 信任库 .bks 当 crypto 命中会把 expected=安全 翻成风险。
     """
     hits: list[Hit] = []
     zip_result = surfaces.get("apk_zip")
     if zip_result is not None and zip_result.state == "success":
         for cert in zip_result.facts.get("certificates", []):
-            if cert.get("kind") in {"private_key", "keystore"}:
+            if cert.get("kind") == "private_key":
                 hits.append(Hit(
                     record_id=record.item_id, detector="artifact", surface_id="apk_zip",
                     kind="crypto_key_material", location=cert["path"],
-                    evidence_ref=f"{cert['kind']} ext={cert['ext']} pem_marker={cert.get('pem_marker', '')}",
+                    evidence_ref=f"private_key ext={cert['ext']} pem_marker={cert.get('pem_marker', '')}",
                 ))
+            elif cert.get("kind") == "keystore":
+                outcome.notes.append(
+                    f"keystore 工件（非硬编码密钥判据，内容未深检）: {cert['path']}")
         for cred in zip_result.facts.get("credentials", []):
             field_path = str(cred.get("field_path", cred.get("field", cred.get("label", ""))))
             leaf = field_path.rsplit(".", 1)[-1]
@@ -425,7 +441,7 @@ def _artifact_331(record, surfaces, ctx, chapter2: list[Hit]) -> list[Hit]:
                 ))
             else:
                 # V1 形态：真实漏洞，但属第②章而非 3.3.1 矩阵行（A1/E9）
-                chapter2.append(Hit(
+                outcome.chapter2.append(Hit(
                     record_id="chapter2", detector="credential_enumeration",
                     surface_id="apk_zip", kind="credential_appsecret",
                     location=cred.get("path", ""), evidence_ref=ref,
@@ -433,9 +449,16 @@ def _artifact_331(record, surfaces, ctx, chapter2: list[Hit]) -> list[Hit]:
     return hits
 
 
-def _artifact_356(record, surfaces, ctx) -> list[Hit]:
-    """3.5.6 证书明文存储（hit_is_risk）：私钥材料 = Hit；公钥证书 = safe
-    artifact（§6.1 两类区分，默安 3.5.6 教训），记入 searched 供报告呈现。"""
+def _artifact_356(record, surfaces, ctx, outcome) -> list[Hit]:
+    """3.5.6 证书明文存储（hit_is_risk）。
+
+    pack severity_rule 口径：**私钥**（.key/.p12/.pfx/PEM PRIVATE KEY 段）=
+    风险 Hit；公钥证书 = safe artifact（只记注记，§6.1 两类区分，默安 3.5.6
+    教训）；keystore（.bks/.jks）**不在风险判据内**（有口令保护、多为 SDK
+    信任库）——记注记 + 归 binary_content 缺口（内容未深检 → W6 挡负面 →
+    未检测，正是账本 kind=open 的机器化形态）。gpcclient 首跑教训：把华为
+    grs/hms .bks 与云信 .jks 当 Hit 会把 open 项错判成「风险」。
+    """
     hits: list[Hit] = []
     zip_result = surfaces.get("apk_zip")
     if zip_result is not None and zip_result.state == "success":
@@ -447,16 +470,17 @@ def _artifact_356(record, surfaces, ctx) -> list[Hit]:
                     evidence_ref=f"ext={cert['ext']} pem_marker={cert.get('pem_marker', '')}",
                 ))
             elif cert.get("kind") == "keystore":
-                hits.append(Hit(
-                    record_id=record.item_id, detector="artifact", surface_id="apk_zip",
-                    kind="keystore_material", location=cert["path"],
-                    evidence_ref=f"ext={cert['ext']}（keystore 内容未深检 → 缺口声明）",
-                    detail={"content_inspected": False},
-                ))
+                outcome.notes.append(
+                    f"keystore 工件（非风险判据；内容未深检，归 binary_content 缺口）: "
+                    f"{cert['path']} ext={cert['ext']}")
+            else:
+                outcome.notes.append(
+                    f"公钥证书（safe artifact，§6.1 只记不触发风险）: "
+                    f"{cert['path']} ext={cert['ext']}")
     return hits
 
 
-def _artifact_generic_urls(record, surfaces, ctx) -> list[Hit]:
+def _artifact_generic_urls(record, surfaces, ctx, outcome) -> list[Hit]:
     """3.7.3 URL 硬编码：apk_zip urls + private_hosts。"""
     hits: list[Hit] = []
     zip_result = surfaces.get("apk_zip")
@@ -477,7 +501,7 @@ def _artifact_generic_urls(record, surfaces, ctx) -> list[Hit]:
     return hits
 
 
-def _artifact_generic_test_info(record, surfaces, ctx) -> list[Hit]:
+def _artifact_generic_test_info(record, surfaces, ctx, outcome) -> list[Hit]:
     """3.7.4 测试信息泄露（artifact 部分）：apk_zip test_info + private_hosts。"""
     hits: list[Hit] = []
     zip_result = surfaces.get("apk_zip")
@@ -541,7 +565,7 @@ def _none_317(record, surfaces, ctx) -> list[Hit]:
     return clues
 
 
-def _artifact(record, surfaces, ctx) -> dict[str, list[Hit]]:
+def _artifact(record, surfaces, ctx, outcome) -> dict[str, list[Hit]]:
     """artifact 基础的记录级分派。3.7.6（apksigner）等随面落地补充。"""
     table: dict[str, Callable[..., list[Hit]]] = {
         "3.1.3": _artifact_313,
@@ -552,14 +576,14 @@ def _artifact(record, surfaces, ctx) -> dict[str, list[Hit]]:
         "3.7.6": _artifact_376,
     }
     fn = table.get(record.item_id)
-    return _hits(record, "artifact", fn(record, surfaces, ctx) if fn else [])
+    return _hits(record, "artifact", fn(record, surfaces, ctx, outcome) if fn else [])
 
 
-def _not_applicable(record, surfaces, ctx) -> dict[str, list[Hit]]:
+def _not_applicable(record, surfaces, ctx, outcome) -> dict[str, list[Hit]]:
     return _hits(record, "not_applicable", _not_applicable_375(record, surfaces, ctx))
 
 
-def _none(record, surfaces, ctx) -> dict[str, list[Hit]]:
+def _none(record, surfaces, ctx, outcome) -> dict[str, list[Hit]]:
     return _hits(record, "none", _none_317(record, surfaces, ctx))
 
 
@@ -650,14 +674,14 @@ _CONFIG_RULES: dict[str, Callable[..., list[Hit]]] = {
 }
 
 
-def _config(record, surfaces, ctx) -> dict[str, list[Hit]]:
+def _config(record, surfaces, ctx, outcome) -> dict[str, list[Hit]]:
     """config 基础：aapt2 面事实直读。3.7.1 config_debuggable 在
     RECORD_DETECTORS 双 detector 特例里（A12 合一）。"""
     fn = _CONFIG_RULES.get(record.item_id)
     return _hits(record, "config", fn(record, surfaces, ctx) if fn else [])
 
 
-def _artifact_376(record, surfaces, ctx) -> list[Hit]:
+def _artifact_376(record, surfaces, ctx, outcome) -> list[Hit]:
     """3.7.6 Janus（CVE-2017-13156）：minSdk≤26 ∧ 仅 V1（V2=V3=false）→ Hit。
     gpcclient 实测 V1✓V2✓ → 不成立（账本 expected=安全 的结构前提）。"""
     signer = surfaces.get("apksigner")
@@ -682,7 +706,7 @@ def _artifact_376(record, surfaces, ctx) -> list[Hit]:
     return []
 
 
-def _pattern(record, surfaces, ctx) -> dict[str, list[Hit]]:
+def _pattern(record, surfaces, ctx, outcome) -> dict[str, list[Hit]]:
     """pattern 基础（3.3.2/3.5.1）：pack 清单 × smali 字面量匹配 + 归属标注
     + 死代码标注（§6.6：标注而非过滤 —— 默安 3.3.2 假阳性成因的反面）。
 
@@ -755,7 +779,7 @@ def _pattern_355(record, surfaces, ctx) -> tuple[dict[str, list[Hit]], list[Hit]
     return _hits(record, "pattern", hits), []
 
 
-def _absence(record, surfaces, ctx) -> dict[str, list[Hit]]:
+def _absence(record, surfaces, ctx, outcome) -> dict[str, list[Hit]]:
     """absence 基础（3.2.3）：三条件合取（pack detectors.conjunction_rule）——
     敏感操作存在（risk_apis）∧ 敏感键出现（sensitive_keys，同文件联结）∧
     保护 API 缺失（safe_apis 0 命中）。保护 API 出现 → 空观察，matrix 走
@@ -887,7 +911,7 @@ def detect(
         outcome.chapter2.extend(extra_chapter2)
     elif record.item_id == "3.3.1":
         # caliber 分流需要 chapter2 出口，单列（A1/E9）
-        crypto_hits = _artifact_331(record, surfaces, ctx, outcome.chapter2)
+        crypto_hits = _artifact_331(record, surfaces, ctx, outcome)
         if crypto_hits:
             outcome.hits_by_detector["artifact"] = crypto_hits
     else:
@@ -896,7 +920,7 @@ def detect(
             if evaluator is None:
                 outcome.notes.append(f"判定依据 '{basis}' 求值器未注册（期次未实现）")
                 continue
-            for detector_name, hits in evaluator(record, surfaces, ctx).items():
+            for detector_name, hits in evaluator(record, surfaces, ctx, outcome).items():
                 outcome.hits_by_detector.setdefault(detector_name, []).extend(hits)
 
     if record.tier == "proxy":
