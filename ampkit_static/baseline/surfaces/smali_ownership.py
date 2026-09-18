@@ -281,9 +281,9 @@ def _decode(ctx: "SampleContext", apktool: Path) -> tuple[Path | None, str, bool
         [str(apktool), "d", "-f", "--no-res", "-o", str(tree), str(ctx.apk)],
         timeout_seconds=1800,   # E2E-14：93MB 混合 APK 的 apktool 长耗时
     )
-    if result.get("returncode") != 0:
+    if result.get("exit_code") != 0:
         stderr = (result.get("stderr") or "").strip()[:300]
-        return None, f"apktool decode failed (rc={result.get('returncode')}): {stderr}", False
+        return None, f"apktool decode failed (rc={result.get('exit_code')}): {stderr}", False
     marker.write_text("ok\n", encoding="utf-8")
     return tree, "", False
 

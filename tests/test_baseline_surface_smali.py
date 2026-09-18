@@ -207,7 +207,7 @@ def test_decode_failure_sets_decompile_ok_false(apk: Path, tmp_path: Path,
     ctx = make_ctx(apk, tmp_path, tools={"apktool": fake_tool})
     ctx.workdir.mkdir(parents=True, exist_ok=True)
     monkeypatch.setattr(smali_ownership, "run_process",
-                        lambda *a, **k: {"returncode": 1, "stdout": "", "stderr": "brut error"})
+                        lambda *a, **k: {"exit_code": 1, "stdout": "", "stderr": "brut error"})
     result = smali_ownership.scan_smali(ctx)
     assert result.state == "failed"
     assert result.facts["decompile_ok"] is False

@@ -79,10 +79,10 @@ def scan_apksigner(ctx: "SampleContext") -> SurfaceResult:
     if facts["v1"] is None and facts["v2"] is None and facts["v3"] is None:
         return SurfaceResult.failed(
             SURFACE_ID,
-            f"apksigner produced no scheme lines (rc={result.get('returncode')}): "
+            f"apksigner produced no scheme lines (rc={result.get('exit_code')}): "
             f"{stderr[:300] or stdout[:300]}",
         )
-    errors = [] if result.get("returncode") == 0 else [f"verify rc={result.get('returncode')}: {stderr[:200]}"]
+    errors = [] if result.get("exit_code") == 0 else [f"verify rc={result.get('exit_code')}: {stderr[:200]}"]
     return SurfaceResult(
         surface_id=SURFACE_ID,
         facts=facts,

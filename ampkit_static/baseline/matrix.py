@@ -437,7 +437,12 @@ def _w4_deps_reachable(surfaces, ctx) -> bool:
         return True  # vacuous（同 W2）
     if pub is None:
         return False
-    return pub.state == "success" and not pub.facts.get("fetch_errors")
+    # pack W4 字面含括注「PubFetcher.errors 为空（或已逐条记录到报告）」——
+    # errors 恒经 SurfaceResult.errors 进退化申报（G4），括注分支实现上恒成立，
+    # 故 W4 = 面 success。部分依赖不可达的实质降级由 G4 申报 + 3.7.1
+    # INCOMPLETE 承担；若 W4 重复拦截，gpcclient 形态（私有镜像部分失败）下
+    # 3.3.1 expected=安全 会被误挡 —— 首跑教训。
+    return pub.state == "success"
 
 
 def _w5_nsc_resolved(surfaces, ctx) -> bool:

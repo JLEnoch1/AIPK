@@ -109,13 +109,38 @@ def _toolchain_complete() -> tuple[bool, str]:
     missing = [name for name, found in
                (("aapt2", find_aapt2()), ("apksigner", find_apksigner()), ("apktool", find_apktool()))
                if found is None]
-    return (not missing), (f"工具链不全: {','.join(missing)}（A 路径须在部署树/带 SDK 机器跑，E2E-12）")
+    if not missing:
+        return True, ""
+    return False, (f"工具链不全: {','.join(missing)}"
+                   f"（A 路径须在部署树/带 SDK 机器跑，E2E-12；本机可设 ANDROID_HOME）")
 
 
 _FIXTURE_SHA = json.loads(FIXTURE_A.read_text(encoding="utf-8"))["primary_sample"]["sha256"]
 _TRUTH_APK, _APK_WHY = _resolve_truth_apk(_FIXTURE_SHA)
 _TOOLS_OK, _TOOLS_WHY = _toolchain_complete()
 _SKIP_WHY = _APK_WHY or _TOOLS_WHY
+
+
+@pytest.fixture(scope="module")
+def truth_scan_cache(tmp_path_factory):
+    """E1 前置：baseline 不自跑 jadx/semgrep —— 先跑一次 ampkit scan 建缓存。
+
+    module 级共享：E2E-02/E2E-03 复用同一份 scan 产物（93MB APK 的 jadx+
+    semgrep 是 A 路径耗时大头，跑一次）。static-m0 profile：jadx_semgrep 面
+    只需 results.json 存在且可解析（gate A），3.3.2/3.5.5 的判据走 smali 面。
+    """
+    if _SKIP_WHY:
+        pytest.skip(_SKIP_WHY)
+    from ampkit_static.pipeline import scan_apk
+    out = tmp_path_factory.mktemp("truth-scan") / "scan"
+    scan_apk(
+        apk=_TRUTH_APK, output=out, profile="static-m0",
+        cache_dir=None, use_cache=False, always_deep=False, inject_fault=None,
+        appshark_timeout_seconds=240, llm_enabled=False, enable_ifds=False,
+        resume=False,
+    )
+    assert (out / "stage/semgrep/results.json").is_file(), "scan 未产出 semgrep facts"
+    return out
 
 
 def diff_ledger(matrix: dict, fixture_a: dict) -> list[str]:
@@ -146,11 +171,11 @@ def diff_ledger(matrix: dict, fixture_a: dict) -> list[str]:
 
 
 @pytest.mark.skipif(bool(_SKIP_WHY), reason=f"E2E-02 A 路径 allowed-skip：{_SKIP_WHY}（红线2：发布前人工确认已跑）")
-def test_e2e02_truth_ledger_regression(tmp_path: Path, fixture_a: dict):
+def test_e2e02_truth_ledger_regression(tmp_path: Path, fixture_a: dict, truth_scan_cache: Path):
     """验收门 1：真值账本全部记录一致，不一致即失败（禁项数口径，D4/D22）。"""
     from ampkit_static.baseline import run_baseline
     out = tmp_path / "truth-run"
-    run_baseline(_TRUTH_APK, out)
+    run_baseline(_TRUTH_APK, out, cache_dir=truth_scan_cache)
     matrix = json.loads((out / "matrix.json").read_text(encoding="utf-8"))
 
     # 全表合法性（37 行恒满 + 值域封闭）——无真值项只验出表与档位（D22）
@@ -164,12 +189,12 @@ def test_e2e02_truth_ledger_regression(tmp_path: Path, fixture_a: dict):
 
 
 @pytest.mark.skipif(bool(_SKIP_WHY), reason=f"E2E-03 A 路径 allowed-skip：{_SKIP_WHY}")
-def test_e2e03_moan_corrections_and_v1_routing(tmp_path: Path, fixture_a: dict):
+def test_e2e03_moan_corrections_and_v1_routing(tmp_path: Path, fixture_a: dict, truth_scan_cache: Path):
     """完成标准 4 + A1：3 纠正 / 2 撤过度纠正（归属标注同向）/ 2 未定；
     V1 明文凭据出现在章节② feed 而非 3.3.1 矩阵行。"""
     from ampkit_static.baseline import run_baseline
     out = tmp_path / "truth-run-03"
-    run_baseline(_TRUTH_APK, out)
+    run_baseline(_TRUTH_APK, out, cache_dir=truth_scan_cache)
     matrix = json.loads((out / "matrix.json").read_text(encoding="utf-8"))
     items = {i["record_id"]: i for i in matrix["items"]}
 
