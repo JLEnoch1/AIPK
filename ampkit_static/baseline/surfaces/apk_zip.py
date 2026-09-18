@@ -620,10 +620,11 @@ def scan_apk_zip(apk: Path, limits: Limits = DEFAULT_LIMITS) -> SurfaceResult:
             "cert_extensions_searched": sorted(CERT_EXTENSIONS),
             "text_extensions_searched": sorted(TEXT_EXTENSIONS),
             "layers_searched": ["assets", "res", "lib", "META-INF", "root"],
-            # W6 内容类契约（design §3.3）：本面覆盖哪些类、哪些类被截断。
+            # W6 内容类契约（design §3.3）：本面被截断的类按类申报。
+            # ⚠️ 能力表（本面覆盖哪些类）单一事实源在 detectors.SURFACE_COVERS
+            # ——此处不再自报 covers_classes（双写=漂移风险，审计已收敛）。
             # 原始二进制字节（.so/.dex blob）从不在本面能力内 —— 需要深检
             # binary_content 的记录（3.5.6 私钥面）必须另声明能覆盖它的面。
-            "covers_classes": ["zip_entries", "text_content", "cert_content"],
             "truncated_classes": sorted(truncated_classes),
             "limits": {
                 "max_entry_bytes": limits.max_entry_bytes,

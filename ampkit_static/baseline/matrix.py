@@ -34,7 +34,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
-from ampkit_static.baseline.detectors import DetectorOutcome, Hit, class_coverage
+from ampkit_static.baseline.detectors import DetectorOutcome, Hit, class_coverage, is_third_party
 
 if TYPE_CHECKING:
     from ampkit_static.baseline.context import SampleContext
@@ -561,7 +561,7 @@ def _ownership_notes(outcome: DetectorOutcome) -> list[str]:
     """§6.6：三方 SDK 命中标注而非过滤。"""
     notes = []
     for hit in outcome.all_hits:
-        if hit.ownership.startswith("third_party:"):
+        if is_third_party(hit.ownership):
             notes.append(f"{hit.location} 归属 {hit.ownership}（整改责任在 SDK 供应商/需升级依赖）")
     return notes
 

@@ -38,7 +38,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from ampkit_static.baseline.surfaces import SurfaceResult
+from ampkit_static.baseline.surfaces import THIRD_PARTY_MARKER, SurfaceResult
 from ampkit_static.report_admission import THIRD_PARTY_PREFIXES, classify_component_ownership
 from ampkit_static.stages.infra import run_process
 
@@ -117,7 +117,7 @@ def classify_path_ownership(dotted: str, app_package: str | None) -> str:
         return base
     for prefix in THIRD_PARTY_PREFIXES:
         if dotted.startswith(prefix.rstrip(".")) :
-            return f"third_party:{prefix.rstrip('.')}"
+            return f"{THIRD_PARTY_MARKER}{prefix.rstrip('.')}"
     return "third_party"
 
 
