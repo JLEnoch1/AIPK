@@ -38,6 +38,7 @@ VERDICT_LEVELS = {
     "info":           0,  # Unconfirmed observation — not a vulnerability
     "not_seen":       0,  # No evidence found
     "inconclusive":  -1,  # Analysis incomplete — cannot determine
+    "not_applicable": -1,  # Method structurally inapplicable (DEC-034) — special, like inconclusive
 }
 
 

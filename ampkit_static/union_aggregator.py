@@ -36,7 +36,13 @@ VERDICT_ORDER = [
     "suppressed",      # 6 — proven but guard blocks
     "proven",          # 7 — taint path confirmed + guard ineffective
     "inconclusive",    # special — analysis incomplete
+    "not_applicable",  # special — method structurally inapplicable (DEC-034 baseline track)
 ]
+
+# Special verdicts do NOT participate in max-merge dedup (R3/DEC-034):
+# they must neither override actionable findings nor be silently swallowed.
+# A6 minimal-change contract: this set is the only semantic addition.
+SPECIAL_VERDICTS = frozenset({"inconclusive", "not_applicable"})
 
 # Evidence level ordering: higher = stronger evidence
 EVIDENCE_ORDER = [
@@ -218,12 +224,14 @@ def _merge_findings(findings_group: list[dict[str, Any]]) -> dict[str, Any]:
 
     # Take highest verdict
     highest_verdict = max(findings_group, key=lambda f: _verdict_rank(f.get("verdict", "")))
-    # Special: inconclusive should not override actionable findings
-    if highest_verdict.get("verdict") == "inconclusive":
-        # Find the highest non-inconclusive verdict
-        non_inconclusive = [f for f in findings_group if f.get("verdict") != "inconclusive"]
-        if non_inconclusive:
-            highest_verdict = max(non_inconclusive, key=lambda f: _verdict_rank(f.get("verdict", "")))
+    # Special verdicts (inconclusive / not_applicable) must not override
+    # actionable findings — and a real finding present in the group wins over
+    # them (R3/DEC-034: not_applicable 不参与 max 归并).
+    if highest_verdict.get("verdict") in SPECIAL_VERDICTS:
+        # Find the highest non-special verdict
+        non_special = [f for f in findings_group if f.get("verdict") not in SPECIAL_VERDICTS]
+        if non_special:
+            highest_verdict = max(non_special, key=lambda f: _verdict_rank(f.get("verdict", "")))
     base["verdict"] = highest_verdict.get("verdict", base.get("verdict", "needs_review"))
 
     # Take highest evidence level
