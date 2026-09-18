@@ -134,7 +134,8 @@ def _build_registry() -> dict[str, SurfaceFn]:
     signatures — adapters here, tests untouched (AD-8).
     """
     from ampkit_static.baseline.surfaces import (
-        aapt2_nsc, apk_zip, apksigner, dex_pack, elf, smali_ownership,
+        aapt2_nsc, apk_zip, apksigner, dart_surface, dex_pack, elf,
+        jadx_semgrep, pub_deps, smali_ownership,
     )
 
     return {
@@ -144,6 +145,9 @@ def _build_registry() -> dict[str, SurfaceFn]:
         "aapt2": aapt2_nsc.scan_aapt2,
         "apksigner": apksigner.scan_apksigner,
         "smali": smali_ownership.scan_smali,
+        "dart_surface": dart_surface.scan_dart_surface,
+        "pub_deps": pub_deps.scan_pub_deps,
+        "jadx_semgrep": jadx_semgrep.scan_jadx_semgrep,
     }
 
 
