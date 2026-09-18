@@ -673,7 +673,10 @@ _DETECTORS: dict[str, Callable[..., dict[str, list[Hit]]]] = {
 def _dual_detector_371(record, surfaces, ctx) -> tuple[dict[str, list[Hit]], list[Hit]]:
     """3.7.1（A12 合一）：config_debuggable + artifact_sensitive_log 双 detector。
 
-    aapt2 / pub_deps 面落地后填充；骨架期返回空（matrix 按面缺失降未检测）。
+    敏感日志合取（动作6，默安假阴性纠正）：pack 3.7.1 detectors 的
+    log_apis × sensitive_vars 在 pub_deps 面预筛的 log_call_index 上求值。
+    ⚠️ 脱敏红线（UT-14d）：Hit.evidence_ref 只引用命中的 api/var token 与
+    位置，绝不复制 log_call_index 的行原文（可能含 token 明文）。
     """
     hits: dict[str, list[Hit]] = {"config_debuggable": [], "artifact_sensitive_log": []}
     aapt2 = surfaces.get("aapt2")
@@ -686,13 +689,24 @@ def _dual_detector_371(record, surfaces, ctx) -> tuple[dict[str, list[Hit]], lis
             ))
     pub = surfaces.get("pub_deps")
     if pub is not None and pub.state == "success":
-        for entry in pub.facts.get("sensitive_logs", []):
-            hits["artifact_sensitive_log"].append(Hit(
-                record_id=record.item_id, detector="artifact_sensitive_log",
-                surface_id="pub_deps", kind="sensitive_log",
-                location=entry.get("location", ""),
-                evidence_ref=entry.get("evidence_ref", ""),
-            ))
+        spec = record.detectors.get("artifact_sensitive_log", {})
+        log_apis = [str(a) for a in spec.get("log_apis", []) if isinstance(a, str)]
+        sensitive_vars = [str(v) for v in spec.get("sensitive_vars", []) if isinstance(v, str)]
+        for entry in pub.facts.get("log_call_index", []):
+            text = entry.get("text", "")
+            lowered = text.lower()
+            # 最长匹配优先：'access_token' 而非其子串 'token'（证据要最具体）
+            api = next((a for a in sorted(log_apis, key=len, reverse=True)
+                        if a.rstrip("(").lower() in lowered), None)
+            var = next((v for v in sorted(sensitive_vars, key=len, reverse=True)
+                        if v.lower() in lowered), None)
+            if api and var:
+                hits["artifact_sensitive_log"].append(Hit(
+                    record_id=record.item_id, detector="artifact_sensitive_log",
+                    surface_id="pub_deps", kind="sensitive_log",
+                    location=f"{entry.get('dep', '?')}#L{entry.get('line', '?')}",
+                    evidence_ref=f"log_api={api!r} × sensitive_var={var!r}（原文已脱敏，UT-14d）",
+                ))
     return hits, []
 
 
