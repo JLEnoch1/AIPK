@@ -51,6 +51,16 @@ for i in 1 4; do
   echo "    解压 $f ..."
   tar xzf "$f"
 done
+# part5 = 合规轨工具片(aapt2/apksigner/apktool, DEC-034)。可选:缺失只影响
+# ampkit baseline(相关面按三态降级 failed),主功能 ampkit scan 不受影响。
+f5=$(shard 5)
+if [ -n "$f5" ]; then
+  echo "    解压 $f5 (合规轨工具片) ..."
+  tar xzf "$f5"
+  chmod +x .tools/android-build-tools-*/aapt2 .tools/android-build-tools-*/apksigner .tools/apktool-*/apktool 2>/dev/null || true
+else
+  echo "    ⚠️ 无 part5 分片 — ampkit baseline 的 aapt2/apksigner/apktool 面将降级(主功能不受影响)"
+fi
 if [ -f VERSION ]; then
   echo "    AIPK 版本: $(cat VERSION)"
 fi

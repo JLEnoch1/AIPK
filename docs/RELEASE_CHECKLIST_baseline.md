@@ -34,7 +34,10 @@ CI（`.github/workflows/ci.yml` + `scripts/pr_gate.sh`）能守的都不在此�
 
 - [ ] **E2E-12 部署树工具解析**：Linux 部署树上 `ampkit baseline <apk>` 全工具经
   `find_*()` 解析成功；`pack.sh --verify` 通过（部署漂移护栏）
-- [ ] 部署树 `.tools/` 含 aapt2/apksigner/apktool（build-tools 分片）
+- [ ] 部署树 `.tools/` 含合规轨工具片：**part5 分片**（aapt2+apksigner Linux
+  三件套 + apktool jar，`bash pack.sh --all` 或 `--fetch-tools && --part5` 产出；
+  merge-deploy 自动解压 + chmod）。缺失时 baseline 对应面按三态 failed 降级，
+  主功能不受影响——但 3.7.6/presence 六项/3.3.2/3.5.5 将全部未检测
 - [ ] （若 webapp 接入 baseline）E2E-14：93MB 上传经 nginx 256m/600s 配置正常
 
 ## D. 治理与文档
