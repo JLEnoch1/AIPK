@@ -1,0 +1,56 @@
+# 发布前 Checklist — 合规基准层（DEC-034）
+
+**性质**：机器闭环之外的人工节点（测试计划红线 2 / loop Step5）。
+CI（`.github/workflows/ci.yml` + `scripts/pr_gate.sh`）能守的都不在此表；
+此表只列 **CI 结构性守不了、必须人工确认** 的项。每项完成打勾并记录证据路径。
+
+---
+
+## A. 真值回归（每次发布前，红线 2）
+
+- [ ] **A 路径已在有真值 APK 的机器上人工跑过**
+  - 环境：gpcclient 4.80.1（sha256 `8ee2a0bc…` 校验通过）+ 完整工具链
+    （aapt2/apksigner/apktool，部署树 `.tools/` 或 SDK 机器）+ 可达 pub 镜像
+    （或显式接受 G4 退化并在记录中注明）
+  - 命令：`AMPKIT_BASELINE_TRUTH_APK=<apk路径> python3 -m pytest tests/test_baseline_e2e.py -v`
+  - 通过标准：`test_e2e02_truth_ledger_regression` 与
+    `test_e2e03_moan_corrections_and_v1_routing` **PASSED（不是 SKIPPED）**
+  - ⚠️ skip ≠ 绿：CI 上这两个测试永远 allowed-skip，**只看人工跑的结果**
+  - 记录：跑的机器 / 日期 / matrix.json 归档路径 / 15 条账本 diff 结果
+- [ ] **真值不一致时修 scanner 不修夹具**（红线 4）——若 diff 失败，
+  修复后重跑，禁止改 `tests/fixtures/baseline-ground-truth-A.json` 或 pack
+  ground_truth 来「过测试」（改真值 = 需求级决策，须先修需求文档 + regen pack + IT-16 过）
+
+## B. C4 主功能零变化（首次合并前 + 每次触碰共享文件后）
+
+- [ ] **E2E-09 golden 已在部署树生成并入库**
+  - 命令：`python3 scripts/e2e09_golden.py --bless`（fork 点或确认干净的主功能上跑）
+  - 产物：`tests/fixtures/scan-golden-normalized.json` 入库
+  - 之后每次 PR：`--compare` 字节级一致（归一化清单 = E2E-09 L5，入库即规范）
+- [ ] `ampkit scan` / `scan-flutter` 在真实样本上冒烟一次（golden 样本只有 41KB
+  合成 APK，覆盖不了大 APK 路径）
+
+## C. 部署与环境（DEC-032/033）
+
+- [ ] **E2E-12 部署树工具解析**：Linux 部署树上 `ampkit baseline <apk>` 全工具经
+  `find_*()` 解析成功；`pack.sh --verify` 通过（部署漂移护栏）
+- [ ] 部署树 `.tools/` 含 aapt2/apksigner/apktool（build-tools 分片）
+- [ ] （若 webapp 接入 baseline）E2E-14：93MB 上传经 nginx 256m/600s 配置正常
+
+## D. 治理与文档
+
+- [ ] DEC-034 已入 `decision_log.md`（期0 已完成，复核即可）
+- [ ] CLAUDE.md「Two Product Tracks」状态与实况一致（每次发布刷新）
+- [ ] **O6：字面量清单维护责任人与更新周期已指定**（R10③——su 路径/壳特征/
+  弱算法清单会过期，无人维护 = presence 六项随时间产生假阳性）
+- [ ] pack 若有改动：`pack_revision` 已递增 + `test_baseline_pack_doc_sync.py`
+  全绿 + 夹具 A 已 regen（`scripts/gen_baseline_fixture_a.py`）
+
+## E. 已知局限（发布说明必须如实携带）
+
+- 真值仅 12/37 项、1 样本、跨 4 年版本（R6）——夹具是**下限不是验收全集**
+- 夹具 B（合成 APK，含 AndResGuard 步骤）未建前，W5/R2 回归只有 A 路径覆盖
+  （测试计划 §7.4：B 的 AndResGuard 步骤是 CI 常绿路径对 W5 的唯一覆盖，不得删）
+- pub_deps 归属到 dep#L<line> 而非文件（PubFetcher 拼接文本，只读库局限）
+- 期2（taint）/期3（semantic）/期4（structural）记录出「未检测 + 期N 实现」，
+  属诚实降级不是缺陷；对外沟通用五档计数，**不出 % KPI**（A8/A9）
