@@ -1,0 +1,575 @@
+"""Observation layer — "what did this record's detectors see?" (design §3.4).
+
+detectors answer ONE question: which of the record's criteria (literal lists
+and rules from `baseline-pack.json`, D19) were observed in the surface facts.
+They never decide tiers, polarity or witnesses — that is `matrix.py` (裁决).
+The split follows the codebase precedent `guard_evaluators.py` (求值) vs
+`evidence_chain.py` (评分), and design AD-1.
+
+Vocabulary owned here:
+
+* `Hit` — one positive observation, attributed to (record, detector, surface)
+  so the matrix can apply §6.7 (positive hit needs only ONE surface) and the
+  report can show per-surface attribution. `Hit` carries no verdict semantics.
+* `DetectorOutcome` — per record: hits grouped by detector, proxy clues,
+  chapter-② feed (A1/E9 caliber split), and the searched-scope payload for
+  absence-witness.
+* Content-class model (W6) — which layers of the APK a record's negative
+  conclusion must have covered, and which surface capability satisfies each
+  layer. Derived from pack data (record detectors' scope globs + declared
+  surfaces), NOT hardcoded per record.
+
+Provisional notes (phase-1 walking skeleton, flagged for later migration):
+
+* 3.1.6 presence consumes `elf.facts["anti_debug_hits"]` — the anti-debug
+  literal lists are currently baked into the elf surface (slice-1 legacy).
+  D19/R10① wants them pack-driven: migration = elf surface exposes raw
+  symbol/string pools, this module matches pack literals. Same for dex_pack's
+  shell-name list (3.1.3).
+* 3.3.1 crypto-caliber key names are a module constant below until pack
+  revision 3 splits `field_keys` into crypto / app-credential lists (A1).
+"""
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from ampkit_static.baseline.context import SampleContext
+    from ampkit_static.baseline.pack import BaselineRecord
+    from ampkit_static.baseline.surfaces import SurfaceResult
+
+__all__ = [
+    "Hit",
+    "DetectorOutcome",
+    "detect",
+    "required_content_classes",
+    "class_coverage",
+    "CRYPTO_CALIBER_KEY_MARKERS",
+]
+
+
+# ── Vocabulary ───────────────────────────────────────────────────────────────
+
+@dataclass(frozen=True)
+class Hit:
+    """One positive observation. Verdict-free by design (design §3.4).
+
+    `evidence_ref` is a redacted pointer — never a plaintext credential value
+    (slice-1 `apk_zip.redact` convention, UT-14d).
+    """
+
+    record_id: str
+    detector: str            # detector name inside the record (basis name for single-detector records)
+    surface_id: str          # which surface produced this — §6.7 attribution
+    kind: str                # "private_key" | "packer_detected" | "hardcoded_url" | …
+    location: str            # APK-relative path / class / resource id / file:line
+    evidence_ref: str        # redacted pointer
+    ownership: str = "unknown"       # "first_party" | "third_party:<prefix>" | "unknown" (§6.6 标注不过滤)
+    dead_code: bool = False          # 动作3 (3.5.5): dead-code hits don't count positive
+    detail: dict = field(default_factory=dict)
+
+
+@dataclass
+class DetectorOutcome:
+    """Everything the matrix may know about one record's observations."""
+
+    record_id: str
+    hits_by_detector: dict[str, list[Hit]] = field(default_factory=dict)
+    clues: list[Hit] = field(default_factory=list)        # proxy records (3.1.7): 线索 only
+    chapter2: list[Hit] = field(default_factory=list)     # 漏洞清单第②章 feed (V1 appSecret 类, A1/E9)
+    searched: dict[str, Any] = field(default_factory=dict)  # absence-witness payload (R10②: 清单版本+条目数)
+    notes: list[str] = field(default_factory=list)
+
+    @property
+    def all_hits(self) -> list[Hit]:
+        out = [h for hits in self.hits_by_detector.values() for h in hits]
+        return sorted(out, key=lambda h: (h.surface_id, h.location, h.kind))
+
+    @property
+    def live_hits(self) -> list[Hit]:
+        """Hits that count as positive evidence (dead-code excluded, 动作3)."""
+        return [h for h in self.all_hits if not h.dead_code]
+
+
+# ── Content-class model (W6 的范围语义) ──────────────────────────────────────
+#
+# A negative conclusion must have covered every content class its criteria
+# imply (§6.1 "搜索范围完整"). Classes are derived from pack scope globs —
+# record criteria knowledge lives here, surface capability lives with the
+# surfaces' own scope payloads (`covers_classes` / `truncated_classes`).
+
+CONTENT_CLASSES = (
+    "zip_entries",       # 文件名级枚举（apk_zip 恒完整）
+    "text_content",      # assets/res 文本内容
+    "cert_content",      # 证书扩展名全集的内容级检查
+    "binary_content",    # 原始二进制字节深检（.so/.dex/.bks blob）—— 期1 无面可提供
+    "native_strings",    # .so 字符串/符号提取（elf 面）
+    "dex_text",          # DEX 全量文本化（smali 面 = apktool 反编译）
+    "dart_strings",      # libapp.so Dart 字符串池（dart_surface 面）
+    "dep_source_text",   # pub 依赖恢复源码（pub_deps 面）
+    "manifest_config",   # manifest/xmltree 事实（aapt2 面）
+    "resource_config",   # NSC/资源 XML（aapt2 面）
+    "signature_schemes", # apksigner V1/V2/V3
+    "java_source_patterns",  # JADX+Semgrep facts（jadx_semgrep 面）
+)
+
+SURFACE_COVERS: dict[str, frozenset[str]] = {
+    "apk_zip": frozenset({"zip_entries", "text_content", "cert_content"}),
+    "elf": frozenset({"native_strings"}),
+    "smali": frozenset({"dex_text"}),
+    "dart_surface": frozenset({"dart_strings"}),
+    "pub_deps": frozenset({"dep_source_text"}),
+    "aapt2": frozenset({"manifest_config", "resource_config"}),
+    "apksigner": frozenset({"signature_schemes"}),
+    "jadx_semgrep": frozenset({"java_source_patterns"}),
+    "dex": frozenset(),          # DEX 魔数/壳判定是 artifact 事实，不贡献内容类覆盖
+    "taint": frozenset(),        # 期2
+    "semantic": frozenset(),     # 期3
+}
+
+# (pack scope 字符串形态, 所需内容类) — 先匹配更具体的形态。
+# `binary_content` 故意无面可满足：任何判据要求原始二进制深检的记录（3.5.6 的
+# lib/** 私钥面）在期1 无法关闭负面结论 → 未定 + 缺口声明 —— 这正是账本
+# kind=open 的机器化表达（E2E-02），不是特判。
+_SCOPE_CLASS_HINTS: tuple[tuple[str, str], ...] = (
+    ("lib/**/*.so（strings）", "native_strings"),
+    ("lib/**/*.so(strings)", "native_strings"),
+    ("*.dex（strings）", "dex_text"),
+    ("*.dex(strings)", "dex_text"),
+    ("lib/**", "binary_content"),
+    ("*.dex", "binary_content"),
+    ("assets/**", "text_content"),
+    ("res/**", "text_content"),
+    ("META-INF/**", "zip_entries"),
+    ("APK 根目录", "zip_entries"),
+    ("根目录 *.cer", "cert_content"),
+)
+
+
+def _iter_scope_strings(record: "BaselineRecord") -> list[str]:
+    """All scope-glob-ish strings declared in the record's detector spec."""
+    out: list[str] = []
+    for key in ("scope", "file_targets"):
+        value = record.detectors.get(key)
+        if isinstance(value, list):
+            out.extend(str(v) for v in value)
+    return out
+
+
+def required_content_classes(record: "BaselineRecord") -> frozenset[str]:
+    """Content classes the record's negative conclusion must cover (W6 payload).
+
+    Derived from pack scope globs — no per-record hardcoding. Records without
+    scope globs (presence 类) require no content classes: their W6 reduces to
+    gate-A surface completeness.
+    """
+    required: set[str] = set()
+    for scope_string in _iter_scope_strings(record):
+        for hint, klass in _SCOPE_CLASS_HINTS:
+            if hint in scope_string:
+                required.add(klass)
+                break  # 每条 scope 串只取最具体的一个类
+    return frozenset(required)
+
+
+def class_coverage(
+    record: "BaselineRecord",
+    surfaces: dict[str, "SurfaceResult"],
+) -> dict[str, bool]:
+    """For each required class: is it covered by a declared, successful,
+    class-untruncated surface? (matrix W6 consumes this.)"""
+    coverage: dict[str, bool] = {}
+    for klass in required_content_classes(record):
+        ok = False
+        for sid in record.evidence_surfaces:
+            if klass not in SURFACE_COVERS.get(sid, frozenset()):
+                continue
+            result = surfaces.get(sid)
+            if result is None or result.state != "success":
+                continue
+            truncated_classes = result.scope.get("truncated_classes")
+            if result.truncated and truncated_classes is None:
+                continue  # 无细分信息 → 保守：整面截断挡住该类
+            if truncated_classes and klass in truncated_classes:
+                continue
+            ok = True
+            break
+        coverage[klass] = ok
+    return coverage
+
+
+# ── 3.3.1 caliber（A1/E9，pack rev3 前的临时口径）────────────────────────────
+
+#: field-key markers whose presence means *crypto* key material (JR/T §5.4
+#: narrow caliber). Everything else (appSecret/apiKey/Basic…) is an
+#: app-credential → chapter ②, NOT a 3.3.1 matrix-row hit.
+CRYPTO_CALIBER_KEY_MARKERS = ("privatekey", "private_key", "secretkey", "secret_key",
+                              "aeskey", "deskey", "rsakey", "pkcs")
+
+
+def _is_crypto_caliber(field_label: str) -> bool:
+    lowered = field_label.lower()
+    return any(marker in lowered for marker in CRYPTO_CALIBER_KEY_MARKERS)
+
+
+# ── Basis evaluators ─────────────────────────────────────────────────────────
+#
+# Signature: fn(record, surfaces, ctx) -> list[Hit] for ONE detector (named by
+# the basis). Special multi-detector records go through RECORD_DETECTORS.
+
+BasisEvaluator = Callable[..., dict[str, list[Hit]]]
+
+
+def _hits(record, detector: str, hits: list[Hit]) -> dict[str, list[Hit]]:
+    return {detector: hits} if hits else {}
+
+
+def _presence(record, surfaces, ctx) -> dict[str, list[Hit]]:
+    """存在性口径（§5.2）：防护代码命中即 Hit。
+
+    Phase-1 skeleton: consumes elf `anti_debug_hits` (3.1.6, slice-1 baked
+    lists — see module docstring migration note). smali/dart/pub string-index
+    matching lands with those surfaces; until then presence records simply
+    observe nothing and the matrix blocks their negative conclusions (honest
+    未检测, never a false 风险).
+    """
+    hits: list[Hit] = []
+    elf = surfaces.get("elf")
+    if elf is not None and elf.state == "success" and record.item_id == "3.1.6":
+        for entry in elf.facts.get("anti_debug_hits", []):
+            hits.append(Hit(
+                record_id=record.item_id, detector="presence", surface_id="elf",
+                kind="native_anti_debug", location=entry["path"],
+                evidence_ref=f"symbols={entry['symbols'][:3]} strings={entry['strings'][:3]}",
+                ownership="unknown",  # .so 归属待 smali/native 归属面细化
+            ))
+    return _hits(record, "presence", hits)
+
+
+def _artifact_313(record, surfaces, ctx) -> list[Hit]:
+    """3.1.3 DEX 加密程度（hit_is_safe：壳特征/加密 DEX 命中 = 防护存在）。"""
+    hits: list[Hit] = []
+    dex = surfaces.get("dex")
+    if dex is not None and dex.state == "success" and dex.facts.get("packed"):
+        verdict = dex.facts.get("verdict", {})
+        hits.append(Hit(
+            record_id=record.item_id, detector="artifact", surface_id="dex",
+            kind="packer_detected", location=verdict.get("evidence", "classes*.dex"),
+            evidence_ref=f"packed={verdict.get('reason', 'dual-source rule §4')}",
+            detail={"confidence": dex.facts.get("confidence", "")},
+        ))
+    return hits
+
+
+def _artifact_315(record, surfaces, ctx) -> list[Hit]:
+    """3.1.5 Native 加固（hit_is_safe）。
+
+    防护命中 = Dart 快照 obfuscate 开启 / 壳 .so 特征。⚠️ 单纯 stripped 不算
+    加固（release 构建默认 strip；gpcclient 真值：libapp.so 未混淆 → 风险，
+    若把三方 .so 的 strip 算防护会翻转真值）。三方引擎 .so（libflutter 等）
+    不算一方防护。
+
+    obfuscate 信号来自 ctx 通道（flutter_detect，build_context 恒成功执行）——
+    3.1.5 的 pack 面清单（elf, apk_zip）不含 dart_surface，归因到 ctx 通道是
+    诚实的（matrix 会把 flutter_detect 加进该行 surfaces_used）。
+    """
+    hits: list[Hit] = []
+    flags = (ctx.flutter.snapshot_flags or {}) if ctx.flutter.is_flutter else {}
+    if flags.get("obfuscate"):
+        hits.append(Hit(
+            record_id=record.item_id, detector="artifact", surface_id="flutter_detect",
+            kind="dart_obfuscated", location="libapp.so snapshot flags",
+            evidence_ref="snapshot_flags.obfuscate=true",
+        ))
+    dex = surfaces.get("dex")
+    if dex is not None and dex.state == "success":
+        for shell in dex.facts.get("verdict", {}).get("shell_so_matches", []) or []:
+            hits.append(Hit(
+                record_id=record.item_id, detector="artifact", surface_id="dex",
+                kind="shell_so", location=str(shell), evidence_ref="壳 .so 特征命中",
+            ))
+    return hits
+
+
+def _artifact_331(record, surfaces, ctx, chapter2: list[Hit]) -> list[Hit]:
+    """3.3.1 密钥硬编码 — crypto caliber only（A1/E9）。
+
+    appSecret/apiKey 类明文凭据 → chapter2（漏洞清单第②章 feed），绝不作为
+    本矩阵行的 Hit：gpcclient 真值 expected=安全 而 V1 有 10+ 组 appSecret，
+    混淆两者会直接翻转账本（IT-16 语义守护的口径）。
+    """
+    hits: list[Hit] = []
+    zip_result = surfaces.get("apk_zip")
+    if zip_result is not None and zip_result.state == "success":
+        for cert in zip_result.facts.get("certificates", []):
+            if cert.get("kind") in {"private_key", "keystore"}:
+                hits.append(Hit(
+                    record_id=record.item_id, detector="artifact", surface_id="apk_zip",
+                    kind="crypto_key_material", location=cert["path"],
+                    evidence_ref=f"{cert['kind']} ext={cert['ext']} pem_marker={cert.get('pem_marker', '')}",
+                ))
+        for cred in zip_result.facts.get("credentials", []):
+            field_path = str(cred.get("field_path", cred.get("field", cred.get("label", ""))))
+            leaf = field_path.rsplit(".", 1)[-1]
+            ref = f"field={field_path} sha256_12={cred.get('sha256_12', '')}"
+            if _is_crypto_caliber(leaf) or _is_crypto_caliber(field_path):
+                hits.append(Hit(
+                    record_id=record.item_id, detector="artifact", surface_id="apk_zip",
+                    kind="crypto_key_hardcoded", location=cred.get("path", ""),
+                    evidence_ref=ref,
+                ))
+            else:
+                # V1 形态：真实漏洞，但属第②章而非 3.3.1 矩阵行（A1/E9）
+                chapter2.append(Hit(
+                    record_id="chapter2", detector="credential_enumeration",
+                    surface_id="apk_zip", kind="credential_appsecret",
+                    location=cred.get("path", ""), evidence_ref=ref,
+                ))
+    return hits
+
+
+def _artifact_356(record, surfaces, ctx) -> list[Hit]:
+    """3.5.6 证书明文存储（hit_is_risk）：私钥材料 = Hit；公钥证书 = safe
+    artifact（§6.1 两类区分，默安 3.5.6 教训），记入 searched 供报告呈现。"""
+    hits: list[Hit] = []
+    zip_result = surfaces.get("apk_zip")
+    if zip_result is not None and zip_result.state == "success":
+        for cert in zip_result.facts.get("certificates", []):
+            if cert.get("kind") == "private_key":
+                hits.append(Hit(
+                    record_id=record.item_id, detector="artifact", surface_id="apk_zip",
+                    kind="private_key", location=cert["path"],
+                    evidence_ref=f"ext={cert['ext']} pem_marker={cert.get('pem_marker', '')}",
+                ))
+            elif cert.get("kind") == "keystore":
+                hits.append(Hit(
+                    record_id=record.item_id, detector="artifact", surface_id="apk_zip",
+                    kind="keystore_material", location=cert["path"],
+                    evidence_ref=f"ext={cert['ext']}（keystore 内容未深检 → 缺口声明）",
+                    detail={"content_inspected": False},
+                ))
+    return hits
+
+
+def _artifact_generic_urls(record, surfaces, ctx) -> list[Hit]:
+    """3.7.3 URL 硬编码：apk_zip urls + private_hosts。"""
+    hits: list[Hit] = []
+    zip_result = surfaces.get("apk_zip")
+    if zip_result is not None and zip_result.state == "success":
+        for url in zip_result.facts.get("urls", []):
+            hits.append(Hit(
+                record_id=record.item_id, detector="artifact", surface_id="apk_zip",
+                kind="hardcoded_url", location=url.get("path", ""),
+                evidence_ref=url.get("url", ""),
+            ))
+        for host in zip_result.facts.get("private_hosts", []):
+            hits.append(Hit(
+                record_id=record.item_id, detector="artifact", surface_id="apk_zip",
+                kind="internal_endpoint", location=host.get("path", ""),
+                evidence_ref=host.get("ip", ""),
+                detail={"severity_note": "内网/私有地址入生产包，flag higher（pack detectors）"},
+            ))
+    return hits
+
+
+def _artifact_generic_test_info(record, surfaces, ctx) -> list[Hit]:
+    """3.7.4 测试信息泄露（artifact 部分）：apk_zip test_info。"""
+    hits: list[Hit] = []
+    zip_result = surfaces.get("apk_zip")
+    if zip_result is not None and zip_result.state == "success":
+        for entry in zip_result.facts.get("test_info", []):
+            hits.append(Hit(
+                record_id=record.item_id, detector="artifact", surface_id="apk_zip",
+                kind="test_info", location=entry.get("path", ""),
+                evidence_ref=f"keywords={entry.get('keywords')} matched_by={entry.get('matched_by')}",
+            ))
+    return hits
+
+
+def _not_applicable_375(record, surfaces, ctx) -> list[Hit]:
+    """3.7.5 非 Flutter 分支：缺 __stack_chk_fail 的真实 C/C++ .so = Hit
+    （A18/D21：hit_is_risk，命中 = 存在未保护 native 库）。Flutter 分支由
+    matrix 按 tier 特例处理，不产 Hit。"""
+    hits: list[Hit] = []
+    elf = surfaces.get("elf")
+    if elf is not None and elf.state == "success" and not ctx.flutter.is_flutter:
+        for path in elf.facts.get("libs_without_stack_chk", []):
+            hits.append(Hit(
+                record_id=record.item_id, detector="not_applicable", surface_id="elf",
+                kind="unprotected_native_lib", location=path,
+                evidence_ref="dynsym 无 __stack_chk_fail（checksec 语义，O5/D21）",
+            ))
+    return hits
+
+
+def _none_317(record, surfaces, ctx) -> list[Hit]:
+    """3.1.7 动态注入（proxy）：pack 六组字面量 → 只产 clues。
+
+    Phase-1 skeleton: elf anti-debug strings 池里匹配 frida/xposed/substrate
+    组字面量；smali/dart 池随对应面落地接入。
+    """
+    clues: list[Hit] = []
+    groups = {k: v for k, v in record.detectors.items() if isinstance(v, list)}
+    elf = surfaces.get("elf")
+    if elf is not None and elf.state == "success":
+        pool: list[str] = []
+        for entry in elf.facts.get("anti_debug_hits", []):
+            pool.extend(entry.get("symbols", []))
+            pool.extend(entry.get("strings", []))
+        for lib in elf.facts.get("libraries", []):
+            pool.extend(lib.get("symbol_names_sample", []))
+        for group, literals in groups.items():
+            for literal in literals:
+                needle = str(literal).lower()
+                if any(needle in text.lower() for text in pool):
+                    clues.append(Hit(
+                        record_id=record.item_id, detector=group, surface_id="elf",
+                        kind="injection_clue", location="elf strings/symbols",
+                        evidence_ref=f"group={group} literal={literal}",
+                    ))
+    return clues
+
+
+def _artifact(record, surfaces, ctx) -> dict[str, list[Hit]]:
+    """artifact 基础的记录级分派。3.7.6（apksigner）等随面落地补充。"""
+    table: dict[str, Callable[..., list[Hit]]] = {
+        "3.1.3": _artifact_313,
+        "3.1.5": _artifact_315,
+        "3.5.6": _artifact_356,
+        "3.7.3": _artifact_generic_urls,
+        "3.7.4": _artifact_generic_test_info,
+    }
+    fn = table.get(record.item_id)
+    return _hits(record, "artifact", fn(record, surfaces, ctx) if fn else [])
+
+
+def _not_applicable(record, surfaces, ctx) -> dict[str, list[Hit]]:
+    return _hits(record, "not_applicable", _not_applicable_375(record, surfaces, ctx))
+
+
+def _none(record, surfaces, ctx) -> dict[str, list[Hit]]:
+    return _hits(record, "none", _none_317(record, surfaces, ctx))
+
+
+def _config(record, surfaces, ctx) -> dict[str, list[Hit]]:
+    """config 基础（aapt2 面落地后实现：debuggable/allowBackup/exported/NSC）。"""
+    return {}
+
+
+def _pattern(record, surfaces, ctx) -> dict[str, list[Hit]]:
+    """pattern 基础（jadx_semgrep + smali 面落地后实现：弱算法/SSL bypass/proceed）。"""
+    return {}
+
+
+def _absence(record, surfaces, ctx) -> dict[str, list[Hit]]:
+    """absence 基础（3.2.3：jadx_semgrep + smali 面落地后实现合取判据）。"""
+    return {}
+
+
+_DETECTORS: dict[str, Callable[..., dict[str, list[Hit]]]] = {
+    "presence": _presence,
+    "artifact": _artifact,
+    "config": _config,
+    "absence": _absence,
+    "pattern": _pattern,
+    "not_applicable": _not_applicable,
+    "none": _none,
+    # 期2 "taint" / 期3 "branch","classify","structural"：注册即接入（AD-7）
+}
+
+
+def _dual_detector_371(record, surfaces, ctx) -> tuple[dict[str, list[Hit]], list[Hit]]:
+    """3.7.1（A12 合一）：config_debuggable + artifact_sensitive_log 双 detector。
+
+    aapt2 / pub_deps 面落地后填充；骨架期返回空（matrix 按面缺失降未检测）。
+    """
+    hits: dict[str, list[Hit]] = {"config_debuggable": [], "artifact_sensitive_log": []}
+    aapt2 = surfaces.get("aapt2")
+    if aapt2 is not None and aapt2.state == "success":
+        if aapt2.facts.get("debuggable") is True or aapt2.facts.get("test_only") is True:
+            hits["config_debuggable"].append(Hit(
+                record_id=record.item_id, detector="config_debuggable", surface_id="aapt2",
+                kind="debuggable_true", location="AndroidManifest.xml",
+                evidence_ref="android:debuggable/testOnly = true",
+            ))
+    pub = surfaces.get("pub_deps")
+    if pub is not None and pub.state == "success":
+        for entry in pub.facts.get("sensitive_logs", []):
+            hits["artifact_sensitive_log"].append(Hit(
+                record_id=record.item_id, detector="artifact_sensitive_log",
+                surface_id="pub_deps", kind="sensitive_log",
+                location=entry.get("location", ""),
+                evidence_ref=entry.get("evidence_ref", ""),
+            ))
+    return hits, []
+
+
+RECORD_DETECTORS: dict[str, Callable[..., tuple[dict[str, list[Hit]], list[Hit]]]] = {
+    "3.7.1": _dual_detector_371,
+}
+
+
+# ── Entry point ──────────────────────────────────────────────────────────────
+
+def detect(
+    record: "BaselineRecord",
+    surfaces: dict[str, "SurfaceResult"],
+    ctx: "SampleContext",
+) -> DetectorOutcome:
+    """Run the record's detectors against the surface facts. Never raises for
+    missing/failed surfaces — absence of observation is data the matrix reads
+    (via surface states), not an error."""
+    outcome = DetectorOutcome(record_id=record.item_id)
+
+    override = RECORD_DETECTORS.get(record.item_id)
+    if override is not None:
+        outcome.hits_by_detector, extra_chapter2 = override(record, surfaces, ctx)
+        outcome.chapter2.extend(extra_chapter2)
+    elif record.item_id == "3.3.1":
+        # caliber 分流需要 chapter2 出口，单列（A1/E9）
+        crypto_hits = _artifact_331(record, surfaces, ctx, outcome.chapter2)
+        if crypto_hits:
+            outcome.hits_by_detector["artifact"] = crypto_hits
+    else:
+        for basis in record.judgment_bases:
+            evaluator = _DETECTORS.get(basis)
+            if evaluator is None:
+                outcome.notes.append(f"判定依据 '{basis}' 求值器未注册（期次未实现）")
+                continue
+            for detector_name, hits in evaluator(record, surfaces, ctx).items():
+                outcome.hits_by_detector.setdefault(detector_name, []).extend(hits)
+
+    if record.tier == "proxy":
+        # proxy 记录的观察一律是线索，不进 hits_by_detector（matrix 只读 clues）
+        outcome.clues = [h for hits in outcome.hits_by_detector.values() for h in hits]
+        outcome.hits_by_detector = {}
+
+    outcome.searched = _searched_payload(record, surfaces)
+    return outcome
+
+
+def _searched_payload(record: "BaselineRecord", surfaces: dict[str, "SurfaceResult"]) -> dict[str, Any]:
+    """R10②/W6 载荷：本记录 detector 实际搜过什么（清单条目数、面 scope 摘要）。"""
+    literal_counts = {
+        key: len(value) for key, value in record.detectors.items() if isinstance(value, list)
+    }
+    scope_digest = {}
+    for sid in record.evidence_surfaces:
+        result = surfaces.get(sid)
+        if result is None:
+            continue
+        scope = result.scope or {}
+        scope_digest[sid] = {
+            key: scope[key] for key in (
+                "entry_count", "text_files_scanned", "abis_seen", "cert_extensions_searched",
+                "layers_searched", "all_abis_parsed", "skipped_oversize_count",
+            ) if key in scope
+        }
+    return {
+        "detector_literal_counts": literal_counts,
+        "surface_scope_digest": scope_digest,
+        "required_content_classes": sorted(required_content_classes(record)),
+        "content_class_coverage": class_coverage(record, surfaces),
+    }
