@@ -574,3 +574,49 @@ def test_structural_tier_independent_label(pack, apk, tmp_path):
     计数；在每个 Flutter APK 上命中的形态不产生「报出来的不成立」式风险定案。
     期4 开工时把本 skip 摘除并实现断言（§6.5 / R4 / O2）。"""
     raise NotImplementedError("期4")
+
+
+# ── IT-09 补全：G4/G5 退化链（G1/G2/G3 已有专项）────────────────────────────
+
+def test_g4_pub_unreachable_declared(pack, apk, tmp_path):
+    """G4：pub 镜像部分失败（fetch_errors 非空）→ 全局申报 + 记录级标注；
+    开源依赖 fallback 语义在面内（errors 如实申报），matrix 只认事实。"""
+    ctx = make_ctx(apk, tmp_path, is_flutter=True)
+    surfaces = {
+        "pub_deps": sr("pub_deps", facts={
+            "fetch_errors": ["https://pub.cai-inc.com/x: 404"],
+            "deps_recovered": [{"name": "open_pkg", "version": "1.0"}],
+            "log_call_index": [],
+        }),
+    }
+    result = run(pack, surfaces, ctx)
+    declared = {d["id"] for d in result.degradation_declarations}
+    assert "G4_pub_unreachable" in declared
+    row = item(result, "3.1.9")                      # G4 受影响记录
+    assert "G4_pub_unreachable" in row.degradations
+
+
+def test_g5_resource_obfuscation_declared_and_blocks_w5(pack, apk, tmp_path):
+    """G5（AndResGuard）：资源名混淆检出 → 全局申报 + 3.5.4/3.7.2 记录级标注；
+    NSC 未经资源 ID 解析成功时 W5=false → 3.5.4 负面被拦（R2 复现防线闭环）。"""
+    ctx = make_ctx(apk, tmp_path, is_flutter=False)
+    surfaces = {
+        "aapt2": sr("aapt2", facts={
+            "min_sdk": 24, "target_sdk": 30, "debuggable": False, "test_only": False,
+            "allow_backup": False, "uses_cleartext_traffic": None,
+            "exported_providers": [], "exported_receivers": [],
+            "resource_names_obfuscated": True,        # G5 检出
+            "nsc": {"absent": False, "declared_ref": "0x7f150008",
+                    "resolved_by_resource_id": False,  # 解析失败 → W5 不满足
+                    "resolved_path": None, "cleartext_global": None,
+                    "cleartext_domains": [], "parse_error": "资源 ID 未命中"},
+        }),
+    }
+    result = run(pack, surfaces, ctx)
+    assert "G5_resource_names_obfuscated" in {d["id"] for d in result.degradation_declarations}
+    row354 = item(result, "3.5.4")
+    assert "G5_resource_names_obfuscated" in row354.degradations
+    assert row354.witnesses["W5_nsc_resolved"] is False
+    assert row354.result != RESULT_SAFE               # R2：解析失败绝不判安全
+    row372 = item(result, "3.7.2")
+    assert "G5_resource_names_obfuscated" in row372.degradations
