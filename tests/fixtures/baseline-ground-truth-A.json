@@ -1,0 +1,175 @@
+{
+  "schema": "baseline-fixture-a/v1",
+  "generated_from": {
+    "pack_id": "baseline-37",
+    "pack_revision": 2,
+    "policy": "A17：本文件由 baseline-pack.json ground_truth_ledger 生成，禁止从 findings 裸观察反向回填；改真值 → 改 pack → regen 本夹具",
+    "requirements_doc": "12_baseline_compliance_requirements.md",
+    "ground_truth_source": "docs/findings/2026-09-15-gpcclient-4.80.1-verification.md"
+  },
+  "primary_sample": {
+    "package": "cn.gov.zcy.gpcclient",
+    "versionName": "4.80.1",
+    "sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
+    "size_bytes": 93274034
+  },
+  "ledger_counts": {
+    "records_with_ground_truth": 14,
+    "total_entries": 15,
+    "verdict_entries": 11,
+    "open_entries": 1,
+    "negative_assertion_entries": 2,
+    "methodology_reference_entries": 1
+  },
+  "entries": [
+    {
+      "item": "3.1.3",
+      "name": "DEX 代码加密程度检测",
+      "kind": "verdict",
+      "expected": "风险",
+      "evidence_ref": "classes.dex~classes6.dex 共 45 MB 全部魔数合法，无壳 → 未加固 = 本项风险",
+      "note": "默安判「不安全(高)」，一手验证 ✅ 判对",
+      "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63"
+    },
+    {
+      "item": "3.1.5",
+      "name": "Native 层代码加固检测",
+      "kind": "verdict",
+      "expected": "风险",
+      "evidence_ref": "libapp.so ELF 符号表仅 5 个符号且全为 _kDart*Snapshot* → Dart AOT 快照容器；snapshot flags 有 product/dedup_instructions 但无 obfuscate → 确未混淆",
+      "note": "默安判「不安全(高)」，一手验证 ✅ 判对",
+      "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63"
+    },
+    {
+      "item": "3.3.1",
+      "name": "密钥硬编码",
+      "kind": "verdict",
+      "expected": "安全",
+      "caliber": "加密密钥（JR/T §5.4 窄口径，A1/E9）——不含 appSecret/Basic/DSN 等非 crypto 凭据",
+      "evidence_ref": "一手验证范围内未见 crypto 密钥（AES/DES/RSA 密钥等）硬编码。⚠️ assets/appBuildConfig_android.json 的 10+ 组明文 appSecret/Basic/sentry（V1）是真漏洞但非 crypto 密钥 → 归漏洞清单第②章，不作为 3.3.1 矩阵行真值",
+      "note": "默安判「安全」→ ✅ scope 内成立（caliber=加密密钥）。V1（动作1 产出）另入漏洞清单第②章判定（A1）",
+      "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63"
+    },
+    {
+      "item": "3.3.2",
+      "name": "未合理配置加密算法",
+      "kind": "verdict",
+      "expected": "风险",
+      "evidence_ref": "DES 命中 24 处全在包内：com/netease 9、com/google 5、com/icinfo 4、com/baidu 2、com/huawei 1、com/fluttercandies 1、com/bytedance 1、androidx/lifecycle 1；另 ru4.smali（混淆类）1 处归属未定（U5）；一方 cn/gov/zcy 0 命中",
+      "note": "默安判「不安全(中)」→ ✅ 同向成立（初版判其「假阳性」系过度纠正，已按 §1.1 撤回）。scanner 与默安的差异 = 归属 + 死代码标注",
+      "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63"
+    },
+    {
+      "item": "3.3.2",
+      "name": "未合理配置加密算法",
+      "kind": "negative_assertion",
+      "expected": "未验项",
+      "evidence_ref": "ru4.smali（混淆类，DES 命中 1 处）归属未定 → findings U5。不阻塞记录级风险判定（三方活命中已成立），影响归属标注完整性",
+      "note": "负向断言：夹具必须记录 U5 未闭合，不得默认判安全",
+      "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63"
+    },
+    {
+      "item": "3.5.2",
+      "name": "自定义 HostnameVerifier 忽略 SSL 证书域名验证",
+      "kind": "methodology_reference",
+      "expected": "方法论参照（非本项直接真值）",
+      "evidence_ref": "Dart 层白名单 .*.zcygov.cn$ 未转义 . → evilexample 类域名可绕；但 Java 层 ZcyMainActivity.smali:3310,3332 用 endsWith(\".zcygov.cn\") 带前导点，写法正确 → 深链入口被挡住（V3 定级加固而非漏洞）",
+      "note": "⚠️ Java 层与 Dart 层白名单必须分开看。findings §3 R1 已撤回「Java 侧无独立校验」的推断。",
+      "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63"
+    },
+    {
+      "item": "3.5.4",
+      "name": "使用不安全的 HTTP 协议进行通信",
+      "kind": "verdict",
+      "expected": "风险",
+      "evidence_ref": "networkSecurityConfig=0x7f150008 → res/4u.xml；<base-config cleartextTrafficPermitted='true'>；manifest usesCleartextTraffic='true'；assets/appBuildConfig_android.json .sunmaoHost = http:// 内网 host。缓解：trust-anchors 只有 system，debug-overrides 因 debuggable 未声明而 inert",
+      "note": "默安判「安全」→ ❌ 假阴性。937 个 res/*.xml 被 AndResGuard 混淆，按固定名查找必然失败（R2）",
+      "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63"
+    },
+    {
+      "item": "3.5.5",
+      "name": "WebClient 忽略 SSL 证书校验异常",
+      "kind": "verdict",
+      "expected": "风险",
+      "evidence_ref": "HXWebViewClient.onReceivedSslError proceed = 三方活代码命中；ZcyWebView$a.onReceivedSslError 确有 proceed（if-eqz p2 → proceed()V），但 grep new-instance ZcyWebView 全 APK 0 命中、唯一引用者 ji4.smali 与之构成孤立环 → 死代码",
+      "note": "默安判「不安全(中)」→ ✅ 同向成立（初版判其「假阳性」系过度纠正，已按 §1.1 撤回）。scanner 增量 = 死代码 + 归属标注",
+      "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63"
+    },
+    {
+      "item": "3.5.6",
+      "name": "证书明文存储",
+      "kind": "open",
+      "expected": "未定（未闭环）",
+      "evidence_ref": "assets/ag_sdk_cbg_root.cer = 华为 CBG 自签根 CA（openssl 闭环：CA:TRUE、公钥无私钥）→ pinning 信任锚随包分发是正常做法 = safe artifact，不触发风险结论（§6.1）。全 APK 私钥面因原 APK 缺失未闭环 → 不判 safe/risk（§1.1、完成标准4）",
+      "note": "默安判「安全」、证据「搜索 crt，不存在」→ ⚠️ 结论碰巧同向但证据不成立：只搜 .crt 漏 .cer（W6 范围枚举缺失，absence-witness 应拦）；且该 .cer 是公钥非风险。初版「expected=风险 / ❌ 假阴性」口径已按 A17 撤回",
+      "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63"
+    },
+    {
+      "item": "3.7.1",
+      "name": "调试标记未关闭 + 敏感日志泄露",
+      "kind": "verdict",
+      "expected": "风险",
+      "evidence_ref": "§6.7 记录内非对称合成：任一 detector 命中即风险。artifact_sensitive_log 命中（pub 依赖源码）、config_debuggable 未命中",
+      "note": "默安判「安全」（只跑 logcat、未读 pub 依赖源码）→ ❌ 假阴性（V2）。初版存两条 detector 级矛盾 expected，A17 合成单值",
+      "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63"
+    },
+    {
+      "item": "3.7.2",
+      "name": "备份开关未关闭",
+      "kind": "verdict",
+      "expected": "安全",
+      "evidence_ref": "allowBackup=false",
+      "note": "默安判「安全」→ ✅ 一致",
+      "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63"
+    },
+    {
+      "item": "3.7.3",
+      "name": "URL 硬编码",
+      "kind": "verdict",
+      "expected": "风险",
+      "evidence_ref": "assets/appBuildConfig_android.json .sunmaoHost = http:// 内网 host；.android.schema.{schemaProtocol=zcy, schemaHostName=app, schemaClientPath=/client} → zcy://app/client",
+      "note": "",
+      "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63"
+    },
+    {
+      "item": "3.7.4",
+      "name": "测试信息泄露",
+      "kind": "negative_assertion",
+      "expected": "未验项",
+      "evidence_ref": "findings U3：紧正则来源（生产默认 vs mock_build_data）未定案",
+      "note": "负向断言：夹具必须记录 U3 未闭合，不得默认判安全",
+      "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63"
+    },
+    {
+      "item": "3.7.5",
+      "name": "未使用编译器堆栈保护技术",
+      "kind": "verdict",
+      "expected": "不适用",
+      "evidence_ref": "libapp.so ELF 符号表仅 5 个符号且全为 _kDart*Snapshot*；对照 libflutter.so 457 个符号亦无 stack_chk",
+      "note": "默安判「不安全(低)」→ ❌ 方法错误。这是新增 not_applicable 档位的实证依据。",
+      "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63"
+    },
+    {
+      "item": "3.7.6",
+      "name": "Janus 漏洞检测",
+      "kind": "verdict",
+      "expected": "安全",
+      "evidence_ref": "apksigner: V1=true V2=true V3=false；minSdk=21 → V2 已启用，CVE-2017-13156 不成立",
+      "note": "默安判「安全」→ ✅ 一致",
+      "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63"
+    }
+  ],
+  "negative_assertions_required": [
+    "findings §3 R1：曾声称「Java 侧无独立校验 ⇒ 无需 XSS 的账号接管链」→ 已撤回。Java 侧 ZcyMainActivity.smali:3310/3332 用 endsWith('.zcygov.cn') 带前导点，写法正确。夹具必须防止复用此错误结论。",
+    "findings §3 R2：曾声称「assets/zcyJsBridge.js 是第二条活的 dsBridge 攻击面」→ 已撤回。zcyJsBridge 与 _dsbridge 在 libapp.so 0 命中，Java 侧无加载者，wendu 包不存在 → 死资产。",
+    "findings §3 R3：曾声称「libA3AEECD8.so + assets/A3AEECD8.dex 可能是加固壳」→ 已撤回。是 MSA OAID SDK（so 内含 com/bun/miitmdid；A3AEECD8.dex 魔数 cf77 4cc7 是加密 blob 但归属 OAID），且 classes.dex~classes6.dex 共 45 MB 正常 → 未加固。本条已固化为 3.1.3 的 false_positive_guard。",
+    "findings U5：ru4.smali（混淆类，DES 命中 1 处）归属未定 → 3.3.2 不得默认判安全。",
+    "findings U3：括号不平衡的紧正则来源（生产默认 vs mock_build_data）未定 → 3.7.4 不得默认判安全。"
+  ],
+  "diff_rules": {
+    "verdict": "matrix.items[item].result == expected（安全/风险/不适用），不一致即失败（D22）",
+    "open": "result ∉ {安全, 风险} 且带缺口声明（3.5.6：未定 + 私钥面 binary_content 缺口）",
+    "negative_assertion": "result == 安全 时必须带 absence_witness（不得『默认判安全』）",
+    "methodology_reference": "不参与 diff（3.5.2 期3），只验出表与档位合法性"
+  }
+}
