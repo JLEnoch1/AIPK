@@ -8,7 +8,10 @@ FACTS CONTRACT (design §3.3 — detectors/matrix may consume only these keys):
     literal_matches: {literal: [{"loc": "smali/…:line", "ownership": …,
                                  "domain": "string"|"ref"}]}   （每字面量 capped）
     dead_classes: [str]           无 new-instance/const-class 引用且非 manifest
-                                  组件（动作3：3.5.5 死代码判定输入）
+                                  组件（动作3：3.5.5 死代码判定输入）。
+                                  ⚠️ 格式契约：**斜杠形态、无 smali 目录前缀、
+                                  无 .smali 后缀**（`com/x/Y$a`）—— detectors
+                                  的 `_class_from_loc` 按此 join，两处同改。
     manifest_components: [str]
     ownership_census: {"first_party": n, "third_party": {prefix: n}, "unknown": n}
 
