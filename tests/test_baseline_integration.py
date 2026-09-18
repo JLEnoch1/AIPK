@@ -184,3 +184,104 @@ def test_scan_subparser_unchanged():
     assert args.command == "scan" and args.profile == "static-m2"
     args = cli.build_parser().parse_args(["scan-flutter", "y.apk", "--fetch-deps"])
     assert args.command == "scan-flutter" and args.fetch_deps is True
+
+
+# ── IT-05：baseline↔scan 缓存依赖（E1/R12）───────────────────────────────────
+
+def _make_fake_scan_cache(root: Path, sha256: str) -> Path:
+    scan_dir = root / "scan-x"
+    (scan_dir / "stage/semgrep").mkdir(parents=True)
+    (scan_dir / "stage/semgrep/results.json").write_text(json.dumps({
+        "results": [{"check_id": "android.crypto-risk.ecb", "path": "src/A.java",
+                     "start": {"line": 7}, "extra": {"severity": "WARNING", "message": "ECB"}}],
+    }), encoding="utf-8")
+    (scan_dir / "run.json").write_text(json.dumps({"artifact": {"sha256": sha256}}),
+                                       encoding="utf-8")
+    return scan_dir
+
+
+def test_it05_scan_cache_present_jadx_semgrep_success(tmp_path: Path):
+    """①缓存存在 → jadx_semgrep success，且事实来自缓存（baseline 不自跑
+    jadx/semgrep——本面结构上无 run_process 调用，A6）。"""
+    import hashlib
+    apk = tmp_path / "cached.apk"
+    with zipfile.ZipFile(apk, "w") as archive:
+        archive.writestr("AndroidManifest.xml", b"<manifest/>")
+        archive.writestr("assets/k.p12", b"\x30\x82fake-pkcs12")
+    sha = hashlib.sha256(apk.read_bytes()).hexdigest()
+    cache = _make_fake_scan_cache(tmp_path / "scanout", sha)
+    out = tmp_path / "out-it05a"
+    run_baseline(apk, out, cache_dir=cache)
+    matrix = json.loads((out / "matrix.json").read_text(encoding="utf-8"))
+    assert matrix["surface_states"]["jadx_semgrep"] == "success"
+    row = next(i for i in matrix["items"] if i["record_id"] == "3.3.2")
+    assert row["surfaces_used"]["jadx_semgrep"] == "success"
+
+
+def test_it05_cache_missing_positive_hit_unblocked(tmp_path: Path):
+    """②缓存缺失 → jadx_semgrep failed + 可操作 hint；**正面命中不受阻塞**
+    （样例按计划用 3.5.6：apk_zip 命中私钥即风险，不经 jadx_semgrep）。"""
+    apk = tmp_path / "nocache.apk"
+    with zipfile.ZipFile(apk, "w") as archive:
+        archive.writestr("AndroidManifest.xml", b"<manifest/>")
+        archive.writestr("assets/client.p12", b"\x30\x82fake-pkcs12")
+    out = tmp_path / "out-it05b"
+    run_baseline(apk, out)
+    matrix = json.loads((out / "matrix.json").read_text(encoding="utf-8"))
+    assert matrix["surface_states"]["jadx_semgrep"] == "failed"
+    row356 = next(i for i in matrix["items"] if i["record_id"] == "3.5.6")
+    assert row356["result"] == "风险"          # 正面命中任一面即定案（§6.7）
+    assert row356["conclusion_direction"] == "positive_hit"
+    # 依赖 jadx_semgrep 的负面结论被拦（诚实降级）
+    row332 = next(i for i in matrix["items"] if i["record_id"] == "3.3.2")
+    assert row332["result"] in ("未检测", "无法确定")
+
+
+# ── IT-07 / E2E-06：非 Flutter 旅程（C5）─────────────────────────────────────
+
+def test_it07_non_flutter_full_report_no_dart_blockers(tmp_path: Path):
+    """非 Flutter 样本：37 行照出；dart/pub = not_applicable（非 failed）；
+    **任何行不因这两面判未检测**（完成标准 12 集成级复证）。"""
+    apk = tmp_path / "java-only.apk"
+    with zipfile.ZipFile(apk, "w") as archive:
+        archive.writestr("AndroidManifest.xml", b"<manifest/>")
+        archive.writestr("classes.dex", b"dex\n035\x00" + b"\x00" * 120)
+    out = tmp_path / "out-it07"
+    run_baseline(apk, out)
+    matrix = json.loads((out / "matrix.json").read_text(encoding="utf-8"))
+    assert len(matrix["items"]) == 37
+    assert matrix["surface_states"]["dart_surface"] == "not_applicable"
+    assert matrix["surface_states"]["pub_deps"] == "not_applicable"
+    for row in matrix["items"]:
+        reason = row["reason"] or ""
+        assert "dart_surface" not in reason, f"{row['record_id']} 因 dart 面被挡（C5 破坏）"
+        assert "pub_deps" not in reason, f"{row['record_id']} 因 pub 面被挡（C5 破坏）"
+        # 三态字段同样不得把 NA 记成 failed
+        for sid, state in row["surfaces_used"].items():
+            if sid in ("dart_surface", "pub_deps"):
+                assert state == "not_applicable"
+    # 3.7.5 G3 翻转：非 Flutter → 不再是 not_applicable 档（covered 路径，
+    # 微夹具无 .so → elf NA → W3 不满足 → 诚实未检测，但档位已翻转）
+    row375 = next(i for i in matrix["items"] if i["record_id"] == "3.7.5")
+    assert row375["tier"] != "not_applicable"
+    assert "G3_not_flutter" in row375["degradations"]
+
+
+# ── E2E-01 补充：真实签名的合成 Flutter APK（B1 形态，prototype 夹具）────────
+
+PROTOTYPE_APK = ROOT / "prototype/flutter-methodchannel/apks/safe.apk"
+
+
+@pytest.mark.skipif(not PROTOTYPE_APK.is_file(), reason="prototype 夹具 APK 未入库")
+def test_e2e01_on_synthetic_flutter_apk(tmp_path: Path):
+    """B1 形态冒烟：真实签名的合成 Flutter AOT APK 上全链无崩溃、37 行、
+    产物齐、flutter 面按快照实况出三态（本机无 aapt2/apksigner → 诚实 failed）。"""
+    out = tmp_path / "out-b1"
+    summary = run_baseline(PROTOTYPE_APK, out)
+    assert sum(summary["counts"].values()) == 37
+    for name in ("report.md", "report.html", "report.json", "report.sarif", "matrix.json"):
+        assert (out / name).is_file(), name
+    matrix = json.loads((out / "matrix.json").read_text(encoding="utf-8"))
+    assert matrix["apk_sha256"] == summary["apk_sha256"]
+    # Flutter 样本：dart_surface 不得是 not_applicable
+    assert matrix["surface_states"].get("dart_surface") in ("success", "failed")
