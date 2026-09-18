@@ -130,7 +130,10 @@ class Toolchain:
     """find_tools 解析结果的快照。unavailable 的工具保留在表里（报告要如实呈现）。"""
     paths: dict[str, Path | None]        # aapt2/apksigner/apktool → 路径或 None
     versions: dict[str, str]             # describe_toolchain() 输出
-    def require(self, tool: str) -> Path: ...   # 缺失 → 调用方面 failed，不 raise
+    def get(self, tool: str) -> Path | None: ...
+    def missing_reason(self, tool: str) -> str | None: ...
+        # 错误即数据（实现定稿，取代早期 require() 草案）：缺失 → 返回 failed
+        # 原因字符串（含 DEC-032 检索链说明），面塞进 SurfaceResult.failed；不 raise
 
 @dataclass(frozen=True)
 class ScanCacheProbe:
@@ -349,7 +352,9 @@ def evaluate_all(pack: BaselinePack, surfaces: dict[str, SurfaceResult],
 输入：record（pack）、outcome（detectors）、record 声明的面三态、ctx
 
 step 0  期次门控：record.phase > 当前实现期（taint/semantic/structural 求值器未注册）
-        → tier 照 pack，result=未检测，reason="判定依据 <basis> 于期N 实现"（诚实出表，分母仍 37）
+        → **运行期 tier=未检测**（实现定稿：pack tier 是记录潜能，运行期 tier 是本次
+          实际达成；covered 计数只认真下了结论的行，§8.4 防冒充），
+          result=未检测，reason="判定依据 <basis> 于期N 实现"（诚实出表，分母仍 37）
 step 1  tier 特例分派（显式特例块，第 4 条）：
         floor          → result=未检测 + 具体 reason；构造上无法产出 安全/风险
         not_applicable → 3.7.5 条件翻转（G3）：ctx.flutter.is_flutter==False → 转 covered 路径；
@@ -430,6 +435,8 @@ def render(matrix: MatrixResult, pack: BaselinePack, ctx: SampleContext,
 ```python
 # runner.py
 class BaselineError(Exception): ...       # 用户输入级错误（CLI 捕获 → 退出码 2）
+                                          # 实现定稿：定义在 context.py（build_context 抛出点），
+                                          # runner/baseline.__init__ re-export —— 避免 context↔runner 环
 
 def run_baseline(apk: Path, output: Path, *, pack_path: Path | None = None,
                  cache_dir: Path | None = None, fetch_deps: bool = True,

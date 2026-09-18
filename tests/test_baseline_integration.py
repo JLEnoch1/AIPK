@@ -267,6 +267,36 @@ def test_it07_non_flutter_full_report_no_dart_blockers(tmp_path: Path):
     assert "G3_not_flutter" in row375["degradations"]
 
 
+# ── E2E-13：加壳 APK 旅程（G2 退化链 + 双源判壳 + 正面命中不受阻）────────────
+
+def test_e2e13_packed_apk_journey(tmp_path: Path):
+    """B4 形态（夹具脚本同源字节）：非法 DEX 魔数 + 壳 .so 名 → 双源判壳。
+    3.1.3 = 安全（hit_is_safe 正面命中，任一面即定案）且**任何情况下不判风险**；
+    G2 全局申报；DEX 面记录未检测；apk_zip 面正面命中（私钥）不受阻。"""
+    apk = tmp_path / "B4-packed.apk"
+    with zipfile.ZipFile(apk, "w") as archive:
+        archive.writestr("AndroidManifest.xml", b"<manifest/>")
+        archive.writestr("classes.dex", b"\xcf\x77\x4c\xc7" + b"\x00" * 124)
+        archive.writestr("lib/arm64-v8a/libDexHelper.so", b"\x7fELF" + b"\x00" * 200)
+        archive.writestr("assets/client.p12", b"\x30\x82fake-pkcs12")
+    out = tmp_path / "out-e2e13"
+    run_baseline(apk, out)
+    matrix = json.loads((out / "matrix.json").read_text(encoding="utf-8"))
+    items = {i["record_id"]: i for i in matrix["items"]}
+
+    row313 = items["3.1.3"]
+    assert row313["result"] == "安全"                    # 壳特征命中 = hit_is_safe 正面
+    assert row313["conclusion_direction"] == "positive_hit"
+    assert any(h["kind"] == "packer_detected" for h in row313["hits"])
+    assert row313["result"] != "风险"                     # 未知壳也不得判风险（E2E-13 变体）
+
+    declared = {d["id"] for d in matrix["degradation_declarations"]}
+    assert "G2_packed" in declared                        # 退化申报不静默（§6.3）
+
+    assert items["3.5.6"]["result"] == "风险"             # apk_zip 正面命中不受 G2 阻塞
+    assert items["3.3.2"]["result"] in ("未检测", "无法确定")  # DEX 面记录诚实降级
+
+
 # ── E2E-01 补充：真实签名的合成 Flutter APK（B1 形态，prototype 夹具）────────
 
 PROTOTYPE_APK = ROOT / "prototype/flutter-methodchannel/apks/safe.apk"
