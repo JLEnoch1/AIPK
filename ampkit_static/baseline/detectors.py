@@ -673,7 +673,12 @@ def _pattern(record, surfaces, ctx) -> dict[str, list[Hit]]:
 
 
 def _class_from_loc(loc: str) -> str | None:
-    """'smali_classes2/com/x/Y$a.smali:12' → 'com/x/Y$a'（死代码图 join 键）。"""
+    """'smali_classes2/com/x/Y$a.smali:12' → 'com/x/Y$a'（死代码图 join 键）。
+
+    ⚠️ 格式契约与 smali 面 `facts["dead_classes"]` 的条目格式**必须一致**
+    （斜杠形态、无 smali 目录前缀、无后缀）——两处同改，见
+    smali_ownership.py FACTS CONTRACT。
+    """
     path_part = loc.split(":", 1)[0]
     if not path_part.endswith(".smali"):
         return None

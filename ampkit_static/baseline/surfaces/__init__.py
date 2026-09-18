@@ -77,13 +77,20 @@ class SurfaceResult:
 
     @property
     def usable(self) -> bool:
-        """True when this surface may contribute to a *negative* conclusion."""
+        """True when this surface may contribute to a *negative* conclusion.
+
+        保守默认（面级）。matrix 的 gate A 用**内容类**细分（scope 里的
+        `covers_classes`/`truncated_classes`）：截断只挡被截断的类，不相关类
+        的负面结论不受阻 —— 面级 truncated 一刀切是 §6.7 否决的「全部必需」
+        的温和复现（如 URL 命中上限挡凭据负面）。
+        """
         return self.state == SUCCESS and not self.truncated
 
     @property
     def blocks_negative(self) -> bool:
         """True when a negative conclusion is forbidden because of this surface.
 
+        保守默认（面级）；matrix 按内容类细分（见 `usable` docstring）。
         `not_applicable` deliberately does not block — see module docstring.
         """
         return self.state == FAILED or self.truncated
