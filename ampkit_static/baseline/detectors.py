@@ -44,6 +44,8 @@ __all__ = [
     "Hit",
     "DetectorOutcome",
     "detect",
+    "collect_literals",
+    "collect_scan_specs",
     "required_content_classes",
     "class_coverage",
     "CRYPTO_CALIBER_KEY_MARKERS",
@@ -229,13 +231,26 @@ def _hits(record, detector: str, hits: list[Hit]) -> dict[str, list[Hit]]:
 def _presence(record, surfaces, ctx) -> dict[str, list[Hit]]:
     """存在性口径（§5.2）：防护代码命中即 Hit。
 
-    Phase-1 skeleton: consumes elf `anti_debug_hits` (3.1.6, slice-1 baked
-    lists — see module docstring migration note). smali/dart/pub string-index
-    matching lands with those surfaces; until then presence records simply
-    observe nothing and the matrix blocks their negative conclusions (honest
-    未检测, never a false 风险).
+    判据字面量来自 pack（record.detectors 的清单值），匹配机制在 smali 面
+    （ctx.scan_specs 注入 → literal_matches）。本函数只做 literal→Hit 的
+    语义组装（归属从面的 match 载荷透传，§6.6 标注不过滤）。
+
+    Provisional: 3.1.6 另消费 elf `anti_debug_hits`（slice-1 baked lists，
+    D19 迁移债见模块 docstring）。dart/pub 池随对应面落地接入。
     """
     hits: list[Hit] = []
+    literals = collect_literals(record.detectors)
+    smali = surfaces.get("smali")
+    if smali is not None and smali.state == "success":
+        matches = smali.facts.get("literal_matches", {})
+        for literal in literals:
+            for match in matches.get(literal, [])[:3]:
+                hits.append(Hit(
+                    record_id=record.item_id, detector="presence", surface_id="smali",
+                    kind="presence_literal", location=match["loc"],
+                    evidence_ref=f"literal={literal!r} domain={match.get('domain', '?')}",
+                    ownership=match.get("ownership", "unknown"),
+                ))
     elf = surfaces.get("elf")
     if elf is not None and elf.state == "success" and record.item_id == "3.1.6":
         for entry in elf.facts.get("anti_debug_hits", []):
@@ -246,6 +261,47 @@ def _presence(record, surfaces, ctx) -> dict[str, list[Hit]]:
                 ownership="unknown",  # .so 归属待 smali/native 归属面细化
             ))
     return _hits(record, "presence", hits)
+
+
+def collect_literals(detectors_spec: Any) -> list[str]:
+    """record.detectors 里全部清单字面量（递归取 list 内字符串，标量是规则
+    描述不参与匹配）。排序保证确定性（验收门 4）。"""
+    out: set[str] = set()
+
+    def walk(node: Any) -> None:
+        if isinstance(node, list):
+            for entry in node:
+                if isinstance(entry, str) and entry.strip():
+                    out.add(entry)
+                elif isinstance(entry, (dict, list)):
+                    walk(entry)
+        elif isinstance(node, dict):
+            for value in node.values():
+                walk(value)
+
+    walk(detectors_spec)
+    return sorted(out)
+
+
+#: 需要判据注入（ctx.scan_specs）的字面量扫描面
+LITERAL_SCANNING_SURFACES = ("smali", "dart_surface", "pub_deps")
+
+
+def collect_scan_specs(pack: Any, current_phase: int) -> dict[str, frozenset[str]]:
+    """runner 侧收集：每个字面量扫描面 ← 声明它的全部当期记录的字面量并集。
+
+    面拿到的是匿名字符串集合（不知道记录），literal→record 的 join 在
+    detect() 里完成 —— 判据知识不进 surface（design §11.1 Q2）。
+    """
+    specs: dict[str, set[str]] = {sid: set() for sid in LITERAL_SCANNING_SURFACES}
+    for record in pack.records:
+        if record.phase is None or record.phase > current_phase:
+            continue
+        literals = collect_literals(record.detectors)
+        for sid in record.evidence_surfaces:
+            if sid in specs:
+                specs[sid].update(literals)
+    return {sid: frozenset(literals) for sid, literals in specs.items()}
 
 
 def _artifact_313(record, surfaces, ctx) -> list[Hit]:

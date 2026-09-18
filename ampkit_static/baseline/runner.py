@@ -14,7 +14,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from ampkit_static.baseline.context import BaselineError, build_context
-from ampkit_static.baseline.detectors import detect
+from ampkit_static.baseline.detectors import collect_scan_specs, detect
 from ampkit_static.baseline.matrix import CURRENT_PHASE, evaluate_all
 from ampkit_static.baseline.pack import BaselinePack
 from ampkit_static.baseline.report import render_report
@@ -46,7 +46,11 @@ def run_baseline(
     pack = BaselinePack.load(pack_path)
     # bug-2 防线：实现面必须与 pack 面 id 完全对齐，否则 matrix join 静默丢面
     check_registry({spec.id for spec in pack.surface_specs.values()})
-    ctx = build_context(apk, output, cache_dir=cache_dir, fetch_deps=fetch_deps)
+    ctx = build_context(
+        apk, output, cache_dir=cache_dir, fetch_deps=fetch_deps,
+        # 判据注入（R10①/D19）：pack 字面量清单 → 字面量扫描面（匿名字符串集）
+        scan_specs=collect_scan_specs(pack, CURRENT_PHASE),
+    )
 
     # 只跑「当前期次记录声明 ∩ 已注册」的面；未注册面（taint/semantic）不跑，
     # matrix 按缺面如实降级（AD-5，报告恒 37 行）

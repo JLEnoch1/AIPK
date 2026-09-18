@@ -27,7 +27,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from ampkit_static.baseline.find_tools import describe_toolchain
@@ -224,6 +224,11 @@ class SampleContext:
 
     Frozen by design: surfaces receive this read-only; a surface that mutates
     shared state would break run-to-run reproducibility (验收门 4).
+
+    `scan_specs` carries pack literal lists per surface (判据注入, R10①/D19):
+    the runner collects them from the pack; a scanning surface matches them as
+    anonymous strings and never learns which record they belong to. The
+    literal→record join happens in detectors (criteria knowledge stays there).
     """
 
     apk: Path
@@ -234,6 +239,7 @@ class SampleContext:
     workdir: Path
     limits: Limits = DEFAULT_LIMITS
     fetch_deps: bool = True
+    scan_specs: dict[str, frozenset[str]] = field(default_factory=dict)
 
 
 def _sha256_of(path: Path) -> str:
@@ -250,6 +256,7 @@ def build_context(
     *,
     cache_dir: Path | None = None,
     fetch_deps: bool = True,
+    scan_specs: dict[str, frozenset[str]] | None = None,
 ) -> SampleContext:
     """The only place user-input errors raise (`BaselineError`).
 
@@ -275,4 +282,5 @@ def build_context(
         scan_cache=probe_scan_cache(apk_sha256, cache_dir=cache_dir),
         workdir=workdir,
         fetch_deps=fetch_deps,
+        scan_specs=dict(scan_specs or {}),
     )
