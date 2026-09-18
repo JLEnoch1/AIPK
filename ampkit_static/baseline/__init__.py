@@ -50,4 +50,18 @@ is_compliance`, `domain: "compliance"`, the `fact` verdict comment in
 """
 from __future__ import annotations
 
-__all__ = ["context", "find_tools", "surfaces"]
+from ampkit_static.baseline.context import BaselineError
+from ampkit_static.baseline.runner import run_baseline
+
+__all__ = [
+    "run_baseline",
+    "BaselineError",
+    "context",
+    "detectors",
+    "find_tools",
+    "matrix",
+    "pack",
+    "report",
+    "runner",
+    "surfaces",
+]

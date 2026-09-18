@@ -103,6 +103,25 @@ def build_parser() -> argparse.ArgumentParser:
     )
     flutter.add_argument("--cache-dir", type=Path, default=None,
                          help="JADX cache directory (default: <repo>/.ampkit-cache)")
+
+    # Baseline compliance subcommand (DEC-034) — fully independent track:
+    # own pack (baseline-pack.json), own five-tier value domain, own report.
+    # Never touches scenario-pack or the is_security filter (A7/C4).
+    baseline = subparsers.add_parser(
+        "baseline", help="37-item compliance baseline matrix (DEC-034, independent track)"
+    )
+    baseline.add_argument("apk", type=Path)
+    baseline.add_argument(
+        "--output", type=Path, default=None,
+        help="report output directory (same externalization rules as `scan --output`)",
+    )
+    baseline.add_argument("--pack", type=Path, default=None,
+                          help="baseline-pack.json path (default: repo root)")
+    baseline.add_argument("--cache-dir", type=Path, default=None,
+                          help="hint: ampkit scan output dir to reuse JADX/Semgrep "
+                               "artifacts from (E1/R12; matched by APK sha256)")
+    baseline.add_argument("--no-fetch-deps", action="store_true", default=False,
+                          help="offline run: skip pub mirror fetch (G4 degradation)")
     return parser
 
 
@@ -167,10 +186,43 @@ def _run_jadx_for_native(args):
     return sources
 
 
+def _run_baseline(args) -> int:
+    """ampkit baseline — 37-item compliance matrix (DEC-034).
+
+    Independent track: own pack, own five-tier value domain, own report.
+    Only BaselineError (user-input level) surfaces here; every tool failure
+    is tri-state data inside the matrix (design doc §5).
+    """
+    from ampkit_static.baseline import BaselineError, run_baseline
+
+    args.output = _resolve_output(args.apk, args.output)
+    try:
+        summary = run_baseline(
+            args.apk,
+            args.output,
+            pack_path=args.pack,
+            cache_dir=args.cache_dir,
+            fetch_deps=not args.no_fetch_deps,
+        )
+    except BaselineError as exc:
+        print(f"AMPKIT baseline input error: {exc}", file=sys.stderr)
+        return 2
+    counts = summary["counts"]
+    print(
+        f"baseline pack_rev={summary['pack_revision']} "
+        f"covered={counts['covered']} 未检测={counts['未检测']} proxy={counts['proxy']} "
+        f"not_applicable={counts['not_applicable']} floor={counts['floor']} "
+        f"report={summary['artifacts']['markdown']}"
+    )
+    return 0
+
+
 def main() -> int:
     args = build_parser().parse_args()
     if args.command == "scan-flutter":
         return _run_flutter(args)
+    if args.command == "baseline":
+        return _run_baseline(args)
     if args.command != "scan":
         return 2
     output = _resolve_output(args.apk, args.output)

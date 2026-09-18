@@ -1,0 +1,186 @@
+"""IT-01/IT-02(lite)/E2E-01(lite)/E2E-10(lite): cli → runner → matrix → report 全链。
+
+用微夹具 APK 走真实 run_baseline()（真 pack、真 registry、真四格式渲染），
+断言链级契约：37 行恒满、五档计数自洽、产物零 volatile、重放字节一致、
+surfaces_used 与 pack 声明一致（IT-02）、cli 分发独立（IT-01/A7）。
+"""
+from __future__ import annotations
+
+import json
+import re
+import zipfile
+from pathlib import Path
+
+import pytest
+
+import ampkit_static.cli as cli
+from ampkit_static.baseline import BaselineError, run_baseline
+from ampkit_static.baseline.pack import BaselinePack
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+@pytest.fixture()
+def apk(tmp_path: Path) -> Path:
+    """非 Flutter 微夹具：assets 明文凭据 + 公钥证书（V1/3.5.6 形态的合成等价物）。"""
+    path = tmp_path / "micro.apk"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("AndroidManifest.xml", b"<manifest/>")
+        archive.writestr("assets/config.json", json.dumps({"appSecret": "s3cr3t-value-123456"}))
+        archive.writestr("assets/ag_root.cer", b"-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----\n")
+        # 合法 DEX 头（未加壳形态）
+        archive.writestr("classes.dex", b"dex\n035\x00" + b"\x00" * 120)
+    return path
+
+
+@pytest.fixture(scope="module")
+def pack() -> BaselinePack:
+    return BaselinePack.load()
+
+
+# ── E2E-01 lite：单命令出全套产物 ────────────────────────────────────────────
+
+def test_run_baseline_produces_all_artifacts(apk: Path, tmp_path: Path):
+    out = tmp_path / "out1"
+    summary = run_baseline(apk, out)
+    for name in ("report.md", "report.html", "report.json", "report.sarif"):
+        assert (out / name).is_file(), name
+    matrix = json.loads((out / "matrix.json").read_text(encoding="utf-8"))
+    assert len(matrix["items"]) == 37                    # 恒 37 行，无 a/b 聚合痕迹
+    assert sum(matrix["counts"].values()) == 37          # 五档计数分母 37
+    assert matrix["schema_version"] == "baseline-matrix/v1"
+    assert summary["counts"] == matrix["counts"]
+    # §8.4：不出 % KPI（禁的是百分比数值，不是「%」字符本身——标题文案自述规则）；仍需人工计数在
+    md = (out / "report.md").read_text(encoding="utf-8")
+    assert "仍需人工" in md
+    counts_section = md.split("## ①")[0].split("五档计数")[1]
+    assert not re.search(r"\d+(?:\.\d+)?\s*%", counts_section)
+    assert "covered 率" not in counts_section
+
+
+def test_matrix_json_has_no_volatile_fields(apk: Path, tmp_path: Path):
+    """AD-10/验收门4：matrix.json 零时间戳零绝对路径；volatile 只进 summary.json。"""
+    out = tmp_path / "out-v"
+    run_baseline(apk, out)
+    blob = (out / "matrix.json").read_text(encoding="utf-8")
+    assert "generated_at" not in blob
+    assert str(out) not in blob and str(tmp_path) not in blob
+    summary_blob = (out / "summary.json").read_text(encoding="utf-8")
+    assert "generated_at" in summary_blob               # volatile 收敛于此
+
+
+def test_rerun_is_byte_identical(apk: Path, tmp_path: Path):
+    """E2E-10 lite：同 APK 两次扫描，matrix.json 与四格式产物字节一致。"""
+    out_a, out_b = tmp_path / "a", tmp_path / "b"
+    run_baseline(apk, out_a)
+    run_baseline(apk, out_b)
+    for name in ("matrix.json", "report.md", "report.html", "report.json", "report.sarif"):
+        assert (out_a / name).read_bytes() == (out_b / name).read_bytes(), name
+
+
+def test_missing_apk_raises_baseline_error(tmp_path: Path):
+    with pytest.raises(BaselineError):
+        run_baseline(tmp_path / "nope.apk", tmp_path / "out")
+
+
+# ── IT-02 lite：surfaces_used 与 pack 声明一致 ───────────────────────────────
+
+def test_surfaces_used_match_pack_declarations(apk: Path, tmp_path: Path, pack: BaselinePack):
+    out = tmp_path / "out2"
+    run_baseline(apk, out)
+    matrix = json.loads((out / "matrix.json").read_text(encoding="utf-8"))
+    for row in matrix["items"]:
+        record = pack.record(row["record_id"])
+        declared = set(record.evidence_surfaces)
+        used = set(row["surfaces_used"]) - {"flutter_detect"}   # ctx 通道为诚实加行
+        assert used <= declared, f"{row['record_id']}: {used - declared} 不在 pack 声明内"
+        assert set(row["surfaces_used"]) >= declared, \
+            f"{row['record_id']}: 声明面缺三态行 {declared - set(row['surfaces_used'])}"
+
+
+def test_v1_shape_goes_to_chapter2(apk: Path, tmp_path: Path):
+    """A1/E9 全链：appSecret 命中 → 章节②，3.3.1 矩阵行不被定案为风险。"""
+    out = tmp_path / "out3"
+    run_baseline(apk, out)
+    report = json.loads((out / "report.json").read_text(encoding="utf-8"))
+    matrix = json.loads((out / "matrix.json").read_text(encoding="utf-8"))
+    assert any(v["kind"] == "credential_appsecret" for v in report["vulnerabilities"])
+    row = next(i for i in matrix["items"] if i["record_id"] == "3.3.1")
+    assert row["result"] != "风险"
+    # 公钥证书 = safe artifact：不进章节②、不产 3.5.6 风险（§6.1 两类区分）
+    row356 = next(i for i in matrix["items"] if i["record_id"] == "3.5.6")
+    assert row356["result"] != "风险"
+    assert not any(v["kind"] == "private_key" for v in report["vulnerabilities"])
+
+
+def test_sarif_kinds_never_encode_safe_for_floor(apk: Path, tmp_path: Path):
+    """E2E-04：floor/proxy/未检测行的 SARIF level 恒 none（结构上无 safe 语义）。"""
+    out = tmp_path / "out4"
+    run_baseline(apk, out)
+    sarif = json.loads((out / "report.sarif").read_text(encoding="utf-8"))
+    results = sarif["runs"][0]["results"]
+    assert len(results) == 37
+    assert len(sarif["runs"][0]["tool"]["driver"]["rules"]) == 37
+    by_rule = {r["ruleId"]: r for r in results}
+    for rid in ("3.6.1", "3.6.2", "3.6.3", "3.6.4", "3.4.4", "3.4.5"):
+        assert by_rule[rid]["level"] == "none"
+        assert by_rule[rid]["kind"] == "open"
+    assert by_rule["3.1.7"]["kind"] == "review"
+    for result in results:
+        if result["kind"] in ("open", "review", "notApplicable"):
+            assert result["level"] == "none"
+
+
+# ── IT-01：cli 分发独立性 + 命名红线 ─────────────────────────────────────────
+
+def test_cli_parses_baseline_subcommand(apk: Path, tmp_path: Path):
+    args = cli.build_parser().parse_args(
+        ["baseline", str(apk), "--output", str(tmp_path / "cli-out"), "--no-fetch-deps"])
+    assert args.command == "baseline"
+    assert args.apk == apk
+    assert args.no_fetch_deps is True
+
+
+def test_cli_main_dispatches_baseline(apk: Path, tmp_path: Path, capsys):
+    import sys
+    out = tmp_path / "cli-main"
+    argv = ["ampkit", "baseline", str(apk), "--output", str(out)]
+    old = sys.argv
+    sys.argv = argv
+    try:
+        code = cli.main()
+    finally:
+        sys.argv = old
+    assert code == 0
+    printed = capsys.readouterr().out
+    assert "baseline pack_rev=" in printed and "covered=" in printed
+    assert (out / "matrix.json").is_file()
+
+
+def test_cli_missing_apk_exits_2(tmp_path: Path, capsys):
+    import sys
+    argv = ["ampkit", "baseline", str(tmp_path / "ghost.apk"), "--output", str(tmp_path / "o")]
+    old = sys.argv
+    sys.argv = argv
+    try:
+        code = cli.main()
+    finally:
+        sys.argv = old
+    assert code == 2
+    assert "baseline input error" in capsys.readouterr().err
+
+
+def test_no_compliance_naming_leak():
+    """IT-01/R9：ampkit_static/compliance/ 不得存在；baseline 包公开符号无 compliance。"""
+    assert not (ROOT / "ampkit_static" / "compliance").exists()
+    import ampkit_static.baseline as baseline_pkg
+    for name in baseline_pkg.__all__:
+        assert "compliance" not in name.lower()
+
+
+def test_scan_subparser_unchanged():
+    """C4/A7：baseline 子命令的加入不改 scan/scan-flutter 的解析行为。"""
+    args = cli.build_parser().parse_args(["scan", "x.apk", "--profile", "static-m2"])
+    assert args.command == "scan" and args.profile == "static-m2"
+    args = cli.build_parser().parse_args(["scan-flutter", "y.apk", "--fetch-deps"])
+    assert args.command == "scan-flutter" and args.fetch_deps is True

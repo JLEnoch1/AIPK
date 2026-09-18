@@ -1,0 +1,86 @@
+"""Orchestration — one scan: one context, each surface exactly once (design §3.7).
+
+run_baseline() is the track's only entry point (cli.py delegates here). It owns
+sequencing and nothing else: criteria live in the pack, facts in the surfaces,
+verdicts in the matrix, presentation in the report. If this module grows
+judgment logic, the layering has leaked (design §11.3 rule 4).
+
+Data-flow declaration required by IT-10: the 37-row matrix and chapter ② do
+**not** flow through union_aggregator/evidence_chain — the five-tier scale and
+the 6-level verdict scale are parallel and non-interchangeable (§3.2, AD-6).
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+from ampkit_static.baseline.context import BaselineError, build_context
+from ampkit_static.baseline.detectors import detect
+from ampkit_static.baseline.matrix import CURRENT_PHASE, evaluate_all
+from ampkit_static.baseline.pack import BaselinePack
+from ampkit_static.baseline.report import render_report
+from ampkit_static.baseline.surfaces import SURFACE_REGISTRY, check_registry, run_surfaces
+from ampkit_static.stages.infra import write_json
+
+__all__ = ["run_baseline", "BaselineError"]
+
+
+def run_baseline(
+    apk: Path,
+    output: Path,
+    *,
+    pack_path: Path | None = None,
+    cache_dir: Path | None = None,
+    fetch_deps: bool = True,
+) -> dict:
+    """Run the 37-item baseline scan and write all artifacts under `output`.
+
+    Artifacts:
+        matrix.json    验收结果载体（E2E-02 diff 的直接输入；零 volatile 字段）
+        report.md / report.html / report.json / report.sarif   双章节四格式
+        summary.json   运行摘要（generated_at 等 volatile 字段只允许在此，AD-10）
+
+    Raises only `BaselineError` (user-input level); every tool/surface failure
+    is data (tri-state) and degrades rows honestly — the 37-row report always
+    renders (design §5).
+    """
+    pack = BaselinePack.load(pack_path)
+    # bug-2 防线：实现面必须与 pack 面 id 完全对齐，否则 matrix join 静默丢面
+    check_registry({spec.id for spec in pack.surface_specs.values()})
+    ctx = build_context(apk, output, cache_dir=cache_dir, fetch_deps=fetch_deps)
+
+    # 只跑「当前期次记录声明 ∩ 已注册」的面；未注册面（taint/semantic）不跑，
+    # matrix 按缺面如实降级（AD-5，报告恒 37 行）
+    declared: set[str] = set()
+    for record in pack.records:
+        if record.phase is not None and record.phase <= CURRENT_PHASE:
+            declared.update(record.evidence_surfaces)
+    surface_ids = sorted(sid for sid in declared if sid in SURFACE_REGISTRY)
+    surfaces = run_surfaces(surface_ids, ctx)
+
+    outcomes = {r.item_id: detect(r, surfaces, ctx) for r in pack.records}
+    matrix = evaluate_all(pack, surfaces, outcomes, ctx, current_phase=CURRENT_PHASE)
+
+    output = Path(output)
+    output.mkdir(parents=True, exist_ok=True)
+    write_json(output / "matrix.json", matrix.to_dict())
+    report_paths = render_report(matrix, pack, ctx, output)
+
+    from datetime import datetime, timezone
+
+    summary = {
+        "apk": str(ctx.apk),
+        "apk_sha256": ctx.apk_sha256,
+        "pack_id": pack.pack_id,
+        "pack_revision": pack.revision,
+        "current_phase": CURRENT_PHASE,
+        "counts": dict(matrix.counts),
+        "manual_followup_count": matrix.manual_followup_count,
+        "surfaces_run": surface_ids,
+        "surface_states": dict(matrix.surface_states),
+        "artifacts": {name: str(path) for name, path in report_paths.items()},
+        "matrix_json": str(output / "matrix.json"),
+        # volatile —— 只出现在 summary.json，绝不进 matrix.json/报告内容（AD-10）
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    }
+    write_json(output / "summary.json", summary)
+    return summary
