@@ -1,0 +1,40 @@
+# Toolchain binaries are gitignored and mounted at runtime, not baked into the image.
+.tools/
+.ampkit-cache/
+soot/
+sootOutput/
+
+# Runtime artifacts — never ship local scans/uploads into the image.
+data/
+out/
+work/
+tmp/
+evidence/
+
+# Build outputs (pack.sh writes deploy shards here; never into the image).
+dist/
+aipk-*.tar.gz
+aipk-*.tar.gz.bak
+
+# Python / VCS / editor noise.
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+.git/
+.gitignore
+.idea/
+.vscode/
+.DS_Store
+.pytest_cache/
+.claude/
+.agents/
+*.log
+
+# Docs are not needed at runtime.
+docs/
+specs/
+*.md
+# Runtime data dependency (parsed by full_validation.py), not documentation.
+!09_coverage_taxonomy.md

@@ -1,0 +1,2 @@
+root=. client_max_body_size=256m client_body_timeout=600s proxy_send_timeout=600s proxy_read_timeout=600s send_timeout=600s ref_pack.sh=true ref_deploy.sh=true ref_merge-deploy.sh=true ref_docker-compose.yml=true ref_.env.example=true expected=target result=PASS
+exit_status=0

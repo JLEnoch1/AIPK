@@ -53,6 +53,118 @@ def derive_scenario_id(check_id: str) -> str:
     return "android.deeplink-webview"
 
 
+# ── Explicit rule → (scenario_id, kind) mapping ──────────────────────────
+# Semgrep rule ids follow `ampkit.android.{prefix}.{suffix}`, but {prefix} is
+# NOT always the scenario-pack scenario_id. Several scenario families fan out
+# into fine-grained rule prefixes (crypto-*, storage-*, privacy-*, runtime-*,
+# sdk-*, network-*, provider-sql-*) that must collapse back onto a single
+# scenario, and a few rules carry a cross-scenario kind (biometric-fallback
+# lives under config-risk; sdk-hardcoded-key under code-security). The old
+# derive_scenario_id() regex + endswith chain guessed these and silently
+# dropped whole scenarios (e.g. android.crypto-risk got 0 findings while its
+# six crypto-* rules all fired). This table is the single source of truth;
+# a consistency test (tests/test_semgrep_rule_map.py) guards it against drift.
+RULE_ID_MAP: dict[str, tuple[str, str]] = {
+    # ── Cryptography: fine-grained prefixes → android.crypto-risk ──
+    "ampkit.android.crypto-ecb.ecb-mode": ("android.crypto-risk", "ecb-mode"),
+    "ampkit.android.crypto-hardcoded-iv.hardcoded-iv": ("android.crypto-risk", "hardcoded-iv"),
+    "ampkit.android.crypto-hardcoded-rsa.hardcoded-rsa-key": ("android.crypto-risk", "hardcoded-rsa-key"),
+    "ampkit.android.crypto-insecure-random.insecure-random": ("android.crypto-risk", "insecure-random"),
+    "ampkit.android.crypto-insecure-random.random-non-security": ("android.crypto-risk", "insecure-random"),
+    # weak-algorithm is split by *purpose* (weak-cipher / md5-password /
+    # md5-checksum); each maps to the parent kind `weak-algorithm`, with the
+    # purpose carried separately (see _purpose_for) so judge_heuristic can
+    # grade them differently.
+    "ampkit.android.crypto-weak-algo.weak-cipher": ("android.crypto-risk", "weak-algorithm"),
+    "ampkit.android.crypto-weak-algo.md5-password": ("android.crypto-risk", "weak-algorithm"),
+    "ampkit.android.crypto-weak-algo.md5-checksum": ("android.crypto-risk", "weak-algorithm"),
+    "ampkit.android.crypto-weak-algo.weak-algorithm": ("android.crypto-risk", "weak-algorithm"),
+    "ampkit.android.crypto-weak-kdf.weak-key-derivation": ("android.crypto-risk", "weak-key-derivation"),
+    # ── Network: fine-grained prefixes → android.network-risk ──
+    "ampkit.android.network-trust-all.trust-all-certs": ("android.network-risk", "trust-all-certs"),
+    "ampkit.android.network-hostname-verifier.allow-all-hostname": ("android.network-risk", "allow-all-hostname"),
+    "ampkit.android.network-hardcoded-endpoint.hardcoded-http-endpoint": ("android.network-risk", "hardcoded-http-endpoint"),
+    # ── Privacy: fine-grained prefixes → android.privacy-risk ──
+    "ampkit.android.privacy-fingerprint.device-fingerprint": ("android.privacy-risk", "device-fingerprint"),
+    "ampkit.android.privacy-excessive-collection.excessive-data-collection": ("android.privacy-risk", "excessive-data-collection"),
+    "ampkit.android.privacy-sensitive-api.contacts-access": ("android.privacy-risk", "contacts-access"),
+    "ampkit.android.privacy-sensitive-api.sms-access": ("android.privacy-risk", "sms-access"),
+    "ampkit.android.privacy-sensitive-api.location-access": ("android.privacy-risk", "location-access"),
+    # ── Runtime: fine-grained prefixes → android.runtime-protection ──
+    "ampkit.android.runtime-root.root-detection": ("android.runtime-protection", "root-detection"),
+    "ampkit.android.runtime-debug.debug-detection": ("android.runtime-protection", "debug-detection"),
+    "ampkit.android.runtime-screenshot.flag-secure": ("android.runtime-protection", "flag-secure"),
+    "ampkit.android.runtime-emulator.emulator-detection": ("android.runtime-protection", "emulator-detection"),
+    # ── SDK: fine-grained prefixes → android.sdk-risk ──
+    "ampkit.android.sdk-vulnerable.sdk-fingerprint": ("android.sdk-risk", "sdk-fingerprint"),
+    "ampkit.android.sdk-data-collection.sdk-data-collection": ("android.sdk-risk", "sdk-data-collection"),
+    # ── Storage: fine-grained prefixes → android.storage-risk ──
+    "ampkit.android.storage-world-mode.world-readable": ("android.storage-risk", "world-readable"),
+    "ampkit.android.storage-world-mode.world-writable": ("android.storage-risk", "world-writable"),
+    "ampkit.android.storage-external-sensitive.external-storage-write": ("android.storage-risk", "external-storage-write"),
+    "ampkit.android.storage-external-sensitive.external-storage-sensitive": ("android.storage-risk", "external-storage-sensitive"),
+    "ampkit.android.storage-external-db.external-database": ("android.storage-risk", "external-database"),
+    "ampkit.android.storage-db-hardcoded-pass.db-hardcoded-password": ("android.storage-risk", "db-hardcoded-password"),
+    "ampkit.android.storage-crash-report.crash-report-sensitive": ("android.storage-risk", "crash-report-sensitive"),
+    # ── Provider SQL: projection/sortorder anchors → android.provider-sql ──
+    "ampkit.android.provider-sql-projection.source": ("android.provider-sql", "source"),
+    "ampkit.android.provider-sql-projection.sink": ("android.provider-sql", "sink"),
+    "ampkit.android.provider-sql-sortorder.source": ("android.provider-sql", "source"),
+    "ampkit.android.provider-sql-sortorder.sink": ("android.provider-sql", "sink"),
+    # ── Cross-scenario kind placement (verdict_map is authoritative) ──
+    "ampkit.android.runtime-biometric.biometric-fallback": ("android.config-risk", "biometric-fallback"),
+    "ampkit.android.sdk-hardcoded-key.sdk-hardcoded-key": ("android.code-security", "sdk-hardcoded-key"),
+    # ── kind-merge fixes (endswith-chain ordering bugs) ──
+    "ampkit.android.code-security.hardcoded-aes-key": ("android.code-security", "hardcoded-aes-key"),
+    # ── url-bypass: the .sink is the vulnerability; .source/.guard are
+    #    auxiliary (they fall back to source/guard kinds not in verdict_map,
+    #    so they never produce findings but stay in facts for context). ──
+    "ampkit.android.webview-risk.url-bypass.sink": ("android.webview-risk", "url-bypass"),
+}
+
+
+def resolve_rule(check_id: str, fallback_kind: str) -> tuple[str, str]:
+    """Resolve a Semgrep rule id to its (scenario_id, kind).
+
+    Explicit mapping wins; unknown rule ids fall back to the prefix regex
+    (derive_scenario_id) plus the caller's suffix-derived kind, so a newly
+    added rule degrades to a best-effort guess instead of being dropped.
+    """
+    # Semgrep reports check_id with a leading namespace (e.g.
+    # "rules.semgrep.ampkit.android.crypto-ecb.ecb-mode"), while the pack and
+    # RULE_ID_MAP use the bare "ampkit.android.…" form. Normalize before lookup.
+    key = check_id
+    if "ampkit.android." in key:
+        key = key[key.index("ampkit.android."):]
+    mapped = RULE_ID_MAP.get(key)
+    if mapped is not None:
+        return mapped
+    return derive_scenario_id(check_id), fallback_kind
+
+
+# ── Purpose sub-key (weak-algorithm / insecure-random split by *use*) ─────
+# A few rule families are split by *purpose* rather than by API: the same
+# underlying call (MessageDigest MD5 / new Random()) is a vulnerability in one
+# context and benign in another.  The rule id's last segment carries that
+# purpose; judge_heuristic grades `kind + "." + purpose` instead of `kind`.
+# The legacy id that names the parent kind itself (e.g. .weak-algorithm) maps
+# to "" so it falls back to the parent verdict.
+_PURPOSE_SUFFIXES: dict[str, str] = {
+    "ampkit.android.crypto-weak-algo.weak-cipher": "weak-cipher",
+    "ampkit.android.crypto-weak-algo.md5-password": "md5-password",
+    "ampkit.android.crypto-weak-algo.md5-checksum": "md5-checksum",
+    "ampkit.android.crypto-insecure-random.random-non-security": "random-non-security",
+}
+
+
+def purpose_for(check_id: str) -> str:
+    """Return the purpose sub-key for a purpose-split rule, else ""."""
+    key = check_id
+    if "ampkit.android." in key:
+        key = key[key.index("ampkit.android."):]
+    return _PURPOSE_SUFFIXES.get(key, "")
+
+
 def normalize_semgrep(raw: dict[str, Any], artifact_sha: str) -> list[dict[str, Any]]:
     facts = []
     for item in raw.get("results", []):
@@ -173,7 +285,8 @@ def normalize_semgrep(raw: dict[str, Any], artifact_sha: str) -> list[dict[str, 
             kind = "sms-access"
         elif check_id.endswith(".location-access"):
             kind = "location-access"
-        scenario_id = derive_scenario_id(check_id)
+        scenario_id, kind = resolve_rule(check_id, kind)
+        purpose = purpose_for(check_id)
         path = item.get("path")
         if path:
             normalized_path = str(path).replace("\\", "/")
@@ -194,6 +307,7 @@ def normalize_semgrep(raw: dict[str, Any], artifact_sha: str) -> list[dict[str, 
                     artifact_sha, check_id, str(path), str(start.get("line"))
                 ),
                 "kind": kind,
+                "purpose": purpose,
                 "rule_id": check_id,
                 "scenario_id": scenario_id,
                 "anchor": anchor,

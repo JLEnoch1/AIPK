@@ -189,7 +189,10 @@
       "remediation": "按具体风险类型整改。",
       "inconclusive_title": "代码安全检测未完成",
       "inconclusive_remediation": "修复工具链或提高受控资源后重扫；当前结果不能解释为安全。",
-      "domain": "security"
+      "domain": "security",
+      "analysis": {
+        "requirement": "pattern_or_configuration"
+      }
     },
     {
       "scenario_id": "android.config-risk",
@@ -254,7 +257,10 @@
       "remediation": "按具体配置风险类型整改。",
       "inconclusive_title": "配置安全检测未完成",
       "inconclusive_remediation": "修复工具链或提高受控资源后重扫；当前结果不能解释为安全。",
-      "domain": "security"
+      "domain": "security",
+      "analysis": {
+        "requirement": "pattern_or_configuration"
+      }
     },
     {
       "scenario_id": "android.provider-risk",
@@ -349,7 +355,10 @@
       "remediation": "对导出组件添加签名级 permission 保护，或设置 android:exported=\"false\"。",
       "inconclusive_title": "权限保护检测未完成",
       "inconclusive_remediation": "修复工具链或提高受控资源后重扫；当前结果不能解释为安全。",
-      "domain": "security"
+      "domain": "security",
+      "analysis": {
+        "requirement": "manifest"
+      }
     },
     {
       "scenario_id": "android.manifest-attack",
@@ -391,7 +400,10 @@
       "remediation": "按具体 Manifest 攻击面风险整改。",
       "inconclusive_title": "Manifest 攻击面检测未完成",
       "inconclusive_remediation": "修复工具链或提高受控资源后重扫；当前结果不能解释为安全。",
-      "domain": "security"
+      "domain": "security",
+      "analysis": {
+        "requirement": "manifest"
+      }
     },
     {
       "scenario_id": "android.implicit-intent",
@@ -478,7 +490,7 @@
       "inconclusive_remediation": "修复工具链或提高受控资源后重扫；当前结果不能解释为安全。",
       "domain": "security",
       "analysis": {
-        "requirement": "taint_required",
+        "requirement": "structural",
         "taxonomy_items": [
           "B04"
         ]
@@ -562,7 +574,10 @@
       "remediation": "避免使用 sendStickyBroadcast；使用普通广播或 LocalBroadcastManager。",
       "inconclusive_title": "Sticky broadcast 检测未完成",
       "inconclusive_remediation": "修复工具链或提高受控资源后重扫；当前结果不能解释为安全。",
-      "domain": "security"
+      "domain": "security",
+      "analysis": {
+        "requirement": "structural"
+      }
     },
     {
       "scenario_id": "android.provider-sql",
@@ -706,7 +721,7 @@
       "inconclusive_remediation": "修复工具链或提高受控资源后重扫；当前结果不能解释为安全。",
       "domain": "security",
       "analysis": {
-        "requirement": "taint_required",
+        "requirement": "structural",
         "taxonomy_items": [
           "C06"
         ]
@@ -753,7 +768,7 @@
       "inconclusive_remediation": "修复工具链或提高受控资源后重扫；当前结果不能解释为安全。",
       "domain": "security",
       "analysis": {
-        "requirement": "taint_required",
+        "requirement": "structural",
         "taxonomy_items": [
           "C07"
         ]
@@ -788,22 +803,22 @@
       },
       "heuristic_verdict_map": {
         "file-access": {
-          "verdict": "actionable_static",
+          "verdict": "needs_review",
           "title": "WebView 允许文件访问 — 本地文件可能通过 file:// URL 读取",
           "remediation": "设置 setAllowFileAccess(false)；禁止 file:// URL 加载。"
         },
         "universal-file-access": {
-          "verdict": "actionable_static",
+          "verdict": "needs_review",
           "title": "WebView 允许从文件 URL 进行通用访问 — JavaScript 可读取任意本地文件",
           "remediation": "设置 setAllowUniversalAccessFromFileURLs(false)；禁止 file:// URL 加载。"
         },
         "url-bypass": {
-          "verdict": "actionable_static",
-          "title": "URL 校验使用 contains/substring — 可被绕过",
+          "verdict": "needs_review",
+          "title": "URL 校验使用 contains/indexOf — 可被绕过",
           "remediation": "使用 equals() 或 startsWith() 精确校验 host；校验 scheme 为 https。"
         },
         "mixed-content": {
-          "verdict": "actionable_static",
+          "verdict": "needs_review",
           "title": "WebView 允许混合内容 — HTTPS 页面加载 HTTP 资源",
           "remediation": "设置 setMixedContentMode(MIXED_CONTENT_NEVER_ALLOW)。"
         }
@@ -811,7 +826,10 @@
       "remediation": "按具体 WebView 安全风险整改。",
       "inconclusive_title": "WebView 安全检测未完成",
       "inconclusive_remediation": "修复工具链或提高受控资源后重扫；当前结果不能解释为安全。",
-      "domain": "security"
+      "domain": "security",
+      "analysis": {
+        "requirement": "pattern_or_configuration"
+      }
     },
     {
       "scenario_id": "android.crypto-risk",
@@ -844,6 +862,21 @@
           "title": "弱加密算法 — DES/MD5/SHA1/RC4 不安全",
           "remediation": "使用 AES-256-GCM 替代 DES/RC4；使用 SHA-256+ 替代 MD5/SHA1。"
         },
+        "weak-algorithm.weak-cipher": {
+          "verdict": "actionable_static",
+          "title": "弱加密算法 — DES/RC4/ECB 不安全",
+          "remediation": "使用 AES-256-GCM 替代 DES/RC4/ECB。"
+        },
+        "weak-algorithm.md5-password": {
+          "verdict": "actionable_static",
+          "title": "弱散列 — MD5/SHA1 用于口令散列或密钥派生",
+          "remediation": "使用 bcrypt/argon2 或 PBKDF2WithHmacSHA256 替代 MD5/SHA1。"
+        },
+        "weak-algorithm.md5-checksum": {
+          "verdict": "info",
+          "title": "MD5/SHA1 用于文件指纹/完整性校验（非安全用途）",
+          "remediation": "非安全用途可接受；完整性校验可迁移 SHA-256。"
+        },
         "ecb-mode": {
           "verdict": "actionable_static",
           "title": "ECB 模式 — 相同明文块产生相同密文，不安全",
@@ -859,6 +892,11 @@
           "title": "不安全随机数 — java.util.Random 不应用于安全场景",
           "remediation": "使用 java.security.SecureRandom 替代 java.util.Random。"
         },
+        "insecure-random.random-non-security": {
+          "verdict": "info",
+          "title": "java.util.Random 用于非安全场景（临时命名/jitter）",
+          "remediation": "非安全用途可接受；涉及 token/key/IV 改用 SecureRandom。"
+        },
         "weak-key-derivation": {
           "verdict": "info",
           "title": "弱密钥派生 — PBKDF2 迭代次数过低或 salt 硬编码",
@@ -868,7 +906,10 @@
       "remediation": "按具体加密风险整改。",
       "inconclusive_title": "加密安全检测未完成",
       "inconclusive_remediation": "修复工具链或提高受控资源后重扫；当前结果不能解释为安全。",
-      "domain": "security"
+      "domain": "security",
+      "analysis": {
+        "requirement": "pattern_or_configuration"
+      }
     },
     {
       "scenario_id": "android.network-risk",
@@ -907,7 +948,10 @@
       "remediation": "按具体网络安全风险整改。",
       "inconclusive_title": "网络安全检测未完成",
       "inconclusive_remediation": "修复工具链或提高受控资源后重扫；当前结果不能解释为安全。",
-      "domain": "security"
+      "domain": "security",
+      "analysis": {
+        "requirement": "pattern_or_configuration"
+      }
     },
     {
       "scenario_id": "android.storage-risk",
@@ -970,7 +1014,10 @@
       "remediation": "按具体数据存储风险整改。",
       "inconclusive_title": "数据存储安全检测未完成",
       "inconclusive_remediation": "修复工具链或提高受控资源后重扫；当前结果不能解释为安全。",
-      "domain": "security"
+      "domain": "security",
+      "analysis": {
+        "requirement": "pattern_or_configuration"
+      }
     },
     {
       "scenario_id": "android.injection-command",
@@ -1313,7 +1360,10 @@
       "remediation": "按具体运行时保护缺失整改。",
       "inconclusive_title": "运行时保护检测未完成",
       "inconclusive_remediation": "修复工具链或提高受控资源后重扫；当前结果不能解释为安全。",
-      "domain": "security_info"
+      "domain": "security_info",
+      "analysis": {
+        "requirement": "pattern_or_configuration"
+      }
     },
     {
       "scenario_id": "android.sdk-risk",
@@ -1347,7 +1397,10 @@
       "remediation": "按具体 SDK 风险整改。",
       "inconclusive_title": "SDK 风险检测未完成",
       "inconclusive_remediation": "修复工具链或提高受控资源后重扫；当前结果不能解释为安全。",
-      "domain": "compliance"
+      "domain": "compliance",
+      "analysis": {
+        "requirement": "pattern_or_configuration"
+      }
     },
     {
       "scenario_id": "android.privacy-risk",
@@ -1398,7 +1451,10 @@
       "remediation": "按具体隐私合规风险整改。",
       "inconclusive_title": "隐私合规检测未完成",
       "inconclusive_remediation": "修复工具链或提高受控资源后重扫；当前结果不能解释为安全。",
-      "domain": "compliance"
+      "domain": "compliance",
+      "analysis": {
+        "requirement": "pattern_or_configuration"
+      }
     }
   ]
 }

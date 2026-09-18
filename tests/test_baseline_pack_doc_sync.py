@@ -185,3 +185,121 @@ def test_claude_md_no_stale_counts():
         "CLAUDE.md still lists partial in verdict scale"
     )
     assert "9 项是 `polarity: hit_is_safe`" in text
+
+
+# ── A17/A18: ground_truth semantics (2026-09-17 语义审计) ──────────────
+# 真值 = findings 裸观察 × A1 scope × §6.6 归属 × §6.7 合成。初版 pack 直接搬
+# 裸观察导致 3.3.1/3.3.2/3.5.5/3.7.1/3.5.6 五条真值与口径决策打架——以下守护
+# 把合成结果钉死，防止从 findings 反向回填（R11 语义层，补 IT-16 盲区）。
+
+GT_KINDS = {"verdict", "open", "negative_assertion", "methodology_reference"}
+VERDICT_EXPECTED = {"安全", "风险", "不适用"}
+
+
+def _gt(items, iid):
+    return items[iid].get("ground_truth") or []
+
+
+def _verdicts(items, iid):
+    return [e for e in _gt(items, iid) if e.get("kind") == "verdict"]
+
+
+def test_pack_gt_entries_have_valid_kind(items):
+    for iid, it in items.items():
+        for e in it.get("ground_truth") or []:
+            assert e.get("kind") in GT_KINDS, f"{iid}: entry missing/invalid kind"
+
+
+def test_pack_gt_one_verdict_per_record(items):
+    """§6.7: 记录级单值 verdict——初版 3.7.1 存两条矛盾 expected 的教训。"""
+    for iid, it in items.items():
+        vs = _verdicts(items, iid)
+        assert len(vs) <= 1, f"{iid}: {len(vs)} verdict entries (need record-level single value)"
+        for e in vs:
+            assert e["expected"] in VERDICT_EXPECTED, f"{iid}: bad verdict {e['expected']!r}"
+
+
+def test_pack_gt_ledger_matches_entries(pack, items):
+    """counts.ground_truth_ledger = 唯一机器可消费账本，必须与实物一致（R4）。"""
+    from collections import Counter
+    led = pack["counts"]["ground_truth_ledger"]
+    kinds = Counter(e["kind"] for it in items.values() for e in (it.get("ground_truth") or []))
+    records = sum(1 for it in items.values() if it.get("ground_truth"))
+    assert led["records_with_ground_truth"] == records == 14
+    assert led["verdict_entries"] == kinds["verdict"] == 11
+    assert led["open_entries"] == kinds["open"] == 1
+    assert led["negative_assertion_entries"] == kinds["negative_assertion"] == 2
+    assert led["methodology_reference_entries"] == kinds["methodology_reference"] == 1
+    assert led["total_entries"] == sum(kinds.values()) == 15
+
+
+def test_pack_331_crypto_caliber_not_appsecret(items):
+    """A1/E9: 3.3.1 = crypto caliber；V1 appSecret → 漏洞清单第②章，非本行真值。"""
+    vs = _verdicts(items, "3.3.1")
+    assert len(vs) == 1 and vs[0]["expected"] == "安全"
+    assert "crypto" in vs[0].get("caliber", "") or "加密密钥" in vs[0].get("caliber", "")
+    assert "漏洞清单" in vs[0]["evidence_ref"] + vs[0].get("note", "")
+    first_hand = items["3.3.1"]["moan_reference"].get("first_hand", "")
+    assert "假阴性" not in first_hand, "初版「默安假阴性」口径已撤（A1：scope 内成立）"
+
+
+def test_pack_332_355_risk_annotated_not_filtered(items):
+    """§6.6: 归属标注而非过滤——初版「安全(一方)/安全(死代码)」是被撤回的过度纠正。"""
+    for iid in ("3.3.2", "3.5.5"):
+        vs = _verdicts(items, iid)
+        assert len(vs) == 1 and vs[0]["expected"] == "风险", (
+            f"{iid}: verdict must be 风险 (§6.6 标注不过滤; 撤过度纠正 §1.1)"
+        )
+        first_hand = items[iid]["moan_reference"].get("first_hand", "")
+        assert "假阳性" not in first_hand, f"{iid}: 初版「默安假阳性」口径已撤"
+    # U5 负向断言保留在 3.3.2 内（ru4.smali 归属未定，不阻塞风险判定）
+    assert any(e.get("kind") == "negative_assertion" for e in _gt(items, "3.3.2"))
+
+
+def test_pack_371_single_synthesized_verdict(items):
+    """§6.7: 任一 detector 命中 → 记录级单值「风险」；detector 级观察存子字段。"""
+    gt = _gt(items, "3.7.1")
+    assert len(gt) == 1 and gt[0]["kind"] == "verdict" and gt[0]["expected"] == "风险"
+    obs = gt[0].get("detector_observations") or {}
+    assert {"config_debuggable", "artifact_sensitive_log"} <= set(obs)
+
+
+def test_pack_356_open_not_risk(items):
+    """§1.1/§6.1: .cer = 华为 CBG 公钥根 CA = safe artifact；私钥面未闭环 → 未定。"""
+    gt = _gt(items, "3.5.6")
+    assert len(gt) == 1 and gt[0]["kind"] == "open"
+    assert "未定" in gt[0]["expected"]
+    blob = json.dumps(gt[0], ensure_ascii=False)
+    assert "公钥" in blob, "必须记录 .cer = 公钥证书（不触发风险结论）"
+    assert "农业银行" not in blob, "初版误标农业银行；openssl 闭环 = 华为 CBG Root CA（§6.1）"
+    assert "假阴性" not in items["3.5.6"]["moan_reference"].get("first_hand", "")
+
+
+def test_pack_375_polarity_hit_is_risk(items):
+    """A18/D21: 非 Flutter covered 分支需极性；命中 = 存在未保护 native 库。"""
+    it = items["3.7.5"]
+    assert it["polarity"] == "hit_is_risk"
+    nf = (it.get("method_variant") or {}).get("non_flutter", "")
+    assert "hit_is_risk" in nf and "__stack_chk_fail" in nf
+
+
+def test_pack_polarity_null_list_7(items):
+    """A18: null = 3.1.7 proxy + 3.4.4/3.4.5 + 3.6.1~3.6.4 floor（初版漏 3.4.4/3.4.5，3.7.5 移出）。"""
+    nulls = {iid for iid, it in items.items() if it.get("polarity") is None}
+    assert nulls == {"3.1.7", "3.4.4", "3.4.5", "3.6.1", "3.6.2", "3.6.3", "3.6.4"}
+
+
+def test_pack_moan_error_rate_not_stale_58(pack):
+    """§1.1: 初版「7 错/58%」含 2 项过度纠正，已撤 → 3 实错（25%）。"""
+    gtf = pack["ground_truth_fixture"]
+    rate = gtf["primary_sample"]["moan_error_rate"]
+    assert "58%" not in rate and "25%" in rate
+    assert "58%" not in gtf["policy"]
+
+
+def test_doc_states_gt_ledger():
+    """A17: doc §5.6/§9.3/§10.2 与 pack 账本对齐（14 记录 15 条真值）。"""
+    text = DOC.read_text(encoding="utf-8")
+    assert "ground_truth_ledger" in text, "doc must reference the machine-consumable ledger"
+    assert "14 条记录含 15 条真值" in text
+    assert "16 条记录含 17 条真值" not in text, "stale pre-A17 snapshot count"

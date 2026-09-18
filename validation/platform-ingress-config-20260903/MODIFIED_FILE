@@ -1,0 +1,8 @@
+# AIPK public-ingress upload policy.
+# Include these directives in the active server/location block that proxies
+# snow.lingji.cai-inc.com to the container's port 8000, then validate and reload.
+client_max_body_size 256m;
+client_body_timeout 600s;
+proxy_send_timeout 600s;
+proxy_read_timeout 600s;
+send_timeout 600s;

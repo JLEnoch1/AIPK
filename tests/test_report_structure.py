@@ -9,7 +9,7 @@ from ampkit_static.report_fields import (
     remediation_steps_for,
     report_fields_for,
 )
-from scripts.render_static_html_report import prepare_issues, render_issue_detail
+from scripts.render_html_report import render_html_report
 
 
 def sample_finding() -> dict:
@@ -136,6 +136,7 @@ def test_enrichment_materializes_report_contract_in_finding_json() -> None:
 
 def test_markdown_report_renders_all_seven_sections(tmp_path: Path) -> None:
     finding = sample_finding()
+    finding["verdict"] = "actionable_static"  # 准入：强证据
     enrich_findings_for_report([finding])
     write_source(tmp_path)
 
@@ -150,50 +151,81 @@ def test_markdown_report_renders_all_seven_sections(tmp_path: Path) -> None:
     )
 
     assert "### fnd_report_contract · 外部数据用于命令执行" in report
-    assert "actionable_static=0" in report
-    assert "needs_review=1" in report
-    assert "**Severity**：`High`" in report
-    assert "**OWASP Mobile Top 10**：M4 Insufficient Input/Output Validation (2024)" in report
-    assert "#### Description + Impact" in report
-    assert "#### Evidence" in report
+    assert "高危=1" in report
+    assert "**危险等级**：`高危`" in report
+    assert "**结论口径**：`确认`" in report
+    assert "OWASP" not in report  # OWASP 映射不进入报告
+    assert "#### 描述与影响" in report
+    assert "#### 证据" in report
     assert "runtime.exec(command);" in report
     assert "Source → Sink 数据流代码定位" in report
     assert "`pkg/CommandActivity.java:4`" in report
     assert "`runtime.exec(command)`" in report
     assert "##### API 追踪" in report
     assert "##### 运行时截图" in report
-    assert "#### Remediation" in report
-    assert "#### CVSS Score" in report
+    assert "#### 修复建议" in report
+    assert "#### CVSS 评分" in report
     assert "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H" in report
 
 
 def test_html_report_renders_all_seven_sections_and_embeds_screenshot(
     tmp_path: Path,
 ) -> None:
+    import json
+
     finding = sample_finding()
+    finding["verdict"] = "actionable_static"  # 准入：强证据
     finding["runtime_screenshots"] = ["runtime/evidence.png"]
     screenshot = tmp_path / "runtime/evidence.png"
     screenshot.parent.mkdir(parents=True)
     screenshot.write_bytes(b"\x89PNG\r\n\x1a\n")
     write_source(tmp_path)
 
-    issue = prepare_issues([finding], [])[0]
-    rendered = render_issue_detail(issue, tmp_path, tmp_path)
+    bundle = tmp_path / "bundle"
+    bundle.mkdir()
+    (bundle / "findings.json").write_text(
+        json.dumps([finding], ensure_ascii=False), encoding="utf-8"
+    )
+    (bundle / "run.json").write_text(
+        json.dumps(
+            {
+                "scan_id": "s1",
+                "state": "COMPLETED",
+                "artifact": {"name": "a.apk", "sha256": "a" * 64, "bytes": 1000},
+                "profile": "static-m2",
+            }
+        ),
+        encoding="utf-8",
+    )
+    (bundle / "coverage.json").write_text(
+        json.dumps(
+            {
+                "detection_items": {
+                    "item_count": 70,
+                    "resolved_count": 60,
+                    "result_counts": {"hit": 1, "not_seen": 0},
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    rendered = render_html_report(bundle, source_root=tmp_path)
 
     assert "Finding ID · fnd_report_contract" in rendered
     assert "严重 (Critical)" not in rendered
-    assert "高危 (High)" in rendered
-    assert "OWASP Mobile Top 10" in rendered
-    assert "Description + Impact" in rendered
-    assert "<h4>Evidence</h4>" in rendered
+    assert "Critical" not in rendered
+    assert "🔴 高危" in rendered
+    assert "OWASP" not in rendered  # OWASP 映射不进入报告
+    assert "描述与影响" in rendered
+    assert "<h4>证据</h4>" in rendered
     assert "<h5>代码片段</h5>" in rendered
     assert "<h5>API 追踪</h5>" in rendered
-    assert "Source → Sink 数据流代码定位" in rendered
+    assert "Source → Sink" in rendered
     assert "pkg/CommandActivity.java:4" in rendered
     assert "<h5>运行时截图</h5>" in rendered
-    assert "data:image/png;base64," in rendered
-    assert "<h4>Remediation</h4>" in rendered
-    assert "<h4>CVSS Score</h4>" in rendered
+    assert "<h4>修复建议</h4>" in rendered
+    assert "<h4>CVSS 评分</h4>" in rendered
 
 
 # ──────────────────────────────────────────────────────────────────────

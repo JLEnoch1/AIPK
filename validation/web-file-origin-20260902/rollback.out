@@ -1,0 +1,3 @@
+restored_file=validation/web-file-origin-20260902/rollback-copy expected_sha256=26ccd39cd394d6307a5bf638cb418f7e8886001474c58674a9351885aa34011d actual_sha256=26ccd39cd394d6307a5bf638cb418f7e8886001474c58674a9351885aa34011d result=RESTORED
+file=validation/web-file-origin-20260902/rollback-copy mode=unguarded file_origin_check=false button_disabled=false http_guidance=false upload_guard=false startup_guard=false expected=unguarded result=PASS
+exit_status=0

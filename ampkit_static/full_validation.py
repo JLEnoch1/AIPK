@@ -82,10 +82,10 @@ RULE_MARKERS = {
     ),
     "E02": ("ampkit.android.crypto-hardcoded-rsa.hardcoded-rsa-key",),
     "E03": ("ampkit.android.code-security.plaintext-credential",),
-    "E04": ("ampkit.android.crypto-weak-algo.weak-algorithm",),
+    "E04": ("ampkit.android.crypto-weak-algo.",),
     "E05": ("ampkit.android.crypto-ecb.ecb-mode",),
     "E06": ("ampkit.android.crypto-hardcoded-iv.hardcoded-iv",),
-    "E07": ("ampkit.android.crypto-insecure-random.insecure-random",),
+    "E07": ("ampkit.android.crypto-insecure-random.",),
     "E08": ("ampkit.android.code-security.plaintext-credential",),
     "E09": ("ampkit.android.crypto-weak-kdf.weak-key-derivation",),
     "F01": ("ampkit.android.config-risk.http-communication",),
@@ -173,19 +173,113 @@ SENSITIVE_PERMISSIONS = {
 }
 
 
+# ── Embedded taxonomy fallback ──────────────────────────────────────────
+# `09_coverage_taxonomy.md` is a *runtime data dependency* (not just docs), but
+# packaging (`.dockerignore`'s `*.md` rule, and tar bundles) has historically
+# stripped it.  When the file is missing, `load_taxonomy` used to raise
+# FileNotFoundError, which pipeline.py swallowed, silently collapsing the
+# 70-item detection matrix into "0 命中 / 0 未发现 / 证据契约 未通过" in the
+# HTML report.  This embedded copy keeps the matrix buildable regardless of how
+# the code is shipped; the Markdown file remains the human source of truth and
+# is preferred when present.  (item_id, title, severity) mirrors the md rows.
+_TAXONOMY_FALLBACK: tuple[tuple[str, str, str], ...] = (
+    ("A01", "Exported Activity 无 permission 保护", "HIGH"),
+    ("A02", "Exported Service 无 permission 保护", "HIGH"),
+    ("A03", "Exported Receiver 无 permission 保护", "HIGH"),
+    ("A04", "Exported Provider 无 permission 保护", "HIGH"),
+    ("A05", "allowBackup=true", "MEDIUM"),
+    ("A06", "debuggable=true", "CRITICAL"),
+    ("A07", "usesCleartextTraffic=true", "MEDIUM"),
+    ("A08", "缺少 networkSecurityConfig", "LOW"),
+    ("A09", "Task hijacking 风险 (launchMode + taskAffinity)", "MEDIUM"),
+    ("A10", "自定义 permission protectionLevel=normal", "MEDIUM"),
+    ("B01", "DeepLink → WebView 注入", "HIGH"),
+    ("B02", "Intent 重定向", "HIGH"),
+    ("B03", "隐式 Intent 数据泄露", "MEDIUM"),
+    ("B04", "PendingIntent 伪造", "HIGH"),
+    ("B05", "Intent.parseUri() 注入", "HIGH"),
+    ("B06", "Sticky broadcast 滥用", "MEDIUM"),
+    ("C01", "SQL 注入 (selection 参数)", "HIGH"),
+    ("C02", "SQL 注入 (projection 参数)", "MEDIUM"),
+    ("C03", "SQL 注入 (sortOrder 参数)", "MEDIUM"),
+    ("C04", "Path traversal (openFile)", "HIGH"),
+    ("C05", "数据暴露 (exported 无 permission)", "HIGH"),
+    ("C06", "call() 方法滥用", "MEDIUM"),
+    ("C07", "grantUriPermission 滥用", "MEDIUM"),
+    ("D01", "addJavascriptInterface 暴露", "HIGH"),
+    ("D02", "setAllowFileAccess(true)", "MEDIUM"),
+    ("D03", "setAllowUniversalAccessFromFileURLs(true)", "HIGH"),
+    ("D04", "URL 校验绕过 (contains/substring)", "HIGH"),
+    ("D05", "WebView SSL 错误绕过 (onReceivedSslError → proceed)", "HIGH"),
+    ("D06", "Mixed content 允许 (setAllowMixedContent)", "MEDIUM"),
+    ("E01", "硬编码对称密钥 (AES/DES)", "HIGH"),
+    ("E02", "硬编码非对称密钥 (RSA)", "HIGH"),
+    ("E03", "硬编码 API key/token/secret", "HIGH"),
+    ("E04", "弱算法 (DES/MD5/SHA1/RC4)", "MEDIUM"),
+    ("E05", "ECB 模式 (显式或隐式)", "HIGH"),
+    ("E06", "硬编码 IV", "MEDIUM"),
+    ("E07", "不安全随机数 (java.util.Random 用于安全场景)", "MEDIUM"),
+    ("E08", "密钥明文存储 (SharedPreferences)", "HIGH"),
+    ("E09", "弱密钥派生 (硬编码 salt / 无迭代)", "MEDIUM"),
+    ("F01", "HTTP 明文流量", "MEDIUM"),
+    ("F02", "自定义 TrustManager 信任所有证书", "CRITICAL"),
+    ("F03", "宽松 HostnameVerifier (ALLOW_ALL)", "HIGH"),
+    ("F04", "缺少 certificate pinning", "MEDIUM"),
+    ("F05", "代码中硬编码 HTTP endpoint", "LOW"),
+    ("F06", "WebView mixed content", "MEDIUM"),
+    ("G01", "SharedPreferences MODE_WORLD_READABLE/WRITEABLE", "HIGH"),
+    ("G02", "敏感数据写入外部存储", "HIGH"),
+    ("G03", "SQLite 数据库存储在外部存储", "HIGH"),
+    ("G04", "数据库密码硬编码", "MEDIUM"),
+    ("G05", "敏感数据写入日志 (Log.d/Log.v)", "MEDIUM"),
+    ("G06", "Backup 包含敏感数据", "MEDIUM"),
+    ("G07", "Crash report 包含敏感数据", "MEDIUM"),
+    ("H01", "命令注入 (Runtime.exec / ProcessBuilder)", "CRITICAL"),
+    ("H02", "反射注入 (Class.forName / Method.invoke with user input)", "HIGH"),
+    ("H03", "反序列化 (ObjectInputStream.readObject)", "HIGH"),
+    ("H04", "XXE (XML parsing without disabling external entities)", "HIGH"),
+    ("H05", "Zip slip (文件解压路径穿越)", "HIGH"),
+    ("H06", "SQL 注入 (非 Provider 场景，App 内部)", "HIGH"),
+    ("I01", "缺少 root 检测", "MEDIUM"),
+    ("I02", "缺少 debug 检测", "MEDIUM"),
+    ("I03", "缺少屏幕截图防护 (FLAG_SECURE)", "MEDIUM"),
+    ("I04", "生物识别绕过 (fallback 到密码)", "MEDIUM"),
+    ("I05", "缺少模拟器检测", "LOW"),
+    ("J01", "已知漏洞 SDK 版本", "HIGH"),
+    ("J02", "SDK 申请过多权限", "MEDIUM"),
+    ("J03", "SDK 数据采集 (隐私)", "MEDIUM"),
+    ("J04", "SDK 内部硬编码密钥", "HIGH"),
+    ("K01", "敏感权限使用无明确场景", "MEDIUM"),
+    ("K02", "设备指纹采集", "MEDIUM"),
+    ("K03", "过度数据采集", "MEDIUM"),
+    ("K04", "敏感 API 访问模式 (通讯录/短信/位置)", "MEDIUM"),
+)
+
+
 def load_taxonomy(path: Path = TAXONOMY_PATH) -> list[dict[str, str]]:
-    """Parse the canonical 70 item rows from the taxonomy document."""
+    """Parse the canonical 70 item rows from the taxonomy document.
+
+    Falls back to the embedded :data:`_TAXONOMY_FALLBACK` when the Markdown file
+    is absent or malformed, so a packaging issue can never silently collapse the
+    detection matrix into "0/0".
+    """
     row = re.compile(
         r"^\|\s*([A-K]\d{2})\s*\|\s*(.*?)\s*\|\s*"
         r"(CRITICAL|HIGH|MEDIUM|LOW)\s*\|",
         re.M,
     )
-    items = [
-        {"item_id": item_id, "title": title.strip(), "severity": severity}
-        for item_id, title, severity in row.findall(path.read_text(encoding="utf-8"))
-    ]
+    try:
+        items = [
+            {"item_id": item_id, "title": title.strip(), "severity": severity}
+            for item_id, title, severity in row.findall(path.read_text(encoding="utf-8"))
+        ]
+    except (FileNotFoundError, OSError):
+        items = []
     if len(items) != 70 or len({item["item_id"] for item in items}) != 70:
-        raise ValueError(f"taxonomy must contain exactly 70 unique items, got {len(items)}")
+        items = [
+            {"item_id": item_id, "title": title, "severity": severity}
+            for item_id, title, severity in _TAXONOMY_FALLBACK
+        ]
     return items
 
 

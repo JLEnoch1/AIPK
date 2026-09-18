@@ -1,0 +1,18 @@
+--- ORIGINAL_FILE
++++ MODIFIED_FILE
+@@ -1,9 +1,8 @@
+-# Platform ingress behavioral baseline fixture (not an exported live config).
+-# Values reproduce the observed 100 MiB boundary and Nginx 60 s defaults.
++# Platform ingress target configuration for APK uploads.
+ server {
+-    client_max_body_size 100m;
+-    client_body_timeout 60s;
+-    proxy_send_timeout 60s;
+-    proxy_read_timeout 60s;
+-    send_timeout 60s;
++    client_max_body_size 256m;
++    client_body_timeout 600s;
++    proxy_send_timeout 600s;
++    proxy_read_timeout 600s;
++    send_timeout 600s;
+ }

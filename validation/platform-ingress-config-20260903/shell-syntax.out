@@ -1,0 +1,2 @@
+command=bash -n deploy.sh merge-deploy.sh pack.sh
+exit_status=0

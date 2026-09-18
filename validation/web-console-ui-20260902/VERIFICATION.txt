@@ -1,0 +1,144 @@
+AIPK Bash launcher + Web console UI verification
+Date: 2026-09-02 Asia/Shanghai
+
+变更分支/字段：Git 003-taintBFS / Bash 服务入口、Web 控制台视觉层、stage SSE 聚合进度分支、done → HTML report 自动导航分支
+
+FOUR ARTIFACT PATHS
+MODIFIED_FILE: /Users/zcy/Documents/AIPK/validation/web-console-ui-20260902/MODIFIED_FILE
+DIFF_FILE: /Users/zcy/Documents/AIPK/validation/web-console-ui-20260902/DIFF_FILE
+VERIFICATION.txt: /Users/zcy/Documents/AIPK/validation/web-console-ui-20260902/VERIFICATION.txt
+ROLLBACK.sh: /Users/zcy/Documents/AIPK/validation/web-console-ui-20260902/ROLLBACK.sh
+
+HASHES
+ORIGINAL_FILE sha256: 5dc80a9babea51663a1384da79c49922dad06cd27cb036857c986d92d5d58ec5
+MODIFIED_FILE sha256: df68484d802ffc4a91bede5f413616c62d84b036564b1e99419763989bb674a1
+DIFF_FILE sha256: 1ac244e82cfb1370fb61029f6fd462d5ba8d3f8a8f71b867bec106a7a02a9ed6
+
+LIVE CHANGED FILES
+/Users/zcy/Documents/AIPK/run.sh
+/Users/zcy/Documents/AIPK/ampkit_static/webapp/static/index.html
+/Users/zcy/Documents/AIPK/pack.sh
+/Users/zcy/Documents/AIPK/deploy.sh
+/Users/zcy/Documents/AIPK/tests/test_webapp.py
+
+CHANGED BEHAVIOR
+- ./run.sh provides a colored Bash terminal launcher with foreground, daemon, status, stop, logs, check, and help modes.
+- deploy.sh-generated start.sh delegates to run.sh; pack.sh includes executable run.sh in part1.
+- The Web UI now uses a responsive blue/cyan console shell, centered APK upload surface, animated 14px upload and scan progress bars, responsive stage cards, and an embedded Bash-style live log terminal.
+- Stage SSE events now advance the aggregate progress percentage, stage counter, current-stage label, bar width, and aria-valuenow before the final snapshot.
+- A successful final snapshot renders the verdict and schedules same-tab navigation to the authenticated HTML report after 900 ms; the report button navigates immediately.
+- Upload limits, real XMLHttpRequest upload metrics, errors, cancellation, file-origin handling, history, and SSE logs remain present.
+
+BASELINE
+Exact command:
+python3 validation/web-console-ui-20260902/ui_contract_probe.py validation/web-console-ui-20260902/original-tree --expect baseline
+Input: original-tree extracted from ORIGINAL_FILE; run.sh is absent and the prior Web UI has no modern console, live aggregate stage updates, or automatic report redirect.
+Literal output/result:
+root=validation/web-console-ui-20260902/original-tree mode=baseline bash_launcher=false gradient_progress=false terminal_panel=false live_stage_progress=false report_redirect=false responsive_console=false packaged_launcher=false deploy_uses_launcher=false expected=baseline result=PASS
+Exit status: 0
+
+MODIFIED
+Exact command:
+python3 validation/web-console-ui-20260902/ui_contract_probe.py validation/web-console-ui-20260902/modified-tree --expect modern-console
+Input: modified-tree extracted from MODIFIED_FILE, sha256 df68484d802ffc4a91bede5f413616c62d84b036564b1e99419763989bb674a1.
+Literal output/result:
+root=validation/web-console-ui-20260902/modified-tree mode=modern-console bash_launcher=true gradient_progress=true terminal_panel=true live_stage_progress=true report_redirect=true responsive_console=true packaged_launcher=true deploy_uses_launcher=true expected=modern-console result=PASS
+Exit status: 0
+
+ROLLBACK
+Exact commands:
+mkdir -p validation/web-console-ui-20260902/rollback-copy/ampkit_static/webapp/static validation/web-console-ui-20260902/rollback-copy/tests
+cp ampkit_static/webapp/static/index.html validation/web-console-ui-20260902/rollback-copy/ampkit_static/webapp/static/index.html
+cp tests/test_webapp.py validation/web-console-ui-20260902/rollback-copy/tests/test_webapp.py
+cp pack.sh deploy.sh run.sh validation/web-console-ui-20260902/rollback-copy/
+validation/web-console-ui-20260902/ROLLBACK.sh validation/web-console-ui-20260902/rollback-copy
+python3 validation/web-console-ui-20260902/ui_contract_probe.py validation/web-console-ui-20260902/rollback-copy --expect baseline
+Input: a separate tree containing the modified UI, launcher, packer, deploy script, and tests.
+Literal output/result:
+restored_tree=validation/web-console-ui-20260902/rollback-copy expected_index_sha256=2707f7baf2ad91df31896fa12a24775dda6ac21152f6ec7facb7cc2a613070c4 actual_index_sha256=2707f7baf2ad91df31896fa12a24775dda6ac21152f6ec7facb7cc2a613070c4 run_sh=absent result=RESTORED
+root=validation/web-console-ui-20260902/rollback-copy mode=baseline bash_launcher=false gradient_progress=false terminal_panel=false live_stage_progress=false report_redirect=false responsive_console=false packaged_launcher=false deploy_uses_launcher=false expected=baseline result=PASS
+Exit status: 0
+Restored behavior/status: the rollback copy matches the prior index hash, removes run.sh, restores the previous pack/deploy/test files, and returns to the baseline contract. The live MODIFIED_FILE remains changed.
+
+PROJECT TEST BASELINE
+Exact command:
+python3 -m pytest -q tests/test_webapp.py
+Input: project before this Bash launcher/Web console change; 30 Web tests.
+Literal output/result:
+..............................                                           [100%]
+=============================== warnings summary ===============================
+tests/test_webapp.py::test_index_and_healthz
+  /opt/homebrew/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+30 passed, 1 warning in 0.28s
+Exit status: 0
+
+PROJECT TEST MODIFIED
+Exact command:
+python3 -m pytest -q tests/test_webapp.py
+Input: live changed files plus launcher, visual contract, live stage progress, and report redirect tests.
+Literal output/result:
+................................                                         [100%]
+=============================== warnings summary ===============================
+tests/test_webapp.py::test_index_and_healthz
+  /opt/homebrew/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+32 passed, 1 warning in 0.70s
+Exit status: 0
+
+BASH LAUNCHER
+Exact command:
+bash -n run.sh deploy.sh pack.sh
+Input: launcher and deployment shell scripts.
+Literal output/result: (empty; syntax accepted)
+Exit status: 0
+
+Exact command:
+AMPKIT_DATA_DIR="$CHECK_DIR" ./run.sh --check
+Input: an empty temporary data directory and the local Python Web runtime.
+Literal output/result:
+[2026-09-02 15:40:05 +0800] [377] [READY] Runtime check passed
+Exit status: 0
+
+JAVASCRIPT + HTTP + BROWSER
+Exact command:
+node --check /tmp/aipk-webapp-index.js
+Input: inline script extracted verbatim from live index.html.
+Literal output/result: (empty; syntax accepted)
+Exit status: 0
+
+Exact commands:
+curl -sS -o /dev/null -w 'GET / -> HTTP %{http_code}\n' http://127.0.0.1:8765/
+curl -sS http://127.0.0.1:8765/healthz
+Input: live service started through ./run.sh on 127.0.0.1:8765.
+Literal output/result:
+GET / -> HTTP 200
+{"status":"ok"}
+Exit status: 0
+
+Browser result:
+{"url":"http://127.0.0.1:8765/","title":"AIPK Static · 扫描控制台","startButtonVisible":true,"headingVisible":true,"consoleErrors":[],"screenshot":"/Users/zcy/Documents/AIPK/validation/web-console-ui-20260902/web-ui.png"}
+
+DEPLOY PACKAGE
+Exact commands:
+bash pack.sh
+bash pack.sh --verify
+Input: current source tree, including run.sh and the refreshed index.html.
+Literal output/result:
+==> 打包 dist/aipk-2.0.0-part1-code.tar.gz (version=2.0.0)
+   -> dist/aipk-2.0.0-part1-code.tar.gz (  307799 bytes)
+==> 检测 dist/aipk-2.0.0-part1-code.tar.gz 是否落后于工作区 (version=2.0.0)
+   ✅ 无漂移：dist/aipk-2.0.0-part1-code.tar.gz 已是最新
+Exit status: 0
+Package path: /Users/zcy/Documents/AIPK/dist/aipk-2.0.0-part1-code.tar.gz
+Package sha256: 887209fa9fb21b888b8f51f47c6a9181a070e4ecdafd81d58ae7c3ec48883d46
+Package contents/mode:
+-rwxr-xr-x  run.sh
+-rw-r--r--  ampkit_static/webapp/static/index.html
+
+FINAL STATUS
+MODIFIED_FILE remains changed. The live source matches the modified contract, the deploy package is current, and rollback was exercised only on rollback-copy.

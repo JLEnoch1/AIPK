@@ -173,7 +173,15 @@ def allow_predicate(
         return token.strip('"') if token.startswith('"') else constants.get(token)
     scheme = value(scheme_match)
     host = value(host_match)
-    has_and = "&&" in expression
+    # "requires both scheme AND host" holds under two shapes JADX emits:
+    #   (A && B)          — the positive conjunction
+    #   !A || !B          — its De Morgan equivalent (a negative guard: reject
+    #                       unless both hold). JADX inverts `if (!(A && B))`
+    #                       into `if (!A || !B)` for handlers in anonymous
+    #                       inner classes, which the raw `&&` check misses.
+    has_and = "&&" in expression or (
+        negative and "||" in expression and scheme and host
+    )
     return (
         scheme == "https" and bool(host) and has_and,
         {
@@ -251,11 +259,22 @@ class DeeplinkWebViewGuardEvaluator(GuardEvaluator):
                 sink_in_rejected = sink_in_then if negative else sink_in_else
                 sink_after = sink.start() >= block["end"]
                 explicit_reject = "return;" in rejected_body or "throw " in rejected_body
+                # "Fail-closed" means: when the guard rejects, the sink is
+                # unreachable. Two shapes satisfy this:
+                #   explicit_reject       — reject branch returns/throws.
+                #   implicit_end_reject   — sink sits only in the allowed branch
+                #     and no sink appears *after* the if (so a rejected value
+                #     never falls through to a later sink). We check "no later
+                #     sink" by position rather than "nothing after the block"
+                #     because JADX wraps the guard in an anonymous-inner-class
+                #     handler, leaving closing braces/parens (`});`) after the
+                #     if — which the old `not re.sub(r"[\s}]", ...)` mistook
+                #     for a real statement.
                 implicit_end_reject = (
                     block["else"] is not None
                     and sink_in_allowed
                     and not sink_in_rejected
-                    and not re.sub(r"[\s}]", "", text[block["end"] :])
+                    and not any(s.start() >= block["end"] for s in sink_matches)
                 )
                 early_return_shape = (
                     block["else"] is None

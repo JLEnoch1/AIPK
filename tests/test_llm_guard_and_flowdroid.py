@@ -185,7 +185,7 @@ def test_prompt_injects_intermediate_evidence_without_machine_path() -> None:
     assert "taint_solver_exception" in prompt
     assert '"runtime_source_count": 123' in prompt
     assert "source/sink/guard facts are independent observations" in prompt
-    assert "semantic hypothesis only" in prompt
+    assert "semantic hypotheses only" in prompt
     assert "Taint analysis paths" not in prompt
 
 

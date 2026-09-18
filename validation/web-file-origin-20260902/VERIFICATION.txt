@@ -1,0 +1,96 @@
+AIPK Web file-origin diagnosis verification
+Date: 2026-09-02 Asia/Shanghai
+
+变更分支/字段：Git 003-taintBFS / 前端运行来源分支：file:// 泛化为网络异常 → 上传前阻断并给出 HTTP 服务入口指引
+
+FOUR ARTIFACT PATHS
+MODIFIED_FILE: /Users/zcy/Documents/AIPK/validation/web-file-origin-20260902/MODIFIED_FILE
+DIFF_FILE: /Users/zcy/Documents/AIPK/validation/web-file-origin-20260902/DIFF_FILE
+VERIFICATION.txt: /Users/zcy/Documents/AIPK/validation/web-file-origin-20260902/VERIFICATION.txt
+ROLLBACK.sh: /Users/zcy/Documents/AIPK/validation/web-file-origin-20260902/ROLLBACK.sh
+
+LIVE CHANGED FILE
+/Users/zcy/Documents/AIPK/ampkit_static/webapp/static/index.html
+
+HASHES
+ORIGINAL_FILE sha256: 26ccd39cd394d6307a5bf638cb418f7e8886001474c58674a9351885aa34011d
+MODIFIED_FILE sha256: 2707f7baf2ad91df31896fa12a24775dda6ac21152f6ec7facb7cc2a613070c4
+Live changed file sha256: 2707f7baf2ad91df31896fa12a24775dda6ac21152f6ec7facb7cc2a613070c4
+
+DIAGNOSIS
+The screenshot address bar shows /Users/zcy/Documents/AIPK/ampkit_static/webapp/static/index.html under the browser's file mode. Relative /api/* requests therefore do not reach the Uvicorn service, so XMLHttpRequest reports status 0 / network error before sending any bytes.
+
+CHANGED BEHAVIOR
+- file:// is detected immediately on page startup.
+- The upload button is disabled before a request is attempted.
+- The page states that a local file cannot connect to the AIPK API and directs the user to the lingji HTTP domain or http://127.0.0.1:8000/ for local service testing.
+- Selecting a file cannot erase the file-origin diagnosis.
+- http:// and https:// behavior, real upload progress, failure states, and scan SSE remain unchanged.
+
+BASELINE
+Exact command:
+python3 validation/web-file-origin-20260902/origin_contract_probe.py validation/web-file-origin-20260902/ORIGINAL_FILE --expect unguarded
+Input: ORIGINAL_FILE, sha256 26ccd39cd394d6307a5bf638cb418f7e8886001474c58674a9351885aa34011d; file:// has no explicit handling.
+Literal output/result:
+file=validation/web-file-origin-20260902/ORIGINAL_FILE mode=unguarded file_origin_check=false button_disabled=false http_guidance=false upload_guard=false startup_guard=false expected=unguarded result=PASS
+Exit status: 0
+
+MODIFIED
+Exact command:
+python3 validation/web-file-origin-20260902/origin_contract_probe.py validation/web-file-origin-20260902/MODIFIED_FILE --expect blocked-with-guidance
+Input: MODIFIED_FILE, sha256 2707f7baf2ad91df31896fa12a24775dda6ac21152f6ec7facb7cc2a613070c4; explicit file-origin guard.
+Literal output/result:
+file=validation/web-file-origin-20260902/MODIFIED_FILE mode=blocked-with-guidance file_origin_check=true button_disabled=true http_guidance=true upload_guard=true startup_guard=true expected=blocked-with-guidance result=PASS
+Exit status: 0
+
+ROLLBACK
+Exact commands:
+cp validation/web-file-origin-20260902/MODIFIED_FILE validation/web-file-origin-20260902/rollback-copy
+validation/web-file-origin-20260902/ROLLBACK.sh validation/web-file-origin-20260902/rollback-copy
+python3 validation/web-file-origin-20260902/origin_contract_probe.py validation/web-file-origin-20260902/rollback-copy --expect unguarded
+Input: a separate copy of MODIFIED_FILE; rollback target behavior is the prior unguarded file-origin branch.
+Literal output/result:
+restored_file=validation/web-file-origin-20260902/rollback-copy expected_sha256=26ccd39cd394d6307a5bf638cb418f7e8886001474c58674a9351885aa34011d actual_sha256=26ccd39cd394d6307a5bf638cb418f7e8886001474c58674a9351885aa34011d result=RESTORED
+file=validation/web-file-origin-20260902/rollback-copy mode=unguarded file_origin_check=false button_disabled=false http_guidance=false upload_guard=false startup_guard=false expected=unguarded result=PASS
+Exit status: 0
+Restored behavior/status: rollback SHA-256 matches ORIGINAL_FILE; the separate copy again attempts normal startup under file:// and has no actionable HTTP-origin guidance. The live MODIFIED_FILE remains changed.
+
+PROJECT TEST BASELINE
+Exact command:
+python3 -m pytest -q tests/test_webapp.py
+Input: project before the file-origin guard; 29 web tests.
+Literal output/result:
+.............................                                            [100%]
+=============================== warnings summary ===============================
+tests/test_webapp.py::test_index_and_healthz
+  /opt/homebrew/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+29 passed, 1 warning in 0.17s
+Exit status: 0
+
+PROJECT TEST MODIFIED
+Exact command:
+python3 -m pytest -q tests/test_webapp.py
+Input: live changed index.html plus the file-origin guard contract test.
+Literal output/result:
+..............................                                           [100%]
+=============================== warnings summary ===============================
+tests/test_webapp.py::test_index_and_healthz
+  /opt/homebrew/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+30 passed, 1 warning in 0.17s
+Exit status: 0
+
+JAVASCRIPT SYNTAX
+Exact command:
+node --check /tmp/aipk-webapp-index.js
+Input: inline script extracted verbatim from live changed index.html.
+Literal output/result: (empty; syntax accepted)
+Exit status: 0
+
+FINAL STATUS
+MODIFIED_FILE remains changed and byte-identical to the live index.html. Rollback was exercised only against rollback-copy.

@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from ampkit_static.stages.infra import (
+    ROOT,
     ScanError,
     executable,
     run_process,
@@ -24,7 +25,15 @@ from ampkit_static.stages.infra import (
 )
 
 def find_jadx() -> Path | None:
-    return executable([os.environ.get("JADX_BIN", ""), "jadx", "/opt/homebrew/bin/jadx"])
+    # Mirrors find_semgrep(): prefer an explicit JADX_BIN, then the deploy tree
+    # (.tools/bin/jadx, or a versioned .tools/jadx-*/bin/jadx unpacked by
+    # deploy.sh), then PATH, then the macOS dev fallback. The bare
+    # /opt/homebrew path was a local-dev assumption that broke Linux deploys.
+    candidates: list[str | Path] = [os.environ.get("JADX_BIN", "")]
+    candidates.append(ROOT / ".tools/bin/jadx")
+    candidates.extend(sorted(ROOT.glob(".tools/jadx-*/bin/jadx")))
+    candidates.extend(["jadx", "/opt/homebrew/bin/jadx"])
+    return executable(candidates)
 
 
 def run_jadx(

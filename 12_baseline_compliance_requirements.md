@@ -24,7 +24,7 @@
   - 3.7.5 堆栈保护方法错——`libapp.so` 5 符号全 `_kDart*`、0 `stack_chk`，判不安全、应不适用（闭环）
   - 3.5.4 不安全 HTTP 假阴性——NSC 全局 `cleartextTrafficPermitted=true` + `usesCleartextTraffic=true` + `.sunmaoHost=http://`，配置层口径（闭环，A5 定）
 - **文档初版"7 错/58%"含 2 项过度纠正**（实为默安对，非假阳）：
-  - 3.3.2 DES——在包内（一方 0、三方多 + `ru4.smali` 2 处），默安不安全成立，§6.6 归属标注即同向
+  - 3.3.2 DES——在包内（一方 0、三方多 + `ru4.smali` 1 处〔findings U5；初版误写 2 处，2026-09-17 按一手来源订正〕），默安不安全成立，§6.6 归属标注即同向
   - 3.5.5 `onReceivedSslError` proceed——在包内（一方 `ZcyWebView$a` 死代码、三方 `HXWebViewClient` 活），默安不安全成立，标注即同向
 - **2 项未定 / 未闭环**：
   - 3.3.1——V1 assets 明文凭据（10+ 组 appSecret/Basic/sentry，死形参测试通过）**闭环为真漏洞**，但 appSecret 非 crypto 密钥、不属 3.3.1 scope（JR/T 0092 §5.4 窄口径，A13 定维持）→ V1 入漏洞清单第②章，3.3.1 行加注"仅检 crypto 密钥"
@@ -171,9 +171,9 @@
 | 3.1.9 | Root 检测 | presence | root 检测代码 |
 | **3.2.2** | SQLite 加密 | classify | SQLCipher / sqflite_sqlcipher |
 
-其余 22 条记录为 `hit_is_risk`，6 条为 `null`（3.1.7 proxy + 3.6.1~3.6.4 floor + 3.7.5 not_applicable）。合计 9 + 22 + 6 = **37**（A12：砍 3.1.2b、3.7.1 a/b 合一，39→37）。
+其余 **21** 条记录为 `hit_is_risk`（**A18**：含 3.7.5——其非 Flutter 分支 covered 须能判 safe/risk，命中 = 存在缺 `__stack_chk_fail` 的未保护 native 库，与 3.2.3 absence 形态同构；Flutter 侧 tier=not_applicable 不出判定，polarity 仅由非 Flutter 分支消费），**7** 条为 `null`（3.1.7 proxy + 3.4.4/3.4.5 floor + 3.6.1~3.6.4 floor；初版 null 清单漏 3.4.4/3.4.5，A18 补）。合计 9 + 21 + 7 = **37**（A12：砍 3.1.2b、3.7.1 a/b 合一，39→37）。
 
-> 📌 **修订历史（两次都在写代码前发现）**：初版写「6 项」→ 推演 schema 时发现漏了 3.2.3（`absence` 同向）→ 改为 7 项 → 填 `baseline-pack.json` 37 条记录时发现还漏了 3.1.3 / 3.1.5 / 3.2.2 → 改为 **9 项**（A13 余再去 3.2.3）。这正是「骨架是验证分类有没有洞的最便宜手段」的实证：三次修正零代码成本。
+> 📌 **修订历史（两次都在写代码前发现）**：初版写「6 项」→ 推演 schema 时发现漏了 3.2.3（`absence` 同向）→ 改为 7 项 → 填 `baseline-pack.json` 37 条记录时发现还漏了 3.1.3 / 3.1.5 / 3.2.2 → 改为 **9 项**（A13 余再去 3.2.3）。这正是「骨架是验证分类有没有洞的最便宜手段」的实证：三次修正零代码成本。2026-09-17 语义审计（A18）第四次修正：3.7.5 `null`→`hit_is_risk`（非 Flutter covered 分支需极性，D21），null 清单补漏掉的 3.4.4/3.4.5（null 6→7、risk 22→21）——同样在写代码前发现。
 
 后果：
 
@@ -282,7 +282,7 @@
 | 3.7.2 | 备份开关未关闭 | `allowBackup` | config | R | aapt2 | covered | 1 |
 | 3.7.3 | URL 硬编码 | 端点是否硬编码 | artifact | R | 五面枚举 | covered | 1 |
 | 3.7.4 | 测试信息泄露 | 测试/mock/内网信息是否入生产包 | artifact + pattern | R | apk_zip, dart_surface, pub_deps, aapt2 | covered | 1 |
-| 3.7.5 | 未使用编译器堆栈保护技术 | stack canary | not_applicable | — | elf（Flutter→`_kDart*`不适用；非 Flutter→`__stack_chk_fail` covered，C3 期1 实现） | **不适用**（Flutter）/ covered（非 Flutter） | 1 |
+| 3.7.5 | 未使用编译器堆栈保护技术 | stack canary | not_applicable | R（仅非 Flutter 分支，A18/D21） | elf（Flutter→`_kDart*`不适用；非 Flutter→`__stack_chk_fail` covered，C3 期1 实现） | **不适用**（Flutter）/ covered（非 Flutter） | 1 |
 | 3.7.6 | Janus 漏洞检测 | 签名方案是否受 CVE-2017-13156 影响 | artifact | R | apksigner | covered | 1 |
 
 \* `structural` 档：判定成立但爆炸半径需人工确认，**须独立标签，不计入对外 covered 率**（见 R3）。
@@ -338,7 +338,7 @@
 | ④ | 3.1.2 原两字段极性相反 | A14 撤字段级 polarity：3.1.2b 砍（V1-only Janus 归 3.7.6、完整性镀金去），3.1.2 只剩 a（`hit_is_safe` 单值），字段级无实例 |
 | ⑤ | 初版 witness 只有四前置（W1~W4），无法表达 3.5.4 与 3.5.6 的前置 | 新增 `W5_nsc_resolved`（资源 ID 解析，防 R2）与 `W6_scope_enumerated`（范围完整枚举，防默安 3.5.6 式假阴性） |
 
-校验结果：**37 记录 / 37 对外项**（A12 撤 a/b 拆分）/ 无拆分映射 / 档位 covered 29（含 1 structural·不计对外 covered）/ **对外 covered 28**（去 3.4.4/3.4.5 转 floor + 1 structural，D5）·未检测 0·proxy 1·floor 6·not_applicable 1 / 期1 = 24 记录 → 24 对外项 → 22 covered（去 proxy 3.1.7 + not_applicable 3.7.5）/ 聚合后无 MIXED 档位 / 无非法交叉引用 / 16 条记录含 17 条真值。
+校验结果：**37 记录 / 37 对外项**（A12 撤 a/b 拆分）/ 无拆分映射 / 档位 covered 29（含 1 structural·不计对外 covered）/ **对外 covered 28**（去 3.4.4/3.4.5 转 floor + 1 structural，D5）·未检测 0·proxy 1·floor 6·not_applicable 1 / 期1 = 24 记录 → 24 对外项 → 22 covered（去 proxy 3.1.7 + not_applicable 3.7.5）/ 聚合后无 MIXED 档位 / 无非法交叉引用 / **14 条记录含 15 条真值**（2026-09-17 语义修订 A17：真值 = findings 裸观察 × A1 scope × §6.6 归属 × §6.7 合成；账本固化于 pack `counts.ground_truth_ledger`——11 verdict + 1 open + 2 negative_assertion + 1 methodology_reference。初版真值计数（16 记录/17 条）为修订前快照，其 3.3.1/3.3.2/3.5.5/3.7.1 四条真值与 3.5.6 定档、`moan_error_rate` 58% 口径均已按决策重写）。
 
 ---
 
@@ -594,7 +594,7 @@ ampkit baseline <apk>    → 37 项合规基准报告（新增，独立入口/pa
 
 验收门：
 
-1. 期1 的 22 项在 gpcclient 4.80.1 真值夹具上**判定与一手验证一致**，不一致即 CI 失败
+1. **真值账本口径（2026-09-17 修订，A17/D22）**：pack `counts.ground_truth_ledger` 全部记录与一手验证**一致**——11 条 `verdict` 逐项 diff expected；1 条 `open`（3.5.6）验「未定 + 缺口声明」输出；2 条 `negative_assertion`（U3/U5）验不默认判安全；1 条 `methodology_reference`（3.5.2）不参与 diff。期1 22 covered 中无真值的项验证出表与档位合法性（不断言 verdict 值）。不一致即 CI 失败。⚠️ 初版「期1 的 22 项全部一致」把 covered 数（能力指标）与有真值数（回归预算）混为一谈，不可直接执行
 2. 每个「安全」结论都带完整 `absence_witness`（搜索范围可复核）
 3. 每个 `floor` / `not_applicable` 结论都带具体原因，**不得出现「安全」**
 4. 每项判定可重放：同一 APK 两次扫描结果字节级一致（LLM 档除外，须记录 model + prompt hash）
@@ -632,6 +632,8 @@ ampkit baseline <apk>    → 37 项合规基准报告（新增，独立入口/pa
 > - 推荐 (a)：B 加 AndResGuard 步骤覆盖 R2，否则 CI 常绿路径对 W5_nsc_resolved 零覆盖。
 
 > **A1 对齐**：A 夹具 3.3.1 真值须标 `caliber=加密密钥`，expected="安全"（gpcclient 无 crypto 密钥硬编码，默安 scope 内对）；V1 appSecret 明文凭据是**漏洞清单第②章**真值，**不作为 3.3.1 矩阵行真值**（见 §10.1 E9）。
+
+> ⚠️ **A17 真值合成函数（2026-09-17 语义审计后固化）**：夹具真值 ≠ findings 裸观察的搬运。**真值 = 裸观察 × A1 scope（3.3.1 crypto caliber）× §6.6 归属（标注不过滤）× §6.7 合成（记录级单值 verdict）**。初版 pack 直接搬裸观察，导致 3.3.1（appSecret 误入矩阵行）/ 3.3.2（「安全(一方)」= 归属过滤）/ 3.5.5（「安全(死代码)」）/ 3.7.1（两条 detector 级矛盾 expected）四条真值与口径决策打架，3.5.6「未定」误标「风险」、`moan_error_rate` 残留已撤回的「58%」。**唯一机器可消费真值账本** = pack 逐记录 `ground_truth`（条目带 `kind: verdict|open|negative_assertion|methodology_reference`）+ `counts.ground_truth_ledger`；夹具 A 从 pack 生成，**禁止从 findings 裸观察反向回填**；`test_baseline_pack_doc_sync.py` 语义守护（IT-16）防漂移。
 
 ### 10.3 禁止事项
 
@@ -686,16 +688,19 @@ ampkit baseline <apk>    → 37 项合规基准报告（新增，独立入口/pa
 | **D18** | 3.1.1/3.1.2 是否预留「重打包抵抗性」floor 子项 | **不预留**。只做自校验存在性；若甲方后续要求重打包实验，另开 DEC |
 | **D19** | 判据在 pack 里的粒度 | **混合**：`presence`/`artifact`/`pattern`/`config`/`absence` 类存**数据驱动的字面量清单**（su 路径、管理 APK 包名、Build 字段、模拟器路径、证书扩展名全集、ELF/Dart 快照符号、壳特征、凭据字段正则、弱算法清单）；`branch`/`classify`/`structural`/`taint` 类只存意图 + 提示 |
 | **D20** | 极性反转项数 | A13 余纠：**9 条记录**（3.1.1、3.1.2、3.1.3、3.1.4、3.1.5、3.1.6、3.1.8、3.1.9、3.2.2）。经验规则改：**3.1 逆向工程防护（除 3.1.7）+ 3.2.2 = 防护要求 → `hit_is_safe`；3.2.1/3.2.3 + 3.3~3.7 = 缺陷禁止 → `hit_is_risk`**。⚠️ polarity 与 judgment_basis **正交**（3.1.3/3.1.5 是 `artifact` 依据但 `hit_is_safe` 极性）。A14：polarity **记录级**（撤字段级，3.1.2b 砍后无实例）。3.2.3 = hit_is_risk（默安"无敏感数据→安全"的缺陷口径，A13 维持不纠偏） |
+| **D21** | 3.7.5 非 Flutter 分支极性（A18，2026-09-17） | **记录级 `hit_is_risk`**：命中 = 存在缺 `__stack_chk_fail` 的未保护 native 库（与 3.2.3 absence 形态同构）；Flutter 侧 tier=not_applicable 不消费 polarity。§3.4 修订：null 6→7（补初版漏掉的 3.4.4/3.4.5）、risk 22→21，9+21+7=37。否决「method_variant 带 polarity_override」——条件极性是 A14 撤掉的字段级极性的变体，不给 schema 加新概念 |
+| **D22** | 验收门1 口径（A17，2026-09-17） | **真值账本口径**：门1 约束 pack `counts.ground_truth_ledger` 全部记录（当前 14 记录 15 条：11 verdict + 1 open + 2 negative_assertion + 1 methodology_reference）；无真值的 covered 项只验出表与档位合法性。初版「22 项全部一致」混同能力数（covered）与回归预算数（有真值），不可直接执行 |
 
 ### 12.1 待补 DEC-034（`decision_log.md`，append-only）
 
-必须记录五件事：
+必须记录六件事：
 
 1. **双轨定案**：漏洞报告保持 `is_security` 过滤（D1）；合规基准为独立功能轨，不经 scenario-pack。3 个 dormant 场景（`android.sdk-risk` / `android.privacy-risk` / `android.runtime-protection`）措辞为「暂不纳入漏洞报告，其 pattern 资产由 baseline 层复用」——`android.runtime-protection` 的 root/debug pattern 正是 3.1.4/3.1.8/3.1.9 的判据来源
 2. **追认 + 修正误引**：`pipeline.py:1509-1515` 的代码注释引用「DEC-028」排除 compliance/security_info 场景，但 `decision_log.md` grep `compliance` / `security_info` / `不进报告` **0 命中**，且 CLAUDE.md 记录的 DEC-028 是 `callgraph_verified_llm`，与此无关。这是一条**未进决策日志 + DEC 编号误引**的决策。DEC-034 追认该排除，代码注释改为指向 DEC-034（只改注释，不改行为）
 3. **3.1.x 存在性口径**（D8，含 3.2.3 同向，D20）与 **3.1.7 例外**（D9）
 4. **非对称取证面规则 + 三态**（D16）——这是判定引擎的核心语义，必须在决策日志留痕
 5. **37 条记录 = 对外 37 项**（A12 撤 D17 的 39/37）与判据粒度混合策略（D19）
+6. **2026-09-17 语义审计修订**：真值合成函数与账本口径（A17/D22）——真值 = findings 裸观察 × A1 scope × §6.6 归属 × §6.7 合成，pack `ground_truth` 按此重写（3.3.1/3.3.2/3.5.5/3.7.1/3.5.6/moan_error_rate），验收门1 改账本口径；3.7.5 polarity=hit_is_risk（A18/D21），§3.4 极性计数修订为 9 safe + 21 risk + 7 null
 
 > ⚠️ 编号说明：`decision_log.md:1294` 的 **DEC-033 已被占用**（2026-09-03，公网入口大文件上传策略 / `platform-nginx.conf` 256m）。本文档初版误写 DEC-033，已全部改为 DEC-034。同时发现 **CLAUDE.md 的 Active Decision Log 表漏记 DEC-033**，需一并补齐。
 
@@ -748,7 +753,7 @@ findings §5 的 8 个动作（判定 12 项，0 LLM / 0 真机 / 0 FlowDroid）
 1. `find_tools.py`（R1 前置，所有面都依赖）
 2. `surfaces/apk_zip.py` + `dex_pack.py` + `elf.py`（零外部依赖，纯 python struct + zipfile）→ 拿下 3.1.3、3.1.5、3.5.6、3.7.5、3.3.1
 3. `surfaces/aapt2_nsc.py` → 拿下 3.5.4、3.7.2、3.4.3、3.4.6、3.7.1（debuggable detector）
-4. `apksigner` → 拿下 3.7.6、3.1.2 的 artifact 部分
+4. `apksigner` → 拿下 3.7.6（A12 修正：3.1.2b 已砍，3.1.2 = presence 单记录，无 apksigner artifact 部分——原文为砍除前残留）
 5. `surfaces/smali_ownership.py`（apktool，耗时最长）→ 拿下 3.3.2、3.5.5、presence 六项
 6. `surfaces/dart_surface.py` + `pub_deps.py`（只读复用）→ 拿下 3.7.1（敏感日志 detector）、3.3.1 Dart 面、3.7.3、3.7.4
 7. `matrix.py` + `report.py` + `cli.py`
@@ -777,7 +782,7 @@ findings §5 的 8 个动作（判定 12 项，0 LLM / 0 真机 / 0 FlowDroid）
 
 1. `baseline-pack.json` **37 条记录**全部填齐 `编号/名称/意图/判定依据/polarity/evidence_surfaces/witness 前置/退化条件/档位/期次/ground_truth`（A12 撤 `aggregates_to`，无 a/b 拆分）。**除 3.1.7（D9 决策，`判定依据 = null` + `档位 = proxy`）外，无一条落不进 §3.3 的判定依据分类**——若有第二条落不进，说明分类有洞，须先修分类再写代码
 2. `ampkit baseline <apk>` 单命令产出 **37 项**报告（Markdown + HTML + JSON + SARIF），37 条记录无 a/b 聚合（A12），每项含 §8.1 的 11 字段 + §8.2 的新增字段
-3. 期1 的 22 covered 项（24 条记录）在 gpcclient 4.80.1 真值夹具上判定与一手验证**全部一致**
+3. 期1 covered 项按 **D22 账本口径**与真值一致：pack `counts.ground_truth_ledger` 全部记录（当前 14 记录 15 条）逐项通过（verdict diff / open 验缺口声明 / 负向断言验不默认判安全）；22 covered 中无真值的 11 项验证出表与档位合法性（初版「22 项全部一致」的混同口径按 D22 修订）
 4. 默安错判按闭环结果处置：**3 项纠正**（3.7.1 `print(access_token)` 假阴、3.7.5 方法错→不适用、3.5.4 NSC 配置层假阴）；**2 项撤过度纠正**（3.3.2 DES 在包内、3.5.5 proceed 在包内，实为默安对，scanner 加归属标注同向）；**2 项未定/未闭环**（3.3.1 V1 入漏洞清单非 3.3.1 scope、3.5.6 单 `.cer` 公钥根 CA safe 但全 APK 私钥面未闭环）
 5. 3 个已撤回推断（findings §3 的 R1/R2/R3）在夹具中作为**负向断言**存在，防止复用错误结论
 6. 报告中不出现任何无 `absence_witness` 的「安全」，不出现任何 `floor` 项的「安全」

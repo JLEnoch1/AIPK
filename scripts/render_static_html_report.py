@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from ampkit_static.report_admission import admission_decision
 from ampkit_static.report_fields import report_fields_for
 
 
@@ -94,14 +95,14 @@ IMPACT_LABELS = {
 
 SEVERITY_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
 SEVERITY_LABELS = {
-    "critical": "🟥 严重 (Critical)",
+    "critical": "🔴 高危 (High)",
     "high": "🔴 高危 (High)",
     "medium": "🟠 中危 (Medium)",
     "low": "🔵 低危 (Low)",
     "info": "⚪ 信息 (Info)",
 }
 SEVERITY_LABELS_SHORT = {
-    "critical": "严重",
+    "critical": "高危",
     "high": "高危",
     "medium": "中危",
     "low": "低危",
@@ -213,6 +214,7 @@ def severity_for(
         override_item["severity"] = raw
         matrix_item = override_item
     severity = str(report_fields_for(finding, matrix_item)["severity"]).lower()
+    severity = "high" if severity == "critical" else severity  # 折叠严重→高危
     return severity if severity in SEVERITY_ORDER else "info"
 
 
@@ -735,6 +737,10 @@ def prepare_issues(
 ) -> list[dict[str, Any]]:
     issues: list[dict[str, Any]] = []
     for finding in findings:
+        # 准入规则：只保留 高危/中危/低危、强证据、非第三方 SDK。
+        admitted, _reason = admission_decision(finding)
+        if not admitted:
+            continue
         matrix_item = match_matrix_item(finding, matrix_items)
         severity = severity_for(finding, matrix_item)
         report_fields = report_fields_for(finding, matrix_item)
@@ -1357,21 +1363,19 @@ def render_report(bundle: Path, output: Path, source_root: Path | None) -> None:
     <section class="section" id="overview">
       <div class="section-title">
         <h2>报告总览</h2>
-        <p>风险数量用于安排整改优先级；严重性保留 Critical / High / Medium / Low / Info 五级。</p>
+        <p>风险数量用于安排整改优先级；风险等级保留 高危 / 中危 / 低危 三级。</p>
       </div>
       <div class="summary-copy">
-        <p>经过本次业务 APK 静态安全测试，11 个安全域的目录矩阵形成 <strong>{{RESOLVED_COUNT}} / {{ITEM_COUNT}} 项目录结论</strong>，识别 <strong>{{TOTAL_COUNT}} 项安全问题</strong>。目录结论表示规则或事实层已给出 hit/not_seen/inconclusive，不等同于污点路径或漏洞已证明。其中<strong>🟥 严重 {{CRITICAL_COUNT}} 项、🔴 高危 {{HIGH_COUNT}} 项、🟠 中危 {{MEDIUM_COUNT}} 项、🔵 低危 {{LOW_COUNT}} 项、⚪ 信息 {{INFO_COUNT}} 项</strong>。</p>
+        <p>经过本次业务 APK 静态安全测试，11 个安全域的目录矩阵形成 <strong>{{RESOLVED_COUNT}} / {{ITEM_COUNT}} 项目录结论</strong>，识别 <strong>{{TOTAL_COUNT}} 项安全问题</strong>。其中<strong>🔴 高危 {{HIGH_COUNT}} 项、🟠 中危 {{MEDIUM_COUNT}} 项、🔵 低危 {{LOW_COUNT}} 项</strong>。</p>
       </div>
       <div class="metrics">
-        <article class="metric"><span>安全问题总数</span><strong>{{TOTAL_COUNT}}</strong><small>按严重性顺序排列</small></article>
-        <article class="metric critical"><span>严重风险</span><strong>{{CRITICAL_COUNT}}</strong><small>🟥 立即处置</small></article>
+        <article class="metric"><span>安全问题总数</span><strong>{{TOTAL_COUNT}}</strong><small>按风险等级排列</small></article>
         <article class="metric high"><span>高风险</span><strong>{{HIGH_COUNT}}</strong><small>🔴 优先修复与复核</small></article>
         <article class="metric medium"><span>中风险</span><strong>{{MEDIUM_COUNT}}</strong><small>🟠 纳入近期整改</small></article>
         <article class="metric low"><span>低风险</span><strong>{{LOW_COUNT}}</strong><small>🔵 结合业务计划处理</small></article>
-        <article class="metric info"><span>信息项</span><strong>{{INFO_COUNT}}</strong><small>⚪ 记录状态与证据缺口</small></article>
       </div>
       <div class="risk-bar" aria-label="风险分布">
-        <span class="critical"></span><span class="high"></span><span class="medium"></span><span class="low"></span><span class="info"></span>
+        <span class="high"></span><span class="medium"></span><span class="low"></span>
       </div>
 
       <div class="scope-grid">

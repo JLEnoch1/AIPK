@@ -372,6 +372,80 @@ def score_completeness(finding: dict[str, Any]) -> tuple[int, str]:
     return (1, "analysis status unknown")
 
 
+# ─── Non-taint evidence dimensions (config/pattern/structural/manifest) ───
+
+# These scenarios have no source→sink data flow to score.  Their findings are
+# evidenced by a manifest configuration precondition plus a code review
+# (semgrep pattern hit, optionally confirmed by an LLM).  We reuse the same
+# 0-2 dimension scale and the same guard/completeness dimensions, but replace
+# exposure+dataflow with config_precondition+code_review.
+
+def score_config_precondition(finding: dict[str, Any]) -> tuple[int, str]:
+    """Score the config precondition: is the vulnerable configuration present?
+
+    Evidence sources (strongest first):
+      - source.engine_anchor prefixed "manifest:" → a manifest-derived fact
+      - entry carries a configuration flag (e.g. cleartext, debuggable)
+      - evidence_chain config_precondition step description
+
+    Returns (score, rationale).
+    """
+    source = finding.get("source") or {}
+    engine_anchor = source.get("engine_anchor")
+
+    if isinstance(engine_anchor, str) and engine_anchor.startswith("manifest:"):
+        return (2, "manifest config precondition present")
+
+    entry = finding.get("entry") or {}
+    if isinstance(entry, dict):
+        for key, value in entry.items():
+            if key != "package" and value:
+                return (2, f"config precondition present: {key}")
+
+    return (0, "no config precondition evidence")
+
+
+def score_code_review(finding: dict[str, Any]) -> tuple[int, str]:
+    """Score the code review dimension: is the vulnerable pattern confirmed?
+
+    Evidence sources:
+      - semgrep rule hit (rule_id on source/sink display) → partial (1)
+      - LLM semantic confirmation (llm_confirmed / evidence chain) → full (2)
+
+    Returns (score, rationale).
+    """
+    llm_confirmed = bool(
+        finding.get("llm_confirmed")
+        or finding.get("llm_semantic_confirmed")
+    )
+
+    source = finding.get("source") or {}
+    sink = finding.get("sink") or {}
+    source_rule = (source.get("display") or {}).get("rule_id") or ""
+    sink_rule = (sink.get("display") or {}).get("rule_id") or ""
+
+    semgrep_hit = bool(source_rule or sink_rule)
+
+    if semgrep_hit and llm_confirmed:
+        return (2, "semgrep pattern hit + LLM confirmed")
+    if semgrep_hit:
+        return (1, "semgrep pattern hit (LLM not run/unconfirmed)")
+    if llm_confirmed:
+        return (1, "LLM confirmed (no semgrep pattern hit)")
+
+    return (0, "no code review evidence")
+
+
+# evidence_levels whose findings use config_precondition + code_review instead
+# of exposure + dataflow.
+NON_TAINT_EVIDENCE_LEVELS = {
+    "static_pattern",
+    "static_structural",
+    "static_manifest",
+    "static_absence",
+}
+
+
 def compute_evidence_dimensions(finding: dict[str, Any]) -> dict[str, Any]:
     """Compute all four evidence dimension scores for a finding.
 
@@ -384,6 +458,22 @@ def compute_evidence_dimensions(finding: dict[str, Any]) -> dict[str, Any]:
     dataflow_score, dataflow_rationale = score_dataflow(finding)
     guard_score, guard_rationale = score_guard(finding)
     completeness_score, completeness_rationale = score_completeness(finding)
+
+    evidence_level = finding.get("evidence_level", "")
+    if evidence_level in NON_TAINT_EVIDENCE_LEVELS:
+        config_score, config_rationale = score_config_precondition(finding)
+        review_score, review_rationale = score_code_review(finding)
+        total = config_score + review_score + guard_score + completeness_score
+        return {
+            "dimensions": {
+                "config_precondition": {"score": config_score, "max": 2, "rationale": config_rationale},
+                "code_review": {"score": review_score, "max": 2, "rationale": review_rationale},
+                "guard": {"score": guard_score, "max": 2, "rationale": guard_rationale},
+                "completeness": {"score": completeness_score, "max": 2, "rationale": completeness_rationale},
+            },
+            "total_score": total,
+            "max_score": 8,
+        }
 
     total = exposure_score + dataflow_score + guard_score + completeness_score
 
@@ -496,7 +586,30 @@ def build_evidence_chain(
     }
 
     # ── Build chain ──
-    chain = [discovery_step, source_step, taint_step, sink_step, guard_step, cv_step]
+    if evidence_level in NON_TAINT_EVIDENCE_LEVELS:
+        # Config/pattern/structural/manifest scenarios have no source→sink flow.
+        # Replace source/taint/sink with a config precondition + code review.
+        engine_anchor = source.get("engine_anchor")
+        config_step = {
+            "step": "config_precondition",
+            "description": "Manifest/configuration precondition for the vulnerability",
+            "engine_anchor": engine_anchor,
+            "location": source_display if isinstance(source_display, dict) else None,
+        }
+        source_rule = source_display.get("rule_id") if isinstance(source_display, dict) else ""
+        sink_rule = sink_display.get("rule_id") if isinstance(sink_display, dict) else ""
+        review_step = {
+            "step": "code_review",
+            "description": "Semgrep pattern hit reviewed for semantic confirmation",
+            "semgrep_rule_id": source_rule or sink_rule,
+            "llm_confirmed": bool(
+                finding.get("llm_confirmed")
+                or finding.get("llm_semantic_confirmed")
+            ),
+        }
+        chain = [discovery_step, config_step, review_step, guard_step, cv_step]
+    else:
+        chain = [discovery_step, source_step, taint_step, sink_step, guard_step, cv_step]
 
     # ── Determine overall confidence ──
     confidence = _derive_confidence(evidence_level, guard_status, cv_judgment, engines)
@@ -621,8 +734,12 @@ def grade_verdict(
     dims = evidence["dimensions"]
     total = evidence["total_score"]
 
-    exposure = dims["exposure"]["score"]
-    dataflow = dims["dataflow"]["score"]
+    # Non-taint findings use config_precondition/code_review in place of
+    # exposure/dataflow.  Those two names are only consulted on the IFDS path
+    # (evidence_level == "static_taint_path"), which always carries the taint
+    # dimension names, so default them to 0 here.
+    exposure = dims.get("exposure", {}).get("score", 0)
+    dataflow = dims.get("dataflow", {}).get("score", 0)
     guard_score = dims["guard"]["score"]
     completeness = dims["completeness"]["score"]
 
@@ -703,13 +820,34 @@ def grade_verdict(
     elif evidence_level == "cha_reachable":
         graded_verdict = "needs_review"
 
-    # Rule 7: manifest → heuristic_only
+    # Rule 7: manifest → preserve domain verdict, else heuristic_only.
+    # Manifest configuration findings (e.g. unprotected exported component,
+    # task hijacking) carry an actionable_static/info verdict from the
+    # scenario's heuristic_verdict_map; only fall back to heuristic_only for
+    # unrecognized verdicts.
     elif evidence_level == "static_manifest":
-        graded_verdict = "heuristic_only"
+        if current_verdict in ("actionable_static", "info", "fact"):
+            graded_verdict = current_verdict
+        else:
+            graded_verdict = "heuristic_only"
 
-    # Rule 8: pattern-based → needs_review
+    # Rule 8: pattern-based → needs_review (or preserved domain verdict)
+    # DEC-028: preserve actionable_static/info/fact where the API call itself
+    # IS the vulnerability (e.g., ECB mode, hardcoded key, trust-all-certs).
     elif evidence_level == "static_pattern":
-        graded_verdict = "needs_review"
+        if current_verdict in ("actionable_static", "info", "fact"):
+            graded_verdict = current_verdict
+        else:
+            graded_verdict = "needs_review"
+
+    # Rule 8a: structural capability exposure → symmetric to pattern-based.
+    # The vulnerability is established by object construction/flags/export,
+    # not a data-flow witness. Preserve domain-aware verdicts.
+    elif evidence_level == "static_structural":
+        if current_verdict in ("actionable_static", "info", "fact"):
+            graded_verdict = current_verdict
+        else:
+            graded_verdict = "needs_review"
 
     # Rule 9: absence → not_seen
     elif evidence_level == "static_absence":
@@ -810,7 +948,13 @@ def _applied_rules(
     elif evidence_level == "cha_reachable":
         rules.append("R6c: needs_review (CHA reachability-confirmed heuristic)")
     elif evidence_level == "static_manifest":
-        rules.append("R7: heuristic_only (manifest)")
+        rules.append("R7: manifest (config precondition + code review)")
+    elif evidence_level == "static_pattern":
+        rules.append("R8: pattern (config precondition + code review)")
+    elif evidence_level == "static_structural":
+        rules.append("R8a: structural (config precondition + code review)")
+    elif evidence_level == "static_absence":
+        rules.append("R9: not_seen (absence)")
     elif evidence_level == "static_incomplete":
         rules.append("R10: inconclusive")
     return rules

@@ -1,0 +1,50 @@
+{
+  ".env.example": {
+    "bytes": 1593,
+    "sha256": "e6a68b6e2da2ddafde83d74852c8c60a1a1b4b0734aee07c16c5ef2b222d9991"
+  },
+  "aipk-deploy/.env.example": {
+    "bytes": 1593,
+    "sha256": "e6a68b6e2da2ddafde83d74852c8c60a1a1b4b0734aee07c16c5ef2b222d9991"
+  },
+  "aipk-deploy/ampkit_static/webapp/server.py": {
+    "bytes": 15423,
+    "sha256": "16c504638764dc06b1b439421f1a9f55b275bc675b1470595d54635aebe2176c"
+  },
+  "aipk-deploy/ampkit_static/webapp/static/index.html": {
+    "bytes": 14709,
+    "sha256": "320a39a1238185caa1a0434f5d4e9e4bbbdd801f2d14f240eb8d462a0e19057c"
+  },
+  "aipk-deploy/deploy.sh": {
+    "bytes": 3295,
+    "sha256": "724599cc4fa541a3e3818e4ab326dd8177e4db703631274934ddc652b353625e"
+  },
+  "aipk-deploy/docker-compose.yml": {
+    "bytes": 978,
+    "sha256": "45aca6440d8a5dbaa521652dbb239b8d164a0c5f84375cbd3874a3b134977722"
+  },
+  "ampkit_static/webapp/server.py": {
+    "bytes": 15423,
+    "sha256": "16c504638764dc06b1b439421f1a9f55b275bc675b1470595d54635aebe2176c"
+  },
+  "ampkit_static/webapp/static/index.html": {
+    "bytes": 14709,
+    "sha256": "320a39a1238185caa1a0434f5d4e9e4bbbdd801f2d14f240eb8d462a0e19057c"
+  },
+  "deploy.sh": {
+    "bytes": 3295,
+    "sha256": "724599cc4fa541a3e3818e4ab326dd8177e4db703631274934ddc652b353625e"
+  },
+  "docker-compose.yml": {
+    "bytes": 978,
+    "sha256": "45aca6440d8a5dbaa521652dbb239b8d164a0c5f84375cbd3874a3b134977722"
+  },
+  "merge-deploy.sh": {
+    "bytes": 3243,
+    "sha256": "056611fc3fe56c29ab9258c1bb4233f149964fe8b71cb022e0e695a6df5b8798"
+  },
+  "tests/test_webapp.py": {
+    "bytes": 8468,
+    "sha256": "39f5dbe93ea6902d57eebd11d6ff57315d2fc976d684aacd0f6c5ffe6c836d68"
+  }
+}
