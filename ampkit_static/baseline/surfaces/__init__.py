@@ -133,7 +133,9 @@ def _build_registry() -> dict[str, SurfaceFn]:
     matrix need no changes (AD-7). Slice-1 functions keep their `(apk, …)`
     signatures — adapters here, tests untouched (AD-8).
     """
-    from ampkit_static.baseline.surfaces import aapt2_nsc, apk_zip, apksigner, dex_pack, elf
+    from ampkit_static.baseline.surfaces import (
+        aapt2_nsc, apk_zip, apksigner, dex_pack, elf, smali_ownership,
+    )
 
     return {
         "apk_zip": lambda ctx: apk_zip.scan_apk_zip(ctx.apk, ctx.limits),
@@ -141,6 +143,7 @@ def _build_registry() -> dict[str, SurfaceFn]:
         "elf": lambda ctx: elf.scan_elf(ctx.apk),
         "aapt2": aapt2_nsc.scan_aapt2,
         "apksigner": apksigner.scan_apksigner,
+        "smali": smali_ownership.scan_smali,
     }
 
 
