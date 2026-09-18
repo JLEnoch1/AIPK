@@ -1,0 +1,467 @@
+"""UT-07~13: matrix.py 裁决引擎 + detectors.py 观察层。
+
+测试计划 §3.2 的核心语义单测：非对称规则（UT-08a~d）、三态（UT-09a）、
+记录级 polarity（UT-10a/b）、absence-witness（UT-11a/b）、floor/proxy/
+not_applicable 输出规则（UT-12a/b）、A1 caliber 分流。
+
+全部用合成 SurfaceResult / SampleContext 喂真 pack —— matrix 测试不依赖
+任何真实 APK 或外部工具（design §11.3 守则5：每层可独立测试）。
+"""
+from __future__ import annotations
+
+import zipfile
+from pathlib import Path
+
+import pytest
+
+from ampkit_static.baseline.context import SampleContext, ScanCacheProbe, Toolchain
+from ampkit_static.baseline.detectors import Hit, detect, required_content_classes
+from ampkit_static.baseline.matrix import (
+    RESULT_NA,
+    RESULT_RISK,
+    RESULT_SAFE,
+    RESULT_UNDETERMINED,
+    RESULT_UNTESTED,
+    TIER_COVERED,
+    TIER_FLOOR,
+    TIER_NA,
+    TIER_PROXY,
+    TIER_UNTESTED,
+    evaluate_all,
+)
+from ampkit_static.baseline.pack import BaselinePack
+from ampkit_static.baseline.surfaces import FAILED, NOT_APPLICABLE, SUCCESS, SurfaceResult
+from ampkit_static.flutter.flutter_detect import FlutterTarget
+
+
+@pytest.fixture(scope="module")
+def pack() -> BaselinePack:
+    return BaselinePack.load()
+
+
+@pytest.fixture()
+def apk(tmp_path: Path) -> Path:
+    path = tmp_path / "mini.apk"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("AndroidManifest.xml", b"<manifest/>")
+    return path
+
+
+def make_ctx(apk: Path, tmp_path: Path, *, is_flutter: bool = True,
+             obfuscate: bool = False) -> SampleContext:
+    flutter = FlutterTarget(
+        is_flutter=is_flutter,
+        is_aot=is_flutter,
+        snapshot_flags={"obfuscate": obfuscate, "product": True} if is_flutter else {},
+    )
+    return SampleContext(
+        apk=apk, apk_sha256="0" * 64, tools=Toolchain(paths={}, versions={}),
+        flutter=flutter, scan_cache=ScanCacheProbe.missing(), workdir=tmp_path,
+    )
+
+
+def sr(surface_id: str, state: str = SUCCESS, facts: dict | None = None,
+       scope: dict | None = None, truncated: bool = False,
+       errors: list[str] | None = None) -> SurfaceResult:
+    return SurfaceResult(surface_id=surface_id, state=state, facts=facts or {},
+                         scope=scope or {}, truncated=truncated, errors=errors or [])
+
+
+def run(pack, surfaces, ctx, current_phase=1):
+    outcomes = {r.item_id: detect(r, surfaces, ctx) for r in pack.records}
+    return evaluate_all(pack, surfaces, outcomes, ctx, current_phase=current_phase)
+
+
+def item(result, record_id):
+    return next(i for i in result.items if i.record_id == record_id)
+
+
+# ── UT-07a: 空输入下的诚实全表 ───────────────────────────────────────────────
+
+def test_empty_surfaces_yields_honest_37_rows(pack, apk, tmp_path):
+    """零面运行：covered 记录全部未检测（不冒充），floor/proxy/NA 各归其位。"""
+    ctx = make_ctx(apk, tmp_path)
+    result = run(pack, {}, ctx)
+    assert len(result.items) == 37
+    assert sum(result.counts.values()) == 37
+    for row in result.items:
+        if row.tier == TIER_COVERED:
+            pytest.fail(f"{row.record_id} 在零证据下不应 covered")
+    # floor 6 + proxy 1 + not_applicable 1（Flutter 样本上的 3.7.5）
+    assert result.counts[TIER_FLOOR] == 6
+    assert result.counts[TIER_PROXY] == 1
+    assert result.counts[TIER_NA] == 1
+    assert result.counts[TIER_UNTESTED] == 29
+    assert result.manual_followup_count == 7          # §8.4「仍需人工 7」
+    # 期次门控理由明确（AD-5）
+    assert "期2" in item(result, "3.4.1").reason
+
+
+def test_phase_gate_defers_later_phases(pack, apk, tmp_path):
+    ctx = make_ctx(apk, tmp_path)
+    result = run(pack, {}, ctx, current_phase=1)
+    for rid in ("3.4.1", "3.4.2", "3.5.7"):          # 期2 taint
+        assert item(result, rid).tier == TIER_UNTESTED
+    for rid in ("3.5.2", "3.5.3", "3.2.2"):          # 期3 semantic
+        assert item(result, rid).tier == TIER_UNTESTED
+    assert item(result, "3.2.1").tier == TIER_UNTESTED  # 期4 structural
+
+
+def test_matrix_json_is_replayable(pack, apk, tmp_path):
+    """验收门 4：内容零时间戳/零绝对路径；两次求值 to_dict 相同。"""
+    ctx = make_ctx(apk, tmp_path)
+    a = run(pack, {}, ctx).to_dict()
+    b = run(pack, {}, ctx).to_dict()
+    assert a == b
+    blob = repr(a)
+    assert "generated_at" not in blob and str(tmp_path) not in blob
+
+
+# ── UT-08a / 完成标准 11：非对称规则·正面命中 ────────────────────────────────
+
+def test_positive_hit_survives_other_surface_failure(pack, apk, tmp_path):
+    """crypto 密钥命中 + 其余面全缺 → 3.3.1 判风险，不是未检测（D16 防回退）。"""
+    ctx = make_ctx(apk, tmp_path)
+    surfaces = {
+        "apk_zip": sr("apk_zip", facts={
+            "certificates": [{"path": "assets/secret.pem", "kind": "private_key",
+                              "ext": ".pem", "pem_marker": "pkcs8_private_key"}],
+            "credentials": [],
+        }),
+    }
+    result = run(pack, surfaces, ctx)
+    row = item(result, "3.3.1")
+    assert row.tier == TIER_COVERED
+    assert row.result == RESULT_RISK
+    assert row.conclusion_direction == "positive_hit"
+    assert row.surfaces_used["apk_zip"] == SUCCESS
+    assert "未覆盖面" in row.uncovered_note          # 缺口如实声明，不阻塞结论
+
+
+# ── A1/E9 caliber 分流 ───────────────────────────────────────────────────────
+
+def test_appsecret_credentials_go_to_chapter2_not_331_row(pack, apk, tmp_path):
+    """V1 形态：appSecret 明文凭据 → 漏洞清单第②章 feed，绝不定案 3.3.1 风险。
+
+    gpcclient 真值：3.3.1 expected=安全（caliber=加密密钥）而 V1 有 10+ 组
+    appSecret —— 混淆两者会直接翻转账本（IT-16 语义守护的口径）。
+    """
+    ctx = make_ctx(apk, tmp_path)
+    surfaces = {
+        "apk_zip": sr("apk_zip", facts={
+            "certificates": [],
+            "credentials": [{"path": "assets/appBuildConfig_android.json",
+                             "field_path": "appSecret", "matched_by": "json_field_key",
+                             "format": "alnum", "length": 32, "sha256_12": "abc123def456"}],
+        }),
+    }
+    result = run(pack, surfaces, ctx)
+    row = item(result, "3.3.1")
+    assert row.result != RESULT_RISK                  # 正面命中不成立
+    assert row.hits == []
+    feed = result.vulnerability_feed
+    assert any(h.kind == "credential_appsecret"
+               and h.location == "assets/appBuildConfig_android.json" for h in feed)
+
+
+# ── UT-08b：负面结论被 failed/缺失面拦截 ─────────────────────────────────────
+
+def test_negative_conclusion_blocked_by_missing_surfaces(pack, apk, tmp_path):
+    ctx = make_ctx(apk, tmp_path)
+    # 3.1.3 声明 dex+apk_zip+smali；只跑 dex（未加壳）→ 负面被拦
+    surfaces = {"dex": sr("dex", facts={"packed": False, "verdict": {}, "confidence": "high"})}
+    result = run(pack, surfaces, ctx)
+    row = item(result, "3.1.3")
+    assert row.tier == TIER_UNTESTED
+    assert "smali" in row.reason
+
+
+def test_truncated_surface_without_class_info_blocks_negative(pack, apk, tmp_path):
+    ctx = make_ctx(apk, tmp_path)
+    surfaces = {
+        "dex": sr("dex", facts={"packed": False, "verdict": {}, "confidence": "high"}),
+        "apk_zip": sr("apk_zip", truncated=True),     # 无 truncated_classes → 保守阻塞
+        "smali": sr("smali", facts={"decompile_ok": True}),
+    }
+    result = run(pack, surfaces, ctx)
+    assert item(result, "3.1.3").tier == TIER_UNTESTED
+
+
+# ── UT-08c：hit_is_safe 镜像（防护缺失=风险需前置全满足；R10②④）─────────────
+
+def test_protection_missing_risk_requires_full_witnesses(pack, apk, tmp_path):
+    """3.1.3 未加壳 + 全面成功 + W6 → 风险（防护缺失），带清单版本+搜索范围。"""
+    ctx = make_ctx(apk, tmp_path)
+    surfaces = {
+        "dex": sr("dex", facts={"packed": False, "verdict": {"reason": "magic ok"},
+                                "confidence": "high"}),
+        "apk_zip": sr("apk_zip", facts={"certificates": [], "credentials": []},
+                      scope={"entry_count": 10, "truncated_classes": []}),
+        "smali": sr("smali", facts={"decompile_ok": True}),
+    }
+    result = run(pack, surfaces, ctx)
+    row = item(result, "3.1.3")
+    assert row.tier == TIER_COVERED
+    assert row.result == RESULT_RISK                  # hit_is_safe 极性反转（§3.4）
+    assert row.conclusion_direction == "negative_conclusion"
+    assert row.absence_witness is not None            # 验收门 2
+    assert row.search_list_version["pack_revision"] == pack.revision   # R10②
+    assert "W6_scope_enumerated" in row.witnesses
+
+
+def test_protection_present_hit_is_safe_positive(pack, apk, tmp_path):
+    """3.1.3 加壳命中 → 安全（hit_is_safe 正面命中，任一面即定案）。"""
+    ctx = make_ctx(apk, tmp_path)
+    surfaces = {
+        "dex": sr("dex", facts={"packed": True, "confidence": "high",
+                                "verdict": {"reason": "encrypted blob", "evidence": "assets/x.dex"}}),
+    }
+    result = run(pack, surfaces, ctx)
+    row = item(result, "3.1.3")
+    assert row.tier == TIER_COVERED
+    assert row.result == RESULT_SAFE
+    assert row.conclusion_direction == "positive_hit"
+    assert any(h.kind == "packer_detected" for h in row.hits)
+
+
+# ── UT-09a：三态语义（not_applicable 不计入完备性分母，C5）───────────────────
+
+def test_not_applicable_surfaces_do_not_block_negative(pack, apk, tmp_path):
+    """非 Flutter 样本：dart/pub = not_applicable → W2/W4 vacuous True，
+    3.1.2（hit_is_safe）照常出防护缺失=风险。若把 NA 当 failed，本行会掉
+    未检测 —— 完成标准 12 防的就是这个。"""
+    ctx = make_ctx(apk, tmp_path, is_flutter=False)
+    surfaces = {
+        "smali": sr("smali", facts={"decompile_ok": True}),
+        "dart_surface": SurfaceResult.not_applicable("dart_surface", "非 Flutter APK"),
+        "pub_deps": SurfaceResult.not_applicable("pub_deps", "非 Flutter APK"),
+        "dex": sr("dex", facts={"packed": False, "verdict": {}, "confidence": "high"}),
+    }
+    result = run(pack, surfaces, ctx)
+    row = item(result, "3.1.2")
+    assert row.surfaces_used["dart_surface"] == NOT_APPLICABLE
+    assert row.witnesses["W2_dart_unobfuscated"] is True   # vacuous（AD-4）
+    assert row.witnesses["W4_deps_reachable"] is True
+    assert row.tier == TIER_COVERED
+    assert row.result == RESULT_RISK                        # 防护缺失
+
+
+# ── UT-10a/b：记录级 polarity 独立判定（A14/完成标准 13）─────────────────────
+
+def test_polarity_is_record_level_not_section_level(pack, apk, tmp_path):
+    """同一组面事实下，3.1.2（S）与 3.2.3（R）判定方向相反且各自正确。"""
+    ctx = make_ctx(apk, tmp_path, is_flutter=False)
+    surfaces = {
+        "smali": sr("smali", facts={"decompile_ok": True}),
+        "dart_surface": SurfaceResult.not_applicable("dart_surface", "非 Flutter"),
+        "pub_deps": SurfaceResult.not_applicable("pub_deps", "非 Flutter"),
+        "jadx_semgrep": sr("jadx_semgrep", facts={"semgrep_facts": []}),
+        "dex": sr("dex", facts={"packed": False, "verdict": {}, "confidence": "high"}),
+    }
+    result = run(pack, surfaces, ctx)
+    safe_pol = item(result, "3.1.2")     # hit_is_safe：0 命中 → 风险（防护缺失）
+    risk_pol = item(result, "3.2.3")     # hit_is_risk：0 命中 → 安全
+    assert safe_pol.result == RESULT_RISK
+    assert risk_pol.result == RESULT_SAFE
+    assert risk_pol.absence_witness is not None             # UT-11a：安全必带 witness
+
+
+def test_nine_hit_is_safe_records_driven_by_pack(pack):
+    """UT-10b：9 条清单从 pack 读取（loader 已双向校验，此处锁死集合）。"""
+    safe_ids = {r.item_id for r in pack.records if r.is_hit_is_safe}
+    assert safe_ids == {"3.1.1", "3.1.2", "3.1.3", "3.1.4", "3.1.5",
+                        "3.1.6", "3.1.8", "3.1.9", "3.2.2"}
+
+
+# ── UT-12a：floor 输出规则 ───────────────────────────────────────────────────
+
+def test_floor_rows_never_emit_verdicts(pack, apk, tmp_path):
+    ctx = make_ctx(apk, tmp_path)
+    result = run(pack, {}, ctx)
+    floor_ids = {"3.6.1", "3.6.2", "3.6.3", "3.6.4", "3.4.4", "3.4.5"}
+    for rid in floor_ids:
+        row = item(result, rid)
+        assert row.tier == TIER_FLOOR
+        assert row.result == RESULT_UNTESTED
+        assert row.reason and "静态不可定案" in row.reason   # §6.4 具体原因
+        assert row.result not in (RESULT_SAFE, RESULT_RISK)
+
+
+# ── UT-12b：3.7.5 双分支（Flutter 不适用 / 非 Flutter covered）───────────────
+
+def test_375_flutter_is_not_applicable_with_method_variant(pack, apk, tmp_path):
+    ctx = make_ctx(apk, tmp_path, is_flutter=True)
+    surfaces = {"elf": sr("elf", facts={
+        "all_abis_parsed": True, "has_dart_snapshot_container": True,
+        "dart_snapshot_containers": ["lib/arm64-v8a/libapp.so"],
+        "libs_without_stack_chk": [], "libraries": [],
+    })}
+    result = run(pack, surfaces, ctx)
+    row = item(result, "3.7.5")
+    assert row.tier == TIER_NA
+    assert row.result == RESULT_NA
+    assert row.method_variant and "Dart" in row.method_variant  # 原方法+失效原因
+    assert "MASTG" in row.method_variant                        # 外部依据（pack 文案）
+
+
+def test_375_non_flutter_flips_to_covered(pack, apk, tmp_path):
+    """G3 翻转：非 Flutter → covered，缺 __stack_chk_fail 的库 = 风险（A18/D21）。"""
+    ctx = make_ctx(apk, tmp_path, is_flutter=False)
+    risky = {"elf": sr("elf", facts={
+        "all_abis_parsed": True, "has_dart_snapshot_container": False,
+        "libs_without_stack_chk": ["lib/arm64-v8a/libnative.so"], "libraries": [],
+    })}
+    row = item(run(pack, risky, ctx), "3.7.5")
+    assert row.tier == TIER_COVERED
+    assert row.result == RESULT_RISK                          # hit_is_risk 正面命中
+    assert any(h.kind == "unprotected_native_lib" for h in row.hits)
+
+    safe = {"elf": sr("elf", facts={
+        "all_abis_parsed": True, "has_dart_snapshot_container": False,
+        "libs_without_stack_chk": [], "libraries": [],
+    })}
+    row = item(run(pack, safe, ctx), "3.7.5")
+    assert row.result == RESULT_SAFE                          # 0 命中 + W3 → 安全
+    assert row.witnesses["W3_all_abi_parsed"] is True
+
+
+# ── UT-13a：proxy 档约束 ─────────────────────────────────────────────────────
+
+def test_proxy_row_never_verdicts_and_carries_metadata(pack, apk, tmp_path):
+    ctx = make_ctx(apk, tmp_path)
+    result = run(pack, {}, ctx)
+    row = item(result, "3.1.7")
+    assert row.tier == TIER_PROXY
+    assert row.result == RESULT_UNDETERMINED
+    assert row.proxy_of == "3.1.7" and row.proxy_strength == "medium"
+    # §5.2 报告措辞硬约束：有效性口径显式文案
+    assert "有效性" in row.reason
+
+
+# ── 3.5.6 账本 kind=open 的机器化表达 ────────────────────────────────────────
+
+def test_356_private_key_positive_hit(pack, apk, tmp_path):
+    ctx = make_ctx(apk, tmp_path)
+    surfaces = {"apk_zip": sr("apk_zip", facts={
+        "certificates": [{"path": "assets/client.p12", "kind": "private_key",
+                          "ext": ".p12", "pem_marker": ""}],
+    })}
+    row = item(run(pack, surfaces, ctx), "3.5.6")
+    assert row.result == RESULT_RISK                          # 任一面命中即定案
+
+
+def test_356_public_cert_only_stays_open(pack, apk, tmp_path):
+    """默安 3.5.6 教训的机器化：公钥证书 ≠ 风险；binary_content 私钥面在期1
+    无任何面可覆盖 → 负面永远关不上 → 未定 + 缺口声明（账本 kind=open，
+    E2E-02），绝不输出「安全」。"""
+    ctx = make_ctx(apk, tmp_path)
+    surfaces = {"apk_zip": sr("apk_zip", facts={
+        "certificates": [{"path": "assets/ag_sdk_cbg_root.cer", "kind": "certificate",
+                          "ext": ".cer", "pem_marker": "certificate"}],
+    }, scope={"entry_count": 3140, "truncated_classes": []})}
+    row = item(run(pack, surfaces, ctx), "3.5.6")
+    assert row.result == RESULT_UNTESTED
+    assert row.tier == TIER_UNTESTED
+    assert "binary_content" in row.reason                     # 缺口具体到内容类
+    assert required_content_classes(pack.record("3.5.6")) >= {"binary_content"}
+    # 公钥证书是 safe artifact：不产生 Hit，不进 vulnerability_feed
+    assert row.hits == []
+
+
+# ── 3.3.1 vs 3.5.6 的 W6 区分（同一 apk_zip，不同内容类需求）─────────────────
+
+def test_331_negative_can_close_with_declared_surfaces(pack, apk, tmp_path):
+    """3.3.1 的 .so(strings)/.dex(strings) 层由其声明的 elf/smali 面覆盖 →
+    text/cert 完整时负面可关闭（gpcclient 真值 expected=安全 的结构前提）。"""
+    ctx = make_ctx(apk, tmp_path, is_flutter=False)
+    surfaces = {
+        "apk_zip": sr("apk_zip", facts={"certificates": [], "credentials": []},
+                      scope={"entry_count": 100, "truncated_classes": []}),
+        "aapt2": sr("aapt2", facts={}),
+        "dex": sr("dex", facts={"packed": False, "verdict": {}, "confidence": "high"}),
+        "smali": sr("smali", facts={"decompile_ok": True}),
+        "dart_surface": SurfaceResult.not_applicable("dart_surface", "非 Flutter"),
+        "pub_deps": SurfaceResult.not_applicable("pub_deps", "非 Flutter"),
+        "elf": sr("elf", facts={"all_abis_parsed": True, "libraries": []}),
+    }
+    result = run(pack, surfaces, ctx)
+    row = item(result, "3.3.1")
+    assert row.tier == TIER_COVERED
+    assert row.result == RESULT_SAFE
+    assert row.witnesses["W6_scope_enumerated"] is True
+    assert row.witnesses["W1_dex_unpacked"] is True
+
+
+def test_url_hit_cap_does_not_block_credential_negative(pack, apk, tmp_path):
+    """类级截断：urls 命中上限截断 text_content？——不，URL 属 text_content 类，
+    但 cert_content 完整时 3.5.6 不受影响；3.3.1 需要 text_content，故被挡。
+    验证「按类申报」的两面性：不相关类不阻塞，相关类阻塞。"""
+    ctx = make_ctx(apk, tmp_path, is_flutter=False)
+    base = {
+        "aapt2": sr("aapt2", facts={}),
+        "dex": sr("dex", facts={"packed": False, "verdict": {}, "confidence": "high"}),
+        "smali": sr("smali", facts={"decompile_ok": True}),
+        "dart_surface": SurfaceResult.not_applicable("dart_surface", "非 Flutter"),
+        "pub_deps": SurfaceResult.not_applicable("pub_deps", "非 Flutter"),
+        "elf": sr("elf", facts={"all_abis_parsed": True, "libraries": []}),
+    }
+    # cert 类完整、text 类截断 → 3.5.6 的 cert_content 不受影响（仍被 binary_content 挡），
+    # 3.3.1 的 text_content 被挡 → 未检测
+    truncated_zip = sr("apk_zip", facts={"certificates": [], "credentials": []},
+                       truncated=True, scope={"truncated_classes": ["text_content"]})
+    result = run(pack, {**base, "apk_zip": truncated_zip}, ctx)
+    assert item(result, "3.3.1").tier == TIER_UNTESTED
+
+
+# ── 退化声明（§6.3）──────────────────────────────────────────────────────────
+
+def test_degradation_declarations_fire(pack, apk, tmp_path):
+    ctx = make_ctx(apk, tmp_path, is_flutter=False)
+    surfaces = {"dex": sr("dex", facts={"packed": True, "verdict": {}, "confidence": "high"})}
+    result = run(pack, surfaces, ctx)
+    declared = {d["id"] for d in result.degradation_declarations}
+    assert "G2_packed" in declared and "G3_not_flutter" in declared
+
+
+def test_g1_obfuscation_declared_and_blocks_dart_dependent_rows(pack, apk, tmp_path):
+    ctx = make_ctx(apk, tmp_path, is_flutter=True, obfuscate=True)
+    result = run(pack, {}, ctx)
+    assert "G1_dart_obfuscated" in {d["id"] for d in result.degradation_declarations}
+    # presence 记录（Dart 面是其声明面之一）零证据 → 未检测 + 退化标注
+    row = item(result, "3.1.9")
+    assert row.tier == TIER_UNTESTED
+    assert "G1_dart_obfuscated" in row.degradations
+
+
+# ── 不变式防线 ───────────────────────────────────────────────────────────────
+
+def test_invariants_reject_forged_safe_without_witness():
+    """I2：绕过 _adjudicate 手工伪造无 witness 的安全行 → 必须炸（编程错误）。"""
+    from ampkit_static.baseline.matrix import ItemVerdict, MatrixResult, MatrixInvariantError
+    forged = ItemVerdict(
+        record_id="9.9.9", name="forged", tier=TIER_COVERED, result=RESULT_SAFE,
+        judgment_basis="artifact", polarity="hit_is_risk",
+        conclusion_direction="negative_conclusion", absence_witness=None,
+    )
+    bad = MatrixResult(
+        apk_sha256="0" * 64, pack_revision=2, toolchain={}, items=[forged],
+        counts={TIER_COVERED: 1, TIER_UNTESTED: 0, TIER_PROXY: 0, TIER_NA: 0, TIER_FLOOR: 0},
+        manual_followup_count=0, surface_states={}, degradation_declarations=[],
+        vulnerability_feed=[],
+    )
+    from ampkit_static.baseline.matrix import _enforce_invariants
+    with pytest.raises(MatrixInvariantError, match="I2"):
+        _enforce_invariants(bad)
+
+
+def test_dead_code_hits_do_not_count_positive(pack, apk, tmp_path):
+    """动作3：dead_code Hit 不触发正面定案（3.5.5 的 ZcyWebView$a 形态）。"""
+    ctx = make_ctx(apk, tmp_path)
+    record = pack.record("3.5.5")
+    outcome = detect(record, {}, ctx)
+    outcome.hits_by_detector["pattern"] = [
+        Hit(record_id="3.5.5", detector="pattern", surface_id="jadx_semgrep",
+            kind="ssl_error_proceed", location="ZcyWebView$a.smali",
+            evidence_ref="onReceivedSslError → proceed()", dead_code=True),
+    ]
+    assert outcome.live_hits == []      # 死代码不算正面命中

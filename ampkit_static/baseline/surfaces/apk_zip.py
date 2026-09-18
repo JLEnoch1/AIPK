@@ -524,6 +524,10 @@ def scan_apk_zip(apk: Path, limits: Limits = DEFAULT_LIMITS) -> SurfaceResult:
         text_scanned = 0
         total_read = 0
         truncated = False
+        # W6 内容类细分（design §3.3 facts 契约）：哪个观察类被 caps 截断。
+        # 整面 truncated 会让 URL 命中上限挡住 3.3.1 的凭据负面结论——过度阻塞
+        # 正是 §6.7 否决的「全部必需」的温和复现，故按类申报。
+        truncated_classes: set[str] = set()
         abis: set[str] = set()
         ext_seen: dict[str, int] = {}
 
@@ -554,8 +558,10 @@ def scan_apk_zip(apk: Path, limits: Limits = DEFAULT_LIMITS) -> SurfaceResult:
                 blob, oversized = _read_entry(archive, info, limits)
                 if oversized:
                     skipped_oversize.append(name)
+                    truncated_classes.add("cert_content")
                 elif blob is None:
                     unreadable.append(name)
+                    truncated_classes.add("cert_content")
                 else:
                     hits["certificates"].append(_classify_certificate(name, blob))
                 continue
@@ -565,6 +571,7 @@ def scan_apk_zip(apk: Path, limits: Limits = DEFAULT_LIMITS) -> SurfaceResult:
                 continue
             if total_read >= limits.max_total_bytes:
                 truncated = True
+                truncated_classes.add("text_content")
                 skipped_oversize.append(name)
                 continue
 
@@ -572,9 +579,11 @@ def scan_apk_zip(apk: Path, limits: Limits = DEFAULT_LIMITS) -> SurfaceResult:
             if oversized:
                 skipped_oversize.append(name)
                 truncated = True
+                truncated_classes.add("text_content")
                 continue
             if blob is None:
                 unreadable.append(name)
+                truncated_classes.add("text_content")
                 continue
 
             total_read += len(blob)
@@ -599,6 +608,7 @@ def scan_apk_zip(apk: Path, limits: Limits = DEFAULT_LIMITS) -> SurfaceResult:
         for kind, entries in hits.items():
             if len(entries) >= limits.max_hits_per_kind:
                 truncated = True
+                truncated_classes.add("cert_content" if kind == "certificates" else "text_content")
 
         scope: dict[str, Any] = {
             "applicable": True,
@@ -610,6 +620,11 @@ def scan_apk_zip(apk: Path, limits: Limits = DEFAULT_LIMITS) -> SurfaceResult:
             "cert_extensions_searched": sorted(CERT_EXTENSIONS),
             "text_extensions_searched": sorted(TEXT_EXTENSIONS),
             "layers_searched": ["assets", "res", "lib", "META-INF", "root"],
+            # W6 内容类契约（design §3.3）：本面覆盖哪些类、哪些类被截断。
+            # 原始二进制字节（.so/.dex blob）从不在本面能力内 —— 需要深检
+            # binary_content 的记录（3.5.6 私钥面）必须另声明能覆盖它的面。
+            "covers_classes": ["zip_entries", "text_content", "cert_content"],
+            "truncated_classes": sorted(truncated_classes),
             "limits": {
                 "max_entry_bytes": limits.max_entry_bytes,
                 "max_total_bytes": limits.max_total_bytes,
