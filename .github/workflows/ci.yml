@@ -1,0 +1,63 @@
+name: CI
+
+# PR 门禁（Step4 抽查制度化）。权威序列 = scripts/pr_gate.sh（本地同源）；
+# 本 workflow 是其 CI 展开。E2E-02 A 路径（gpcclient 真值）与 E2E-09 golden
+# 生成不在 CI（需真 APK / 完整工具链）——见 docs/RELEASE_CHECKLIST_baseline.md
+# 的人工节点（测试计划红线 2：allowed-skip 不算绿）。
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pr-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # IT-11 需要 fork..HEAD 完整历史
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest -r requirements-web.txt
+
+      - name: 全量测试（含 IT-16 pack↔doc 一致性 + 夹具A再生成守护 + 三条核心语义回归）
+        run: python -m pytest tests/ -q
+
+      - name: IT-11 只读库 diff 断言（baseline commit range 相对 fork point）
+        env:
+          BASELINE_FORK_REF: c178b8c8
+        run: |
+          FORK="${BASELINE_FORK_REF}"
+          if ! git rev-parse --verify "$FORK" >/dev/null 2>&1; then
+            echo "❌ fork ref $FORK 不可见（fetch-depth 配置错误）"; exit 1
+          fi
+          TOUCHED="$(git diff --name-only "$FORK"..HEAD -- \
+            ampkit_static/flowdroid_adapter.py ampkit_static/flutter \
+            ampkit_static/pipeline.py scenario-pack.json \
+            ampkit_static/full_validation.py || true)"
+          if [ -n "$TOUCHED" ]; then
+            echo "❌ baseline commits 触碰只读文件（§2.1 只读复用契约）:"
+            echo "$TOUCHED"; exit 1
+          fi
+          echo "ok: 只读文件零触碰"
+
+      - name: R1 裸工具链路径 grep（DEC-032，范围含测试与脚本）
+        run: |
+          ! grep -rEn 'Library/Android/sdk|/usr/local/(bin|opt)/' \
+            ampkit_static/baseline/ tests/test_baseline*.py scripts/gen_baseline_fixture_a.py
+
+      - name: E2E-09 golden 字节比对（golden 已入库且工具可解析时）
+        run: |
+          if [ -f tests/fixtures/scan-golden-normalized.json ] && \
+             python -c "from ampkit_static.stages.jadx import find_jadx; raise SystemExit(0 if find_jadx() else 1)"; then
+            python scripts/e2e09_golden.py --compare
+          else
+            echo "::warning::E2E-09 golden 未入库或 CI 无 jadx —— 首次合并前须在部署树生成（checklist 项3）"
+          fi
