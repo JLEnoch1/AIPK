@@ -411,3 +411,58 @@ def test_scan_aapt2_nsc_unresolved_sets_w5_false(apk: Path, tmp_path: Path,
     matrix = evaluate_all(pack, surfaces, outcomes, ctx)
     row = next(i for i in matrix.items if i.record_id == "3.5.4")
     assert row.witnesses["W5_nsc_resolved"] is False
+
+
+# ── aapt2 build-tools 37 真实渲染格式（gpcclient 首跑取证，双格式兼容）────────
+
+BADGING_37 = """package: name='cn.gov.zcy.gpcclient' versionCode='48001000' versionName='4.80.1' platformBuildVersionName='13' platformBuildVersionCode='33' compileSdkVersion='33' compileSdkVersionCodename='13'
+minSdkVersion:'21'
+targetSdkVersion:'30'
+uses-permission: name='android.permission.INTERNET'
+"""
+
+MANIFEST_XMLTREE_37 = """N: android=http://schemas.android.com/apk/res/android
+E: manifest (line=2)
+  A: package="cn.gov.zcy.gpcclient" (Raw: "cn.gov.zcy.gpcclient")
+  E: application (line=202)
+    A: http://schemas.android.com/apk/res/android:theme(0x01010000)=@0x7f13000a
+    A: http://schemas.android.com/apk/res/android:name(0x01010003)="cn.gov.zcy.gpcclient.GPCClientApp" (Raw: "cn.gov.zcy.gpcclient.GPCClientApp")
+    A: http://schemas.android.com/apk/res/android:allowBackup(0x01010280)=false
+    A: http://schemas.android.com/apk/res/android:usesCleartextTraffic(0x010104ec)=true
+    A: http://schemas.android.com/apk/res/android:networkSecurityConfig(0x01010527)=@0x7f150008
+"""
+
+RESOURCES_DUMP_37 = """  type 0x1f xml count=937
+      () (file) res/qv.xml type=XML
+    resource 0x7f150008 xml/network_security_config
+      () (file) res/4u.xml type=XML
+    resource 0x7f150009 xml/pangle_file_paths
+      () (file) res/XN.xml type=XML
+"""
+
+
+def test_parse_badging_buildtools37_format():
+    """新版 badging 用 minSdkVersion:'21'（非 sdkVersion）—— 首跑 min_sdk=None
+    导致 3.5.4 平台默认口径失效的根因之一。"""
+    parsed = aapt2_nsc.parse_badging(BADGING_37)
+    assert parsed == {"package": "cn.gov.zcy.gpcclient", "min_sdk": 21, "target_sdk": 30}
+
+
+def test_manifest_facts_buildtools37_uri_attrs():
+    """build-tools 37 属性名带完整 URI 前缀、布尔裸渲染 —— local-name 匹配
+    与 true/false 字面量解析（gpcclient allowBackup=false 被读成「未声明」
+    → 3.7.2 假风险的根因）。"""
+    facts = aapt2_nsc.extract_manifest_facts(aapt2_nsc.parse_xmltree(MANIFEST_XMLTREE_37))
+    assert facts["allow_backup"] is False          # 裸 =false → False（非 None）
+    assert facts["uses_cleartext_traffic"] is True # 裸 =true → True
+    assert facts["nsc_ref"] == "0x7f150008"
+    assert facts["debuggable"] is False
+
+
+def test_resource_paths_buildtools37_format():
+    """新版资源行无包前缀无尾冒号：`resource 0x7f150008 xml/name` +
+    `() (file) res/4u.xml type=XML`。"""
+    id_to_path, obfuscated = aapt2_nsc.parse_resource_paths(RESOURCES_DUMP_37)
+    assert id_to_path["0x7f150008"] == "res/4u.xml"
+    assert id_to_path["0x7f150009"] == "res/XN.xml"
+    assert obfuscated is True                      # 短随机名占比 → G5 检出

@@ -44,12 +44,16 @@ __all__ = ["scan_aapt2", "parse_badging", "parse_xmltree", "extract_manifest_fac
 # ── parse: badging ───────────────────────────────────────────────────────────
 
 def parse_badging(text: str) -> dict[str, Any]:
-    """`aapt2 dump badging` → package / sdkVersion / targetSdkVersion."""
+    """`aapt2 dump badging` → package / min_sdk / target_sdk。
+
+    双格式兼容（真机取证教训，aapt2 版本差异）：
+    旧版 `sdkVersion:'21'` / 新版（build-tools 37）`minSdkVersion:'21'`。
+    """
     out: dict[str, Any] = {"package": None, "min_sdk": None, "target_sdk": None}
     m = re.search(r"^package:\s+name='([^']+)'", text, re.M)
     if m:
         out["package"] = m.group(1)
-    m = re.search(r"^sdkVersion:'(\d+)'", text, re.M)
+    m = re.search(r"^(?:sdkVersion|minSdkVersion):'(\d+)'", text, re.M)
     if m:
         out["min_sdk"] = int(m.group(1))
     m = re.search(r"^targetSdkVersion:'(\d+)'", text, re.M)
@@ -67,13 +71,21 @@ _ELEM_RE = re.compile(r"^(?P<indent>\s*)E:\s+(?P<tag>[^\s(]+)")
 
 
 def _parse_attr_value(raw: str) -> Any:
-    """xmltree 属性值：字符串 / 布尔(0x12) / 整数(0x10) / 资源引用(@0x…)。"""
+    """xmltree 属性值：字符串 / 布尔 / 整数 / 资源引用(@0x…)。
+
+    双格式兼容（真机取证教训）：旧版布尔 `(type 0x12)0x0|0xffffffff`；
+    build-tools 37 直接渲染 `=false` / `=true` 字面量。
+    """
     raw = raw.strip()
     if raw.startswith("@0x") or raw.startswith("@"):
         return raw.lstrip("@")                      # 资源引用 "0x7f150008"
     m = re.match(r'\(type 0x12\)(0x[0-9a-fA-F]+)', raw)
-    if m:                                           # 布尔
+    if m:                                           # 布尔（旧渲染）
         return int(m.group(1), 16) != 0
+    if raw == "true":
+        return True
+    if raw == "false":
+        return False
     m = re.match(r'\(type 0x1[01]\)(-?0x[0-9a-fA-F]+|\d+)', raw)
     if m:                                           # 整数
         return int(m.group(1), 0)
@@ -105,10 +117,14 @@ def parse_xmltree(text: str) -> list[dict[str, Any]]:
 
 
 def _attr(attrs: dict[str, Any], name: str) -> Any:
-    """android: 前缀容忍读取。"""
-    for key in (name, f"android:{name}"):
-        if key in attrs:
-            return attrs[key]
+    """按 **local name** 读取属性 —— 三代渲染格式兼容（真机取证教训）：
+    `allowBackup` / `android:allowBackup` / `http://schemas.android.com/apk/res/android:allowBackup`
+    （build-tools 37 输出完整命名空间 URI 前缀，精确键匹配会全体漏读——
+    gpcclient 首跑 allowBackup=false 被读成「未声明」，3.7.2 假风险）。
+    """
+    for key, value in attrs.items():
+        if key == name or key.rsplit(":", 1)[-1] == name:
+            return value
     return None
 
 
@@ -190,8 +206,11 @@ def _collect_components(elements: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 # ── parse: dump resources（W5 资源 ID → 文件路径 映射；G5 检出）──────────────
 
+# 资源行双格式（真机取证教训）：
+#   旧渲染: `resource 0x7f150008 com.example.app:xml/name:`（包前缀+尾冒号）
+#   build-tools 37: `resource 0x7f150008 xml/network_security_config`（裸 type/name）
 _RESOURCE_RE = re.compile(
-    r"^\s*resource 0x(?P<rid>[0-9a-f]+)\s+\S+:(?P<rtype>[a-z]+)/(?P<name>\S+?)\s*(?::\s*)?$"
+    r"^\s*resource 0x(?P<rid>[0-9a-f]+)\s+(?:\S+?:)?(?P<rtype>[a-z]+)/(?P<name>\S+?)\s*(?::\s*)?$"
 )
 _FILE_VALUE_RE = re.compile(r"\(file\)\s*(?P<path>\S+\.xml)")
 

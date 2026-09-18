@@ -170,13 +170,25 @@ def diff_ledger(matrix: dict, fixture_a: dict) -> list[str]:
     return failures
 
 
-@pytest.mark.skipif(bool(_SKIP_WHY), reason=f"E2E-02 A 路径 allowed-skip：{_SKIP_WHY}（红线2：发布前人工确认已跑）")
-def test_e2e02_truth_ledger_regression(tmp_path: Path, fixture_a: dict, truth_scan_cache: Path):
-    """验收门 1：真值账本全部记录一致，不一致即失败（禁项数口径，D4/D22）。"""
+@pytest.fixture(scope="module")
+def truth_baseline_run(tmp_path_factory, truth_scan_cache: Path) -> dict:
+    """A 路径 baseline 全链只跑一次（93MB 样本：apktool 50k smali + dart 池 +
+    pub 拉取 ≈ 15-25 分钟），e2e02/e2e03 共享 matrix —— 与 truth_scan_cache
+    同模式（fixture 即产物缓存）。"""
     from ampkit_static.baseline import run_baseline
-    out = tmp_path / "truth-run"
+    out = tmp_path_factory.mktemp("truth-baseline") / "run"
     run_baseline(_TRUTH_APK, out, cache_dir=truth_scan_cache)
-    matrix = json.loads((out / "matrix.json").read_text(encoding="utf-8"))
+    return {
+        "out": out,
+        "matrix": json.loads((out / "matrix.json").read_text(encoding="utf-8")),
+        "report": json.loads((out / "report.json").read_text(encoding="utf-8")),
+    }
+
+
+@pytest.mark.skipif(bool(_SKIP_WHY), reason=f"E2E-02 A 路径 allowed-skip：{_SKIP_WHY}（红线2：发布前人工确认已跑）")
+def test_e2e02_truth_ledger_regression(fixture_a: dict, truth_baseline_run: dict):
+    """验收门 1：真值账本全部记录一致，不一致即失败（禁项数口径，D4/D22）。"""
+    matrix = truth_baseline_run["matrix"]
 
     # 全表合法性（37 行恒满 + 值域封闭）——无真值项只验出表与档位（D22）
     assert len(matrix["items"]) == 37
@@ -189,13 +201,10 @@ def test_e2e02_truth_ledger_regression(tmp_path: Path, fixture_a: dict, truth_sc
 
 
 @pytest.mark.skipif(bool(_SKIP_WHY), reason=f"E2E-03 A 路径 allowed-skip：{_SKIP_WHY}")
-def test_e2e03_moan_corrections_and_v1_routing(tmp_path: Path, fixture_a: dict, truth_scan_cache: Path):
+def test_e2e03_moan_corrections_and_v1_routing(fixture_a: dict, truth_baseline_run: dict):
     """完成标准 4 + A1：3 纠正 / 2 撤过度纠正（归属标注同向）/ 2 未定；
     V1 明文凭据出现在章节② feed 而非 3.3.1 矩阵行。"""
-    from ampkit_static.baseline import run_baseline
-    out = tmp_path / "truth-run-03"
-    run_baseline(_TRUTH_APK, out, cache_dir=truth_scan_cache)
-    matrix = json.loads((out / "matrix.json").read_text(encoding="utf-8"))
+    matrix = truth_baseline_run["matrix"]
     items = {i["record_id"]: i for i in matrix["items"]}
 
     # 3 项纠正（默安实错）
