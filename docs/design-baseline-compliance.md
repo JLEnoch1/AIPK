@@ -1,7 +1,7 @@
 # 合规基准层（DEC-034）代码结构与架构设计
 
 **文档身份**：架构设计（Architecture / Code Structure Design）
-**依据**：`12_baseline_compliance_requirements.md`（需求唯一事实源）· `docs/test-plan-baseline-compliance.md`（测试计划）· `baseline-pack.json`（revision 2，37 条记录）· slice1 既有实现（`baseline/find_tools.py`、`surfaces/{apk_zip,dex_pack,elf}.py`，40 测试全绿）
+**依据**：`12_baseline_compliance_requirements.md`（需求唯一事实源）· `docs/test-plan-baseline-compliance.md`（测试计划）· `baseline-pack.json`（revision 3，37 条记录；rev3 = 数据卫生，真值/判据/枚举与 rev2 零差异）· slice1 既有实现（`baseline/find_tools.py`、`surfaces/{apk_zip,dex_pack,elf}.py`，40 测试全绿）
 **日期**：2026-09-18
 **状态**：设计定稿，待开工（期1）
 **设计准绳**：design-craft 八条（模块深度 / 信息隐藏 / 抽象分层 / 内聚分离 / 错误处理 / 命名 / 注释 / 战略式设计）
@@ -276,6 +276,8 @@ class DetectorOutcome:
     hits_by_detector: dict[str, list[Hit]]     # 双 detector 记录（3.7.1、期2 的 3.5.7）天然表达
     clues: list[Hit] = []                      # proxy 记录（3.1.7）专用：线索，不参与定案
     searched: dict = {}                        # 本记录 detector 实际搜过的范围（清单版本+条目数，R10② / W6 载荷）
+    incomplete: str = ""                       # 判据未完整求值的诚实申报（INCOMPLETE_CRITERIA，AD-11）：
+                                               # 挡负面结论、不挡正面命中；条目随 detector 成熟逐个移除
 
 def detect(record: BaselineRecord, surfaces: dict[str, SurfaceResult],
            ctx: SampleContext) -> DetectorOutcome: ...
@@ -368,6 +370,8 @@ step 2  covered 路径：
         2b 0 Hit → conclusion_direction=negative_conclusion，须过三道门：
            门A 面完备：record.evidence_surfaces 中全部非 not_applicable 的面 state==success 且 !truncated
            门B witness：record.witness_prereqs（D2 子集）全 True（评估见下）
+                 ∧ ¬outcome.incomplete（AD-11 判据完整性门：判据只搜了一部分时
+                 负面不关闭——3.7.1 四层 scope 只实现 pub 层期间不得判「安全」）
            门C R10④：polarity==hit_is_safe 且 pack 字面量清单全局 0 命中 → 降 未检测（清单可能过期），
                      除非门A+门B 全满足才允许 风险（防护缺失）
            三道门全过 → hit_is_risk ⇒ result=安全（absence_witness 必填=各面 scope 聚合 +
@@ -525,6 +529,7 @@ surface 层把错误转成数据后，runner/matrix/report 无 try-catch 链。
 | AD-8 | slice1 底层函数签名不动，registry 用 lambda 适配 ctx | 全面改签名为 scan_X(ctx) | 40 个测试不破、投资最小；新面直接收 ctx |
 | AD-9 | ReportModel 中间模型，四渲染器只转格式 | 每格式独立组装 | UT-14c「内容一致」的结构保证；字段逻辑只写一遍 |
 | AD-10 | 产物内容零时间戳，volatile 只进 summary.json | 归一化清单兜底 | 可重放（验收门 4）在构造上成立，E2E-09/10 的 diff 不需要归一化矩阵产物 |
+| AD-11 | `INCOMPLETE_CRITERIA` 判据完整性申报：detector 未完整实现记录判据时显式申报，matrix 挡其负面结论（不挡正面命中） | 让部分实现的 detector 静默走三道门 | 由 I5 不变式抓出的真实缺陷类（3.4.6 误用 manifest 判据 / 3.7.1 四层只实现一层）：没有这道门，判据只搜一部分的记录会把「安全」在白名单里关掉——§6.1 要防的错误的镜像。表驱动，条目移除 = detector 成熟的显式里程碑 |
 
 ---
 
