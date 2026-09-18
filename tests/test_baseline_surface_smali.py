@@ -356,20 +356,42 @@ def test_pattern_355_single_literal_no_hit(pack: BaselinePack, apk: Path, tmp_pa
 
 
 def test_absence_323_conjunction(pack: BaselinePack, apk: Path, tmp_path: Path):
-    """3.2.3：risk_apis 命中 ∧ safe_apis 0 命中 → Hit；保护 API 出现 → 无 Hit。"""
+    """3.2.3 三条件合取：risk_apis ∧ sensitive_keys（同文件联结）∧ safe_apis
+    0 命中 → Hit；保护 API 出现或两条件分居不同文件 → 无 Hit。"""
     ctx = make_ctx(apk, tmp_path)
     risky = _smali_result({
         "getSharedPreferences(": [
             {"loc": "smali/cn/gov/zcy/app/Prefs.smali:9",
              "ownership": "first_party", "domain": "ref"},
         ],
+        "token": [
+            {"loc": "smali/cn/gov/zcy/app/Prefs.smali:12",
+             "ownership": "first_party", "domain": "string"},
+        ],
     }, dead=[])
     hits = detect(pack.record("3.2.3"), {"smali": risky}, ctx).live_hits
     assert hits and hits[0].kind == "unprotected_sensitive_storage"
+    assert hits[0].location.endswith("Prefs.smali")
+    # 跨文件不联结：risk_api 在 A 文件、敏感键在 B 文件 → 不命中（精度下限）
+    split = _smali_result({
+        "getSharedPreferences(": [
+            {"loc": "smali/cn/gov/zcy/app/Prefs.smali:9",
+             "ownership": "first_party", "domain": "ref"},
+        ],
+        "token": [
+            {"loc": "smali/cn/gov/zcy/app/Other.smali:3",
+             "ownership": "first_party", "domain": "string"},
+        ],
+    }, dead=[])
+    assert detect(pack.record("3.2.3"), {"smali": split}, ctx).live_hits == []
     protected = _smali_result({
         "getSharedPreferences(": [
             {"loc": "smali/cn/gov/zcy/app/Prefs.smali:9",
              "ownership": "first_party", "domain": "ref"},
+        ],
+        "token": [
+            {"loc": "smali/cn/gov/zcy/app/Prefs.smali:12",
+             "ownership": "first_party", "domain": "string"},
         ],
         "EncryptedSharedPreferences": [
             {"loc": "smali/cn/gov/zcy/app/Secure.smali:4",

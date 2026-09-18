@@ -292,9 +292,13 @@ def _adjudicate_covered(
             **common,
         )
 
-    # step 2b — 负面结论三道门（§6.1/§6.2/R10④）
-    gate_b = all(witnesses.values())
+    # step 2b — 负面结论三道门（§6.1/§6.2/R10④）+ 判据完整性申报
+    # （INCOMPLETE_CRITERIA：判据只搜了一部分时负面不关闭 —— §6.1「搜了一面
+    # 没搜到就判安全」的防线；不挡正面命中，§6.7 语义不变）
+    gate_b = all(witnesses.values()) and not outcome.incomplete
     blocked = gate_a_reasons + [f"witness {w} 未满足" for w, ok in witnesses.items() if not ok]
+    if outcome.incomplete:
+        blocked.append(f"判据未完整求值：{outcome.incomplete}")
 
     if gate_a and gate_b:
         absence_witness = _absence_witness(record, surfaces, outcome, pack)

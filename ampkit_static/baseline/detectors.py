@@ -84,6 +84,7 @@ class DetectorOutcome:
     chapter2: list[Hit] = field(default_factory=list)     # 漏洞清单第②章 feed (V1 appSecret 类, A1/E9)
     searched: dict[str, Any] = field(default_factory=dict)  # absence-witness payload (R10②: 清单版本+条目数)
     notes: list[str] = field(default_factory=list)
+    incomplete: str = ""    # 判据未完整求值的诚实申报（挡负面结论，不挡正面命中）
 
     @property
     def all_hits(self) -> list[Hit]:
@@ -442,7 +443,7 @@ def _artifact_generic_urls(record, surfaces, ctx) -> list[Hit]:
 
 
 def _artifact_generic_test_info(record, surfaces, ctx) -> list[Hit]:
-    """3.7.4 测试信息泄露（artifact 部分）：apk_zip test_info。"""
+    """3.7.4 测试信息泄露（artifact 部分）：apk_zip test_info + private_hosts。"""
     hits: list[Hit] = []
     zip_result = surfaces.get("apk_zip")
     if zip_result is not None and zip_result.state == "success":
@@ -451,6 +452,12 @@ def _artifact_generic_test_info(record, surfaces, ctx) -> list[Hit]:
                 record_id=record.item_id, detector="artifact", surface_id="apk_zip",
                 kind="test_info", location=entry.get("path", ""),
                 evidence_ref=f"keywords={entry.get('keywords')} matched_by={entry.get('matched_by')}",
+            ))
+        for host in zip_result.facts.get("private_hosts", []):
+            hits.append(Hit(
+                record_id=record.item_id, detector="artifact", surface_id="apk_zip",
+                kind="internal_test_endpoint", location=host.get("path", ""),
+                evidence_ref=f"内网地址 {host.get('ip', '')}（test_info 判据同源，pack private_hosts）",
             ))
     return hits
 
@@ -556,24 +563,6 @@ def _config_343(record, surfaces, ctx) -> list[Hit]:
     return hits
 
 
-def _config_346(record, surfaces, ctx) -> list[Hit]:
-    """3.4.6 静态部分：manifest 导出 receiver 无 permission = Hit。
-    动态 registerReceiver 部分随 smali 面落地（届时 hits 合并）。"""
-    aapt2 = surfaces.get("aapt2")
-    if aapt2 is None or aapt2.state != "success":
-        return []
-    hits = []
-    for receiver in aapt2.facts.get("exported_receivers", []):
-        if not receiver.get("permission"):
-            hits.append(Hit(
-                record_id=record.item_id, detector="config", surface_id="aapt2",
-                kind="exported_receiver_unprotected",
-                location=receiver.get("name", "?"),
-                evidence_ref="exported=true 无 permission（manifest 静态声明）",
-            ))
-    return hits
-
-
 def _config_354(record, surfaces, ctx) -> list[Hit]:
     """3.5.4 不安全 HTTP —— 配置层三口径（默安假阴性的复现防线，A5）：
     ① NSC base-config cleartextTrafficPermitted=true（全局）
@@ -622,7 +611,6 @@ def _config_354(record, surfaces, ctx) -> list[Hit]:
 _CONFIG_RULES: dict[str, Callable[..., list[Hit]]] = {
     "3.7.2": _config_372,
     "3.4.3": _config_343,
-    "3.4.6": _config_346,
     "3.5.4": _config_354,
 }
 
@@ -728,30 +716,45 @@ def _pattern_355(record, surfaces, ctx) -> tuple[dict[str, list[Hit]], list[Hit]
 
 
 def _absence(record, surfaces, ctx) -> dict[str, list[Hit]]:
-    """absence 基础（3.2.3）：合取 = 敏感操作存在（risk_apis 命中）∧ 保护
-    API 缺失（safe_apis 0 命中）。provisional：sensitive_keys 细化条件随
-    jadx_semgrep/dart 池深化补上（无账本真值压力）。"""
+    """absence 基础（3.2.3）：三条件合取（pack detectors.conjunction_rule）——
+    敏感操作存在（risk_apis）∧ 敏感键出现（sensitive_keys，同文件联结）∧
+    保护 API 缺失（safe_apis 0 命中）。保护 API 出现 → 空观察，matrix 走
+    负面路径。同文件联结是精度下限（jadx 源级视图落地后细化到语句级）。"""
     smali = surfaces.get("smali")
     if smali is None or smali.state != "success":
         return {}
     matches = smali.facts.get("literal_matches", {})
     safe_apis = {str(s) for s in record.detectors.get("safe_apis", []) if isinstance(s, str)}
     risk_apis = {str(s) for s in record.detectors.get("risk_apis", []) if isinstance(s, str)}
+    sensitive_keys = {str(s) for s in record.detectors.get("sensitive_keys", []) if isinstance(s, str)}
     for literal in sorted(safe_apis):
         if matches.get(literal):
             return {}          # 保护 API 存在 → 无命中，matrix 走负面路径（安全）
+
+    def _files(literals: set[str]) -> dict[str, list[str]]:
+        out: dict[str, list[str]] = {}
+        for literal in sorted(literals):
+            for match in matches.get(literal, []):
+                out.setdefault(match["loc"].split(":", 1)[0], []).append(literal)
+        return out
+
+    risk_files = _files(risk_apis)
+    sensitive_files = _files(sensitive_keys)
     hits: list[Hit] = []
     dead = set(smali.facts.get("dead_classes", []))
-    for literal in sorted(risk_apis):
-        for match in matches.get(literal, [])[:3]:
-            klass = _class_from_loc(match["loc"])
-            hits.append(Hit(
-                record_id=record.item_id, detector="absence", surface_id="smali",
-                kind="unprotected_sensitive_storage", location=match["loc"],
-                evidence_ref=f"risk_api={literal!r} ∧ safe_apis 0 命中（合取，§3.3 absence）",
-                ownership=match.get("ownership", "unknown"),
-                dead_code=bool(klass and klass in dead),
-            ))
+    for file_key in sorted(set(risk_files) & set(sensitive_files)):
+        klass = _class_from_loc(file_key)
+        hits.append(Hit(
+            record_id=record.item_id, detector="absence", surface_id="smali",
+            kind="unprotected_sensitive_storage", location=file_key,
+            evidence_ref=(
+                f"risk_api={sorted(set(risk_files[file_key]))[:2]} ∧ "
+                f"sensitive_key={sorted(set(sensitive_files[file_key]))[:2]} ∧ "
+                f"safe_apis 0 命中（合取，§3.3 absence）"
+            ),
+            ownership=matches[risk_files[file_key][0]][0].get("ownership", "unknown"),
+            dead_code=bool(klass and klass in dead),
+        ))
     return _hits(record, "absence", hits)
 
 
@@ -813,6 +816,19 @@ RECORD_DETECTORS: dict[str, Callable[..., tuple[dict[str, list[Hit]], list[Hit]]
 }
 
 
+#: 判据未完整求值的诚实申报（挡**负面**结论，不挡正面命中，§6.7 语义不变）。
+#: 没有这张表，这些记录会在判据只搜了一部分时把「安全」在白名单里关掉 ——
+#: 正是 §6.1 absence-witness 要防的「搜了一面没搜到就判安全」。
+#: 条目随 detector 成熟逐个移除；移除即允许负面关闭。
+INCOMPLETE_CRITERIA: dict[str, str] = {
+    "3.4.6": "动态 registerReceiver（导出且无 permission）判据需 smali 调用参数分析，"
+             "尚未实现——manifest 静态 receiver 不是本项判据（本项检测**动态注册**）",
+    "3.7.1": "artifact_sensitive_log 判据 scope_must_include 列了四层（pub 依赖源码/"
+             "assets JS/smali Log.x/libapp 字符串池），当前只实现 pub_deps 层——"
+             "四层齐前负面结论（安全）不关闭",
+}
+
+
 # ── Entry point ──────────────────────────────────────────────────────────────
 
 def detect(
@@ -848,6 +864,7 @@ def detect(
         outcome.clues = [h for hits in outcome.hits_by_detector.values() for h in hits]
         outcome.hits_by_detector = {}
 
+    outcome.incomplete = INCOMPLETE_CRITERIA.get(record.item_id, "")
     outcome.searched = _searched_payload(record, surfaces)
     return outcome
 
