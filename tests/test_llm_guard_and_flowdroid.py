@@ -402,6 +402,13 @@ def test_completed_cha_zero_is_terminal_and_complete(
         path.write_bytes(b"fixture")
 
     monkeypatch.setattr(adapter, "find_flowdroid", lambda: (home, jar, java))
+    # 密闭性隔离（2026-09-20 CI run 35495614355 实证）：run_flowdroid 内联探测
+    # ROOT/.tools/appshark/config/tools/platforms（缺位→「Android platforms
+    # directory not found」早退，calls==0）。CI 的 .tools 只有 jadx；本机靠
+    # mac dev 树碰巧过测。ROOT 指向 tmp_path 后 soot-patches.jar 缺位=None
+    # 优雅降级（flowdroid_adapter.py:1925-1926），不影响本组回退逻辑契约。
+    (tmp_path / ".tools/appshark/config/tools/platforms").mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(adapter, "ROOT", tmp_path)
     calls: list[list[str]] = []
 
     def fake_run_process(command, cwd, timeout_seconds):
@@ -471,6 +478,13 @@ def test_solver_exception_triggers_nocallbacks_fallback(
         path.write_bytes(b"fixture")
 
     monkeypatch.setattr(adapter, "find_flowdroid", lambda: (home, jar, java))
+    # 密闭性隔离（2026-09-20 CI run 35495614355 实证）：run_flowdroid 内联探测
+    # ROOT/.tools/appshark/config/tools/platforms（缺位→「Android platforms
+    # directory not found」早退，calls==0）。CI 的 .tools 只有 jadx；本机靠
+    # mac dev 树碰巧过测。ROOT 指向 tmp_path 后 soot-patches.jar 缺位=None
+    # 优雅降级（flowdroid_adapter.py:1925-1926），不影响本组回退逻辑契约。
+    (tmp_path / ".tools/appshark/config/tools/platforms").mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(adapter, "ROOT", tmp_path)
     calls: list[list[str]] = []
 
     def fake_run_process(command, cwd, timeout_seconds):
@@ -568,6 +582,13 @@ def test_local_splitter_aioobe_skips_same_cha_and_nocallbacks_fallback(
         path.write_bytes(b"fixture")
 
     monkeypatch.setattr(adapter, "find_flowdroid", lambda: (home, jar, java))
+    # 密闭性隔离（2026-09-20 CI run 35495614355 实证）：run_flowdroid 内联探测
+    # ROOT/.tools/appshark/config/tools/platforms（缺位→「Android platforms
+    # directory not found」早退，calls==0）。CI 的 .tools 只有 jadx；本机靠
+    # mac dev 树碰巧过测。ROOT 指向 tmp_path 后 soot-patches.jar 缺位=None
+    # 优雅降级（flowdroid_adapter.py:1925-1926），不影响本组回退逻辑契约。
+    (tmp_path / ".tools/appshark/config/tools/platforms").mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(adapter, "ROOT", tmp_path)
     calls: list[list[str]] = []
 
     def fake_run_process(command, cwd, timeout_seconds):
