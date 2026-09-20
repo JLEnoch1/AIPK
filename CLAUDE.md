@@ -2,7 +2,7 @@
 
 > **This is the single source of truth for every new Claude session.**
 > Read this first, then branch into specific files as needed.
-> Last updated: 2026-09-19
+> Last updated: 2026-09-20
 
 ## What This Project Is
 
@@ -66,7 +66,7 @@ APK → preflight → manifest → JADX → Semgrep
 | `scenario_pack.py` | 241 | Scenario-pack.json loader — scenarios, profiles, selectors |
 | `signature_discovery.py` | 179 | Semgrep source anchors → Soot signatures |
 | `cli.py` | 207 | CLI entry point — argparse, subparsers（scan / scan-flutter / baseline）, profile selection |
-| `baseline/`（10 模块 + surfaces×11） | ~4600 | 合规轨全部代码 — pack(加载即校验)/context/detectors(观察)/matrix(裁决,五档+不变式)/report(双章节四格式)/runner；架构与落码守则见 `docs/design-baseline-compliance.md`（§11 判定指南 + AD-1~11） |
+| `baseline/`（8 模块 + surfaces×10） | 6030 | 合规轨全部代码 — pack(加载即校验)/context/detectors(观察)/matrix(裁决,五档+不变式)/report(双章节四格式)/runner/find_tools(DEC-032 工具解析)/ground_truth(A17 账本→夹具)；架构与落码守则见 `docs/design-baseline-compliance.md`（§11 判定指南 + AD-1~11） |
 
 ## Verdict Levels
 
@@ -222,9 +222,9 @@ docs/                       ← architecture docs, diagrams, onboarding
 | 轨 | 入口 | 配置 | 值域 | 产物 |
 |---|---|---|---|---|
 | **漏洞轨**（现有主功能） | `ampkit scan` | `scenario-pack.json`（28 scenarios，只跑 `domain: security` 的 25 个） | 6 级 verdict（proven/suppressed/…/not_seen） | 漏洞报告 |
-| **合规轨**（DEC-034） | `ampkit baseline` ✅ **期1 已落码**（分支 `004-baseline-phase1`） | `baseline-pack.json`（37 条记录 = 对外 37 项，A12 撤 a/b；A17 账本 14 记录 15 条；revision 3 = 数据卫生〔删 aggregates_to 残留/修 4 处过期 a/b 引用/status active〕，真值零变化） | 5 档（covered/未检测/proxy/not_applicable/floor，A10 砍 partial）✅ `not_applicable` 已入共享 verdict 链（special，不参与 max 归并） | ✅ 37 项矩阵：matrix.json + md/html/json/sarif 四格式（期2 taint / 期3 semantic = 注册位） |
+| **合规轨**（DEC-034） | `ampkit baseline` ✅ **期1 已落码**（分支 `004-baseline-phase1`） | `baseline-pack.json`（37 条记录 = 对外 37 项，A12 撤 a/b；A17 账本 14 记录 15 条；revision 4〔rev3=数据卫生：删 aggregates_to 残留/修 4 处过期 a/b 引用/status active；rev4=O6 关闭：不设清单维护责任人，新鲜度靠 R10①②④ 报告呈现〕，两 rev 真值/判据/枚举零变化） | 5 档（covered/未检测/proxy/not_applicable/floor，A10 砍 partial）✅ `not_applicable` 已入共享 verdict 链（special，不参与 max 归并） | ✅ 37 项矩阵：matrix.json + md/html/json/sarif 四格式（期2 taint / 期3 semantic = 注册位） |
 
-**当前实现状态（2026-09-19）**：合规轨**期1 已落码**（分支 `004-baseline-phase1`，fork 点 `c178b8c8`）：`ampkit baseline <apk>` 单命令产出 `matrix.json` + 四格式报告（md/html/json/sarif）。模块齐：`pack.py`（加载即校验）· `context.py`（SampleContext/E1 缓存探测）· `surfaces/`×10（apk_zip/dex/elf/aapt2/apksigner/smali/dart/pub/jadx_semgrep + regex_eval 工具模块；taint/semantic 是期2/3 注册位）· `detectors.py`（Hit/内容类模型/A1 caliber 分流）· `matrix.py`（非对称规则×极性×W1~W6×不变式 I1~I6）· `report.py`（双章节四格式）· `runner.py`。架构设计 `docs/design-baseline-compliance.md`（§11 落码判定指南）。夹具 A 已入库（从 pack 账本生成 + 再生成守护）；CI 门禁 `.github/workflows/ci.yml` + `scripts/pr_gate.sh`（IT-11 只读断言/R1 grep/E2E-09 golden **已入库且字节一致实证**）；部署 part5 工具片（aapt2/apksigner Linux + apktool，`pack.sh --fetch-tools && --all`）。⭐ **A 路径真值回归已跑通（2026-09-18，gpcclient 4.80.1 真样本）：账本 15/15 全过、E2E-02/03 PASSED、默安 3 实错全部纠正复现、五档 covered 20｜未检测 9｜proxy 1｜NA 1｜floor 6**——证据 `~/.cache/aipk-verify/gpcclient-4.80.1/e2e-run-20260918/` + `docs/findings/2026-09-18-baseline-a-path-first-run.md`。全量测试 743 passed。**待办**：夹具 B1/B2（需 Flutter SDK+AndResGuard 机器，已降级可选增强）· 部署树 E2E-12 实机验证 part5 · pack rev4（O6 已关闭）。
+**当前实现状态（2026-09-20）**：合规轨**期1 已落码**（分支 `004-baseline-phase1`，fork 点 `c178b8c8`）：`ampkit baseline <apk>` 单命令产出 `matrix.json` + 四格式报告（md/html/json/sarif）。模块齐：`pack.py`（加载即校验）· `context.py`（SampleContext/E1 缓存探测）· `surfaces/`×10（apk_zip/dex/elf/aapt2/apksigner/smali/dart/pub/jadx_semgrep + regex_eval 工具模块；taint/semantic 是期2/3 注册位）· `detectors.py`（Hit/内容类模型/A1 caliber 分流）· `matrix.py`（非对称规则×极性×W1~W6×不变式 I1~I6）· `report.py`（双章节四格式）· `runner.py` · `find_tools.py`（DEC-032 工具解析）· `ground_truth.py`（A17 账本→夹具 A 生成器）。架构设计 `docs/design-baseline-compliance.md`（§11 落码判定指南）。夹具 A 已入库（从 pack 账本生成 + 再生成守护）；CI 门禁 `.github/workflows/ci.yml` + `scripts/pr_gate.sh`（IT-11 只读断言/R1 grep/E2E-09 golden **已入库且字节一致实证**）；部署 part5 工具片（aapt2/apksigner Linux + apktool，`pack.sh --fetch-tools && --all`）。⭐ **A 路径真值回归已跑通（2026-09-18，gpcclient 4.80.1 真样本）：账本 15/15 全过、E2E-02/03 PASSED、默安 3 实错全部纠正复现、五档 covered 20｜未检测 9｜proxy 1｜NA 1｜floor 6**——证据 `~/.cache/aipk-verify/gpcclient-4.80.1/e2e-run-20260918/` + `docs/findings/2026-09-18-baseline-a-path-first-run.md`。全量测试 743 passed。**待办**：夹具 B1/B2（可选增强；Flutter SDK 本机已具备 `/Users/zcy/flutter/bin/flutter`，只剩 AndResGuard + 设计 review 两个软前置，设计稿 `docs/design-baseline-fixture-b.md` 已出）· 部署树 E2E-12 实机验证 part5（需 Linux 部署树，本机仅可跑 `pack.sh --verify` 子集）。✅ pack rev4 已完成（commit `f02475d6`，O6 已关闭）。
 
 **两轨互不干扰**：合规轨**不反转** `pipeline.py:1509-1515` 的 `is_security` 过滤，不经 scenario-pack，只把 `flowdroid_adapter` / `flutter/pub_fetcher` / `flutter/surface_extract` / `flutter/flutter_detect` 当**只读库**调用。`ampkit scan` 的输出在合规轨合并前后必须字节级一致。
 

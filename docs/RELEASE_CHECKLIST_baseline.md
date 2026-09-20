@@ -18,18 +18,33 @@ CI（`.github/workflows/ci.yml` + `scripts/pr_gate.sh`）能守的都不在此�
     `docs/findings/2026-09-18-baseline-a-path-first-run.md`（含首跑 3 失败的
     根修对照，红线 4：全程修 scanner 未动夹具）
   - ⚠️ 发布前仍须按本项重跑一次当期代码（本勾对应 commit `098535f3` 后状态）
-- [ ] **真值不一致时修 scanner 不修夹具**（红线 4）——若 diff 失败，
+- [x] **真值不一致时修 scanner 不修夹具**（红线 4）——若 diff 失败，
   修复后重跑，禁止改 `tests/fixtures/baseline-ground-truth-A.json` 或 pack
   ground_truth 来「过测试」（改真值 = 需求级决策，须先修需求文档 + regen pack + IT-16 过）
+  （协议确认 2026-09-19：2026-09-18 A 路径首跑 3 项失败全部根修 scanner、夹具零改动，
+  证据 `docs/findings/2026-09-18-baseline-a-path-first-run.md` + 本表 A 项 L18-19；
+  夹具 A regen 字节一致守护见 IT-11/T3）
 
 ## B. C4 主功能零变化（首次合并前 + 每次触碰共享文件后）
 
-- [ ] **E2E-09 golden 已在部署树生成并入库**
-  - 命令：`python3 scripts/e2e09_golden.py --bless`（fork 点或确认干净的主功能上跑）
-  - 产物：`tests/fixtures/scan-golden-normalized.json` 入库
-  - 之后每次 PR：`--compare` 字节级一致（归一化清单 = E2E-09 L5，入库即规范）
-- [ ] `ampkit scan` / `scan-flutter` 在真实样本上冒烟一次（golden 样本只有 41KB
-  合成 APK，覆盖不了大 APK 路径）
+- [x] **E2E-09 golden 已入库并 CI-gated**（`3e3c2487`）
+  - golden：`tests/fixtures/scan-golden-normalized.json`（从 `prototype/flutter-methodchannel/apks/safe.apk` + static-m0 bless）
+  - CI 已通电：`.github/workflows/ci.yml` 装 jadx 1.5.5 + semgrep 1.171.0 + build-tools 37.0.0（aapt2 2.20-15087165，与 golden producer.version 钉死同版本），末步 `scripts/e2e09_golden.py --compare` **硬 fail**（不再 warn-skip）
+  - 本地：`scripts/pr_gate.sh` 第 4 步同源硬 fail
+  - 重 bless 仅在主功能有意变更时：`python3 scripts/e2e09_golden.py --bless`（fork 点或确认干净的主功能上跑），并同步更新本 checklist 的工具版本钉死
+  - ⚠️ 工具版本漂移 = C4 破坏：CI 装的 jadx/semgrep/build-tools 版本必须与 golden 的 `producer.version` 一致；升级任一工具须重 bless + 改 ci.yml 钉死版本
+- [x] `ampkit scan` / `scan-flutter` 在真实样本上冒烟一次（golden 样本只有 41KB
+  合成 APK，覆盖不了大 APK 路径）（冒烟 2026-09-20，gpcclient 4.80.1 89MB
+  sha256 `8ee2a0bc…` 与账本样本一致：**scan-m2** COMPLETED——25 security 场景、
+  verdict needs_review 19/info 8/actionable_static 10、矩阵 70/70 解析、无合规轨
+  值域泄漏、is_security 过滤在位；**scan-flutter --fetch-deps** EXIT=0——84 依赖/
+  2341 URL/9956 channel 表面提取成功，六关准入 8 候选全部 mitigated/noise、
+  0 采纳（诚实申报覆盖缺口，与既往人工审计同类）。⚠️ 冒烟抓出并修复 1 个真缺陷：
+  `flutter/orchestrate.py::recover_dependency_source` 缺单包含器化——镜像截断
+  tar.gz（audioplayers-4.1.0 EOFError）曾击穿整个审计；已按 `baseline/surfaces/
+  pub_deps.py:110` 同款模式修复（67 flutter/pub 测试全绿）。证据
+  `~/.cache/aipk-verify/gpcclient-4.80.1/smoke-20260920/`（7 件：双 log +
+  scan-m2 report.md/html/findings + flutter report/findings））
 
 ## C. 部署与环境（DEC-032/033）
 
@@ -43,13 +58,19 @@ CI（`.github/workflows/ci.yml` + `scripts/pr_gate.sh`）能守的都不在此�
 
 ## D. 治理与文档
 
-- [ ] DEC-034 已入 `decision_log.md`（期0 已完成，复核即可）
-- [ ] CLAUDE.md「Two Product Tracks」状态与实况一致（每次发布刷新）
+- [x] DEC-034 已入 `decision_log.md`（期0 已完成，复核即可）（复核 2026-09-19：
+  DEC-034 @L1323 / DEC-035 @L1553，均 `### Status` = `accepted`（全 log 35 条同约定，
+  accepted 即生效）；DEC-035 按 append-only 修正 DEC-034 子项，根本架构不变）
+- [x] CLAUDE.md「Two Product Tracks」状态与实况一致（每次发布刷新）（刷新 2026-09-20：
+  rev3→4〔L225〕/ Module Map baseline 行 8 模块+surfaces×10=6030 行实测〔L69〕/
+  fixture-B 实况＝Flutter SDK 本机已具备〔L227 待办〕）
 - [ ] ~~**O6：字面量清单维护责任人与更新周期已指定**~~（2026-09-19 拍板关闭：
   不设责任人，新鲜度靠 R10②④ 报告呈现——判「防护缺失」必附清单版本+条目数、
   0 命中降未检测；更新走 pack rev 递增 + IT-16 常规流程）
-- [ ] pack 若有改动：`pack_revision` 已递增 + `test_baseline_pack_doc_sync.py`
-  全绿 + 夹具 A 已 regen（`scripts/gen_baseline_fixture_a.py`）
+- [x] pack 若有改动：`pack_revision` 已递增 + `test_baseline_pack_doc_sync.py`
+  全绿 + 夹具 A 已 regen（`scripts/gen_baseline_fixture_a.py`）（复核 2026-09-20：
+  pack_revision=4〔rev4=O6 关闭，真值零变化，commit `f02475d6`〕；doc_sync 31 passed；
+  regen→临时文件 diff 入库夹具**字节一致**，sha256 `d18c6f3e…` 双侧相同，15 条目账本原样）
 
 ## E. 已知局限（发布说明必须如实携带）
 
