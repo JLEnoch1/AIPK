@@ -131,3 +131,37 @@ gpcclient 4.80.1（sha256 `8ee2a0bc…`，93MB）是政采云生产 App，assets
   镜像截断 tar.gz（EOFError）会击穿整个 scan-flutter——2026-09-20 冒烟实测
   audioplayers-4.1.0 触发，已按 `pub_deps.py:110` 同款模式修复（单依赖失败降级为
   无源码）。夹具 B 构建机跑 `--fetch-deps` 时同样受益。
+
+## 11. 2b 预验证结果（2026-09-20，Q1' 拍板 (a) 后执行）
+
+用**真实 detector 判据**（pack 3.7.1 字面量 13 log_apis × 14 sensitive_vars +
+`pub_deps.py` 的 `_LOG_LINE_RE` 预筛/±5 行窗口 + `detectors.py:869-873` 最长匹配
+优先合取）对 17 个公开包实跑评估：
+
+| 包 | 结果 | 备注 |
+|---|---|---|
+| **dio@5.4.0** | ⭐ 1 处命中（`print(` × `token`±窗口，lib/ 拼接文本 L2473） | **首选 pin**：纯 Dart 零原生构建摩擦；1 命中即触发正面（§6.7 非对称） |
+| **firebase_auth@4.16.0** | ⭐ 8 处命中（print × authorization/phone/session 等） | 备选：语义更丰富，但有 Android 原生构建摩擦（gradle/配置） |
+| flutter_svg/hive/logger/sqflite_common/flutter_bmflocation/baidu_mapapi×2/http/shared_preferences/flutter_secure_storage/oauth2/get/bot_toast | 0 命中 | — |
+| audioplayers@4.1.0、flutter_baidu_mapapi_map@3.9.0 | FETCH-EXC EOFError（镜像截断，复现稳定） | 容器化修复后降级无害 |
+
+**确定性论证**：两候选均为 pub.dev 不可变版本归档；CI 镜像级联
+（`pub_fetcher.py:34-38`：cai-inc 4s 超时 → flutter-io.cn → pub.dev）在 GitHub
+Actions 上经 flutter-io.cn/pub.dev 可达。dio 与 flutter SDK 无版本耦合（纯 Dart），
+Flutter 3.x/2.x 构建均兼容。
+
+**2b 剩余步骤**（recipe，按 §2 原料映射表）：
+1. `flutter create` 最小 app + `dio: 5.4.0` pin（触发 3.7.1）；minSdk 21（3.7.6）
+2. Java 侧种料：三方包名下 `Cipher.getInstance("DES/ECB/PKCS5Padding")`（3.3.2）、
+   WebView 子类 `onReceivedSslError{handler.proceed()}`（3.5.5）、
+   `String appSecret = "..."` 字段（V1 形态 → chapter2，不触 3.3.1 markers）
+3. manifest/assets：`networkSecurityConfig` + `res/xml/nsb.xml` cleartext=true
+   （3.5.4/W5）、`allowBackup="false"`（3.7.2）、`assets/ag_sdk_cbg_root.cer`
+   自签公钥 PEM（3.5.6 open）、`assets/appBuildConfig_android.json` 含
+   `"sunmaoHost":"http://10.x.x.x"`（3.7.3）
+4. release 构建（不混淆 Dart → 3.1.5/3.7.5 flutter 形态；无壳 → 3.1.3）；
+   apksigner V1+V2（复用 falsification-001 调用，3.7.6）
+5. AndResGuard → `fixture-b-obfuscated.apk` 变体（3.5.4 档位实测定档，Q2'）
+6. `ampkit baseline` 双变体实跑 → 15 条账本 diff（`--fetch-deps` 默认开）
+7. 2c：入库 + `_resolve_truth_apk` 夹具 B 分支 + `test_fixture_b_is_regenerable`
+   守护 + pr_gate/ci.yml 常绿 gate
