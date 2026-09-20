@@ -1,0 +1,9 @@
+{
+  "buildType": "release",
+  "channel": "fixture-b",
+  "apiBase": "https://api.example.com",
+  "sunmaoHost": "http://10.20.30.40",
+  "h5Gateway": "https://h5.example.com",
+  "appSecret": "fixture-b-synthetic-app-secret-not-real",
+  "appKey": "fixture-b-synthetic-app-key"
+}

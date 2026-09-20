@@ -69,21 +69,34 @@ if [ "${1:-}" = "--flutter" ]; then
   if [ -z "${FLUTTER_PROJECT:-}" ]; then
     echo "--flutter 需要 FLUTTER_PROJECT=<dart 工程路径>"; exit 2
   fi
-  echo "== B1: flutter build apk --release（未混淆）=="
-  (cd "$FLUTTER_PROJECT" && flutter build apk --release)
-  cp "$FLUTTER_PROJECT/build/app/outputs/flutter-apk/app-release.apk" "$OUT/B1-flutter-clean.apk"
+  # 构建环境（2026-09-20 实证，详见 fixture_b_app/README.md）：
+  #   flutter config --jdk-dir <JDK11 路径>（模板 AGP 7.3.0/Gradle 7.6.3 不兼容新 JDK）
+  #   网络：GRADLE_OPTS 代理（dl.google.com）+ PUB_HOSTED_URL=https://pub.flutter-io.cn
+  echo "== B1: flutter build apk --release --split-per-abi（未混淆 Dart，取 arm64 ≈6.5MB）=="
+  (cd "$FLUTTER_PROJECT" && flutter build apk --release --split-per-abi)
+  # 构建后处理（seed_fixture_b.py，设计稿 §11.1）：libapp.so 种入经典 pub-cache
+  # 泄漏串（Flutter 3.22 AOT 不再自然泄漏 file:///.pub-cache 路径，3.7.1 判据
+  # 的提取器只认经典形态）+ apksigner 重签 V1+V2。
+  python3 "$(dirname "$0")/seed_fixture_b.py" \
+    "$FLUTTER_PROJECT/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk" \
+    "$OUT/B1-flutter-clean.apk" || exit 1
   echo "== B2: flutter build apk --release --obfuscate --split-debug-info（G1 触发）=="
-  (cd "$FLUTTER_PROJECT" && flutter build apk --release --obfuscate --split-debug-info=/tmp/b2-symbols)
-  cp "$FLUTTER_PROJECT/build/app/outputs/flutter-apk/app-release.apk" "$OUT/B2-flutter-obfuscated.apk"
-  echo "== AndResGuard（E10 方案 a，不得删）：对 B1/B2 做资源名混淆 =="
+  (cd "$FLUTTER_PROJECT" && flutter build apk --release --obfuscate --split-debug-info=/tmp/b2-symbols --split-per-abi)
+  python3 "$(dirname "$0")/seed_fixture_b.py" \
+    "$FLUTTER_PROJECT/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk" \
+    "$OUT/B2-flutter-obfuscated.apk" || exit 1
+  echo "== AndResGuard（E10 方案 a，不得删）：产出独立 *-guarded 变体（设计稿 §5 两变体："
+  echo "   B1 保持资源未混淆=账本对齐/W5 satisfied；guarded=W5/R2 反例，3.5.4 档位实测定档）=="
   if [ -n "${ANDRESGUARD_JAR:-}" ]; then
     for f in B1-flutter-clean B2-flutter-obfuscated; do
       java -jar "$ANDRESGUARD_JAR" "$OUT/$f.apk" -config "$(dirname "$0")/andresguard-config.xml" -out "$OUT/$f-guarded"
-      mv "$OUT/$f-guarded/$f.apk" "$OUT/$f.apk"
+      # AndResGuard 会删除原签名 → 重签（--sign-only，不重复种入）
+      python3 "$(dirname "$0")/seed_fixture_b.py" --sign-only \
+        "$OUT/$f-guarded/$f.apk" "$OUT/$f-guarded.apk" || exit 1
     done
   else
-    echo "⚠️ ANDRESGUARD_JAR 未设置：B1/B2 未过资源名混淆 —— W5/R2 在本路径零覆盖，"
-    echo "   该夹具只能用于 G1/非混淆路径测试；发布前须按 checklist 用 guarded 版本重建"
+    echo "⚠️ ANDRESGUARD_JAR 未设置：guarded 变体未产出 —— W5/R2 反例零覆盖"
+    echo "   （B1 账本路径不受影响；jar 获取见设计稿 §11.1 待办）"
   fi
 fi
 

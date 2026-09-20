@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 夹具 B 种料（3.5.4 expected=风险）：base-config 全局放行明文流量。
+     normal 变体资源名不混淆 → aapt2 面经资源 ID 解析命中（W5 satisfied）；
+     obfuscated 变体过 AndResGuard 后此文件改名 → W5 失效 → 3.5.4 档位实测定档。 -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
