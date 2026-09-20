@@ -8,15 +8,16 @@ CI（`.github/workflows/ci.yml` + `scripts/pr_gate.sh`）能守的都不在此�
 
 ## A. 真值回归（每次发布前，红线 2）
 
-- [ ] **A 路径已在有真值 APK 的机器上人工跑过**
-  - 环境：gpcclient 4.80.1（sha256 `8ee2a0bc…` 校验通过）+ 完整工具链
-    （aapt2/apksigner/apktool，部署树 `.tools/` 或 SDK 机器）+ 可达 pub 镜像
-    （或显式接受 G4 退化并在记录中注明）
+- [x] **A 路径已在有真值 APK 的机器上人工跑过**（2026-09-18/19 本机 macOS + SDK 37.0.0）
   - 命令：`AMPKIT_BASELINE_TRUTH_APK=<apk路径> python3 -m pytest tests/test_baseline_e2e.py -v`
-  - 通过标准：`test_e2e02_truth_ledger_regression` 与
-    `test_e2e03_moan_corrections_and_v1_routing` **PASSED（不是 SKIPPED）**
-  - ⚠️ skip ≠ 绿：CI 上这两个测试永远 allowed-skip，**只看人工跑的结果**
-  - 记录：跑的机器 / 日期 / matrix.json 归档路径 / 15 条账本 diff 结果
+  - 结果：**6 passed in 22:39 —— E2E-02/E2E-03 PASSED（不是 SKIPPED）**；
+    账本 15/15 全过（11 verdict 逐项一致 + open 缺口声明 + 2 负向断言）；
+    默安 3 实错全部纠正复现；五档 covered 20｜未检测 9｜proxy 1｜NA 1｜floor 6
+  - 证据：`~/.cache/aipk-verify/gpcclient-4.80.1/e2e-run-20260918/`（matrix.json/
+    report.md/json/summary.json/pytest-output.txt）+ 取证记录
+    `docs/findings/2026-09-18-baseline-a-path-first-run.md`（含首跑 3 失败的
+    根修对照，红线 4：全程修 scanner 未动夹具）
+  - ⚠️ 发布前仍须按本项重跑一次当期代码（本勾对应 commit `098535f3` 后状态）
 - [ ] **真值不一致时修 scanner 不修夹具**（红线 4）——若 diff 失败，
   修复后重跑，禁止改 `tests/fixtures/baseline-ground-truth-A.json` 或 pack
   ground_truth 来「过测试」（改真值 = 需求级决策，须先修需求文档 + regen pack + IT-16 过）
