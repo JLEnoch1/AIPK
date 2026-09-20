@@ -17,12 +17,18 @@ python3 -m pytest tests/ -q
 
 echo "== [2/4] IT-11 只读库 diff 断言（fork: ${FORK_REF}）=="
 if git rev-parse --verify "${FORK_REF}" >/dev/null 2>&1; then
+  # 限定豁免（2026-09-20，commit 07fe0556）：orchestrate.py 为 T4 冒烟抓出的
+  # **主功能轨缺陷修复**（recover_dependency_source 单包含器化），非 baseline
+  # 对只读库的服役性改动——IT-11 契约防的是后者。证据：67 flutter/pub 测试绿
+  # + E2E-09 golden 字节级复证（C4）+ 用户批准入库。豁免仅此文件；新增豁免
+  # 须同标准审查（主功能轨改动 + golden 复证 + 拍板）。
   TOUCHED="$(git diff --name-only "${FORK_REF}"..HEAD -- \
     ampkit_static/flowdroid_adapter.py \
     ampkit_static/flutter \
     ampkit_static/pipeline.py \
     scenario-pack.json \
-    ampkit_static/full_validation.py || true)"
+    ampkit_static/full_validation.py \
+    ':(exclude)ampkit_static/flutter/orchestrate.py' || true)"
   if [ -n "${TOUCHED}" ]; then
     echo "❌ baseline commit range 触碰只读文件（§2.1 入口独立+只读复用契约）："
     echo "${TOUCHED}"
