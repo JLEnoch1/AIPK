@@ -1,9 +1,10 @@
 name: CI
 
 # PR 门禁（Step4 抽查制度化）。权威序列 = scripts/pr_gate.sh（本地同源）；
-# 本 workflow 是其 CI 展开。E2E-02 A 路径（gpcclient 真值）不在 CI
-# （需带生产凭据的真 APK）——见 docs/RELEASE_CHECKLIST_baseline.md
-# 的人工节点（测试计划红线 2：allowed-skip 不算绿）。
+# 本 workflow 是其 CI 展开。E2E-02/03 双源（2026-09-20 起 CI 常绿）：CI 用
+# 入库夹具 B1（tests/fixtures/synthetic/B1-flutter-clean.apk，账本 15/15 对齐
+# 实证）；A 路径（gpcclient 真 APK）保持人工红线——见
+# docs/RELEASE_CHECKLIST_baseline.md（测试计划红线 2：allowed-skip 不算绿）。
 # E2E-09 golden 已通电：本 CI 装 jadx+semgrep+aapt2（钉死与 golden 同版本）
 # 并硬 fail 比对，C4 主功能零变化在 CI 结构性守门。
 
@@ -55,8 +56,19 @@ jobs:
         with:
           packages: 'build-tools;37.0.0 platforms;android-36'
 
-      - name: 全量测试（含 IT-16 pack↔doc 一致性 + 夹具A再生成守护 + 三条核心语义回归）
-        run: python -m pytest tests/ -q
+      - name: 安装 apktool 2.9.3（baseline smali 面依赖；与部署 part5 工具片同源同版本）
+        run: |
+          curl -sL https://github.com/iBotPeaches/Apktool/releases/download/v2.9.3/apktool_2.9.3.jar -o /tmp/apktool_2.9.3.jar
+          printf '#!/bin/sh\nexec java -jar /tmp/apktool_2.9.3.jar "$@"\n' | sudo tee /usr/local/bin/apktool >/dev/null
+          sudo chmod +x /usr/local/bin/apktool
+          apktool --version
+
+      - name: 全量测试（IT-16 + 夹具A/B 守护 + E2E-02/03 经夹具 B1 CI 常绿 + 三条核心语义回归）
+        run: |
+          # find_aapt2/find_apksigner 经 ANDROID_HOME 解析（setup-android 注入
+          # ANDROID_SDK_ROOT）；E2E-02/03 B1 路径需要 aapt2/apksigner/apktool 齐。
+          export ANDROID_HOME="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          python -m pytest tests/ -q
 
       - name: IT-11 只读库 diff 断言（baseline commit range 相对 fork point）
         env:
@@ -66,10 +78,13 @@ jobs:
           if ! git rev-parse --verify "$FORK" >/dev/null 2>&1; then
             echo "❌ fork ref $FORK 不可见（fetch-depth 配置错误）"; exit 1
           fi
+          # 限定豁免（与 pr_gate.sh 同步）：orchestrate.py = commit 07fe0556 主功能轨
+          # 缺陷修复（T4 冒烟抓出，golden 字节级复证），非 baseline 服役性改动。
           TOUCHED="$(git diff --name-only "$FORK"..HEAD -- \
             ampkit_static/flowdroid_adapter.py ampkit_static/flutter \
             ampkit_static/pipeline.py scenario-pack.json \
-            ampkit_static/full_validation.py || true)"
+            ampkit_static/full_validation.py \
+            ':(exclude)ampkit_static/flutter/orchestrate.py' || true)"
           if [ -n "$TOUCHED" ]; then
             echo "❌ baseline commits 触碰只读文件（§2.1 只读复用契约）:"
             echo "$TOUCHED"; exit 1

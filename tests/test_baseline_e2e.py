@@ -1,11 +1,17 @@
-"""E2E-02/03：真值账本回归（A 路径）+ 夹具 A schema 校验（常绿路径）。
+"""E2E-02/03：真值账本回归（双源）+ 夹具 A/B schema 与字节守护（常绿路径）。
 
-双轨执行（测试计划 §2 夹具 A / 红线 2）：
-- 本机存在 gpcclient 4.80.1 APK（sha256 校验通过）**且工具链齐** → 跑全量
-  账本 diff（11 verdict 逐项 + open 验缺口声明 + negative_assertion 验不默认
-  判安全 + methodology_reference 不 diff）——验收门 1（D22 账本口径）。
-- APK 缺失/工具链不全 → **allowed-skip，skip 原因显式打印**（不得假绿；
-  发布前 checklist 强制人工确认 A 路径已跑——红线 2，机器闭环外的人工节点）。
+三轨执行（测试计划 §2 / 红线 2 / 设计稿 fixture-b §7-2c）：
+- **A 路径（人工红线）**：env `AMPKIT_BASELINE_TRUTH_APK` 或缓存目录存在
+  gpcclient 4.80.1（sha256 校验通过）→ 用 A 样本跑全量账本 diff。发布前
+  checklist 强制人工确认（skip≠绿，红线 2）。
+- **B 路径（CI 常绿）**：仓库内夹具 `tests/fixtures/synthetic/
+  B1-flutter-clean.apk`（sha256 pin）→ A 样本缺位时兜底跑同一套账本 diff
+  （15 条 entries 复用夹具 A，设计稿 §2）。CI 上恒可跑，不再 allowed-skip。
+- 两者皆缺/工具链不全 → allowed-skip，原因显式打印（不得假绿）。
+
+⚠️ GFW 网络注意（本机实证 2026-09-20）：3.7.1 判据须真实 fetch dio@5.4.0
+（pub.dev 直连遭 SSL 拦截时需 `https_proxy` + `no_proxy=pub.cai-inc.com`）；
+CI（GitHub Actions）pub.dev 直连可达，无需代理。
 
 夹具 A 的 schema 校验与再生成守护**恒跑**（无 APK 也绿）：入库夹具必须与
 pack 账本零漂移（A17：改真值 → 改 pack → regen 夹具，CI 拦截跳步）。
@@ -15,6 +21,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -24,6 +31,12 @@ from ampkit_static.baseline.pack import BaselinePack
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURE_A = ROOT / "tests/fixtures/baseline-ground-truth-A.json"
+
+#: 夹具 B1（设计稿 design-baseline-fixture-b.md §11.2）：账本 15/15 对齐实证样本。
+#: sha256 pin = 字节守护（E2E-09 golden 同款思路）；重建走
+#: tests/fixtures/build_synthetic_apk.sh --flutter（环境实证见工程 README）。
+FIXTURE_B_APK = ROOT / "tests/fixtures/synthetic/B1-flutter-clean.apk"
+FIXTURE_B_SHA = "e850152dfbb2946ae413bae73b5fa7e3bd4aeb8d63c6e28c62c5a7a6aeb12365"
 
 LEGAL_RESULTS = {"风险", "安全", "无法确定", "未检测", "不适用"}
 LEGAL_TIERS = {"covered", "未检测", "proxy", "not_applicable", "floor"}
@@ -80,6 +93,31 @@ def test_fixture_a_carries_retracted_inferences(fixture_a: dict):
         assert marker in joined
 
 
+def test_fixture_b_is_regenerable():
+    """夹具 B1 守护（常绿，无工具链依赖）：sha pin + 种入完整性 + caliber 红线。
+
+    - sha256 pin：防入库字节被静默改动（E2E-09 golden 同型守护）；完整重建 =
+      build_synthetic_apk.sh --flutter（环境实证见 fixture_b_app/README；
+      种入+重签步骤已证字节级可重现，设计稿 §11.2）。
+    - 泄漏串：libapp.so 内经典 pub-cache 形态（3.7.1 判据链前置，§11.1）。
+    - caliber 红线：包内无私钥材料（3.3.1 负面-安全前提，工程 README 红线 1/2）。
+    """
+    apk, why = _resolve_fixture_b()
+    assert apk is not None, why
+    with zipfile.ZipFile(apk) as z:
+        names = z.namelist()
+        libapp_names = [n for n in names if n.endswith("/libapp.so")]
+        assert libapp_names, "libapp.so 缺失（非 Flutter AOT 形态）"
+        assert any(b".pub-cache/hosted/pub.flutter-io.cn/dio-5.4.0/" in z.read(n)
+                   for n in libapp_names), \
+            "pub-cache 泄漏种入串缺失（seed_fixture_b.py 后处理未执行）"
+        bad_ext = [n for n in names if n.endswith((".key", ".p12", ".pfx", ".jks", ".bks"))]
+        assert not bad_ext, f"caliber 红线：私钥材料入库 {bad_ext}"
+        for n in names:
+            if n.endswith((".cer", ".pem", ".crt")):
+                assert b"PRIVATE KEY" not in z.read(n), f"caliber 红线：{n} 含 PRIVATE KEY 段"
+
+
 # ── A 路径：真值账本回归（skip-gated）────────────────────────────────────────
 
 def _resolve_truth_apk(fixture_sha: str) -> tuple[Path | None, str]:
@@ -116,7 +154,33 @@ def _toolchain_complete() -> tuple[bool, str]:
 
 
 _FIXTURE_SHA = json.loads(FIXTURE_A.read_text(encoding="utf-8"))["primary_sample"]["sha256"]
-_TRUTH_APK, _APK_WHY = _resolve_truth_apk(_FIXTURE_SHA)
+_TRUTH_APK_A, _APK_A_WHY = _resolve_truth_apk(_FIXTURE_SHA)
+
+
+def _sha256_of(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(4 * 1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _resolve_fixture_b() -> tuple[Path | None, str]:
+    """夹具 B1（CI 常绿兜底）：入库即可解析；sha 漂移 = 须重建或确认后更新 pin。"""
+    if not FIXTURE_B_APK.is_file():
+        return None, "夹具 B1 未入库（tests/fixtures/build_synthetic_apk.sh --flutter）"
+    digest = _sha256_of(FIXTURE_B_APK)
+    if digest != FIXTURE_B_SHA:
+        return None, (f"夹具 B1 sha256 漂移（{digest[:12]}… ≠ pin {FIXTURE_B_SHA[:12]}…）"
+                      "——按脚本重建，或人工确认后更新 FIXTURE_B_SHA")
+    return FIXTURE_B_APK, ""
+
+
+_FIXTURE_B, _FIXTURE_B_WHY = _resolve_fixture_b()
+# 双源同一套断言：A 路径优先（人工红线样本），B1 兜底（CI 常绿，设计稿 §7-2c）
+_TRUTH_APK = _TRUTH_APK_A or _FIXTURE_B
+_APK_WHY = _APK_A_WHY if _TRUTH_APK is None else ""
+_TRUTH_SAMPLE = "A/gpcclient" if _TRUTH_APK_A else ("B1/fixture-b" if _FIXTURE_B else None)
 _TOOLS_OK, _TOOLS_WHY = _toolchain_complete()
 _SKIP_WHY = _APK_WHY or _TOOLS_WHY
 
