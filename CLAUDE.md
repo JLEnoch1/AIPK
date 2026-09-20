@@ -2,7 +2,7 @@
 
 > **This is the single source of truth for every new Claude session.**
 > Read this first, then branch into specific files as needed.
-> Last updated: 2026-09-17
+> Last updated: 2026-09-19
 
 ## What This Project Is
 
@@ -15,7 +15,7 @@ Developer submits APK → pipeline runs static analysis → produces a vulnerabi
 
 - **Code version**: `2.0.0` (`ampkit_static/__init__.py`)
 - **Scenario pack**: `static-m2@2.0.0` (28 scenarios)
-- **Active branch**: `002-xxx`
+- **Active branch**: `004-baseline-phase1`（合规轨期1，已 push；fork 点 `c178b8c8`）
 - **Main branch**: `main`
 
 ## Pipeline Architecture (Current — As Implemented)
@@ -65,7 +65,8 @@ APK → preflight → manifest → JADX → Semgrep
 | `source_mapper.py` | 253 | Jimple→JADX source mapping |
 | `scenario_pack.py` | 241 | Scenario-pack.json loader — scenarios, profiles, selectors |
 | `signature_discovery.py` | 179 | Semgrep source anchors → Soot signatures |
-| `cli.py` | 207 | CLI entry point — argparse, subparsers（scan / scan-flutter / baseline 待加）, profile selection |
+| `cli.py` | 207 | CLI entry point — argparse, subparsers（scan / scan-flutter / baseline）, profile selection |
+| `baseline/`（10 模块 + surfaces×11） | ~4600 | 合规轨全部代码 — pack(加载即校验)/context/detectors(观察)/matrix(裁决,五档+不变式)/report(双章节四格式)/runner；架构与落码守则见 `docs/design-baseline-compliance.md`（§11 判定指南 + AD-1~11） |
 
 ## Verdict Levels
 
