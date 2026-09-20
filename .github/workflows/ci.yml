@@ -45,6 +45,7 @@ jobs:
         run: |
           curl -sL https://github.com/skylot/jadx/releases/download/v1.5.5/jadx-1.5.5.zip -o /tmp/jadx.zip
           mkdir -p .tools && unzip -q /tmp/jadx.zip -d .tools/jadx-1.5.5
+          chmod +x .tools/jadx-1.5.5/bin/jadx   # zip 解包不保证执行位（CI 首跑实证 exit 126）
           .tools/jadx-1.5.5/bin/jadx --version
 
       - name: 安装 semgrep 1.171.0（PATH）
