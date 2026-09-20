@@ -4,7 +4,7 @@
 #   1. 全量测试（含 IT-16 pack↔doc 一致性必跑集 + 夹具 A 再生成守护）
 #   2. IT-11 只读库 diff 断言（baseline commit range 相对 fork point）
 #   3. R1 裸工具链路径 grep（DEC-032，范围含 baseline 源码与测试）
-#   4. E2E-09 golden 字节比对（C4；golden 入库后自动启用）
+#   4. E2E-09 golden 字节比对（C4；golden 入库 + 工具齐即硬 fail）
 #
 # 用法：scripts/pr_gate.sh   （BASELINE_FORK_REF 可覆盖 fork 点）
 set -euo pipefail
@@ -41,13 +41,11 @@ if grep -rEn 'Library/Android/sdk|/usr/local/(bin|opt)/' \
 fi
 echo "ok: grep-clean"
 
-echo "== [4/4] E2E-09 golden 字节比对（C4 主功能零变化）=="
-if [ -f tests/fixtures/scan-golden-normalized.json ]; then
-  python3 scripts/e2e09_golden.py --compare
-else
-  echo "⚠️ golden 未入库 —— 首次合并前必须在带 jadx+semgrep 的机器上生成："
-  echo "     python3 scripts/e2e09_golden.py --bless   （详见 docs/RELEASE_CHECKLIST_baseline.md）"
-fi
+echo "== [4/4] E2E-09 golden 字节比对（C4 主功能零变化，硬 fail）=="
+# golden 已入库（tests/fixtures/scan-golden-normalized.json）。本机工具不全时
+# 由 e2e09_golden.py 自身报错退出（jadx→unavailable / aapt2→None 均会产生与
+# golden 不一致的产出 → 退出码 1）。不再 warn-skip。
+python3 scripts/e2e09_golden.py --compare
 
 echo ""
 echo "PR gate: PASS"
