@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "pack_id": "baseline-37",
-  "pack_revision": 3,
+  "pack_revision": 4,
   "status": "active",
   "description": "通用合规基准层：把《覆盖范围.md》37 项客户端安全测试基准（原由商业机构人工渗透测试完成）用静态扫描器自动化。本文件是 37 项的唯一结构化事实源。",
   "governance": {
@@ -2979,7 +2979,7 @@
     "O3": "是否引入 blutter。押后（D5）。引入后 3.2.2 / 3.6.x 可从 floor 升 proxy(中)，但 blutter 限制：arm64 only、需按目标 Dart 版本编译 runtime、维护滞后、不恢复控制流。",
     "O4": "3.5.7 归期2（taint）还是期3（classify）。不接 LLM 则停在 partial。",
     "O5": "非 Flutter APK 上 3.7.5 从 not_applicable 变 covered，期1 是否实现该分支。不实现则该样本会收到错误的「不适用」结论。",
-    "O6": "detectors 字面量清单（su 路径 / 包名 / Build 字段 / 壳特征）由谁维护、多久更新。清单落后会让 hit_is_safe 十项产生假阳性（R10）。"
+    "O6": "（已关闭，2026-09-19 用户拍板）不设清单维护责任人。新鲜度靠 R10①（清单在 pack 改不发版）+ R10②（判「防护缺失」必附已搜清单版本 pack_revision+条目数，search_list_version 字段已实现）+ R10④（0 命中降未检测不判风险，matrix gate 已实现）呈现，读者从报告自见清单是否陈旧；更新走 pack rev 递增 + IT-16 守护的常规流程。"
   },
   "holes_found_while_filling_skeleton": [
     "① 3.1.7 是唯一落不进任何 judgment_basis 的记录 → schema 必须允许 judgment_basis = none（D9 的直接结果，非分类漏洞）。",
@@ -2993,6 +2993,11 @@
       "revision": 3,
       "date": "2026-09-19",
       "changes": "数据卫生（设计 §9）：删全部记录残留 aggregates_to:null（A12 已撤字段）；修 4 处过期 a/b 引用（G4 action / 3.1.4 exclusion_note / 3.7.1 mismatch_note / 3.7.6 shares_evidence_with 删除）；status skeleton→active（期1 落码，运行时消费）。真值/判据/枚举零变化 —— 账本 15 条原样。"
+    },
+    {
+      "revision": 4,
+      "date": "2026-09-19",
+      "changes": "O6 关闭（用户拍板：不设清单维护责任人，新鲜度靠 R10①②④ 报告呈现）。真值/判据/枚举零变化。A 路径真值回归 15/15 全过（e2e-run-20260918 证据归档）。"
     }
   ]
 }
