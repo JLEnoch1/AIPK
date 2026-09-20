@@ -24,6 +24,36 @@ from ampkit_static.stages.infra import write_json
 __all__ = ["run_baseline", "BaselineError"]
 
 
+def _redact_volatile(obj, apk: Path, output: Path):
+    """AD-10 单一收敛点：matrix.json 零绝对路径。
+
+    工具失败的 error 串会原样携带命令行参数（aapt2 proto 解析失败/apktool
+    decode 异常都内嵌样本与输出目录的绝对路径）——写盘前把样本绝对路径换成
+    basename、输出目录换成占位符。volatile 信息归 summary.json（AD-10；
+    环境依赖性由 test_matrix_json_has_no_volatile_fields 在工具齐备时暴露，
+    2026-09-20 修 scanner 不修测试）。
+    """
+    subs: list[tuple[str, str]] = []
+    apk_p = Path(apk)
+    for src, repl in ((apk_p, apk_p.name), (Path(output), "<output>")):
+        for cand in {str(src), str(src.resolve())}:
+            if cand and cand != repl:
+                subs.append((cand, repl))
+
+    def walk(o):
+        if isinstance(o, str):
+            for src, repl in subs:
+                o = o.replace(src, repl)
+            return o
+        if isinstance(o, dict):
+            return {k: walk(v) for k, v in o.items()}
+        if isinstance(o, list):
+            return [walk(v) for v in o]
+        return o
+
+    return walk(obj)
+
+
 def run_baseline(
     apk: Path,
     output: Path,
@@ -66,7 +96,7 @@ def run_baseline(
 
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
-    write_json(output / "matrix.json", matrix.to_dict())
+    write_json(output / "matrix.json", _redact_volatile(matrix.to_dict(), ctx.apk, output))
     report_paths = render_report(matrix, pack, ctx, output)
 
     from datetime import datetime, timezone
