@@ -64,7 +64,13 @@ def recover_dependency_source(surface: DartSurface, fetcher=None) -> SourceIndex
     sources: dict[str, str] = {}
     if fetcher is not None:
         for dep in surface.dependencies:
-            text = fetcher(dep)
+            # 单包含器化：镜像截断/解压异常（EOFError 等）不得击穿整个审计——
+            # 与 baseline/surfaces/pub_deps.py 的容器化同款（gpcclient 首跑教训；
+            # 2026-09-20 冒烟实测 audioplayers-4.1.0 截断 tar.gz 曾致整次中止）。
+            try:
+                text = fetcher(dep)
+            except Exception:  # noqa: BLE001 — 单依赖失败降级为无源码
+                continue
             if text:
                 sources[dep.name] = text
     return SourceIndex(sources)
