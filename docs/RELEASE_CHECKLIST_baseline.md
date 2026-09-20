@@ -75,12 +75,15 @@ CI（`.github/workflows/ci.yml` + `scripts/pr_gate.sh`）能守的都不在此�
 ## E. 已知局限（发布说明必须如实携带）
 
 - 真值仅 12/37 项、1 样本、跨 4 年版本（R6）——夹具是**下限不是验收全集**
-- **夹具 B1/B2（2026-09-19 降级为可选增强）**：构建合成 Flutter APK 需要
-  Flutter SDK + AndResGuard 机器——这是**夹具构建期**依赖，不是分析期依赖
-  （扫描器恒纯静态，C2 不破）。G1 混淆退化旅程在 matrix/UT 层已由合成
-  SurfaceResult 覆盖（test_g1_obfuscation_declared…），B2 缺位的真实代价 =
-  E2E 层少一个实样本复证 + W5/R2 的 CI 常绿覆盖（AndResGuard 步骤）缺位。
-  有 SDK 机器时跑 `tests/fixtures/build_synthetic_apk.sh --flutter` 即补
+- **夹具 B1/B2（2026-09-19 降级为可选增强；2026-09-20 B1 已建成并验证）**：
+  **B1 normal 变体已入库**（`tests/fixtures/synthetic/B1-flutter-clean.apk`，
+  arm64-only 6.5MB，sha256 `e850152d…`）——账本 diff **15/15**、E2E-03 同型断言
+  14/14、五档与 gpcclient A 路径一致、种入+重签字节级可重现；构建源
+  `tests/fixtures/fixture_b_app/`（README 含环境实证与跑法）。剩余：AndResGuard
+  guarded 变体（jar 获取待定，W5/R2 反例覆盖）+ 2c CI 接线（E2E-02/03 不再
+  allowed-skip）。G1 混淆退化旅程在 matrix/UT 层已由合成 SurfaceResult 覆盖
+  （test_g1_obfuscation_declared…）。构建期依赖 Flutter SDK（本机已具备）+
+  JDK 11 + 代理，非分析期依赖（扫描器恒纯静态，C2 不破）。
 - pub_deps 归属到 dep#L<line> 而非文件（PubFetcher 拼接文本，只读库局限）
 - 期2（taint）/期3（semantic）/期4（structural）记录出「未检测 + 期N 实现」，
   属诚实降级不是缺陷；对外沟通用五档计数，**不出 % KPI**（A8/A9）

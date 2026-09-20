@@ -165,3 +165,54 @@ Flutter 3.x/2.x 构建均兼容。
 6. `ampkit baseline` 双变体实跑 → 15 条账本 diff（`--fetch-deps` 默认开）
 7. 2c：入库 + `_resolve_truth_apk` 夹具 B 分支 + `test_fixture_b_is_regenerable`
    守护 + pr_gate/ci.yml 常绿 gate
+
+### 11.1 首轮构建实测（2026-09-20）：两个环境事实修正种料方案
+
+B1 首轮构建（Flutter 3.22.0 + AGP 7.3.0 + JDK 11 + 代理 gradle）成功，
+`ampkit baseline`（ANDROID_HOME 声明 + E1 scan 缓存）实跑账本 diff =
+**14/15 一致**，9 面全 success。两个未一致项的根因与修正：
+
+1. **Flutter 3.22 不泄漏 pub-cache 路径**（3.7.1 未检测的唯一根因）：
+   实测 B1 libapp.so 只有 `package:dio/…` URI；gpcclient（旧工具链）有 335 处
+   `file:///Users/apple/.pub-cache/hosted/…` 经典形态。提取器 `_PUB_CACHE_RE`
+   只认经典形态 → deps_declared=0。旧 SDK 路线有连锁死结（dio 5.4.0 需
+   Dart≥3，旧 Flutter 不满足）→ **构建后向 libapp.so 尾部种入经典形态泄漏串
+   + apksigner 重签 V1+V2**（合成夹具正当种料，先例 = B3/B4/B5 zip 级合成
+   DEX 魔数；账本真值不动，红线 4 遵守）。
+   ⚠️ **产品侧覆盖事实（超出夹具范围，需知悉）**：新 Flutter（≥3.x）构建的
+   真实 app，pub_deps 面结构性失明 → 3.7.1 由 INCOMPLETE_CRITERIA 诚实降级、
+   3.3.1 走 W4 空输入 success。若未来要求覆盖现代 Flutter app 的敏感日志层，
+   需另立需求（提取器演进或四层判据补层）。
+2. **appSecret 种料位置**：chapter2 feed 的 credential_appsecret 只来自
+   apk_zip 面文本扫描（detectors.py:432-448）——Java 字段形态不进 feed。
+   修正：appSecret 种入 `assets/appBuildConfig_android.json`（gpcclient V1
+   同形态）。附带实证：Java `SdkConfig.appSecret` 未误触 3.3.1（首轮=安全 ✓，
+   caliber 隔离红线成立）。
+
+另：baseline 跑法固化——**必须** `ANDROID_HOME=<sdk>` 环境声明（R1 禁
+baseline 源码硬编码 mac SDK 路径，find_tools 走 env-declared SDK root）+
+`--cache-dir <scan 输出>`（E1 前置，jadx_semgrep 面不自跑）。
+
+### 11.2 B1 终版验证收口（2026-09-20）✅
+
+- **B1 arm64-only（--split-per-abi，6.5MB，设计稿原估 ~50KB 不现实——Flutter
+  AOT 引擎 so 是下限）**：账本 diff **15/15 全部一致**（diff_ledger 生产逻辑）；
+  E2E-03 同型断言 14/14；五档 covered 20｜未检测 9｜proxy 1｜NA 1｜floor 6
+  **与 gpcclient A 路径完全一致**；9/9 面 success。
+  sha256 `e850152dfbb2946ae413bae73b5fa7e3bd4aeb8d63c6e28c62c5a7a6aeb12365`。
+- 3.7.1 hit = `dio-5.4.0#L2473`（print × token ±窗口）——与 §11 预验证逐字符
+  吻合；UT-14d 脱敏在位（evidence_ref 无原文）。
+- 种入+重签（`tests/fixtures/seed_fixture_b.py`）**字节级可重现**（重跑同
+  sha256）→ `test_fixture_b_is_regenerable` 的锚点。
+- 本机网络事实：pub.dev 直连遭 SSL 拦截（CERTIFICATE_VERIFY_FAILED 0.2s），
+  须 `https_proxy=127.0.0.1:7897`；flutter-io.cn 镜像间歇 502；级联兜底有效。
+  **CI（GitHub）pub.dev 直连可达，无此问题。**
+- 观察项（不阻塞，待拍板）：pack G4 detect 文案「errors 非空 **且无任一镜像
+  成功**」vs `matrix.py:518` 实现（errors 非空即触发）——dio 经 pub.dev 成功
+  恢复时 G4 仍申报。A 路径同形态共存（账本 15/15 不受影响），属 pack 文案与
+  实现的宽严差；如收紧需改 matrix（行为变化，影响 A 基线）→ 另立小决策。
+- **待办**：① AndResGuard guarded 变体（GitHub release 无二进制资产、Maven
+  无 cli——需源码构建/jitpack/镜像渠道，2b 收尾项）；② 2c CI 接线
+  （_resolve_truth_apk 夹具 B 分支 + regenerable 守护 + pr_gate/ci.yml gate）；
+  ③ B1/B2 双变体经 build_synthetic_apk.sh 全脚本重放一次（脚本已更新为
+  split-per-abi + 种入 + guarded 独立变体）。
