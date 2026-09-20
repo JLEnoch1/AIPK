@@ -1,0 +1,133 @@
+# 夹具 B 设计 — 合成 APK 让 E2E-02/03 在 CI 常绿（Phase 2a 设计稿）
+
+**状态**：设计稿（Phase 2a），待 review 后进入 2b 构建 / 2c 接 CI。
+**依据**：`tests/fixtures/baseline-ground-truth-A.json`（夹具 A，gpcclient 4.80.1 真值，12/37 项）· `baseline-pack.json`（37 记录判据）· `ampkit_static/baseline/detectors.py`（观察层）· `ampkit_static/baseline/matrix.py`（裁决层）· `docs/test-plan-baseline-compliance.md` §2 夹具 B。
+**目标**：造一个**入库的合成 APK**，让 `ampkit baseline <fixture-b.apk>` 在 CI 上跑出与夹具 A 真值**逐条一致**的 11 条 verdict + 1 open + 2 negative_assertion，使 `tests/test_baseline_e2e.py::test_e2e02_truth_ledger_regression` / `test_e2e03_*` 在 CI 上 PASSED（不再 allowed-skip）。gpcclient A 路径保持人工红线（RELEASE_CHECKLIST §A），夹具 B 是 CI 常绿下限。
+
+---
+
+## 1. 为什么是夹具 B 而非 gpcclient 进 CI
+
+gpcclient 4.80.1（sha256 `8ee2a0bc…`，93MB）是政采云生产 App，assets 含明文 appSecret（V1 凭据）。塞进 CI = 泄露生产凭据，且 93MB 二进制不该入 git。夹具 B 用合成 APK 复现同样的 12 条判据触发面，体积 ~50KB，入库无敏感数据。
+
+夹具 B 与夹具 A 真值**逐条对齐**（同 expected / 同 caliber / 同 ownership 口径），故 E2E-02/03 的 `diff_ledger` 可直接复用——夹具 B 不另起真值账本，**复用 `baseline-ground-truth-A.json` 的 15 条 entries**，差异只在 primary_sample 指向夹具 B 的 sha256。
+
+## 2. 逐条原料映射（11 verdict + 1 open + 2 negative_assertion）
+
+判据来源 `baseline-pack.json` items；detector 实现来源 `detectors.py`。
+
+| item | expected | polarity | surfaces | 合成 APK 原料 | detector 触发路径 |
+|---|---|---|---|---|---|
+| 3.1.3 | 风险 | hit_is_safe | dex/apk_zip/smali | classes.dex 魔数 `dex\n035` 合法 + **无壳**（不种 shell_so_names / 不种 encrypted_blob） | `normal_dex_rule` 命中、`false_positive_guard` 不触发 → 无防护命中 → hit_is_safe 负面缺失 = 风险 |
+| 3.1.5 | 风险 | hit_is_safe | elf/apk_zip | libapp.so ELF 仅 `_kDart*Snapshot*` 符号（Dart AOT 快照容器，未混淆） | `dart_snapshot_markers` 命中、`shell_so_names` 不命中 → 未混淆 = 风险 |
+| 3.3.1 | 安全 | hit_is_risk | apk_zip/aapt2/dex/smali/dart_surface/pub_deps/elf | **无 crypto 密钥 marker**（无 privatekey/secretkey/aeskey/deskey/rsakey/pkcs 字面量、无私钥 .key/.pem PRIVATE KEY、无 .bks/.jks） | `_artifact_331` 0 crypto hit → 负面结论安全（须 7 面全 success + W1/W2/W4/W6 见 §4） |
+| 3.3.2 | 风险 | hit_is_risk | jadx_semgrep/smali | 三方 SDK 包名下 `Cipher.getInstance("DES/ECB/...")`（算法调用，非密钥） | `weak_algorithms` 命中 + `ownership_rule_required` 标 third_party → 记录级风险（§6.6 标注不过滤） |
+| 3.5.4 | 风险 | hit_is_risk | aapt2/apk_zip/dart_surface/smali | manifest `android:networkSecurityConfig="@xml/nsb"` + res/xml/nsb.xml 含 `<base-config cleartextTrafficPermitted="true">` | `nsc_resolution_path` 经资源 ID 解析（W5 命中）+ `nsc_cleartext_global` 命中 → 风险 |
+| 3.5.5 | 风险 | hit_is_risk | jadx_semgrep/smali | 三方 WebView 子类 `onReceivedSslError { handler.proceed() }` | `patterns` 命中 + 三方归属 → 风险 |
+| 3.5.6 | open | hit_is_risk | apk_zip | `assets/ag_sdk_cbg_root.cer`（自签根 CA PEM，**公钥非私钥**） | `extension_full_set` 命中 .cer + `private_key_check` 不命中 → 非 risk；但 binary_content 缺口（无面深检）→ W6 挡负面 → 未检测/无法确定（账本 kind=open） |
+| 3.7.1 | 风险 | hit_is_risk | aapt2/pub_deps/jadx_semgrep/dart_surface | pub 依赖恢复源码含 `print(access_token)`（artifact_sensitive_log） | `artifact_sensitive_log` 命中 → 风险（§6.7 记录内非对称：任一 detector 命中即风险） |
+| 3.7.2 | 安全 | hit_is_risk | aapt2 | manifest `android:allowBackup="false"` | `manifest_attrs` allowBackup=false → 无命中 → 负面结论安全 |
+| 3.7.3 | 风险 | hit_is_risk | apk_zip/dart_surface/smali/aapt2/pub_deps | `assets/appBuildConfig_android.json` 含 `"sunmaoHost":"http://10.x.x.x"` | `schemes` http + `ip_literal_regex`/`private_ip_ranges_flag_higher` 命中 → 风险 |
+| 3.7.5 | 不适用 | hit_is_risk | elf | Flutter _kDart* 快照容器（同 3.1.5）→ 方法失效 | `flutter_rule` 命中 → tier=not_applicable（tier 静态声明，matrix.py:254） |
+| 3.7.6 | 安全 | hit_is_risk | apksigner/aapt2/apk_zip | V1+V2 签名（apksigner sign）+ minSdk=21 | `vulnerability_rule` 不命中（V2 已启用）→ 安全 |
+
+## 3. caliber 冲突的解法（关键技术风险，已验证非阻塞）
+
+**担忧**：3.3.1 expected=安全（无 crypto 密钥）与 3.3.2 expected=风险（DES 命中）看似矛盾——DES 既是算法又是密钥名。
+
+**实测解法**（`detectors.py:247-253 _is_crypto_caliber` + `detectors.py:408-449 _artifact_331`）：
+- 3.3.1 只认 `CRYPTO_CALIBER_KEY_MARKERS = (privatekey, private_key, secretkey, secret_key, aeskey, deskey, rsakey, pkcs)` —— 这些是**字段名 marker**，匹配的是 `field_path`（如 `com/x.aesKey = "..."`）。
+- 3.3.2 的 DES 是 `Cipher.getInstance("DES")` **算法调用**，经 jadx_semgrep/smali 面，不走 `_artifact_331` 的 field_path 分支。
+- 因此：种 `Cipher.getInstance("DES/ECB/PKCS5Padding")` → 触发 3.3.2 weak_algorithms，**不**触发 3.3.1（无 deskey marker 字段）。
+- 反向：种 `String desKey = "abc..."` → 触发 3.3.1（deskey marker），会翻 3.3.1 为风险——**夹具 B 不可种密钥字面量字段名**。
+
+**结论**：caliber 分流已实现到位，冲突非阻塞。夹具 B 的约束：DES 以**算法调用**形态出现，密钥以**非 crypto marker 字段名**（如 `appSecret`）出现（后者走 chapter2 feed，不进 3.3.1 矩阵行，复现 V1 形态）。
+
+## 4. 负面结论项的面完备性约束（3.3.1 / 3.7.2 安全）
+
+3.3.1 与 3.7.2 是 `hit_is_risk + 0 命中 = 安全` 的**负面结论**，§6.7 要求全部 applicable 面 success + witness 全满足 + absence_witness：
+
+- **3.3.1**（7 面）：apk_zip / aapt2 / dex / smali / dart_surface / pub_deps / elf 全 success；W1（dex unpacked = smali decompile_ok + dex not packed）/ W2（dart unobfuscated）/ W4（pub_deps fetch no errors）/ W6（面完备）全 true。
+  - 风险点：pub_deps 面要"恢复源码"成功——夹具 B 必须带一个可被 pub_deps 面解析的 `pubspec.yaml` + 可达依赖（或在 CI 上接受 G4 退化？接受退化则 3.3.1 的 W4 不满足 → 翻未检测，破坏 expected=安全）。**这是 2b 的最大实现风险**，需在 2b 先验证 pub_deps 面能否对合成 APK 跑 success。
+- **3.7.2**（1 面 aapt2）：allowBackup=false + aapt2 success + W6。低风险。
+
+## 5. AndResGuard 步骤（覆盖 W5 / R2 反例）
+
+`docs/test-plan-baseline-compliance.md` §2 夹具 B 要求 AndResGuard 步骤。AndResGuard 混淆资源名 → `aapt2` 面的 NSC 资源 ID 解析路径（W5）失效。
+
+**两份 build 变体**：
+1. `fixture-b-normal.apk`：资源名未混淆 → 3.5.4 经资源 ID 解析命中 → 风险（W5 satisfied，账本 3.5.4 expected=风险）。
+2. `fixture-b-obfuscated.apk`：AndResGuard 混淆 → NSC res id 解析失败 → W5 不满足 → 3.5.4 翻未检测（或风险？需 2b 实测 `nsc_resolution_path` 在资源名混淆下的行为定档）。
+
+**R2 反例守护**（夹具 A negative_assertions_required R2）：zcyJsBridge/_dsbridge 死资产不复现。夹具 B 不种 dsBridge 加载者即可。
+
+**2b 待定**：AndResGuard 是否能在 CI（无 Windows GUI）跑通？AndResGuard 是 Java 工具，应可 headless。需 2b 验证。
+
+## 6. ground_truth 契约
+
+夹具 B **复用** `tests/fixtures/baseline-ground-truth-A.json` 的 15 条 entries（逐条 expected/caliber 一致），仅 `primary_sample` 字段替换为夹具 B 的 sha256。`ampkit_static/baseline/ground_truth.py::build_fixture_a` 的生成逻辑不变——pack 真值账本与 fixture 解耦，fixture 只是 primary_sample 指针。
+
+**若 2b 实测某条 expected 无法在合成 APK 复现**（最可能：3.3.1 的 pub_deps W4 / 3.5.6 的 open 档位），则需在 pack ground_truth 增 `fixture_b_only` 标注或调整该条 caliber——属需求级决策（须先改需求文档 + regen pack + IT-16 过，红线 4）。
+
+## 7. 分期与 2b/2c 前置条件
+
+- **2b 构建**前置：本 doc review 通过；先单独验证 pub_deps 面对合成 APK 的 success 可行性（§4 风险点）；定 AndResGuard headless 可行性（§5）。
+- **2c 接 CI**前置：2b 产出 `fixture-b-normal.apk` + `fixture-b-obfuscated.apk` 入库；`tests/test_baseline_e2e.py::_resolve_truth_apk` 增夹具 B 解析分支（夹具 B 在 repo → CI 跑，不再 allowed-skip）；加 `test_fixture_b_is_regenerable` 守护；`pr_gate.sh` / `ci.yml` 加夹具 B E2E-02/03 常绿 gate。
+- **gpcclient A 路径**：RELEASE_CHECKLIST §A 人工红线不变（12/37 真值上限回归，夹具 B 是 CI 常绿下限）。
+
+## 8. 开放问题（2b 须先答）
+
+1. pub_deps 面能否对合成 APK 跑 success？若否，3.3.1 expected=安全 无法在夹具 B 复现——是否接受 3.3.1 在夹具 B 上翻未检测，并相应调整夹具 B 真值（需需求级决策）？
+2. AndResGuard headless 可行？资源名混淆后 `nsc_resolution_path` 实际档位？
+3. apksigner V1+V2 签名在合成 APK 上的最小实现（复用 `prototype/falsification-001/build_fixtures.sh` 的 apksigner 调用）？
+4. 夹具 B 是否需要覆盖夹具 A 的 4 条已验证发现（V1~V4）的 chapter2 feed？V1 appSecret 应进 chapter2（3.3.1 不计入）——夹具 B 种 `appSecret` 字段名即可复现。
+
+## 9. Review 发现（2026-09-20，2a 拍板前事实核查，附码证）
+
+1. **§4「2b 最大实现风险」已被代码解除。** W4 = pub_deps 面 `state=="success"`
+   （`matrix.py:434-445`，首跑教训已固化：「若 W4 重复拦截，gpcclient 形态（私有
+   镜像部分失败）下 3.3.1 expected=安全 会被误挡」）。三种形态均 success：
+   ① deps 空（无 pub-cache 泄漏，`pub_deps.py:77-81` 空输入 success）；② fetch
+   部分/全部失败（`pub_deps.py:152-163` 部分恢复仍 success + errors 如实申报 →
+   G4）；③ 正常恢复。唯一 FAILED 形态 = **有泄漏 deps 却 `--no-fetch-deps`**
+   （`pub_deps.py:83-89`）→ CI 跑 `ampkit baseline` 用默认 `fetch_deps=True`
+   （`context.py:241` / `runner.py:33`，`--no-fetch-deps` 是 opt-out）即规避。
+   **结论：3.3.1 负面-安全在 CI 无网络依赖，§4 的「翻未检测破坏 expected」不成立。**
+2. **§8-Q1 精化：真正的约束在 3.7.1 正面命中。** `artifact_sensitive_log`
+   当前**只实现 pub_deps 一层**（`detectors.py:894-899` INCOMPLETE_CRITERIA：
+   四层 scope 只实现一层，挡负面不挡正面；合取 = log_apis × sensitive_vars，
+   敏感变量允许 ±5 行窗口，`detectors.py:854-880`）。夹具 B 复现 expected=风险
+   ⇒ 必须有一个 **CI 可 fetch 的依赖**，其 `lib/**.dart` 含该合取。选项：
+   - **(a) pin 真实 pub.dev 公开包**：版本 pin 的 pub.dev 归档不可变 → 确定性；
+     GitHub CI 可达 pub.dev（镜像级联 `pub_fetcher.py:34-38`：cai-inc → flutter-io.cn
+     → pub.dev，前两级 CI 不可达时 4s 超时级联到 pub.dev）。2b 需搜出天然含
+     「print/log 行 ±5 行内有 access_token 类变量」的包。
+   - **(b) 发一个夹具专用包到 pub.dev**（用户账号）：最确定、内容自证；属外部
+     发布动作，需拍板。
+   - **(c) CI 本地镜像不可行**：PubFetcher 只读（IT-11），`_PUB_MIRROR_HOSTS`
+     硬编码 + `_archive_url` 强制 https（`pub_fetcher.py:45-53`），localhost
+     注入需要改只读库 → 违 IT-11。
+   - **(d) 接受 3.7.1 在 CI 翻未检测**：= 真值需求级调整（红线 4 流程：改需求
+     文档 + regen pack + IT-16），不推荐——它正是默安假阴性纠正项（A12 合一）。
+3. **§8-Q3 apksigner 最小签名**：复用 `prototype/falsification-001/build_fixtures.sh`
+   的调用方式可行——09-18 A 路径 e2e 的 3.7.6（V1+V2）已在本机 build-tools 验证过
+   同款路径。低风险，建议照准。
+4. **§8-Q4 appSecret caliber 隔离**：与 detector 实现核对一致——
+   `CRYPTO_CALIBER_KEY_MARKERS`（privatekey/secretkey/aeskey/deskey/rsakey/pkcs，
+   `detectors.py:247-253`）匹配的是**字段名 marker**，`appSecret` 不在清单；DES
+   以 `Cipher.getInstance` 算法调用形态走 3.3.2 weak_algorithms，不进 3.3.1。
+   §3 的「冲突非阻塞」结论**复核成立**。
+5. **拍板清单（由 4 收窄为 2）**：
+   - Q1'：3.7.1 的 CI 可 fetch 依赖走 **(a) pin 公开包** 还是 **(b) 发夹具专用包**？
+   - Q2'：AndResGuard 混淆变体（fixture-b-obfuscated）的 3.5.4 档位按设计稿
+     「2b 实测定档」执行——确认即可（headless jar，CI 无 Windows GUI 依赖）。
+
+## 10. 2b 构建环境实况（2026-09-20 核查）
+
+- Flutter SDK：本机 `/Users/zcy/flutter/bin/flutter` 已具备（原「需 Flutter SDK
+  机器」前置不成立）。
+- AndResGuard：软前置，Java jar headless 可跑（2b 验证项）。
+- 附带发现（主功能轨）：`orchestrate.py::recover_dependency_source` 原无单包含器化，
+  镜像截断 tar.gz（EOFError）会击穿整个 scan-flutter——2026-09-20 冒烟实测
+  audioplayers-4.1.0 触发，已按 `pub_deps.py:110` 同款模式修复（单依赖失败降级为
+  无源码）。夹具 B 构建机跑 `--fetch-deps` 时同样受益。
