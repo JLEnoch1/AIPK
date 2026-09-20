@@ -79,9 +79,12 @@ CI（`.github/workflows/ci.yml` + `scripts/pr_gate.sh`）能守的都不在此�
   **B1 normal 变体已入库**（`tests/fixtures/synthetic/B1-flutter-clean.apk`，
   arm64-only 6.5MB，sha256 `e850152d…`）——账本 diff **15/15**、E2E-03 同型断言
   14/14、五档与 gpcclient A 路径一致、种入+重签字节级可重现；构建源
-  `tests/fixtures/fixture_b_app/`（README 含环境实证与跑法）。剩余：AndResGuard
-  guarded 变体（jar 获取待定，W5/R2 反例覆盖）+ 2c CI 接线（E2E-02/03 不再
-  allowed-skip）。G1 混淆退化旅程在 matrix/UT 层已由合成 SurfaceResult 覆盖
+  `tests/fixtures/fixture_b_app/`（README 含环境实证与跑法）。**2c CI 接线已
+  完成**（`7fda7a57`）：E2E-02/03 双源解析（A 路径人工红线优先 / B1 兜底），
+  CI 不再 allowed-skip；`test_fixture_b_is_regenerable` 常绿守护（sha pin +
+  种入串 + caliber 红线）；ci.yml 装 apktool 2.9.3 + ANDROID_HOME 注入。
+  剩余：AndResGuard guarded 变体（jar 无官方二进制发行，渠道待定；W5/R2
+  反例覆盖）。G1 混淆退化旅程在 matrix/UT 层已由合成 SurfaceResult 覆盖
   （test_g1_obfuscation_declared…）。构建期依赖 Flutter SDK（本机已具备）+
   JDK 11 + 代理，非分析期依赖（扫描器恒纯静态，C2 不破）。
 - pub_deps 归属到 dep#L<line> 而非文件（PubFetcher 拼接文本，只读库局限）
