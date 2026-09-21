@@ -108,6 +108,18 @@ STAGE_DEFS: list[tuple[str, str, str]] = [
 
 _STAGE_RE = re.compile(r"^stage:\s*([a-z0-9-]+)\s*—\s*(.*)$")
 
+# ── baseline stage skeleton (DEC-034 web integration) ────────────────────
+# The baseline track has no _log_progress choke point; run_baseline() drives
+# these five synthetic stages through an explicit progress callback instead.
+# Keys/order mirror the emission points inside baseline/runner.py.
+BASELINE_STAGE_DEFS: list[tuple[str, str]] = [
+    ("pack", "合规包加载"),
+    ("context", "样本上下文构建"),
+    ("surfaces", "取证面采集"),
+    ("matrix", "37 项矩阵裁决"),
+    ("report", "报告生成"),
+]
+
 _END = object()  # SSE end-of-stream sentinel
 
 
@@ -149,36 +161,32 @@ def _classify(detail: str) -> str:
     return "running"
 
 
-class ScanJob:
-    """One submitted scan: pipeline stages, an SSE event queue, and result metadata."""
+class BaseJob:
+    """Shared plumbing for one submitted job: stage list, SSE queue, lifecycle.
 
-    def __init__(
-        self,
-        scan_id: str,
-        apk_name: str,
-        upload_path: Path,
-        output_dir: Path,
-        llm_enabled: bool,
-        enable_ifds: bool,
-        use_cache: bool,
-    ) -> None:
-        self.scan_id = scan_id
+    Two concrete tracks live on top of it (DEC-034 two-track rule):
+      * ScanJob     — vulnerability track, stages parsed from _log_progress
+      * BaselineJob — compliance baseline track, stages driven by run_baseline's
+                      progress callback
+
+    Both share one ScanManager and one semaphore (concurrency == 1 container-wide).
+    """
+
+    mode = "job"
+
+    def __init__(self, job_id: str, apk_name: str, upload_path: Path, output_dir: Path) -> None:
+        self.scan_id = job_id  # generic job id — kept as `scan_id` in payloads for API stability
         self.apk_name = apk_name
         self.upload_path = upload_path
         self.output_dir = output_dir
-        self.llm_enabled = llm_enabled
-        self.enable_ifds = enable_ifds
-        self.use_cache = use_cache
         self.status = "queued"  # queued | running | done | failed
         self.error: str | None = None
-        self.verdict_counts: dict[str, int] | None = None
-        self.state: str | None = None
         self.created_ts = _now()
         self.finished_ts: str | None = None
         self.thread: threading.Thread | None = None
 
-        self.stages = build_skeleton(enable_ifds, llm_enabled)
-        self._index = {s["key"]: i for i, s in enumerate(self.stages)}
+        self.stages: list[dict[str, Any]] = []
+        self._index: dict[str, int] = {}
         self._lock = threading.Lock()
         self._events: queue.Queue[Any] = queue.Queue()
 
@@ -186,17 +194,8 @@ class ScanJob:
     def _push(self, event: dict[str, Any]) -> None:
         self._events.put(event)
 
-    def handle_message(self, raw: str) -> None:
-        """Progress hook target: called from the scan thread via _log_progress."""
-        self._push({"type": "log", "text": raw})
-        if raw.startswith("scan complete"):
-            self._set_all_done()
-            self._push({"type": "complete"})
-            return
-        match = _STAGE_RE.match(raw)
-        if not match:
-            return
-        key, detail = match.group(1), match.group(2)
+    def _advance_stage(self, key: str, detail: str) -> None:
+        """Set stage `key` per its detail text, monotonically completing earlier stages."""
         idx = self._index.get(key)
         if idx is None:
             return
@@ -227,40 +226,142 @@ class ScanJob:
         self._events.put(_END)
 
     # ── reads ─────────────────────────────────────────────────────────
-    def snapshot(self) -> dict[str, Any]:
+    def _base_snapshot(self) -> dict[str, Any]:
         with self._lock:
             stages = [dict(s) for s in self.stages]
             status = self.status
-            verdict = dict(self.verdict_counts) if self.verdict_counts else None
             error = self.error
         done = sum(1 for s in stages if s["status"] in ("done", "failed", "warn"))
         total = len(stages)
         report_exists = (self.output_dir / "report.html").is_file()
         return {
             "scan_id": self.scan_id,
+            "mode": self.mode,
             "status": status,
             "apk_name": self.apk_name,
-            "llm_enabled": self.llm_enabled,
-            "enable_ifds": self.enable_ifds,
             "stages": stages,
             "progress": round(done / total, 3) if total else 1.0,
             "done_stages": done,
             "total_stages": total,
-            "verdict_counts": verdict,
             "error": error,
             "report_url": f"/api/scan/{self.scan_id}/report" if report_exists else None,
         }
 
+    def snapshot(self) -> dict[str, Any]:
+        return self._base_snapshot()
+
+
+class ScanJob(BaseJob):
+    """One submitted scan: pipeline stages, an SSE event queue, and result metadata."""
+
+    mode = "scan"
+
+    def __init__(
+        self,
+        scan_id: str,
+        apk_name: str,
+        upload_path: Path,
+        output_dir: Path,
+        llm_enabled: bool,
+        enable_ifds: bool,
+        use_cache: bool,
+    ) -> None:
+        super().__init__(scan_id, apk_name, upload_path, output_dir)
+        self.llm_enabled = llm_enabled
+        self.enable_ifds = enable_ifds
+        self.use_cache = use_cache
+        self.verdict_counts: dict[str, int] | None = None
+        self.state: str | None = None
+
+        self.stages = build_skeleton(enable_ifds, llm_enabled)
+        self._index = {s["key"]: i for i, s in enumerate(self.stages)}
+
+    def handle_message(self, raw: str) -> None:
+        """Progress hook target: called from the scan thread via _log_progress."""
+        self._push({"type": "log", "text": raw})
+        if raw.startswith("scan complete"):
+            self._set_all_done()
+            self._push({"type": "complete"})
+            return
+        match = _STAGE_RE.match(raw)
+        if not match:
+            return
+        self._advance_stage(match.group(1), match.group(2))
+
+    # ── reads ─────────────────────────────────────────────────────────
+    def snapshot(self) -> dict[str, Any]:
+        snap = self._base_snapshot()
+        with self._lock:
+            verdict = dict(self.verdict_counts) if self.verdict_counts else None
+        snap.update({
+            "llm_enabled": self.llm_enabled,
+            "enable_ifds": self.enable_ifds,
+            "verdict_counts": verdict,
+        })
+        return snap
+
+
+class BaselineJob(BaseJob):
+    """One submitted compliance baseline run (DEC-034 track, `ampkit baseline`).
+
+    Stages are synthetic (BASELINE_STAGE_DEFS): run_baseline() has no
+    _log_progress choke point, so progress arrives via its `progress` callback
+    and per-surface observer instead. Results are five-tier counts — never
+    verdict_counts (the two value domains are non-interchangeable, AD-6).
+    """
+
+    mode = "baseline"
+
+    def __init__(self, job_id: str, apk_name: str, upload_path: Path, output_dir: Path) -> None:
+        super().__init__(job_id, apk_name, upload_path, output_dir)
+        self.baseline_counts: dict[str, int] | None = None
+        self.manual_followup_count: int | None = None
+        self.surface_states: dict[str, str] | None = None
+
+        self.stages = [
+            {"key": key, "label": label, "status": "pending", "detail": "", "ts": None}
+            for key, label in BASELINE_STAGE_DEFS
+        ]
+        self._index = {s["key"]: i for i, s in enumerate(self.stages)}
+
+    def progress(self, stage: str, detail: str) -> None:
+        """Progress callback handed to run_baseline(); also used for log lines."""
+        self._push({"type": "log", "text": f"stage: {stage} — {detail}"})
+        self._advance_stage(stage, detail)
+
+    def snapshot(self) -> dict[str, Any]:
+        snap = self._base_snapshot()
+        with self._lock:
+            counts = dict(self.baseline_counts) if self.baseline_counts else None
+            followup = self.manual_followup_count
+            surface_states = dict(self.surface_states) if self.surface_states else None
+        snap.update({
+            # uniform rendering fields (frontend expects these keys on every job)
+            "llm_enabled": False,
+            "enable_ifds": False,
+            "verdict_counts": None,
+            "baseline_counts": counts,
+            "manual_followup_count": followup,
+            "surface_states": surface_states,
+        })
+        return snap
+
 
 class ScanManager:
-    """Owns all jobs and serializes pipeline execution (concurrency == 1)."""
+    """Owns all jobs and serializes execution (concurrency == 1, both tracks).
+
+    The single semaphore is shared by the vulnerability scan and the baseline
+    track on purpose: one container, JVM-heavy tools on both sides (FlowDroid /
+    apktool+aapt2), and the module-global progress hook is only safe at
+    concurrency == 1.
+    """
 
     def __init__(self) -> None:
-        self._jobs: dict[str, ScanJob] = {}
+        self._jobs: dict[str, BaseJob] = {}
         self._lock = threading.Lock()
         self._semaphore = threading.Semaphore(1)
 
-    def get(self, scan_id: str) -> ScanJob | None:
+    def get(self, scan_id: str) -> BaseJob | None:
         with self._lock:
             return self._jobs.get(scan_id)
 
@@ -270,10 +371,11 @@ class ScanManager:
         return [
             {
                 "scan_id": j.scan_id,
+                "mode": j.mode,
                 "status": j.status,
                 "apk_name": j.apk_name,
-                "llm_enabled": j.llm_enabled,
-                "enable_ifds": j.enable_ifds,
+                "llm_enabled": getattr(j, "llm_enabled", False),
+                "enable_ifds": getattr(j, "enable_ifds", False),
                 "created_ts": j.created_ts,
                 "finished_ts": j.finished_ts,
             }
@@ -299,6 +401,22 @@ class ScanManager:
         with self._lock:
             self._jobs[scan_id] = job
         job.thread = threading.Thread(target=self._run, args=(job,), daemon=True)
+        job.thread.start()
+        return job
+
+    def submit_baseline(
+        self,
+        job_id: str,
+        apk_name: str,
+        upload_path: Path,
+        output_dir: Path,
+    ) -> BaselineJob:
+        """Queue a compliance baseline run. Distinct worker method (`_run_baseline_job`)
+        so scan-side test doubles never intercept it — and vice versa."""
+        job = BaselineJob(job_id, apk_name, upload_path, output_dir)
+        with self._lock:
+            self._jobs[job_id] = job
+        job.thread = threading.Thread(target=self._run_baseline_job, args=(job,), daemon=True)
         job.thread.start()
         return job
 
@@ -342,9 +460,49 @@ class ScanManager:
             set_progress_hook(None)
             self._semaphore.release()
 
+    def _run_baseline_job(self, job: BaselineJob) -> None:
+        self._semaphore.acquire()
+        try:
+            with job._lock:
+                job.status = "running"
+            job._push({"type": "status", "status": "running"})
+            try:
+                # Local import: keep app startup light; the baseline track must
+                # not drag FlowDroid/pipeline imports into the web worker.
+                from ampkit_static.baseline import BaselineError, run_baseline
+
+                try:
+                    summary = run_baseline(
+                        job.upload_path,
+                        job.output_dir,
+                        # E1 hint: reuse prior web-scan artifacts (jadx_semgrep
+                        # surface probes run.json by sha256) when the same APK
+                        # was scanned before.
+                        cache_dir=DATA_DIR / "scans",
+                        fetch_deps=True,
+                        progress=job.progress,
+                    )
+                except BaselineError as exc:
+                    job._set_all_done()
+                    job.finish("failed", error=f"BaselineError: {exc}")
+                    return
+                with job._lock:
+                    job.baseline_counts = summary.get("counts")
+                    job.manual_followup_count = summary.get("manual_followup_count")
+                    job.surface_states = summary.get("surface_states")
+            except Exception as exc:  # noqa: BLE001 — surface any baseline failure
+                job._set_all_done()
+                job.finish("failed", error=f"{type(exc).__name__}: {exc}")
+                return
+            job._set_all_done()
+            job._push({"type": "complete"})
+            job.finish("done")
+        finally:
+            self._semaphore.release()
+
 
 manager = ScanManager()
-app = FastAPI(title="AIPK Static Web", version="2.0.0")
+app = FastAPI(title="AIPK Static Web", version="2.1.0")
 
 
 # ── auth ────────────────────────────────────────────────────────────────
@@ -361,7 +519,7 @@ async def require_token(request: Request, call_next):
     # Reject a request before multipart parsing only when its total body is
     # unambiguously too large.  Exact-limit APKs remain valid because multipart
     # framing and the boolean form fields add bytes beyond the APK itself.
-    if request.method == "POST" and request.url.path == "/api/scan":
+    if request.method == "POST" and request.url.path in ("/api/scan", "/api/baseline"):
         raw_content_length = request.headers.get("content-length")
         if raw_content_length:
             try:
@@ -396,6 +554,68 @@ def _new_scan_id() -> str:
     return f"scan-{datetime.now():%Y%m%d%H%M%S}-{os.urandom(3).hex()}"
 
 
+def _new_baseline_id() -> str:
+    return f"baseline-{datetime.now():%Y%m%d%H%M%S}-{os.urandom(3).hex()}"
+
+
+class _ApkTooLarge(Exception):
+    """Internal sentinel: APK exceeded the application-level size cap.
+
+    Routes catch it and reply with the canonical 413 JSON body
+    (_apk_too_large_response) so both tracks share one error contract.
+    """
+
+
+async def _receive_apk(file: UploadFile, job_id: str) -> tuple[str, Path]:
+    """Stream an uploaded APK to DATA_DIR/uploads/<job_id>.apk with size enforcement.
+
+    Shared by POST /api/scan and POST /api/baseline — identical receive
+    semantics (extension check, chunked streaming, .part → atomic publish,
+    _ApkTooLarge on overflow, cleanup on any failure). Returns
+    (apk_name, final published path).
+    """
+    uploads_dir = DATA_DIR / "uploads"
+    upload_path = uploads_dir / f"{job_id}.apk"
+    part_path = upload_path.with_suffix(".apk.part")
+    apk_name = file.filename or "upload.apk"
+    try:
+        uploads_dir.mkdir(parents=True, exist_ok=True)
+
+        if not apk_name.lower().endswith(".apk"):
+            raise HTTPException(status_code=400, detail="file must be an .apk")
+
+        uploaded_bytes = 0
+        too_large = False
+        with part_path.open("xb") as handle:
+            while True:
+                chunk = await file.read(_MIB)
+                if not chunk:
+                    break
+                uploaded_bytes += len(chunk)
+                if uploaded_bytes > _max_apk_bytes():
+                    too_large = True
+                    break
+                handle.write(chunk)
+
+        if too_large:
+            raise _ApkTooLarge()
+
+        # Publish only a complete, size-validated APK. os.replace is atomic on
+        # the uploads filesystem and prevents workers from observing .part data.
+        os.replace(part_path, upload_path)
+    except (_ApkTooLarge, HTTPException):
+        part_path.unlink(missing_ok=True)
+        upload_path.unlink(missing_ok=True)
+        raise
+    except Exception:
+        part_path.unlink(missing_ok=True)
+        upload_path.unlink(missing_ok=True)
+        raise
+    finally:
+        await file.close()
+    return apk_name, upload_path
+
+
 def _submit_job(
     scan_id: str,
     apk_name: str,
@@ -428,6 +648,35 @@ def _submit_job(
     return {"scan_id": job.scan_id, "profile": PROFILE}
 
 
+def _submit_baseline_job(
+    job_id: str,
+    apk_name: str,
+    upload_path: Path,
+    output_dir: Path,
+) -> dict[str, str]:
+    """Hand a validated APK to the baseline worker, cleaning up on submission failure.
+
+    Response keeps the `scan_id` key (generic job id) so the frontend's
+    SSE/status/report code paths work unchanged for both tracks.
+    """
+    try:
+        job = manager.submit_baseline(
+            job_id=job_id,
+            apk_name=apk_name,
+            upload_path=upload_path,
+            output_dir=output_dir,
+        )
+    except Exception:
+        # A file is not a submitted job until the manager has accepted it.
+        upload_path.unlink(missing_ok=True)
+        try:
+            output_dir.rmdir()
+        except OSError:
+            pass
+        raise
+    return {"scan_id": job.scan_id, "mode": "baseline"}
+
+
 # ── chunked upload session helpers ──────────────────────────────────────
 class UploadInitRequest(BaseModel):
     filename: str
@@ -441,6 +690,9 @@ class UploadCompleteRequest(BaseModel):
     llm: bool = False
     enable_ifds: bool = False
     use_cache: bool = True
+    # Which track consumes the merged APK. Default "scan" preserves the
+    # existing behavior byte-for-byte; "baseline" routes to the DEC-034 track.
+    mode: str = "scan"
 
 
 def _session_dir(upload_id: str) -> Path:
@@ -491,50 +743,17 @@ async def create_scan(
     enable_ifds: bool = Form(False),
     use_cache: bool = Form(True),
 ) -> Any:
-    uploads_dir = DATA_DIR / "uploads"
     scans_dir = DATA_DIR / "scans"
 
     # Reserve a scan id first so output dir is deterministic and unique.
     scan_id = _new_scan_id()
-    upload_path = uploads_dir / f"{scan_id}.apk"
-    part_path = upload_path.with_suffix(".apk.part")
     output_dir = scans_dir / scan_id
 
     try:
-        uploads_dir.mkdir(parents=True, exist_ok=True)
         scans_dir.mkdir(parents=True, exist_ok=True)
-
-        apk_name = file.filename or "upload.apk"
-        if not apk_name.lower().endswith(".apk"):
-            raise HTTPException(status_code=400, detail="file must be an .apk")
-
-        uploaded_bytes = 0
-        too_large = False
-        with part_path.open("xb") as handle:
-            while True:
-                chunk = await file.read(_MIB)
-                if not chunk:
-                    break
-                uploaded_bytes += len(chunk)
-                if uploaded_bytes > _max_apk_bytes():
-                    too_large = True
-                    break
-                handle.write(chunk)
-
-        if too_large:
-            part_path.unlink(missing_ok=True)
-            upload_path.unlink(missing_ok=True)
-            return _apk_too_large_response()
-
-        # Publish only a complete, size-validated APK. os.replace is atomic on
-        # the uploads filesystem and prevents workers from observing .part data.
-        os.replace(part_path, upload_path)
-    except Exception:
-        part_path.unlink(missing_ok=True)
-        upload_path.unlink(missing_ok=True)
-        raise
-    finally:
-        await file.close()
+        apk_name, upload_path = await _receive_apk(file, scan_id)
+    except _ApkTooLarge:
+        return _apk_too_large_response()
 
     return _submit_job(
         scan_id=scan_id,
@@ -544,6 +763,31 @@ async def create_scan(
         llm=llm,
         enable_ifds=enable_ifds,
         use_cache=use_cache,
+    )
+
+
+@app.post("/api/baseline")
+async def create_baseline(file: UploadFile = File(...)) -> Any:
+    """Compliance baseline track (DEC-034) — additive to /api/scan, never a replacement.
+
+    No llm/ifds/use_cache knobs: `ampkit baseline` has none (CLI parity).
+    """
+    baselines_dir = DATA_DIR / "baselines"
+
+    job_id = _new_baseline_id()
+    output_dir = baselines_dir / job_id
+
+    try:
+        baselines_dir.mkdir(parents=True, exist_ok=True)
+        apk_name, upload_path = await _receive_apk(file, job_id)
+    except _ApkTooLarge:
+        return _apk_too_large_response()
+
+    return _submit_baseline_job(
+        job_id=job_id,
+        apk_name=apk_name,
+        upload_path=upload_path,
+        output_dir=output_dir,
     )
 
 
@@ -635,6 +879,9 @@ def upload_complete(req: UploadCompleteRequest) -> dict[str, str]:
             detail={"code": "chunks_missing", "missing": missing},
         )
 
+    if req.mode not in ("scan", "baseline"):
+        raise HTTPException(status_code=400, detail="mode must be 'scan' or 'baseline'")
+
     session_dir = _session_dir(req.upload_id)
     chunks_dir = session_dir / "chunks"
     merged_path = session_dir / "merged.apk"
@@ -655,12 +902,16 @@ def upload_complete(req: UploadCompleteRequest) -> dict[str, str]:
         merged_path.unlink(missing_ok=True)
         raise HTTPException(status_code=400, detail="sha256 mismatch")
 
-    scans_dir = DATA_DIR / "scans"
-    scan_id = _new_scan_id()
     uploads_dir = DATA_DIR / "uploads"
     uploads_dir.mkdir(parents=True, exist_ok=True)
-    scans_dir.mkdir(parents=True, exist_ok=True)
-    final_path = uploads_dir / f"{scan_id}.apk"
+    if req.mode == "baseline":
+        job_id = _new_baseline_id()
+        out_root = DATA_DIR / "baselines"
+    else:
+        job_id = _new_scan_id()
+        out_root = DATA_DIR / "scans"
+    out_root.mkdir(parents=True, exist_ok=True)
+    final_path = uploads_dir / f"{job_id}.apk"
     os.replace(merged_path, final_path)
 
     # Release the session (best effort) before handing off the APK.
@@ -668,11 +919,18 @@ def upload_complete(req: UploadCompleteRequest) -> dict[str, str]:
         _uploads.pop(req.upload_id, None)
     shutil.rmtree(session_dir, ignore_errors=True)
 
+    if req.mode == "baseline":
+        return _submit_baseline_job(
+            job_id=job_id,
+            apk_name=session["filename"],
+            upload_path=final_path,
+            output_dir=out_root / job_id,
+        )
     return _submit_job(
-        scan_id=scan_id,
+        scan_id=job_id,
         apk_name=session["filename"],
         upload_path=final_path,
-        output_dir=scans_dir / scan_id,
+        output_dir=out_root / job_id,
         llm=req.llm,
         enable_ifds=req.enable_ifds,
         use_cache=req.use_cache,
@@ -726,3 +984,28 @@ def scan_report(scan_id: str) -> Response:
     if not report.is_file():
         raise HTTPException(status_code=404, detail="report not ready")
     return FileResponse(report, media_type="text/html")
+
+
+# Baseline artifacts are downloadable alongside the shared report route.
+# Strict allowlist — never build a path from user input beyond these names.
+_BASELINE_ARTIFACTS: dict[str, str] = {
+    "matrix.json": "application/json",
+    "summary.json": "application/json",
+    "report.md": "text/markdown; charset=utf-8",
+    "report.json": "application/json",
+    "report.sarif": "application/json",
+}
+
+
+@app.get("/api/scan/{scan_id}/artifact/{name}")
+def scan_artifact(scan_id: str, name: str) -> Response:
+    job = manager.get(scan_id)
+    if job is None:
+        raise HTTPException(status_code=404, detail="scan not found")
+    media_type = _BASELINE_ARTIFACTS.get(name)
+    if media_type is None:
+        raise HTTPException(status_code=404, detail="unknown artifact")
+    path = job.output_dir / name
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="artifact not ready")
+    return FileResponse(path, media_type=media_type, filename=name)

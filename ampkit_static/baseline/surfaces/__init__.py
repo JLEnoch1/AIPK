@@ -213,21 +213,41 @@ def check_registry(declared_ids: Iterable[str]) -> None:
         )
 
 
-def run_surfaces(surface_ids: Iterable[str], ctx: "SampleContext") -> dict[str, SurfaceResult]:
+def run_surfaces(
+    surface_ids: Iterable[str],
+    ctx: "SampleContext",
+    *,
+    on_surface: Callable[[str, str], None] | None = None,
+) -> dict[str, SurfaceResult]:
     """Run each requested surface exactly once.
 
     This is the track's **only catch-all** (design §5): an unexpected exception
     in a surface becomes a `failed` result — it must never kill the 37-item run.
     `failed` (not a silent skip) also covers unregistered ids, so the matrix
     always sees a tri-state for every surface a record declared.
+
+    `on_surface(surface_id, phase)` is an optional progress observer (phase:
+    "start" | "done"). Observation only — it never affects results, and an
+    exception raised by the observer is swallowed so it cannot kill the run.
     """
     results: dict[str, SurfaceResult] = {}
+
+    def _notify(surface_id: str, phase: str) -> None:
+        if on_surface is None:
+            return
+        try:
+            on_surface(surface_id, phase)
+        except Exception:  # noqa: BLE001 — observer must never kill the run
+            pass
+
     for surface_id in dict.fromkeys(surface_ids):  # dedupe, keep request order
+        _notify(surface_id, "start")
         fn = SURFACE_REGISTRY.get(surface_id)
         if fn is None:
             results[surface_id] = SurfaceResult.failed(
                 surface_id, f"surface '{surface_id}' is not implemented in this build"
             )
+            _notify(surface_id, "done")
             continue
         try:
             results[surface_id] = fn(ctx)
@@ -236,4 +256,5 @@ def run_surfaces(surface_ids: Iterable[str], ctx: "SampleContext") -> dict[str, 
 
             traceback.print_exc()
             results[surface_id] = SurfaceResult.failed(surface_id, f"internal error: {exc!r}")
+        _notify(surface_id, "done")
     return results

@@ -167,7 +167,17 @@
   button:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
   button:disabled { box-shadow: none; }
   button.ghost { padding: 8px 13px; box-shadow: none; }
+  /* 双卡拆分（DEC-034 两轨独立）：安全扫描卡 + 合规基线卡并列，各自独立上传/进度/提交 */
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; margin-bottom: 22px; }
+  .duo .upload-card { margin-bottom: 0; }
   #go { min-width: 164px; }
+  #go-baseline {
+    min-width: 164px; background: linear-gradient(135deg,#0fa88f,#36d9ca);
+    box-shadow: 0 10px 26px rgba(38,200,180,.22); color: #052a26;
+  }
+  .upload-glow.glow-b { background: linear-gradient(90deg,#0fa88f,#36d9ca 55%,#8aa6ff); }
+  .track-tag { display: inline-block; margin-left: 8px; padding: 2px 8px; border: 1px solid var(--border); border-radius: 20px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: 1px; vertical-align: middle; }
+  .artifact-links { display: flex; gap: 14px; flex-wrap: wrap; margin: 0 0 20px; font-size: 12px; }
   .scan-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
   .scan-kicker { display: block; margin-bottom: 4px; color: var(--cyan); font-size: 10px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
   .scan-head h2 { color: var(--text); font-size: 18px; letter-spacing: 0; text-transform: none; }
@@ -196,6 +206,7 @@
   .terminal-title { margin-left: 7px; }
   .log { min-height: 138px; max-height: 270px; padding: 15px 16px; border-radius: 0; color: #91a6be; background: #03070d; font: 12px/1.7 ui-monospace,"SF Mono",Menlo,monospace; }
   .log::before { content: "$ aipk scan --profile static-m2"; display: block; margin-bottom: 6px; color: #55ddc3; }
+  .log.baseline::before { content: "$ aipk baseline"; }
   .vbadge { min-width: 105px; border-radius: 11px; color: var(--muted); }
   .actions { align-items: center; margin-bottom: 20px; }
   .redirect-note { color: var(--green); font-size: 12px; }
@@ -212,6 +223,7 @@
   @media (max-width: 800px) {
     .topnav { display: none; } .service-state { margin-left: auto; } .wrap { padding: 42px 16px 60px; }
     .row { grid-template-columns: 1fr; } #go { width: 100%; } .option-row { flex-wrap: wrap; }
+    .duo { grid-template-columns: 1fr; } #go-baseline { width: 100%; }
     .upload-limit { width: 100%; margin-left: 0; } .overall { grid-template-columns: 1fr; gap: 18px; }
     .overall .pct { text-align: left; } .stage-list { grid-template-columns: 1fr; }
     .hist-item { grid-template-columns: 1fr auto; } .hist-item .muted { grid-row: 2; }
@@ -240,49 +252,89 @@
   <section class="hero-copy">
     <p class="eyebrow">Static application security testing</p>
     <h1>上传 APK，获得<span>可追溯的安全结论</span></h1>
-    <p>从 Manifest、反编译、规则分析到调用图与证据链，实时查看每一步扫描状态。</p>
+    <p>两条独立产线：安全扫描（漏洞轨，28 场景证据链定级）与合规基线检测（合规轨，37 项矩阵五档裁决）。互不干扰，可分别提交。</p>
   </section>
 
-  <section class="card upload-card section-anchor" id="upload-section">
-    <div class="upload-glow"></div>
-    <div class="upload-inner">
-      <div class="card-title"><h2>提交 APK 扫描</h2><span class="hint">拖放或选择文件</span></div>
-      <div class="row">
-        <label class="file-drop" id="drop">
-          <input type="file" id="apk" accept=".apk">
-          <span class="upload-icon">⇧</span>
-          <span class="file-copy"><strong id="file-label">选择或拖入 APK 文件</strong><small>Android Package · 支持大文件进度显示</small></span>
-        </label>
-        <button id="go">开始安全扫描 →</button>
-      </div>
-      <div class="option-row">
-        <label class="chk"><input type="checkbox" id="llm"> 启用 LLM 语义复核</label>
-        <label class="chk"><input type="checkbox" id="ifds"> 启用 IFDS 深度分析</label>
-        <div class="upload-limit" id="upload-limit">应用限制：仅支持 APK，最大 200 MiB（平台网关限制可能更低）</div>
-      </div>
-      <div class="upload-progress hidden" id="upload-progress" aria-live="polite">
-        <div class="upload-head">
-          <span class="phase" id="upload-phase">准备上传</span>
-          <strong class="percent" id="upload-percent">0%</strong>
-          <button class="ghost" id="upload-cancel" type="button">取消</button>
+  <div class="duo section-anchor" id="upload-section">
+    <!-- 卡1：安全扫描（漏洞轨）—— 原有功能，结构不动 -->
+    <section class="card upload-card" id="scan-card">
+      <div class="upload-glow"></div>
+      <div class="upload-inner">
+        <div class="card-title"><h2>安全扫描<span class="track-tag">漏洞轨</span></h2><span class="hint">拖放或选择文件</span></div>
+        <div class="row">
+          <label class="file-drop" id="drop">
+            <input type="file" id="apk" accept=".apk">
+            <span class="upload-icon">⇧</span>
+            <span class="file-copy"><strong id="file-label">选择或拖入 APK 文件</strong><small>Manifest · 反编译 · 污点分析 · 证据链</small></span>
+          </label>
+          <button id="go">开始安全扫描 →</button>
         </div>
-        <div class="upload-track" id="upload-track" role="progressbar" aria-label="APK 上传进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-          <div class="upload-fill" id="upload-fill"></div>
+        <div class="option-row">
+          <label class="chk"><input type="checkbox" id="llm"> 启用 LLM 语义复核</label>
+          <label class="chk"><input type="checkbox" id="ifds"> 启用 IFDS 深度分析</label>
+          <div class="upload-limit" id="upload-limit">应用限制：仅支持 APK，最大 200 MiB（平台网关限制可能更低）</div>
         </div>
-        <div class="upload-meta">
-          <span id="upload-bytes">0 B / 0 B</span>
-          <span id="upload-speed">速度 --</span>
-          <span id="upload-eta">剩余 --</span>
-          <span id="upload-elapsed">已用 0 秒</span>
+        <div class="upload-progress hidden" id="upload-progress" aria-live="polite">
+          <div class="upload-head">
+            <span class="phase" id="upload-phase">准备上传</span>
+            <strong class="percent" id="upload-percent">0%</strong>
+            <button class="ghost" id="upload-cancel" type="button">取消</button>
+          </div>
+          <div class="upload-track" id="upload-track" role="progressbar" aria-label="APK 上传进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="upload-fill" id="upload-fill"></div>
+          </div>
+          <div class="upload-meta">
+            <span id="upload-bytes">0 B / 0 B</span>
+            <span id="upload-speed">速度 --</span>
+            <span id="upload-eta">剩余 --</span>
+            <span id="upload-elapsed">已用 0 秒</span>
+          </div>
+        </div>
+        <div class="submit-msg hidden" id="submit-msg" role="status" aria-live="polite"></div>
+        <div class="token-msg hidden" id="token-msg">
+          需要访问口令：<input type="password" id="token-in" placeholder="粘贴 token">
+          <button class="ghost" id="token-save">保存</button>
         </div>
       </div>
-      <div class="submit-msg hidden" id="submit-msg" role="status" aria-live="polite"></div>
-      <div class="token-msg hidden" id="token-msg">
-        需要访问口令：<input type="password" id="token-in" placeholder="粘贴 token">
-        <button class="ghost" id="token-save">保存</button>
+    </section>
+
+    <!-- 卡2：合规基线检测（合规轨，DEC-034）—— 独立功能，独立上传/进度/提交 -->
+    <section class="card upload-card" id="baseline-card">
+      <div class="upload-glow glow-b"></div>
+      <div class="upload-inner">
+        <div class="card-title"><h2>合规基线检测<span class="track-tag">合规轨</span></h2><span class="hint">37 项矩阵 · 独立于安全扫描</span></div>
+        <div class="row">
+          <label class="file-drop" id="drop-b">
+            <input type="file" id="apk-b" accept=".apk">
+            <span class="upload-icon">⇧</span>
+            <span class="file-copy"><strong id="file-label-b">选择或拖入 APK 文件</strong><small>取证面采集 · 五档裁决 · 双章节报告</small></span>
+          </label>
+          <button id="go-baseline" title="37 项合规基线矩阵（DEC-034），与安全扫描互不影响">合规基线检测 →</button>
+        </div>
+        <div class="option-row">
+          <span class="muted" style="font-size:12px">无附加选项 · 产物：matrix.json + md/html/json/sarif 四格式报告</span>
+          <div class="upload-limit" id="upload-limit-b">应用限制：仅支持 APK，最大 200 MiB（平台网关限制可能更低）</div>
+        </div>
+        <div class="upload-progress hidden" id="upload-progress-b" aria-live="polite">
+          <div class="upload-head">
+            <span class="phase" id="upload-phase-b">准备上传</span>
+            <strong class="percent" id="upload-percent-b">0%</strong>
+            <button class="ghost" id="upload-cancel-b" type="button">取消</button>
+          </div>
+          <div class="upload-track" id="upload-track-b" role="progressbar" aria-label="APK 上传进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="upload-fill" id="upload-fill-b"></div>
+          </div>
+          <div class="upload-meta">
+            <span id="upload-bytes-b">0 B / 0 B</span>
+            <span id="upload-speed-b">速度 --</span>
+            <span id="upload-eta-b">剩余 --</span>
+            <span id="upload-elapsed-b">已用 0 秒</span>
+          </div>
+        </div>
+        <div class="submit-msg hidden" id="submit-msg-b" role="status" aria-live="polite"></div>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
   <section class="card hidden section-anchor" id="active-card">
     <div class="scan-head">
@@ -302,6 +354,7 @@
       <button id="view-report">立即查看 HTML 报告 →</button>
       <span class="redirect-note hidden" id="report-redirect">分析完成，正在打开报告…</span>
     </div>
+    <div class="artifact-links hidden" id="artifact-links"></div>
     <div class="terminal">
       <div class="terminal-bar"><i class="terminal-dot red"></i><i class="terminal-dot yellow"></i><i class="terminal-dot green"></i><span class="terminal-title">bash · aipk scan worker</span></div>
       <div class="log" id="log"></div>
@@ -319,6 +372,7 @@
 (function () {
   var TOKEN = localStorage.getItem("ampkit_token") || "";
   var currentScanId = null;
+  var currentMode = "scan";  // "scan"（漏洞轨）| "baseline"（合规轨，DEC-034）
   var stages = [];
   var logLines = [];
   var DEFAULT_MAX_APK_BYTES = 200 * 1024 * 1024;
@@ -326,7 +380,8 @@
   var DEFAULT_CHUNK_BYTES = 8 * 1024 * 1024;
   var chunkSizeBytes = DEFAULT_CHUNK_BYTES;
   var CHUNK_RETRY_LIMIT = 3;
-  var selectedFile = null;
+  var selectedFile = null;   // 安全扫描卡选中文件
+  var selectedFileB = null;  // 合规基线卡选中文件（两卡完全独立）
   var activeUpload = null;
   var reportRedirectTimer = null;
   var reportRedirectScanId = null;
@@ -362,14 +417,16 @@
     return minutes + " 分 " + remain + " 秒";
   }
 
-  function showSubmitMessage(message, kind) {
-    var box = qs("#submit-msg");
+  function msgBox(mode) { return qs(mode === "baseline" ? "#submit-msg-b" : "#submit-msg"); }
+
+  function showSubmitMessage(message, kind, mode) {
+    var box = msgBox(mode);
     box.textContent = message;
     box.className = "submit-msg" + (kind ? " " + kind : "");
   }
 
-  function clearSubmitMessage() {
-    var box = qs("#submit-msg");
+  function clearSubmitMessage(mode) {
+    var box = msgBox(mode);
     box.textContent = "";
     box.className = "submit-msg hidden";
   }
@@ -377,10 +434,10 @@
   function blockFileOrigin() {
     if (window.location.protocol !== "file:") return false;
     qs("#go").disabled = true;
-    showSubmitMessage(
-      "当前页面通过本地文件打开，无法连接 AIPK 扫描 API。请打开 lingji 平台生成的 HTTP 域名；本机调试请访问 http://127.0.0.1:8000/。",
-      "error"
-    );
+    qs("#go-baseline").disabled = true;
+    var tip = "当前页面通过本地文件打开，无法连接 AIPK 扫描 API。请打开 lingji 平台生成的 HTTP 域名；本机调试请访问 http://127.0.0.1:8000/。";
+    showSubmitMessage(tip, "error");
+    showSubmitMessage(tip, "error", "baseline");
     return true;
   }
 
@@ -408,19 +465,29 @@
     });
   }
 
+  function limitText() {
+    return "应用限制：仅支持 APK，最大 " + formatBytes(maxApkBytes) + "；超过 " + formatBytes(chunkSizeBytes) + " 自动分片上传（平台网关限制可能更低）";
+  }
+
+  function applyConfigToCards() {
+    qs("#drop").title = "最大文件大小：" + formatBytes(maxApkBytes);
+    qs("#upload-limit").textContent = limitText();
+    qs("#drop-b").title = "最大文件大小：" + formatBytes(maxApkBytes);
+    qs("#upload-limit-b").textContent = limitText();
+  }
+
   function loadConfig() {
     fetch(tokenUrl("/api/config")).then(responseJson).then(function (data) {
       var configured = Number(data.max_apk_bytes);
       if (isFinite(configured) && configured > 0) maxApkBytes = configured;
       var chunked = Number(data.chunk_size_bytes);
       if (isFinite(chunked) && chunked > 0) chunkSizeBytes = chunked;
-      qs("#drop").title = "最大文件大小：" + formatBytes(maxApkBytes);
-      qs("#upload-limit").textContent = "应用限制：仅支持 APK，最大 " + formatBytes(maxApkBytes) + "；超过 " + formatBytes(chunkSizeBytes) + " 自动分片上传（平台网关限制可能更低）";
+      applyConfigToCards();
       if (selectedFile) setSelectedFile(selectedFile);
+      if (selectedFileB) setSelectedFileB(selectedFileB);
     }).catch(function () {
       // Keep the safe client-side fallback when configuration is unavailable.
-      qs("#drop").title = "最大文件大小：" + formatBytes(maxApkBytes);
-      qs("#upload-limit").textContent = "应用限制：仅支持 APK，最大 " + formatBytes(maxApkBytes) + "；超过 " + formatBytes(chunkSizeBytes) + " 自动分片上传（平台网关限制可能更低）";
+      applyConfigToCards();
     });
   }
 
@@ -442,7 +509,7 @@
     loadHistory();
   });
 
-  // ── file drop ──
+  // ── file drop（两张卡各自独立：扫描卡 #drop / 基线卡 #drop-b）──
   var drop = qs("#drop"), fileInput = qs("#apk"), fileLabel = qs("#file-label");
   drop.addEventListener("click", function (e) { if (e.target !== fileInput) fileInput.click(); });
   drop.addEventListener("dragover", function (e) { e.preventDefault(); drop.classList.add("has-file"); });
@@ -453,6 +520,18 @@
   });
   fileInput.addEventListener("change", function () {
     setSelectedFile(fileInput.files.length ? fileInput.files[0] : null);
+  });
+
+  var dropB = qs("#drop-b"), fileInputB = qs("#apk-b"), fileLabelB = qs("#file-label-b");
+  dropB.addEventListener("click", function (e) { if (e.target !== fileInputB) fileInputB.click(); });
+  dropB.addEventListener("dragover", function (e) { e.preventDefault(); dropB.classList.add("has-file"); });
+  dropB.addEventListener("dragleave", function () { dropB.classList.remove("has-file"); });
+  dropB.addEventListener("drop", function (e) {
+    e.preventDefault(); dropB.classList.remove("has-file");
+    if (e.dataTransfer.files.length) setSelectedFileB(e.dataTransfer.files[0]);
+  });
+  fileInputB.addEventListener("change", function () {
+    setSelectedFileB(fileInputB.files.length ? fileInputB.files[0] : null);
   });
 
   function validateFile(file) {
@@ -475,6 +554,20 @@
       if (fileInput.files.length) fileInput.value = "";
     } else {
       if (!blockFileOrigin()) clearSubmitMessage();
+    }
+  }
+
+  function setSelectedFileB(file) {
+    var error = validateFile(file);
+    selectedFileB = file;
+    if (file) fileLabelB.textContent = (file.name || "未命名.apk") + " · " + formatBytes(file.size);
+    else fileLabelB.textContent = "选择或拖入 APK 文件…";
+    dropB.classList.toggle("has-file", !!file && !error);
+    if (error) {
+      showSubmitMessage(error, "error", "baseline");
+      if (fileInputB.files.length) fileInputB.value = "";
+    } else {
+      if (!blockFileOrigin()) clearSubmitMessage("baseline");
     }
   }
 
@@ -521,22 +614,27 @@
     return data;
   }
 
-  function beginUploadProgress(file) {
-    var panel = qs("#upload-progress");
-    panel.className = "upload-progress uploading";
-    qs("#upload-phase").textContent = "正在上传 APK";
-    qs("#upload-percent").textContent = "0%";
-    qs("#upload-fill").style.width = "0%";
-    qs("#upload-track").setAttribute("aria-valuenow", "0");
-    qs("#upload-bytes").textContent = "0 B / " + formatBytes(file.size);
-    qs("#upload-speed").textContent = "速度 --";
-    qs("#upload-eta").textContent = "剩余 --";
-    qs("#upload-elapsed").textContent = "已用 0 秒";
-    qs("#upload-cancel").classList.remove("hidden");
-    return {
+  // 进度面板按卡片后缀取元素：扫描卡 ""（#upload-progress），基线卡 "-b"（#upload-progress-b）。
+  // 两张卡各自独立渲染，互不覆盖。
+  function uq(state, id) { return qs("#" + id + state.ui); }
+
+  function beginUploadProgress(file, uiSuffix) {
+    var state = {
       startedAt: Date.now(), loaded: 0, total: file.size || 0,
-      ticker: null, complete: false
+      ticker: null, complete: false, ui: uiSuffix || ""
     };
+    var panel = uq(state, "upload-progress");
+    panel.className = "upload-progress uploading";
+    uq(state, "upload-phase").textContent = "正在上传 APK";
+    uq(state, "upload-percent").textContent = "0%";
+    uq(state, "upload-fill").style.width = "0%";
+    uq(state, "upload-track").setAttribute("aria-valuenow", "0");
+    uq(state, "upload-bytes").textContent = "0 B / " + formatBytes(file.size);
+    uq(state, "upload-speed").textContent = "速度 --";
+    uq(state, "upload-eta").textContent = "剩余 --";
+    uq(state, "upload-elapsed").textContent = "已用 0 秒";
+    uq(state, "upload-cancel").classList.remove("hidden");
+    return state;
   }
 
   function renderUploadProgress(state, phase) {
@@ -544,37 +642,37 @@
     var speed = state.loaded / elapsedSeconds;
     var pct = state.total > 0 ? Math.min(100, Math.round(state.loaded / state.total * 100)) : 0;
     var eta = speed > 0 && state.total > state.loaded ? (state.total - state.loaded) / speed : null;
-    if (phase) qs("#upload-phase").textContent = phase;
-    qs("#upload-percent").textContent = pct + "%";
-    qs("#upload-fill").style.width = pct + "%";
-    qs("#upload-track").setAttribute("aria-valuenow", String(pct));
-    qs("#upload-bytes").textContent = formatBytes(state.loaded) + " / " + formatBytes(state.total);
-    qs("#upload-speed").textContent = state.loaded > 0 ? "速度 " + formatBytes(speed) + "/s" : "速度 --";
-    qs("#upload-eta").textContent = eta == null ? "剩余 --" : "剩余 " + formatDuration(eta);
-    qs("#upload-elapsed").textContent = "已用 " + formatDuration(elapsedSeconds);
+    if (phase) uq(state, "upload-phase").textContent = phase;
+    uq(state, "upload-percent").textContent = pct + "%";
+    uq(state, "upload-fill").style.width = pct + "%";
+    uq(state, "upload-track").setAttribute("aria-valuenow", String(pct));
+    uq(state, "upload-bytes").textContent = formatBytes(state.loaded) + " / " + formatBytes(state.total);
+    uq(state, "upload-speed").textContent = state.loaded > 0 ? "速度 " + formatBytes(speed) + "/s" : "速度 --";
+    uq(state, "upload-eta").textContent = eta == null ? "剩余 --" : "剩余 " + formatDuration(eta);
+    uq(state, "upload-elapsed").textContent = "已用 " + formatDuration(elapsedSeconds);
   }
 
   function endUploadProgress(state, outcome, phase) {
     state.complete = true;
     if (state.ticker) clearInterval(state.ticker);
-    var panel = qs("#upload-progress");
+    var panel = uq(state, "upload-progress");
     panel.className = "upload-progress " + outcome;
-    qs("#upload-phase").textContent = phase;
-    qs("#upload-cancel").classList.add("hidden");
+    uq(state, "upload-phase").textContent = phase;
+    uq(state, "upload-cancel").classList.add("hidden");
     if (outcome === "success") {
       state.loaded = state.total;
       renderUploadProgress(state, phase);
-      qs("#upload-speed").textContent = "传输完成";
-      qs("#upload-eta").textContent = "服务端已确认";
+      uq(state, "upload-speed").textContent = "传输完成";
+      uq(state, "upload-eta").textContent = "服务端已确认";
     }
   }
 
-  function uploadScan(formData, file, onSuccess, onFailure, onComplete) {
+  function uploadScan(formData, file, onSuccess, onFailure, onComplete, endpoint, uiSuffix) {
     var xhr = new XMLHttpRequest();
-    var state = beginUploadProgress(file);
+    var state = beginUploadProgress(file, uiSuffix);
     activeUpload = xhr;
     state.ticker = setInterval(function () { renderUploadProgress(state); }, 1000);
-    xhr.open("POST", tokenUrl("/api/scan"), true);
+    xhr.open("POST", tokenUrl(endpoint || "/api/scan"), true);
     xhr.timeout = UPLOAD_TIMEOUT_MS;
     xhr.upload.addEventListener("progress", function (event) {
       state.loaded = event.loaded;
@@ -584,7 +682,7 @@
     xhr.upload.addEventListener("load", function () {
       state.loaded = state.total;
       renderUploadProgress(state, "上传已发送，服务端正在校验并创建任务");
-      qs("#upload-eta").textContent = "等待服务端响应";
+      uq(state, "upload-eta").textContent = "等待服务端响应";
     });
     xhr.onload = function () {
       try {
@@ -634,6 +732,9 @@
   qs("#upload-cancel").addEventListener("click", function () {
     if (activeUpload) activeUpload.abort();
   });
+  qs("#upload-cancel-b").addEventListener("click", function () {
+    if (activeUpload) activeUpload.abort();
+  });
 
   // ── chunked upload (files larger than the proxy body limit) ──
   function sha256Hex(file) {
@@ -675,8 +776,8 @@
     });
   }
 
-  function uploadChunked(file, onSuccess, onFailure, onComplete) {
-    var state = beginUploadProgress(file);
+  function uploadChunked(file, onSuccess, onFailure, onComplete, mode) {
+    var state = beginUploadProgress(file, mode === "baseline" ? "-b" : "");
     var total = file.size || 0;
     var totalChunks = Math.max(1, Math.ceil(total / chunkSizeBytes));
 
@@ -722,12 +823,15 @@
       }
       return chain.then(function () { return uploadId; });
     }).then(function (uploadId) {
-      return chunkRequest("POST", "/api/upload/complete", JSON.stringify({
-        upload_id: uploadId,
-        llm: qs("#llm").checked ? "true" : "false",
-        enable_ifds: qs("#ifds").checked ? "true" : "false",
-        use_cache: "true"
-      }));
+      var completeBody = { upload_id: uploadId, use_cache: "true" };
+      if (mode === "baseline") {
+        // 合规基线轨（DEC-034）：不带 llm/ifds —— ampkit baseline 没有这些开关
+        completeBody.mode = "baseline";
+      } else {
+        completeBody.llm = qs("#llm").checked ? "true" : "false";
+        completeBody.enable_ifds = qs("#ifds").checked ? "true" : "false";
+      }
+      return chunkRequest("POST", "/api/upload/complete", JSON.stringify(completeBody));
     }).then(function (data) {
       if (typeof data.scan_id !== "string" || !data.scan_id) throw { kind: "invalid_response" };
       endUploadProgress(state, "success", "上传完成，扫描任务已创建");
@@ -739,52 +843,84 @@
   }
 
   // ── submit ──
-  qs("#go").addEventListener("click", function () {
+  // 双功能共用一条提交流水线：mode="scan"（漏洞轨，原行为）| "baseline"（合规轨，DEC-034）。
+  // 两个按钮各自提交，互不覆盖。
+  var SUBMIT_LABELS = { scan: "开始安全扫描 →", baseline: "合规基线检测 →" };
+
+  function setSubmitButtonsDisabled(disabled) {
+    qs("#go").disabled = disabled;
+    qs("#go-baseline").disabled = disabled;
+  }
+
+  function submitJob(mode) {
     if (blockFileOrigin()) return;
-    var validationError = validateFile(selectedFile);
-    if (validationError) { showSubmitMessage(validationError, "error"); return; }
-    var fd = new FormData();
-    fd.append("file", selectedFile);
-    fd.append("llm", qs("#llm").checked ? "true" : "false");
-    fd.append("enable_ifds", qs("#ifds").checked ? "true" : "false");
+    var isBaseline = mode === "baseline";
+    var picked = isBaseline ? selectedFileB : selectedFile;
+    var validationError = validateFile(picked);
+    if (validationError) { showSubmitMessage(validationError, "error", mode); return; }
     var go = qs("#go");
+    var goBaseline = qs("#go-baseline");
     if (reportRedirectTimer) clearTimeout(reportRedirectTimer);
     reportRedirectTimer = null;
     reportRedirectScanId = null;
     qs("#report-redirect").classList.add("hidden");
-    go.disabled = true;
+    setSubmitButtonsDisabled(true);
     go.textContent = "上传中…";
-    showSubmitMessage("正在上传 " + selectedFile.name + " · " + formatBytes(selectedFile.size) + "…", "");
+    goBaseline.textContent = "上传中…";
+    showSubmitMessage("正在上传 " + picked.name + " · " + formatBytes(picked.size) + "…", "", mode);
 
     var onSuccess = function (data) {
       currentScanId = data.scan_id;
+      currentMode = mode;
       qs("#active-card").classList.remove("hidden");
       qs("#verdicts").classList.add("hidden");
       qs("#actions").classList.add("hidden");
+      qs("#artifact-links").innerHTML = "";
       qs("#log").innerHTML = "";
+      qs("#log").classList.toggle("baseline", mode === "baseline");
       logLines = [];
-      qs("#active-title").textContent = "扫描中 · " + data.scan_id;
+      qs("#active-title").textContent = (mode === "baseline" ? "基线检测中 · " : "扫描中 · ") + data.scan_id;
       setChip("queued", "排队中");
-      showSubmitMessage("上传完成，扫描任务已创建。", "success");
+      showSubmitMessage(mode === "baseline" ? "上传完成，合规基线任务已创建。" : "上传完成，扫描任务已创建。", "success", mode);
       openEvents(data.scan_id);
     };
     var onFailure = function (error) {
       if (error && error.status === 401) {
         qs("#token-msg").classList.remove("hidden");
       }
-      showSubmitMessage(uploadErrorMessage(error), "error");
+      showSubmitMessage(uploadErrorMessage(error), "error", mode);
     };
     var onComplete = function () {
-      go.disabled = false;
+      setSubmitButtonsDisabled(false);
       go.textContent = "开始安全扫描 →";
+      goBaseline.textContent = SUBMIT_LABELS.baseline;
     };
 
-    if (selectedFile.size > chunkSizeBytes) {
-      uploadChunked(selectedFile, onSuccess, onFailure, onComplete);
-    } else {
-      uploadScan(fd, selectedFile, onSuccess, onFailure, onComplete);
+    if (isBaseline) {
+      // 合规基线卡：独立文件槽（selectedFileB）、独立进度面板（-b）、不带 llm/ifds
+      var fdB = new FormData();
+      fdB.append("file", selectedFileB);
+      if (selectedFileB.size > chunkSizeBytes) {
+        uploadChunked(selectedFileB, onSuccess, onFailure, onComplete, "baseline");
+      } else {
+        uploadScan(fdB, selectedFileB, onSuccess, onFailure, onComplete, "/api/baseline", "-b");
+      }
+      return;
     }
-  });
+    // 安全扫描卡：原有路径，行为不变
+    var fd = new FormData();
+    fd.append("file", selectedFile);
+    fd.append("llm", qs("#llm").checked ? "true" : "false");
+    fd.append("enable_ifds", qs("#ifds").checked ? "true" : "false");
+    if (selectedFile.size > chunkSizeBytes) {
+      uploadChunked(selectedFile, onSuccess, onFailure, onComplete, mode);
+    } else {
+      uploadScan(fd, selectedFile, onSuccess, onFailure, onComplete, "/api/scan", "");
+    }
+  }
+
+  qs("#go").addEventListener("click", function () { submitJob("scan"); });
+  qs("#go-baseline").addEventListener("click", function () { submitJob("baseline"); });
 
   // ── SSE ──
   function openEvents(scanId) {
@@ -823,6 +959,10 @@
 
   function renderSnapshot(snap) {
     stages = snap.stages || [];
+    if (snap.mode) {
+      currentMode = snap.mode;
+      qs("#log").classList.toggle("baseline", snap.mode === "baseline");
+    }
     renderStages();
     var pct = Math.round((snap.progress || 0) * 100);
     qs("#pct").textContent = pct + "%";
@@ -831,9 +971,9 @@
     renderOverallProgress(snap.status);
     setChip(snap.status, statusLabel(snap.status));
     if (snap.status === "done" || snap.status === "failed") {
-      qs("#go").disabled = false;
+      setSubmitButtonsDisabled(false);
       if (snap.status === "done") { renderVerdicts(snap); renderActions(snap); scheduleReportRedirect(snap); }
-      else { qs("#log").appendChild(el("div", null, "扫描失败：" + (snap.error || "未知错误"))); }
+      else { qs("#log").appendChild(el("div", null, (snap.mode === "baseline" ? "基线检测失败：" : "扫描失败：") + (snap.error || "未知错误"))); }
       loadHistory();
     }
   }
@@ -891,9 +1031,10 @@
   }
 
   function renderVerdicts(snap) {
-    var v = snap.verdict_counts || {};
     var box = qs("#verdicts");
     box.innerHTML = "";
+    if (snap.mode === "baseline") { renderBaselineCounts(snap, box); box.classList.remove("hidden"); return; }
+    var v = snap.verdict_counts || {};
     var names = { "actionable_static": "可操作", "proven": "已证实", "suppressed": "已抑制",
                   "needs_review": "待复核", "info": "信息", "heuristic_only": "仅启发式", "not_seen": "未发现" };
     var any = false;
@@ -904,6 +1045,22 @@
     box.classList.remove("hidden");
   }
 
+  // 合规基线五档计数（DEC-034 / AD-6：与漏洞轨 verdict 值域平行，绝不混用）
+  function renderBaselineCounts(snap, box) {
+    var c = snap.baseline_counts || {};
+    var tiers = [["covered", "已覆盖"], ["未检测", "未检测"], ["proxy", "代理提示"],
+                 ["not_applicable", "不适用"], ["floor", "底线项"]];
+    var any = false;
+    tiers.forEach(function (t) {
+      if (c[t[0]] != null) { any = true; box.appendChild(el("div", "vbadge")).innerHTML = "<b>" + c[t[0]] + "</b>" + t[1]; }
+    });
+    if (snap.manual_followup_count != null) {
+      box.appendChild(el("div", "vbadge")).innerHTML = "<b>" + snap.manual_followup_count + "</b>需人工跟进";
+      any = true;
+    }
+    if (!any) box.appendChild(el("div", "muted", "无基线计数"));
+  }
+
   function renderActions(snap) {
     var box = qs("#actions");
     if (!snap.report_url) { box.classList.add("hidden"); return; }
@@ -912,6 +1069,20 @@
       if (reportRedirectTimer) clearTimeout(reportRedirectTimer);
       window.location.assign(tokenUrl(snap.report_url));
     };
+    var links = qs("#artifact-links");
+    links.innerHTML = "";
+    if (snap.mode === "baseline") {
+      links.classList.remove("hidden");
+      [["matrix.json", "matrix.json"], ["report.md", "report.md"], ["report.sarif", "report.sarif"]].forEach(function (a) {
+        var link = el("a", null, a[1]);
+        link.href = tokenUrl("/api/scan/" + snap.scan_id + "/artifact/" + a[0]);
+        link.target = "_blank";
+        link.rel = "noopener";
+        links.appendChild(link);
+      });
+    } else {
+      links.classList.add("hidden");
+    }
   }
 
   function scheduleReportRedirect(snap) {
@@ -935,9 +1106,16 @@
       data.scans.forEach(function (s) {
         var row = el("div", "hist-item");
         var name = el("span", null, s.apk_name);
-        var meta = el("span", "muted", s.scan_id + " · " + (s.llm_enabled ? "LLM " : "") + (s.enable_ifds ? "IFDS" : "CHA"));
+        var meta = el("span", "muted", s.scan_id + " · " + (s.mode === "baseline" ? "基线" : (s.llm_enabled ? "LLM " : "") + (s.enable_ifds ? "IFDS" : "CHA")));
         var st = el("span", "status", statusLabel(s.status));
         row.appendChild(name); row.appendChild(meta); row.appendChild(st);
+        if (s.mode === "baseline" && s.status === "done") {
+          row.style.cursor = "pointer";
+          row.title = "点击查看合规基线报告";
+          row.addEventListener("click", function () {
+            window.location.assign(tokenUrl("/api/scan/" + s.scan_id + "/report"));
+          });
+        }
         box.appendChild(row);
       });
     });
