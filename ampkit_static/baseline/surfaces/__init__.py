@@ -37,6 +37,7 @@ __all__ = [
     "NOT_APPLICABLE",
     "THIRD_PARTY_MARKER",
     "is_third_party",
+    "CONTENT_CLASSES",
     "SurfaceFn",
     "SURFACE_REGISTRY",
     "run_surfaces",
@@ -48,6 +49,33 @@ FAILED = "failed"
 NOT_APPLICABLE = "not_applicable"
 
 SurfaceState = Literal["success", "failed", "not_applicable"]
+
+#: 内容类词汇表（§6.1 / W6_scope_enumerated）—— **单一事实源**。
+#:
+#: 面侧自报 `scope["truncated_classes"]` 只能从这里取名；`detectors.SURFACE_COVERS`
+#: （面→能力）与 `detectors._SCOPE_CLASS_HINTS`（pack scope 串→类）用的也是同一批
+#: 名字。三处必须同源，否则截断信息会在裁决层静默失效：
+#: `matrix.py`/`detectors.class_coverage` 的逻辑是「`truncated_classes is None` →
+#: 保守整面阻塞；否则只挡列在里面的类」，所以**写错类名比不写更糟** —— 列表非空
+#: 绕过了保守分支，而 `klass in truncated_classes` 又永不命中。
+#:
+#: 曾发生：smali 自报 `smali_literals`、jadx_semgrep 自报 `semgrep_facts`，两者都
+#: 不在词汇表里 → 截断的搜索照样支撑负面结论。闭包守护见
+#: `tests/test_baseline_vocabulary.py`。
+CONTENT_CLASSES: tuple[str, ...] = (
+    "zip_entries",       # 文件名级枚举（apk_zip 恒完整）
+    "text_content",      # assets/res 文本内容
+    "cert_content",      # 证书扩展名全集的内容级检查
+    "binary_content",    # 原始二进制字节深检（.so/.dex/.bks blob）—— 期1 无面可提供
+    "native_strings",    # .so 字符串/符号提取（elf 面）
+    "dex_text",          # DEX 全量文本化（smali 面 = apktool 反编译）
+    "dart_strings",      # libapp.so Dart 字符串池（dart_surface 面）
+    "dep_source_text",   # pub 依赖恢复源码（pub_deps 面）
+    "manifest_config",   # manifest/xmltree 事实（aapt2 面）
+    "resource_config",   # NSC/资源 XML（aapt2 面）
+    "signature_schemes", # apksigner V1/V2/V3
+    "java_source_patterns",  # JADX+Semgrep facts（jadx_semgrep 面）
+)
 
 #: ownership 标注协议 "third_party:<prefix>"（§6.6 标注而非过滤）的单一事实源。
 #: 生产方 smali_ownership.classify_path_ownership；消费方 detectors（透传）、

@@ -153,6 +153,25 @@ def scan_pub_deps(ctx: "SampleContext") -> SurfaceResult:
     if fetcher.errors:
         errors.append(f"{len(fetcher.errors)} 个镜像拉取失败（G4：私有依赖源码丢失，"
                       f"开源依赖可经 _PUB_MIRROR_HOSTS fallback）")
+        # 可观测性：多少个声明依赖没恢复。落 scope 即自动进报告的取证面附录
+        # （absence_witness.surface_scope.pub_deps），让「环境退化」在项级可见，
+        # 而不只是附录B 的一句脚注。真样本 gpcclient 4.80.1 实测 = 12。
+        #
+        # ⚠️ 这里**只加观测，不动裁决**。已知但未修的契约矛盾（需 pack rev 才能
+        # 收敛，勿在此处顺手改）：pack 的 G4 声明 `failed_surfaces=["pub_deps"]`，
+        # 于是报告附录B 印 "failed_surfaces: [pub_deps]"、附录A 同时印
+        # "pub_deps = success" —— 自相矛盾。两条出路都要动别处：
+        #   A 改 pack（G4 的字段词汇换成「受损面」，rev+1，真值/判据零变化）；
+        #   B 按 pack 原文判 state=failed，但必须同时把 detectors 对 facts 的
+        #     消费与 state 解耦（否则 3.7.1 的正面命中会随面一起消失，违反
+        #     §6.7「正面命中只需一面」），且 matrix 的 G4 触发条件
+        #     （要求 success）要改成状态无关 —— 动完必须重跑 A 路径账本。
+        # 另：不能用 truncated + truncated_classes=["dep_source_text"] 表达。
+        # 实测 14 条声明 pub_deps 的记录里**无一**要求 dep_source_text
+        # （_SCOPE_CLASS_HINTS 只映射 6 种 scope 串形态，12 个内容类里 6 个
+        # 永不会被要求），故该类名挡不住任何东西，反而因列表非 None 绕过
+        # matrix 的「无类细分 → 保守阻塞」分支，净效果严格变差。
+        scope["deps_unrecovered_count"] = len(fetcher.errors)
     return SurfaceResult(
         surface_id=SURFACE_ID,
         # 部分恢复仍是 success（errors 如实申报，W4 由 matrix 按 fetch_errors 判）

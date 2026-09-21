@@ -187,7 +187,19 @@ def evaluate_all(
     result = MatrixResult(
         apk_sha256=ctx.apk_sha256,
         pack_revision=pack.revision,
-        toolchain={name: (str(path) if path else "unavailable") for name, path in ctx.tools.paths.items()},
+        toolchain={
+            name: {
+                "path": (str(path) if path else "unavailable"),
+                # resolved 版本必须落盘。dev=apktool 3.0.2 / CI+部署 part5=2.9.3，
+                # 而 2.9.3 会枚举归档内任意 *.dex 去解码（撞上 MSA OAID 的
+                # assets/A3AEECD8.dex 加密 blob 即整面 abort）—— 09-18 的 A 路径
+                # 账本用 3.0.2 祝圣，CI 用 2.9.3 跑夹具，唯一会炸的组合无人覆盖，
+                # 且报告里没有任何版本号可比。数据本来就有：context.py
+                # resolve_toolchain() 早已填好 versions，此前只序列化了 paths。
+                "version": ctx.tools.versions.get(name, "unavailable"),
+            }
+            for name, path in ctx.tools.paths.items()
+        },
         items=items,
         counts=counts,
         manual_followup_count=counts[TIER_PROXY] + counts[TIER_FLOOR],

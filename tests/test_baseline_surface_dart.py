@@ -171,6 +171,55 @@ def test_pub_indexes_log_lines_and_records_errors(tmp_path: Path, monkeypatch: p
     assert result.errors                           # G4 申报不静默
 
 
+def test_pub_partial_fetch_keeps_success_and_reports_unrecovered(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """G4 形态的裁决不变式：部分依赖不可达 → **state 保持 success**，只加观测。
+
+    三条都不能破（都曾差点被"顺手修"打破，见 pub_deps.py 的 ⚠️ 注释）：
+      1. state 必须仍是 success —— detectors 只在 success 时消费本面 facts，
+         判 failed 会让已命中的敏感日志（正面命中）随面一起消失，违反 §6.7
+         「正面命中只需一面」；
+      2. `truncated` 不得因 fetch 失败而置位 —— 没有任何记录要求
+         `dep_source_text` 内容类（实测 14 条声明 pub_deps 的记录 required 全为空，
+         只有 3.3.1 要求别处的类），所以 truncated_classes 挡不住东西，反而绕过
+         matrix 的保守阻塞分支；
+      3. 未恢复数量必须落 scope（→ 报告取证面附录），不能只当附录B 脚注。
+    """
+    dep = DartDependency(name="flutter_official_webview", version="2.8.7",
+                         pub_host="pub.cai-inc.com", leaked_path="p")
+    _FakeFetcher.sources = {"flutter_official_webview": "void a() {\n  print('$token');\n}\n"}
+    _FakeFetcher.fail_with = ["https://pub.cai-inc.com/priv_a: 403",
+                              "https://pub.cai-inc.com/priv_b: SSL UNEXPECTED_EOF"]
+    monkeypatch.setattr(pub_deps, "PubFetcher", _FakeFetcher)
+    ctx = _ctx_with_deps(tmp_path, sha="part" * 7 + "pa", deps=[dep])
+
+    result = pub_deps.scan_pub_deps(ctx)
+
+    assert result.state == SUCCESS                       # 不变式 1
+    assert result.facts["log_call_index"], "正面命中必须保住"
+    assert result.truncated is False                     # 不变式 2
+    assert "truncated_classes" not in result.scope       # 不得伪造按类阻塞
+    assert result.scope["deps_unrecovered_count"] == 2   # 不变式 3
+    assert result.errors and "G4" in result.errors[0]    # 申报不静默
+
+
+def test_pub_full_fetch_reports_no_unrecovered(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """全部依赖可达 → 不落 deps_unrecovered_count（无退化时不制造噪音）。"""
+    dep = DartDependency(name="flutter_official_webview", version="2.8.7",
+                         pub_host="pub.cai-inc.com", leaked_path="p")
+    _FakeFetcher.sources = {"flutter_official_webview": "void a() {}\n"}
+    _FakeFetcher.fail_with = []
+    monkeypatch.setattr(pub_deps, "PubFetcher", _FakeFetcher)
+    ctx = _ctx_with_deps(tmp_path, sha="full" * 7 + "fu", deps=[dep])
+
+    result = pub_deps.scan_pub_deps(ctx)
+
+    assert result.state == SUCCESS
+    assert result.truncated is False
+    assert "deps_unrecovered_count" not in result.scope
+    assert result.errors == []
+
+
 # ── 3.7.1 detector：pack 清单合取 + 脱敏红线 ─────────────────────────────────
 
 def _pub_result(index: list[dict]) -> object:

@@ -30,15 +30,27 @@ report_admission（UT-04c：不复制清单）；命中附 `third_party:<prefix>
 
 缓存与可重放：apktool 树落 `ctx.workdir/smali-<sha12>/`，marker 文件命中
 即跳过重跑（验收门 4：两次跑字节一致；IT 层 apktool 最重可预构建缓存）。
+
+**apktool 不直接吃原 APK**：本面先重建一个只含 AndroidManifest.xml +
+resources.arsc + 归档根 `classes*.dex` 的最小 APK 再喂给它（`_build_dex_only_apk`）。
+原因是 apktool 会枚举归档内**任意** `*.dex` 并尝试解码，而三方 SDK 会在
+`assets/` 下塞非 DEX 魔数的加密 blob（MSA OAID 的 `assets/A3AEECD8.dex`，魔数
+`cf77 4cc7`）—— 撞上即 rc=1 整体 abort，一个良性 blob 打掉整个面。root DEX
+自身魔数非法才是壳信号（`find_tools.py:22-23` 双源之一），两者必须分开：
+前者跳过并列入 scope，后者判 failed。
 """
 from __future__ import annotations
 
 import re
+import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from ampkit_static.baseline.surfaces import THIRD_PARTY_MARKER, SurfaceResult
+# DEX_MAGICS 只读复用（不复制清单 —— 58dbe74d 收敛过的四类信息泄露之一）。
+# 3.1.3 的 dex 面与本面对「什么是合法 DEX 魔数」必须是同一个事实源。
+from ampkit_static.baseline.surfaces.dex_pack import DEX_MAGICS
 from ampkit_static.report_admission import THIRD_PARTY_PREFIXES, classify_component_ownership
 from ampkit_static.stages.infra import run_process
 
@@ -269,6 +281,97 @@ def _record_match(matches: dict[str, list[dict[str, str]]], literal: str, loc: s
 
 # ── exec：apktool 反编译（一次/样本，marker 缓存）────────────────────────────
 
+#: 只解**归档根**的 classes*.dex。`assets/` 等处的 `*.dex` 一律不参与解码 ——
+#: apktool CLI 没有「只解 root dex」的开关（`--only-main-classes` 会丢掉
+#: classes2..N），所以由本面重建一个最小 APK 喂给它，见 `_build_dex_only_apk`。
+_ROOT_DEX_RE = re.compile(r"^classes(\d*)\.dex$")
+
+#: 重建最小 APK 时一并保留的条目：apktool 在 `--no-res` 下仍要把
+#: AndroidManifest.xml 转成纯文本 XML（`analyze_tree` 从里面读 package），
+#: 而 AXML 的属性名解析需要资源表。
+_DEX_ONLY_KEEP_EXTRA = ("AndroidManifest.xml", "resources.arsc")
+
+
+def _root_dex_sort_key(name: str) -> tuple[int, str]:
+    """classes.dex < classes2.dex < … < classes10.dex（数字序，非字典序）。"""
+    match = _ROOT_DEX_RE.match(name)
+    digits = match.group(1) if match else ""
+    return (int(digits) if digits else 0, name)
+
+
+def _root_dex_entries(apk: Path) -> list[str]:
+    """归档根的 classes*.dex 条目名，按数字序。"""
+    with zipfile.ZipFile(apk) as zf:
+        names = [n for n in zf.namelist() if _ROOT_DEX_RE.match(n)]
+    return sorted(names, key=_root_dex_sort_key)
+
+
+_MAX_SKIPPED_DEX_LISTED = 20
+
+
+def _dex_decode_scope(apk: Path) -> dict[str, Any]:
+    """本面的解码范围声明（W6 语义）：解了哪些 root DEX、**故意跳过**哪些 `*.dex`。
+
+    跳过项必须列名 —— 「没搜」和「搜了没有」是两件事，静默跳过等于让负面结论
+    冒充全覆盖（与 `apk_zip.py:25` "Never truncate silently" 同一条纪律）。
+    注意这里只声明**本面的解码范围**，不对跳过项做任何加固/壳裁决 —— 那是
+    `dex_pack.py`（3.1.3）带 msa_oaid guard 的职责，两处不双写。
+    """
+    try:
+        with zipfile.ZipFile(apk) as zf:
+            names = zf.namelist()
+    except (zipfile.BadZipFile, OSError):
+        return {}
+    root = {n for n in names if _ROOT_DEX_RE.match(n)}
+    skipped = sorted(n for n in names if n.endswith(".dex") and n not in root)
+    return {
+        "root_dex_count": len(root),
+        "non_root_dex_skipped": skipped[:_MAX_SKIPPED_DEX_LISTED],
+        "non_root_dex_skipped_truncated": len(skipped) > _MAX_SKIPPED_DEX_LISTED,
+    }
+
+
+def _bad_magic_entries(apk: Path, entries: list[str]) -> list[tuple[str, str]]:
+    """root classes*.dex 中魔数非法者 → [(条目名, 前 4 字节 hex)]。
+
+    为什么本面自己先验魔数：apktool 的 `NotADexFile` 异常串**只带魔数不带条目
+    路径**（`Not a valid dex magic value: cf 77 4c c7 9b`），运维拿到报告无法
+    知道是哪个文件崩的。精确归因必须在我们这一侧做。
+    """
+    bad: list[tuple[str, str]] = []
+    with zipfile.ZipFile(apk) as zf:
+        for name in entries:
+            with zf.open(name) as handle:
+                head = handle.read(8)
+            if head not in DEX_MAGICS:
+                bad.append((name, head[:4].hex(" ")))
+    return bad
+
+
+def _build_dex_only_apk(apk: Path, dest: Path, entries: list[str]) -> None:
+    """重建只含 manifest + 资源表 + root classes*.dex 的最小 APK。
+
+    动机（真样本 gpcclient 4.80.1，sha256 8ee2a0bc…）：MSA OAID SDK 会在
+    `assets/A3AEECD8.dex` 放一个**非 DEX 魔数**的加密 blob（`cf77 4cc7`，该 .so
+    自身被娜迦保护）。apktool 会枚举归档内**任意** `*.dex` 并尝试解码，撞上这个
+    blob 就 rc=1 整体 abort —— 一个良性三方 blob 打掉整个 smali 面、12/37 项
+    失去负面结论能力。dex 面（`dex_pack.py`，纯 Python 读 zip）有 msa_oaid guard
+    能正确豁免它，smali 面走外部工具则没有：**判据层挡住了误报，工具层没挡住崩面。**
+
+    条目顺序沿用原归档（`infolist()`）、时间戳随 `writestr(info, …)` 保留 →
+    重建结果确定，两次跑字节一致（验收门 4）。
+    """
+    keep = set(entries)
+    keep.update(_DEX_ONLY_KEEP_EXTRA)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(apk) as src, \
+            zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as dst:
+        for info in src.infolist():
+            if info.is_dir() or info.filename not in keep:
+                continue
+            dst.writestr(info, src.read(info.filename))
+
+
 def _decode(ctx: "SampleContext", apktool: Path) -> tuple[Path | None, str, bool]:
     """Return (tree_root, error, cached)。apktool 失败 → (None, reason, False)，
     同时 decompile_ok=False 喂 W1/G2 双源判定（不 raise，错误即数据）。"""
@@ -277,13 +380,42 @@ def _decode(ctx: "SampleContext", apktool: Path) -> tuple[Path | None, str, bool
     if marker.is_file():
         return tree, "", True
     tree.mkdir(parents=True, exist_ok=True)
-    result = run_process(
-        [str(apktool), "d", "-f", "--no-res", "-o", str(tree), str(ctx.apk)],
-        timeout_seconds=1800,   # E2E-14：93MB 混合 APK 的 apktool 长耗时
-    )
+
+    try:
+        entries = _root_dex_entries(ctx.apk)
+    except (zipfile.BadZipFile, OSError) as exc:
+        return None, f"APK 无法作为 zip 读取（{type(exc).__name__}）: {exc}", False
+    if not entries:
+        return None, "归档根无 classes*.dex —— 无可解码 DEX（W1 false）", False
+
+    # root DEX 自身魔数非法 = 真加壳形态（find_tools.py:22-23 双源之一）。
+    # 与「assets 下的良性 blob」必须分开：只有这一支才是壳信号。
+    bad = _bad_magic_entries(ctx.apk, entries)
+    if bad:
+        detail = ", ".join(f"{name}(magic={magic})" for name, magic in bad)
+        return None, f"root DEX 魔数非法 → 壳形态（W1 false）: {detail}", False
+
+    stripped = ctx.workdir / f".smali-{ctx.apk_sha256[:12]}-dexonly.apk"
+    try:
+        _build_dex_only_apk(ctx.apk, stripped, entries)
+        result = run_process(
+            [str(apktool), "d", "-f", "--no-res", "-o", str(tree), str(stripped)],
+            timeout_seconds=1800,   # E2E-14：93MB 混合 APK 的 apktool 长耗时
+        )
+    except (zipfile.BadZipFile, OSError) as exc:
+        return None, f"重建 dex-only APK 失败（{type(exc).__name__}）: {exc}", False
+    finally:
+        stripped.unlink(missing_ok=True)
+
     if result.get("exit_code") != 0:
         stderr = (result.get("stderr") or "").strip()[:300]
-        return None, f"apktool decode failed (rc={result.get('exit_code')}): {stderr}", False
+        # 带上解码主体：root DEX 全部魔数合法却仍失败 = apktool 自身/环境问题，
+        # 而不是「又一个异形 blob」——这两种失败要的处置完全不同。
+        return None, (
+            f"apktool decode failed (rc={result.get('exit_code')}) on "
+            f"{len(entries)} root dex [{entries[0]}..{entries[-1]}], all magics valid: "
+            f"{stderr}"
+        ), False
     marker.write_text("ok\n", encoding="utf-8")
     return tree, "", False
 
@@ -301,7 +433,8 @@ def scan_smali(ctx: "SampleContext") -> SurfaceResult:
         return SurfaceResult(
             surface_id=SURFACE_ID, state="failed",
             facts={"decompile_ok": False},
-            scope={"applicable": True, "apktool_decode": "failed"},
+            scope={"applicable": True, "apktool_decode": "failed",
+                   **_dex_decode_scope(ctx.apk)},
             errors=[error],
         )
 
@@ -317,7 +450,12 @@ def scan_smali(ctx: "SampleContext") -> SurfaceResult:
         "tree": tree.name,           # workdir 相对名，不放绝对路径（AD-10 可重放）
         "literals_searched": len(literals),
         "smali_file_count": analysis["smali_file_count"],
-        "truncated_classes": (["smali_literals"] if analysis["matches_truncated"] else []),
+        # 类名必须取自 surfaces.CONTENT_CLASSES。此处曾写 "smali_literals"（非词汇
+        # 字符串）→ matrix.py:234 的 `klass in truncated_classes` 永不命中、:232 的
+        # 保守分支又因列表非 None 被跳过 → 5000 命中上限触顶（此后剩余文件不再搜）
+        # 时 dex_text 仍算已覆盖，一个不完整的搜索能支撑负面结论。
+        "truncated_classes": (["dex_text"] if analysis["matches_truncated"] else []),
+        **_dex_decode_scope(ctx.apk),
     }
     return SurfaceResult(
         surface_id=SURFACE_ID,

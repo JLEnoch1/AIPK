@@ -39,7 +39,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 # 词汇层 re-export（单一事实源在 surfaces/__init__；matrix/report 从本模块取用）
-from ampkit_static.baseline.surfaces import THIRD_PARTY_MARKER, is_third_party
+from ampkit_static.baseline.surfaces import CONTENT_CLASSES, THIRD_PARTY_MARKER, is_third_party
 
 if TYPE_CHECKING:
     from ampkit_static.baseline.context import SampleContext
@@ -137,20 +137,9 @@ class DetectorOutcome:
 # record criteria knowledge lives here, surface capability lives with the
 # surfaces' own scope payloads (`covers_classes` / `truncated_classes`).
 
-CONTENT_CLASSES = (
-    "zip_entries",       # 文件名级枚举（apk_zip 恒完整）
-    "text_content",      # assets/res 文本内容
-    "cert_content",      # 证书扩展名全集的内容级检查
-    "binary_content",    # 原始二进制字节深检（.so/.dex/.bks blob）—— 期1 无面可提供
-    "native_strings",    # .so 字符串/符号提取（elf 面）
-    "dex_text",          # DEX 全量文本化（smali 面 = apktool 反编译）
-    "dart_strings",      # libapp.so Dart 字符串池（dart_surface 面）
-    "dep_source_text",   # pub 依赖恢复源码（pub_deps 面）
-    "manifest_config",   # manifest/xmltree 事实（aapt2 面）
-    "resource_config",   # NSC/资源 XML（aapt2 面）
-    "signature_schemes", # apksigner V1/V2/V3
-    "java_source_patterns",  # JADX+Semgrep facts（jadx_semgrep 面）
-)
+# CONTENT_CLASSES 的单一事实源在 surfaces/__init__.py（词汇层），本模块只
+# re-export —— 面侧自报 truncated_classes 与本模块的 SURFACE_COVERS /
+# _SCOPE_CLASS_HINTS 必须同一批名字，否则截断在裁决层静默失效（见该处注释）。
 
 SURFACE_COVERS: dict[str, frozenset[str]] = {
     "apk_zip": frozenset({"zip_entries", "text_content", "cert_content"}),
