@@ -58,6 +58,7 @@ APKTOOL_URL="https://github.com/iBotPeaches/Apktool/releases/download/v2.9.3/apk
 PART1_ROOT_FILES=(
   .dockerignore .env.example Dockerfile docker-compose.yml deploy.sh run.sh
   platform-nginx.conf requirements-web.txt scenario-pack.json 09_coverage_taxonomy.md
+  baseline-pack.json
 )
 
 MODE="${1:-pack}"
@@ -140,7 +141,7 @@ pack_engines() {
 #   .tools/android-build-tools-34.0.0/{aapt2,apksigner,lib/apksigner.jar}
 #   .tools/apktool-2.9.3/{apktool(wrapper),apktool_2.9.3.jar}
 fetch_tools() {
-  say "==> 下载 part5 源到 $TOOLS_CACHE（build-tools 需代理：https_proxy=…）"
+  say "==> 下载 part5 源到 ${TOOLS_CACHE}（build-tools 需代理：https_proxy=…）"
   mkdir -p "$TOOLS_CACHE"
   if [ ! -s "$BUILD_TOOLS_ZIP" ]; then
     curl -sL --max-time 600 -o "$BUILD_TOOLS_ZIP" "$BUILD_TOOLS_URL" \
@@ -182,7 +183,7 @@ WRAP
 }
 
 verify_part5() {
-  [ -f "$PART5" ] || { say "   ⚠️ 未找到 $PART5（合规轨部署必需；主功能不受影响）"; return 0; }
+  [ -f "$PART5" ] || { say "   ⚠️ 未找到 ${PART5}（合规轨部署必需；主功能不受影响）"; return 0; }
   local tmp; tmp=$(mktemp -d)
   tar xzf "$PART5" -C "$tmp"
   local dirty=0
@@ -197,7 +198,7 @@ verify_part5() {
 # ── 漂移检测：包内代码 vs 工作区 ───────────────────────────────────────────
 verify() {
   say "==> 检测 $PART1 是否落后于工作区 (version=$VERSION)"
-  [ -f "$PART1" ] || { say "   ✗ 未找到 $PART1，请先 bash pack.sh"; return 1; }
+  [ -f "$PART1" ] || { say "   ✗ 未找到 ${PART1}，请先 bash pack.sh"; return 1; }
   local tmp; tmp=$(mktemp -d)
   tar xzf "$PART1" -C "$tmp"
   local dirty=0

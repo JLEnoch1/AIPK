@@ -642,3 +642,274 @@ def test_frontend_chunked_upload_contract():
     assert "uploadChunked(selectedFile" in html
     assert "uploadScan(fd, selectedFile" in html
     assert "自动分片上传" in html
+
+
+# ────────────────────────────────────────────────────────────
+# baseline track (DEC-034) — additive web integration
+# ────────────────────────────────────────────────────────────
+
+def test_baseline_stage_defs():
+    keys = [k for k, _ in server.BASELINE_STAGE_DEFS]
+    assert keys == ["pack", "context", "surfaces", "matrix", "report"]
+
+
+def _fake_run_baseline(monkeypatch, *, fail=False):
+    """Patch run_baseline at its source module — the worker imports it at call time."""
+    import ampkit_static.baseline as baseline_pkg
+
+    def fake(apk, output, **kwargs):
+        from pathlib import Path
+
+        if fail:
+            raise baseline_pkg.BaselineError("apk not readable")
+        out = Path(output)
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "report.html").write_text("<html>baseline</html>")
+        (out / "matrix.json").write_text("{}")
+        (out / "summary.json").write_text("{}")
+        progress = kwargs.get("progress")
+        if progress:
+            for stage, _label in server.BASELINE_STAGE_DEFS:
+                progress(stage, "running — x")
+                progress(stage, "done — x")
+        return {
+            "counts": {"covered": 20, "未检测": 9, "proxy": 1, "not_applicable": 1, "floor": 6},
+            "manual_followup_count": 7,
+            "surface_states": {"apk_zip": "success"},
+        }
+
+    monkeypatch.setattr(baseline_pkg, "run_baseline", fake)
+    return fake
+
+
+def _wait_done(client, job_id, timeout=5.0):
+    import time
+
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        snap = client.get(f"/api/scan/{job_id}").json()
+        if snap["status"] in ("done", "failed"):
+            return snap
+        time.sleep(0.05)
+    raise AssertionError(f"job {job_id} never finished")
+
+
+def test_baseline_submit_happy_path(client, monkeypatch):
+    _fake_run_baseline(monkeypatch)
+
+    r = client.post(
+        "/api/baseline",
+        files={"file": ("fixture.apk", b"PK\x03\x04 fake apk", "application/octet-stream")},
+    )
+    assert r.status_code == 200, r.text
+    job_id = r.json()["scan_id"]
+    assert job_id.startswith("baseline-")
+    assert r.json()["mode"] == "baseline"
+
+    snap = _wait_done(client, job_id)
+    assert snap["status"] == "done"
+    assert snap["mode"] == "baseline"
+    assert snap["baseline_counts"]["covered"] == 20
+    assert snap["baseline_counts"]["未检测"] == 9
+    assert snap["manual_followup_count"] == 7
+    assert snap["verdict_counts"] is None  # 值域不混用（AD-6）
+    assert snap["report_url"] == f"/api/scan/{job_id}/report"
+    assert [s["key"] for s in snap["stages"]] == ["pack", "context", "surfaces", "matrix", "report"]
+    assert all(s["status"] == "done" for s in snap["stages"])
+
+    # output lives under baselines/, not scans/ (scans dir stays pure for the E1 cache probe)
+    assert (server.DATA_DIR / "baselines" / job_id / "report.html").is_file()
+    assert client.get(f"/api/scan/{job_id}/report").status_code == 200
+
+
+def test_baseline_error_marks_job_failed(client, monkeypatch):
+    _fake_run_baseline(monkeypatch, fail=True)
+
+    r = client.post(
+        "/api/baseline",
+        files={"file": ("bad.apk", b"PK\x03\x04 fake apk", "application/octet-stream")},
+    )
+    job_id = r.json()["scan_id"]
+    snap = _wait_done(client, job_id)
+    assert snap["status"] == "failed"
+    assert "BaselineError" in snap["error"]
+    assert "apk not readable" in snap["error"]
+
+
+def test_baseline_rejects_non_apk(client):
+    r = client.post(
+        "/api/baseline",
+        files={"file": ("notes.txt", b"hello", "text/plain")},
+    )
+    assert r.status_code == 400
+
+
+def test_baseline_oversize_returns_413(client, monkeypatch):
+    monkeypatch.setattr(server, "AMPKIT_MAX_APK_MIB", 1)
+    _fake_run_baseline(monkeypatch)
+    r = client.post(
+        "/api/baseline",
+        files={"file": ("big.apk", b"x" * (1024 * 1024 + 1), "application/octet-stream")},
+    )
+    assert r.status_code == 413
+    assert r.json()["code"] == "apk_too_large"
+    assert list((server.DATA_DIR / "uploads").glob("*.apk")) == []
+
+
+def test_chunked_complete_mode_baseline(chunk_client, monkeypatch):
+    _fake_run_baseline(monkeypatch)
+    upload_id = _init_upload(chunk_client, size=10)
+    payload = b"abcdefghij"
+    for i, start in enumerate(range(0, 10, 4)):
+        chunk_client.post(
+            f"/api/upload/chunk?upload_id={upload_id}&chunk_index={i}",
+            content=payload[start:start + 4],
+        )
+    r = chunk_client.post("/api/upload/complete", json={"upload_id": upload_id, "mode": "baseline"})
+    assert r.status_code == 200, r.text
+    job_id = r.json()["scan_id"]
+    assert job_id.startswith("baseline-")
+    snap = _wait_done(chunk_client, job_id)
+    assert snap["mode"] == "baseline"
+    assert snap["status"] == "done"
+
+
+def test_chunked_complete_rejects_unknown_mode(chunk_client):
+    upload_id = _init_upload(chunk_client, size=10)
+    payload = b"abcdefghij"
+    for i, start in enumerate(range(0, 10, 4)):
+        chunk_client.post(
+            f"/api/upload/chunk?upload_id={upload_id}&chunk_index={i}",
+            content=payload[start:start + 4],
+        )
+    r = chunk_client.post("/api/upload/complete", json={"upload_id": upload_id, "mode": "bogus"})
+    assert r.status_code == 400
+
+
+def test_scans_list_includes_mode(client, monkeypatch):
+    _finish_without_pipeline(monkeypatch)
+    _fake_run_baseline(monkeypatch)
+
+    scan_id = client.post(
+        "/api/scan",
+        files={"file": ("a.apk", b"PK\x03\x04 scan", "application/octet-stream")},
+        data={},
+    ).json()["scan_id"]
+    base_id = client.post(
+        "/api/baseline",
+        files={"file": ("b.apk", b"PK\x03\x04 base", "application/octet-stream")},
+    ).json()["scan_id"]
+
+    modes = {s["scan_id"]: s["mode"] for s in client.get("/api/scans").json()["scans"]}
+    assert modes[scan_id] == "scan"
+    assert modes[base_id] == "baseline"
+
+
+def test_artifact_route(client, monkeypatch):
+    _fake_run_baseline(monkeypatch)
+    job_id = client.post(
+        "/api/baseline",
+        files={"file": ("c.apk", b"PK\x03\x04 fake", "application/octet-stream")},
+    ).json()["scan_id"]
+    _wait_done(client, job_id)
+
+    assert client.get(f"/api/scan/{job_id}/artifact/matrix.json").status_code == 200
+    assert client.get(f"/api/scan/{job_id}/artifact/summary.json").status_code == 200
+    # not generated by the fake → 404, not 500
+    assert client.get(f"/api/scan/{job_id}/artifact/report.sarif").status_code == 404
+    # outside the allowlist / traversal → 404
+    assert client.get(f"/api/scan/{job_id}/artifact/report.html").status_code == 404
+    assert client.get(f"/api/scan/{job_id}/artifact/..%2Fsummary.json").status_code == 404
+    assert client.get("/api/scan/nope/artifact/matrix.json").status_code == 404
+
+
+def test_run_baseline_progress_callback(tmp_path, monkeypatch):
+    """run_baseline emits progress(pack→context→surfaces→matrix→report) and the
+    no-callback path is unchanged."""
+    from ampkit_static.baseline import runner
+
+    events: list[tuple[str, str]] = []
+    seen: dict[str, object] = {}
+
+    class FakePack:
+        pack_id = "fake-pack"
+        revision = 1
+        records = []
+        surface_specs = {}
+
+    class FakeCtx:
+        apk = tmp_path / "x.apk"
+        apk_sha256 = "ab" * 32
+
+    class FakeMatrix:
+        counts = {"covered": 0}
+        manual_followup_count = 0
+        surface_states = {}
+
+        def to_dict(self):
+            return {}
+
+    monkeypatch.setattr(runner.BaselinePack, "load", staticmethod(lambda p: FakePack()))
+    monkeypatch.setattr(runner, "check_registry", lambda ids: None)
+    monkeypatch.setattr(runner, "build_context", lambda *a, **k: FakeCtx())
+    monkeypatch.setattr(runner, "collect_scan_specs", lambda *a, **k: [])
+    monkeypatch.setattr(runner, "run_surfaces", lambda ids, ctx, **k: {})
+    monkeypatch.setattr(runner, "detect", lambda r, s, c: None)
+    monkeypatch.setattr(runner, "evaluate_all", lambda *a, **k: FakeMatrix())
+    monkeypatch.setattr(runner, "render_report", lambda *a, **k: {})
+
+    summary = runner.run_baseline(
+        tmp_path / "x.apk", tmp_path / "out", progress=lambda s, d: events.append((s, d))
+    )
+    stage_order = []
+    for stage, _detail in events:
+        if not stage_order or stage_order[-1] != stage:
+            stage_order.append(stage)
+    assert stage_order == ["pack", "context", "surfaces", "matrix", "report"]
+    assert summary["counts"] == {"covered": 0}
+
+    # no callback → identical summary, no crash
+    seen["summary2"] = runner.run_baseline(tmp_path / "x.apk", tmp_path / "out2")
+    assert seen["summary2"]["counts"] == {"covered": 0}
+
+
+def test_frontend_baseline_contract():
+    html = (server.STATIC_DIR / "index.html").read_text(encoding="utf-8")
+
+    # 双卡拆分：安全扫描卡与合规基线卡完全独立（各自的拖放区/进度面板/消息框/按钮）
+    assert 'class="duo section-anchor" id="upload-section"' in html
+    assert 'id="scan-card"' in html
+    assert 'id="baseline-card"' in html
+    for bid in ("drop-b", "apk-b", "file-label-b", "upload-limit-b",
+                "upload-progress-b", "upload-phase-b", "upload-percent-b",
+                "upload-track-b", "upload-fill-b", "upload-bytes-b",
+                "upload-speed-b", "upload-eta-b", "upload-elapsed-b",
+                "upload-cancel-b", "submit-msg-b"):
+        assert f'id="{bid}"' in html, bid
+    assert "function setSelectedFileB(" in html
+    assert "selectedFileB" in html
+
+    # additive UI: second button, mode-aware submit, five-tier badges, artifact links
+    assert 'id="go-baseline"' in html
+    assert "合规基线检测 →" in html
+    assert 'id="go">开始安全扫描 →</button>' in html  # 原按钮原样保留
+    assert 'function submitJob(mode)' in html
+    assert 'qs("#go").addEventListener("click", function () { submitJob("scan"); });' in html
+    assert 'qs("#go-baseline").addEventListener("click", function () { submitJob("baseline"); });' in html
+    assert '"/api/baseline"' in html
+    assert 'completeBody.mode = "baseline"' in html
+    assert "function renderBaselineCounts(" in html
+    assert '"covered", "已覆盖"' in html
+    assert "需人工跟进" in html
+    assert 'id="artifact-links"' in html
+    assert "/artifact/" in html
+    assert ".log.baseline::before" in html
+    assert '"$ aipk baseline"' in html
+    assert 's.mode === "baseline"' in html
+
+    # original scan-track literals preserved (regression guard)
+    assert 'go.textContent = "开始安全扫描 →"' in html
+    assert "uploadScan(fd, selectedFile" in html
+    assert "uploadChunked(selectedFile" in html
+    assert "selectedFile.size > chunkSizeBytes" in html
+    assert "openEvents(data.scan_id)" in html

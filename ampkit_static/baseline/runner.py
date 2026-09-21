@@ -11,6 +11,7 @@ the 6-level verdict scale are parallel and non-interchangeable (§3.2, AD-6).
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 
 from ampkit_static.baseline.context import BaselineError, build_context
@@ -61,6 +62,7 @@ def run_baseline(
     pack_path: Path | None = None,
     cache_dir: Path | None = None,
     fetch_deps: bool = True,
+    progress: Callable[[str, str], None] | None = None,
 ) -> dict:
     """Run the 37-item baseline scan and write all artifacts under `output`.
 
@@ -72,15 +74,34 @@ def run_baseline(
     Raises only `BaselineError` (user-input level); every tool/surface failure
     is data (tri-state) and degrades rows honestly — the 37-row report always
     renders (design §5).
+
+    `progress(stage, detail)` is an optional observer for the web layer
+    (stage keys: pack/context/surfaces/matrix/report — same vocabulary as the
+    webapp's baseline skeleton). Observation only: defaults to a no-op, never
+    affects artifacts, and observer exceptions are swallowed.
     """
+
+    def _emit(stage: str, detail: str) -> None:
+        if progress is None:
+            return
+        try:
+            progress(stage, detail)
+        except Exception:  # noqa: BLE001 — observer must never kill the run
+            pass
+
+    _emit("pack", "running — loading baseline-pack")
     pack = BaselinePack.load(pack_path)
     # bug-2 防线：实现面必须与 pack 面 id 完全对齐，否则 matrix join 静默丢面
     check_registry({spec.id for spec in pack.surface_specs.values()})
+    _emit("pack", f"done — {pack.pack_id} rev{pack.revision}, {len(pack.records)} records")
+
+    _emit("context", "running — building sample context")
     ctx = build_context(
         apk, output, cache_dir=cache_dir, fetch_deps=fetch_deps,
         # 判据注入（R10①/D19）：pack 字面量清单 → 字面量扫描面（匿名字符串集）
         scan_specs=collect_scan_specs(pack, CURRENT_PHASE),
     )
+    _emit("context", f"done — sha256 {ctx.apk_sha256[:12]}")
 
     # 只跑「当前期次记录声明 ∩ 已注册」的面；未注册面（taint/semantic）不跑，
     # matrix 按缺面如实降级（AD-5，报告恒 37 行）
@@ -89,13 +110,29 @@ def run_baseline(
         if record.phase is not None and record.phase <= CURRENT_PHASE:
             declared.update(record.evidence_surfaces)
     surface_ids = sorted(sid for sid in declared if sid in SURFACE_REGISTRY)
-    surfaces = run_surfaces(surface_ids, ctx)
+    _emit("surfaces", f"running — {len(surface_ids)} surfaces: {', '.join(surface_ids)}")
 
+    def _on_surface(surface_id: str, phase: str) -> None:
+        if phase == "start":
+            _emit("surfaces", f"running — {surface_id}")
+
+    surfaces = run_surfaces(surface_ids, ctx, on_surface=_on_surface)
+    _emit(
+        "surfaces",
+        "done — " + ", ".join(f"{sid}={surfaces[sid].state}" for sid in surface_ids),
+    )
+
+    _emit("matrix", "running — detecting + evaluating 37 records")
     outcomes = {r.item_id: detect(r, surfaces, ctx) for r in pack.records}
     matrix = evaluate_all(pack, surfaces, outcomes, ctx, current_phase=CURRENT_PHASE)
+    _emit(
+        "matrix",
+        "done — " + " ".join(f"{tier}={n}" for tier, n in matrix.counts.items()),
+    )
 
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
+    _emit("report", "running — writing matrix.json + 4 report formats")
     write_json(output / "matrix.json", _redact_volatile(matrix.to_dict(), ctx.apk, output))
     report_paths = render_report(matrix, pack, ctx, output)
 
@@ -117,4 +154,5 @@ def run_baseline(
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
     write_json(output / "summary.json", summary)
+    _emit("report", "done — matrix.json + report.md/html/json/sarif + summary.json written")
     return summary
