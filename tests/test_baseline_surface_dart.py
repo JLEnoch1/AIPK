@@ -316,24 +316,34 @@ def _pub_result(index: list[dict]) -> object:
                          scope={"truncated_classes": []})
 
 
-def test_371_sensitive_log_conjunction_from_pack(pack: BaselinePack, tmp_path: Path):
-    """UT-05d：print(…access_token…) 命中（默安假阴性纠正）；print('hello') 不命中。
-    判据（log_apis × sensitive_vars）来自 pack，detector 只做合取。"""
+def test_371_pub_layer_withdrawn_produces_no_hits(pack: BaselinePack, tmp_path: Path):
+    """rev6：pub 层已撤 —— 即便 pub_deps 面递上 log_call_index，3.7.1 也**不得**产命中。
+
+    这条守护的是「撤回真的生效」：detector 里若还留着 pub 分支，本测试立刻红。
+
+    原 UT-05d（`print(…access_token…)` 合取命中 = 默安假阴性纠正）与
+    `test_371_window_conjunction_catches_interpolated_vars`（±窗口合取）随能力一并
+    撤回 —— 内网 pub 镜像内容不作为产品判据（用户拍板）。**能力净减已显式认领**，
+    见 pack 3.7.1 `ground_truth.note` 与 `detectors._dual_detector_371` docstring。
+
+    恢复路径 = 接入余下三层（assets 中的 JS / smali 中的 Log.x / libapp.so 字符串池），
+    **均不依赖内网**（apk_zip / smali / dart_surface 都已可用）；届时合取测试按新
+    数据源重写，脱敏红线（UT-14d：evidence_ref 绝不复制日志行原文）继续适用。
+    """
     ctx = make_ctx(tmp_path / "x.apk", tmp_path, sha="371" * 10 + "37", is_flutter=True)
     pub = _pub_result([
-        {"dep": "flutter_official_webview-2.8.7", "line": 44,
-         "text": "print('🚀🚀🚀 $data')  // access_token=abc"},
-        {"dep": "flutter_official_webview-2.8.7", "line": 9,
-         "text": "print('hello')"},
+        {"dep": "some_dep-1.0.0", "line": 44,
+         "text": "print('x')  // access_token=abc",
+         "context": ["final access_token = await getToken();", "print('x')"]},
     ])
     outcome = detect(pack.record("3.7.1"), {"pub_deps": pub}, ctx)
-    hits = outcome.hits_by_detector["artifact_sensitive_log"]
-    assert len(hits) == 1
-    assert hits[0].location == "flutter_official_webview-2.8.7#L44"
-    # UT-14d 脱敏红线：evidence_ref 不得含行原文/凭据值
-    assert "abc" not in hits[0].evidence_ref
-    assert "$data" not in hits[0].evidence_ref
-    assert "access_token" in hits[0].evidence_ref      # 命中的 var token 允许（清单词）
+    assert not outcome.hits_by_detector.get("artifact_sensitive_log"), \
+        "pub 层已撤，3.7.1 不得再从 log_call_index 产命中"
+    # 撤的是**数据源**，不是判据：pack 清单必须原样留着，等余下三层接入
+    spec = pack.record("3.7.1").detectors["artifact_sensitive_log"]
+    assert spec["log_apis"] and spec["sensitive_vars"]
+    # 缺口必须申报（挡负面结论；3.7.1 恒为未检测而非误判安全）
+    assert outcome.incomplete and "rev6" in outcome.incomplete
 
 
 def test_371_debuggable_detector(pack: BaselinePack, tmp_path: Path):
@@ -425,20 +435,8 @@ def test_regex_eval_legit_pattern_passes_samples():
     assert outcome.matches_attacker == [] and not outcome.bypassable
 
 
-def test_371_window_conjunction_catches_interpolated_vars(pack: BaselinePack, tmp_path: Path):
-    """真值形态（gpcclient V2）：print('🛸$res') 行内无敏感字样，
-    access_token 在 ±窗口上下文（getTokenInfo 调用行）→ 仍须命中。"""
-    ctx = make_ctx(tmp_path / "x.apk", tmp_path, sha="371w" * 8, is_flutter=True)
-    pub = _pub_result([
-        {"dep": "flutter_official_webview-2.8.7", "line": 59,
-         "text": "print('🛸🛸🛸🛸🛸🛸$res');",
-         "context": ["final res = await Koi.callSync('/flutter_user/getTokenInfo', params);",
-                     "print('🛸🛸🛸🛸🛸🛸$res');"]},
-        {"dep": "flutter_official_webview-2.8.7", "line": 9,
-         "text": "print('hello');", "context": ["var x = 1;"]},
-    ])
-    outcome = detect(pack.record("3.7.1"), {"pub_deps": pub}, ctx)
-    hits = outcome.hits_by_detector["artifact_sensitive_log"]
-    assert len(hits) == 1
-    assert "±窗口上下文" in hits[0].evidence_ref
-    assert "🛸" not in hits[0].evidence_ref          # 脱敏红线：原文不进证据
+# 注：此处原有 test_371_window_conjunction_catches_interpolated_vars（±窗口合取，
+# 真值形态 print('🛸$res') × 相邻行 access_token），随 pack rev6 撤出 pub 判据一并
+# 删除 —— detector 已无该数据源，无可测对象。±窗口合取的设计意图记在 pack 3.7.1
+# `artifact_sensitive_log.scope_must_include` 与 git 历史里；余下三层（assets JS /
+# smali Log.x / libapp 字符串池）接入时若仍需窗口合取，按新数据源重写。

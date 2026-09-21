@@ -9,9 +9,12 @@
   （15 条 entries 复用夹具 A，设计稿 §2）。CI 上恒可跑，不再 allowed-skip。
 - 两者皆缺/工具链不全 → allowed-skip，原因显式打印（不得假绿）。
 
-⚠️ GFW 网络注意（本机实证 2026-09-20）：3.7.1 判据须真实 fetch dio@5.4.0
-（pub.dev 直连遭 SSL 拦截时需 `https_proxy` + `no_proxy=pub.cai-inc.com`）；
-CI（GitHub Actions）pub.dev 直连可达，无需代理。
+⚠️ 网络依赖（2026-09-21 rev6 起大幅收窄）：3.7.1 已撤出 pub 判据（内网镜像内容
+不作产品真值），**账本不再有任何一条依赖 pub 拉取成功**。pub_deps 面仍会跑（13 条
+记录声明它作 gate A/W4 的范围门），但无论拉到与否都返回 success，且有 90s 整体
+deadline 兜底（内网镜像静默不返回时不再挂死）→ A 路径账本现在是**确定性可跑**的。
+B1 兜底路径同理不再需要真拉 dio。（rev6 前此处曾要求「3.7.1 判据须真实 fetch
+dio@5.4.0」，故门禁绿不绿取决于公网可达性 —— 那个耦合已随 pub 层撤出而消失。）
 
 夹具 A 的 schema 校验与再生成守护**恒跑**（无 APK 也绿）：入库夹具必须与
 pack 账本零漂移（A17：改真值 → 改 pack → regen 夹具，CI 拦截跳步）。
@@ -60,8 +63,8 @@ def test_fixture_a_exists_and_schema_valid(fixture_a: dict, pack: BaselinePack):
     ledger = pack.ground_truth_ledger
     counts = fixture_a["ledger_counts"]
     assert counts["total_entries"] == ledger["total_entries"] == 15
-    assert counts["verdict_entries"] == ledger["verdict_entries"] == 11
-    assert counts["open_entries"] == 1
+    assert counts["verdict_entries"] == ledger["verdict_entries"] == 10
+    assert counts["open_entries"] == 2
     assert counts["negative_assertion_entries"] == 2
     assert counts["methodology_reference_entries"] == 1
     for entry in fixture_a["entries"]:
@@ -266,16 +269,25 @@ def test_e2e02_truth_ledger_regression(fixture_a: dict, truth_baseline_run: dict
 
 @pytest.mark.skipif(bool(_SKIP_WHY), reason=f"E2E-03 A 路径 allowed-skip：{_SKIP_WHY}")
 def test_e2e03_moan_corrections_and_v1_routing(fixture_a: dict, truth_baseline_run: dict):
-    """完成标准 4 + A1：3 纠正 / 2 撤过度纠正（归属标注同向）/ 2 未定；
-    V1 明文凭据出现在章节② feed 而非 3.3.1 矩阵行。"""
+    """完成标准 4 + A1：**2 纠正** / 1 纠正于 rev6 撤回 / 2 撤过度纠正（归属标注同向）
+    / 2 未定；V1 明文凭据出现在章节② feed 而非 3.3.1 矩阵行。"""
     matrix = truth_baseline_run["matrix"]
     items = {i["record_id"]: i for i in matrix["items"]}
 
-    # 3 项纠正（默安实错）
-    assert items["3.7.1"]["result"] == "风险"          # print(access_token) 经 pub 源码，非 logcat
+    # 2 项纠正（默安实错）
     assert items["3.7.5"]["result"] == "不适用"         # _kDart* 快照容器，方法失效
     assert items["3.7.5"]["method_variant"]            # 原方法/失效原因/外部依据文案
     assert items["3.5.4"]["result"] == "风险"          # NSC 经资源 ID 解析命中
+    # ⚠️ rev6 撤回的第三项纠正：3.7.1 原为「风险」（print × access_token，唯一证据在
+    # 内网 pub 镜像恢复的依赖 Dart 源码里）。内网内容不作产品判据（用户拍板）→ pub 层
+    # 已撤、artifact_sensitive_log 失去唯一数据源，本项恒为 open。**能力净减已在 pack
+    # 3.7.1 ground_truth.note 显式认领**；这里锁的是失败方向必须保守 ——
+    # 未检测 + 缺口声明，绝不允许退化成「安全」。
+    assert items["3.7.1"]["result"] in ("未检测", "无法确定"), items["3.7.1"]["result"]
+    assert items["3.7.1"]["result"] != "安全", "判据未闭环时不得判安全（INCOMPLETE_CRITERIA）"
+    assert items["3.7.1"]["reason"] or items["3.7.1"]["uncovered_note"], "open 项须带缺口声明"
+    assert "rev6" in (items["3.7.1"]["reason"] + items["3.7.1"]["uncovered_note"]), \
+        "缺口声明须指明 rev6 撤层，否则日后看不出是口径变更还是漏实现"
     # 2 项撤过度纠正（默安同向）：风险 + 三方归属标注（§6.6 标注不过滤）
     assert items["3.3.2"]["result"] == "风险"
     assert items["3.5.5"]["result"] == "风险"

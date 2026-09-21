@@ -488,13 +488,20 @@ def test_371_dual_detector_any_hit_verdicts_risk(pack, apk, tmp_path):
 
 
 def test_371_negative_blocked_until_scope_complete(pack, apk, tmp_path):
-    """全部门面过了也不关「安全」：3.7.1 判据 scope_must_include 四层只实现
-    pub_deps 一层 → INCOMPLETE_CRITERIA 诚实申报挡负面（§6.1「搜了一面没搜到
-    就判安全」防线）。四层齐后本测试翻转为断言 RESULT_SAFE（成熟度里程碑）。"""
+    """全部门面过了也不关「安全」：3.7.1 判据 scope_must_include **三层**
+    （assets 中的 JS / smali 中的 Log.x / libapp.so 字符串池）期1 一层都未实现
+    → INCOMPLETE_CRITERIA 诚实申报挡负面（§6.1「搜了一面没搜到就判安全」防线）。
+
+    ⚠️ rev6 前这里是「四层只实现 pub_deps 一层」；pub 层已撤（内网镜像内容不作
+    产品判据），detector 随之失去唯一数据源 → 3.7.1 由 verdict(风险) 改 open。
+    断言必须写 **"三层"** 而不是 "四层"：新文案里有「原第四层」字样，用 "四层"
+    做子串匹配会**侥幸通过**（假绿），掩盖判据层数已经变化的事实。
+
+    三层齐后本测试翻转为断言 RESULT_SAFE（成熟度里程碑）；三层均不依赖内网。
+    """
     ctx = make_ctx(apk, tmp_path, is_flutter=False)
     surfaces = {
         "aapt2": sr("aapt2", facts={"debuggable": False, "test_only": False}),
-        "pub_deps": SurfaceResult.not_applicable("pub_deps", "非 Flutter"),
         "jadx_semgrep": sr("jadx_semgrep", facts={"semgrep_facts": []}),
         "dart_surface": SurfaceResult.not_applicable("dart_surface", "非 Flutter"),
     }
@@ -502,7 +509,9 @@ def test_371_negative_blocked_until_scope_complete(pack, apk, tmp_path):
     result = evaluate_all(pack, surfaces, outcomes, ctx)
     row = next(i for i in result.items if i.record_id == "3.7.1")
     assert row.tier == TIER_UNTESTED and row.result == RESULT_UNTESTED
-    assert "判据未完整求值" in row.reason and "四层" in row.reason
+    assert "判据未完整求值" in row.reason
+    assert "三层" in row.reason and "rev6" in row.reason, row.reason
+    assert row.result != RESULT_SAFE, "判据未闭环时绝不允许判安全"
 
 
 # ── UT-11b：witness 子集按记录裁剪（D2）──────────────────────────────────────

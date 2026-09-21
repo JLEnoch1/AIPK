@@ -826,10 +826,22 @@ _DETECTORS: dict[str, Callable[..., dict[str, list[Hit]]]] = {
 def _dual_detector_371(record, surfaces, ctx) -> tuple[dict[str, list[Hit]], list[Hit]]:
     """3.7.1（A12 合一）：config_debuggable + artifact_sensitive_log 双 detector。
 
-    敏感日志合取（动作6，默安假阴性纠正）：pack 3.7.1 detectors 的
-    log_apis × sensitive_vars 在 pub_deps 面预筛的 log_call_index 上求值。
-    ⚠️ 脱敏红线（UT-14d）：Hit.evidence_ref 只引用命中的 api/var token 与
-    位置，绝不复制 log_call_index 的行原文（可能含 token 明文）。
+    ⚠️ **rev6（2026-09-21，用户拍板）：artifact_sensitive_log 目前无任何数据源。**
+    原实现只在 pub_deps 面预筛的 `log_call_index` 上求值 —— 即「从内网 pub 镜像恢复
+    依赖 Dart 源码再 grep」。内网镜像内容不作为产品判据，故该层已撤（pack 3.7.1
+    `evidence_surfaces` 去 pub_deps、`scope_must_include` 四层→三层）。
+
+    余下三层（assets 中的 JS / smali 中的 Log.x / libapp.so 字符串池）**均不依赖内网**，
+    对应面 apk_zip / smali / dart_surface 都已可用；实现后本 detector 才重新有数据源、
+    3.7.1 才能从 open 闭环。在此之前 `INCOMPLETE_CRITERIA` 挡住负面结论，3.7.1 恒为
+    「未检测 + 缺口声明」，**不会误判安全**（失败方向是保守的）。
+
+    能力净减已认领（pack rev6 / 3.7.1 ground_truth.note）：默安此项判「安全」
+    （只跑 logcat、未读依赖源码）的假阴性纠正（V2）随 pub 层一并失去 —— 那条真实
+    命中只存在于内网依赖源码里，无内网即不可复现。
+
+    实现余下三层时仍须守脱敏红线（UT-14d）：`Hit.evidence_ref` 只引用命中的
+    api/var token 与位置，**绝不复制日志行原文**（可能含 token 明文）。
     """
     hits: dict[str, list[Hit]] = {"config_debuggable": [], "artifact_sensitive_log": []}
     aapt2 = surfaces.get("aapt2")
@@ -840,33 +852,8 @@ def _dual_detector_371(record, surfaces, ctx) -> tuple[dict[str, list[Hit]], lis
                 kind="debuggable_true", location="AndroidManifest.xml",
                 evidence_ref="android:debuggable/testOnly = true",
             ))
-    pub = surfaces.get("pub_deps")
-    if pub is not None and pub.state == "success":
-        spec = record.detectors.get("artifact_sensitive_log", {})
-        log_apis = [str(a) for a in spec.get("log_apis", []) if isinstance(a, str)]
-        sensitive_vars = [str(v) for v in spec.get("sensitive_vars", []) if isinstance(v, str)]
-        for entry in pub.facts.get("log_call_index", []):
-            text = entry.get("text", "")
-            lowered = text.lower()
-            # log api 必须在日志调用行本身；敏感变量允许 ±窗口上下文
-            # （真值形态：print('🛸$res') 打的是插值变量，access_token 字样
-            # 在相邻的 getTokenInfo 调用/响应处理行里，不在 print 行内）
-            context_lowered = " ".join(
-                str(c).lower() for c in entry.get("context", [])
-            )
-            # 最长匹配优先：'access_token' 而非其子串 'token'（证据要最具体）
-            api = next((a for a in sorted(log_apis, key=len, reverse=True)
-                        if a.rstrip("(").lower() in lowered), None)
-            var = next((v for v in sorted(sensitive_vars, key=len, reverse=True)
-                        if v.lower() in lowered or v.lower() in context_lowered), None)
-            if api and var:
-                where = "同行" if var.lower() in lowered else "±窗口上下文"
-                hits["artifact_sensitive_log"].append(Hit(
-                    record_id=record.item_id, detector="artifact_sensitive_log",
-                    surface_id="pub_deps", kind="sensitive_log",
-                    location=f"{entry.get('dep', '?')}#L{entry.get('line', '?')}",
-                    evidence_ref=f"log_api={api!r} × sensitive_var={var!r}（{where}；原文已脱敏，UT-14d）",
-                ))
+    # artifact_sensitive_log：rev6 起无数据源（见 docstring）。pack 的 log_apis ×
+    # sensitive_vars 清单仍在，等余下三层任一面接入后在此求值。
     return hits, []
 
 
@@ -883,9 +870,10 @@ RECORD_DETECTORS: dict[str, Callable[..., tuple[dict[str, list[Hit]], list[Hit]]
 INCOMPLETE_CRITERIA: dict[str, str] = {
     "3.4.6": "动态 registerReceiver（导出且无 permission）判据需 smali 调用参数分析，"
              "尚未实现——manifest 静态 receiver 不是本项判据（本项检测**动态注册**）",
-    "3.7.1": "artifact_sensitive_log 判据 scope_must_include 列了四层（pub 依赖源码/"
-             "assets JS/smali Log.x/libapp 字符串池），当前只实现 pub_deps 层——"
-             "四层齐前负面结论（安全）不关闭",
+    "3.7.1": "artifact_sensitive_log 判据 scope_must_include 列了三层（assets 中的 JS/"
+             "smali 中的 Log.x/libapp.so 字符串池），期1 **一层都未实现**——原第四层"
+             "「pub 依赖源码」已于 pack rev6 撤出（内网镜像内容不作产品判据），"
+             "detector 随之失去唯一数据源。三层齐前负面结论（安全）不关闭",
 }
 
 
