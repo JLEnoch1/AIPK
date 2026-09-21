@@ -13,7 +13,7 @@ Developer submits APK → pipeline runs static analysis → produces a vulnerabi
 
 ## Current Version
 
-- **Code version**: `2.1.0` (`ampkit_static/__init__.py`)
+- **Code version**: `2.1.1` (`ampkit_static/__init__.py`)——2.1.0 已部署在容器上，本次 baseline 修复必须换号，否则「同版本号不同字节」正是 0b 那条漂移轴的形态
 - **Scenario pack**: `static-m2@2.0.0` (28 scenarios，漏洞轨)
 - **Baseline pack**: `baseline-37` **rev 6**（合规轨；rev5 = G4 契约校准；**rev6 = 3.7.1 撤出 pub 判据，非零变化，见下**）
 - **Active branch**: `004-baseline-phase1`（合规轨期1；fork 点 `c178b8c8`；截至 2026-09-21 已 push 到 `23ef75e8`，rev6 一批待 push）
