@@ -77,7 +77,9 @@ def scan_jadx_semgrep(ctx: "SampleContext") -> SurfaceResult:
             "source": "ampkit scan cache (E1, sha256-matched)",
             "semgrep_result_count": len(results),
             "facts_cap": _MAX_FACTS,
-            "truncated_classes": (["semgrep_facts"] if len(results) > _MAX_FACTS else []),
+            # 类名必须取自 surfaces.CONTENT_CLASSES（此处曾写 "semgrep_facts"，那是
+            # 上面 facts 的键名，不是内容类 → 截断在 matrix 侧静默失效）。
+            "truncated_classes": (["java_source_patterns"] if len(results) > _MAX_FACTS else []),
         },
         truncated=len(results) > _MAX_FACTS,
     )

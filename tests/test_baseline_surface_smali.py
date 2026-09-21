@@ -406,3 +406,133 @@ def test_mechanism_literals_injected_for_355(pack: BaselinePack):
     from ampkit_static.baseline.detectors import MECHANISM_LITERALS, collect_scan_specs
     specs = collect_scan_specs(pack, 1)
     assert MECHANISM_LITERALS["smali"] <= specs["smali"]
+
+
+# ── F1/F2 回归守护：归档内非 root 的异形 *.dex 不得击穿本面 ──────────────────
+#
+# 真样本 gpcclient 4.80.1（sha256 8ee2a0bc…）：MSA OAID SDK 在
+# `assets/A3AEECD8.dex` 放了一个魔数 `cf77 4cc7` 的加密 blob（配对的
+# `libA3AEECD8.so` 自身被娜迦保护，内含 com/bun/miitmdid，故长得像壳）。
+# apktool 会枚举归档内**任意** `*.dex` 去解码，撞上即 rc=1 整体 abort →
+# smali 面 failed → 12/37 项失去负面结论能力（同一样本 covered 20 → 8，
+# 账本 15 条里 5 条回归）。
+#
+# 为什么此前没被测到：CI 钉 apktool 2.9.3（ci.yml:60，与部署 part5 同源同版本）
+# 但只跑夹具；09-18 的 A 路径账本跑真样本却用 dev 机的 3.0.2。11 个夹具 APK
+# 全部 assets_dex=0 —— 两条门禁各覆盖一个轴，唯一会炸的交集无人测。
+
+#: 与真样本逐字节一致（`unzip -p <apk> assets/A3AEECD8.dex | head -c 8 | xxd`）
+OAID_BLOB_MAGIC = bytes.fromhex("cf774cc79b2101cd")
+
+_B1 = Path(__file__).parent / "fixtures" / "synthetic" / "B1-flutter-clean.apk"
+
+
+@pytest.fixture()
+def blob_apk(tmp_path: Path) -> Path:
+    """B1（入库，真 classes.dex 可解）+ 注入 assets 下的非 DEX 魔数 blob。"""
+    if not _B1.is_file():
+        pytest.skip(f"B1 fixture missing: {_B1.name}")
+    path = tmp_path / "blob.apk"
+    with zipfile.ZipFile(_B1) as src, zipfile.ZipFile(path, "w") as dst:
+        for info in src.infolist():
+            dst.writestr(info, src.read(info.filename))
+        dst.writestr("assets/A3AEECD8.dex", OAID_BLOB_MAGIC + b"\x00" * 64)
+    return path
+
+
+def test_root_dex_entries_ignores_assets_blob(blob_apk: Path):
+    assert smali_ownership._root_dex_entries(blob_apk) == ["classes.dex"]
+
+
+def test_decode_scope_names_the_skipped_blob(blob_apk: Path):
+    """W6 语义：跳过了什么必须列名（apk_zip.py:25 Never truncate silently 同一纪律）。"""
+    scope = smali_ownership._dex_decode_scope(blob_apk)
+    assert scope["root_dex_count"] == 1
+    assert scope["non_root_dex_skipped"] == ["assets/A3AEECD8.dex"]
+    assert scope["non_root_dex_skipped_truncated"] is False
+
+
+def test_dex_only_rebuild_carries_no_blob(blob_apk: Path, tmp_path: Path):
+    """版本无关的不变式：apktool 根本看不到 assets 下的 blob。
+
+    这条断言不依赖 apktool 版本 —— 2.9.3 解码任意 `*.dex`、3.0.2 不解，但只要
+    喂进去的归档里没有它，两者都不可能因它 abort。修复的正确性锚在这里，而不是
+    锚在某个版本的行为上。
+    """
+    entries = smali_ownership._root_dex_entries(blob_apk)
+    dest = tmp_path / "rebuilt.apk"
+    smali_ownership._build_dex_only_apk(blob_apk, dest, entries)
+    with zipfile.ZipFile(dest) as zf:
+        names = set(zf.namelist())
+    assert "classes.dex" in names
+    assert not any(n.endswith(".dex") and n not in entries for n in names)
+    assert "AndroidManifest.xml" in names      # analyze_tree 从这里读 package
+    assert dest.stat().st_size < blob_apk.stat().st_size   # lib/*.so 未参与重建
+
+
+def test_root_dex_bad_magic_is_shell_signal_with_entry_name(tmp_path: Path):
+    """对照组：root DEX 自身魔数非法才是壳信号，且错误串必须带**条目名**。
+
+    apktool 的 NotADexFile 只带魔数不带路径（`Not a valid dex magic value:
+    cf 77 4c c7 9b`），运维拿到报告无法定位是哪个文件；精确归因由本面的
+    `_bad_magic_entries` 承担（F5）。
+    """
+    apk = tmp_path / "packed.apk"
+    with zipfile.ZipFile(apk, "w") as zf:
+        zf.writestr("classes.dex", OAID_BLOB_MAGIC + b"\x00" * 64)
+    ctx = make_ctx(apk, tmp_path, tools={"apktool": tmp_path / "unused-apktool"})
+    tree, error, cached = smali_ownership._decode(ctx, tmp_path / "unused-apktool")
+    assert tree is None and cached is False
+    assert "classes.dex" in error            # 条目名（apktool 给不了）
+    assert "cf 77 4c c7" in error            # 魔数
+    assert "壳形态" in error                  # 与 assets blob 明确分流
+
+
+def test_apktool_is_never_handed_the_original_apk(blob_apk: Path, tmp_path: Path,
+                                                  monkeypatch: pytest.MonkeyPatch):
+    """版本无关的行为守护：apktool 收到的是重建后的 dex-only APK，**不是原包**。
+
+    为什么需要这一条：本机 apktool 3.0.2 对含异形 blob 的整包实测 rc=0（它不解码
+    非 root 的 `*.dex`），所以下面那条端到端测试在 dev 机上**不具鉴别力** ——
+    旧代码也会通过。它只在 CI/部署的 2.9.3 下才咬人。本条断言 argv，任何
+    apktool 版本下都能挡住「又把原包直接喂回去」的回归。
+    """
+    seen: list[list[str]] = []
+
+    def _capture(argv, **kwargs):
+        seen.append([str(a) for a in argv])
+        return {"exit_code": 0, "stdout": "", "stderr": ""}
+
+    monkeypatch.setattr(smali_ownership, "run_process", _capture)
+    ctx = make_ctx(blob_apk, tmp_path, tools={"apktool": tmp_path / "fake-apktool"})
+    smali_ownership.scan_smali(ctx)
+
+    assert len(seen) == 1, f"apktool 应只被调用一次，实际 {len(seen)}"
+    argv = seen[0]
+    assert str(blob_apk) not in argv, "原包被直接喂给 apktool —— assets 下的 blob 会击穿本面"
+    assert any(a.endswith("-dexonly.apk") for a in argv), argv
+
+
+def test_scan_smali_survives_assets_blob(blob_apk: Path, tmp_path: Path):
+    """端到端（**真 apktool**）：assets 下的良性 blob 不得让面 failed。
+
+    ⚠️ 鉴别力取决于 apktool 版本：3.0.2（dev）对整包 rc=0，本条在 dev 上恒过；
+    2.9.3（CI ci.yml:60 / 部署 part5）才会 abort，故本条的真实守护作用在 CI。
+    版本无关的守护见 `test_apktool_is_never_handed_the_original_apk` 与
+    `test_dex_only_rebuild_carries_no_blob`。
+    """
+    from ampkit_static.baseline.find_tools import find_apktool
+
+    apktool = find_apktool()
+    if apktool is None:
+        pytest.skip("apktool unavailable — CI installs 2.9.3 (ci.yml:60)")
+    ctx = make_ctx(blob_apk, tmp_path, tools={"apktool": apktool},
+                   specs={"smali": frozenset(LITERALS)})
+    result = smali_ownership.scan_smali(ctx)
+    assert result.state == SUCCESS, result.errors
+    assert result.facts["decompile_ok"] is True
+    assert result.facts["smali_file_count"] > 0
+    assert result.scope["non_root_dex_skipped"] == ["assets/A3AEECD8.dex"]
+    # 重建用的临时 dex-only APK 不得残留（可重放 + 不占盘）
+    leftover = ctx.workdir / f".smali-{ctx.apk_sha256[:12]}-dexonly.apk"
+    assert not leftover.exists()
