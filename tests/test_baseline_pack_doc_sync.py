@@ -226,8 +226,8 @@ def test_pack_gt_ledger_matches_entries(pack, items):
     kinds = Counter(e["kind"] for it in items.values() for e in (it.get("ground_truth") or []))
     records = sum(1 for it in items.values() if it.get("ground_truth"))
     assert led["records_with_ground_truth"] == records == 14
-    assert led["verdict_entries"] == kinds["verdict"] == 11
-    assert led["open_entries"] == kinds["open"] == 1
+    assert led["verdict_entries"] == kinds["verdict"] == 10
+    assert led["open_entries"] == kinds["open"] == 2
     assert led["negative_assertion_entries"] == kinds["negative_assertion"] == 2
     assert led["methodology_reference_entries"] == kinds["methodology_reference"] == 1
     assert led["total_entries"] == sum(kinds.values()) == 15
@@ -256,12 +256,32 @@ def test_pack_332_355_risk_annotated_not_filtered(items):
     assert any(e.get("kind") == "negative_assertion" for e in _gt(items, "3.3.2"))
 
 
-def test_pack_371_single_synthesized_verdict(items):
-    """§6.7: 任一 detector 命中 → 记录级单值「风险」；detector 级观察存子字段。"""
+def test_pack_371_open_after_pub_withdrawal(items):
+    """rev6：3.7.1 撤出 pub 判据 → ground_truth 由 verdict(风险) 改 **open**。
+
+    内网 pub 镜像内容不作为产品判据（用户拍板，DEC-034 口径变更）。撤掉 pub 层后
+    `artifact_sensitive_log` 失去唯一数据源，`config_debuggable` 单层的「安全」
+    不足以闭环 → open（§1.1、完成标准4）。§6.7 记录内非对称合成本身不变。
+
+    锁三条红线：
+      1. **能力净减必须写在条目里** —— 不得静默降级（默安此项假阴性的纠正能力
+         随之失去，这是取舍不是修复，必须可追溯）；
+      2. **恢复路径必须写明** —— 余下三层均不依赖内网，否则 open 会变成永久失能；
+      3. **条目内不得残留内网包名/源码路径** —— 本 rev 的清理目标。
+    """
     gt = _gt(items, "3.7.1")
-    assert len(gt) == 1 and gt[0]["kind"] == "verdict" and gt[0]["expected"] == "风险"
-    obs = gt[0].get("detector_observations") or {}
-    assert {"config_debuggable", "artifact_sensitive_log"} <= set(obs)
+    assert len(gt) == 1 and gt[0]["kind"] == "open"
+    assert "未定" in gt[0]["expected"]
+    blob = json.dumps(gt[0], ensure_ascii=False) + "\n" + items["3.7.1"]["notes"]
+    assert "rev6" in blob, "撤回必须标注 rev，否则日后看不出这是口径变更还是漏判"
+    assert "净减" in blob, "能力净减必须显式认领，不得静默"
+    assert "不依赖内网" in blob, "必须写明恢复路径（余下三层），否则 open = 永久失能"
+    for banned in ("flutter_official_webview", "gpc_get_login_info", "pub.cai-inc.com"):
+        assert banned not in blob, f"内网内容残留：{banned}"
+    # 撤 pub 后 3.7.1 不得再声明该面（否则 gate A 白要求一个不产证据的面）
+    assert "pub_deps" not in items["3.7.1"]["evidence_surfaces"]
+    smi = items["3.7.1"]["detectors"]["artifact_sensitive_log"]["scope_must_include"]
+    assert len(smi) == 3 and not any(s.startswith("pub_deps") for s in smi)
 
 
 def test_pack_356_open_not_risk(items):

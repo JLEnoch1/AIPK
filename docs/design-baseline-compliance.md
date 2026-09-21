@@ -247,7 +247,7 @@ def run_surfaces(surface_ids: Iterable[str], ctx: SampleContext) -> dict[str, Su
 | apksigner | `v1`,`v2`,`v3`(bool) · `cert_subject` | 3.7.6 |
 | smali | `decompile_ok`(bool) · `strings_index`(字面量→位置倒排) · `ownership{}`(命中→first/third_party:prefix) · `dead_classes[]`(new-instance 图) | presence 六项 / 3.3.2 / 3.5.5 / 3.4.6；W1 witness |
 | dart_surface | `snapshot_flags{obfuscate,…}` · `surface`(DartSurface.to_dict) | presence Dart 侧 / 3.3.1 / 3.7.3；W2 witness |
-| pub_deps | `deps_recovered[]` · `fetch_errors[]` · `sensitive_logs[]`(动作6 命中，含 file:line，值脱敏) | 3.7.1 artifact detector / 3.3.1；W4 witness |
+| pub_deps | `deps_recovered[]` · `fetch_errors[]` · `log_call_index[]`(动作6 机制级预筛，dep#line + ±窗口，值脱敏) · `deps_unrecovered_count`/`mirror_error_count` | ⚠️ **rev6 起无任何记录消费其证据**（3.7.1 已撤 pub 层，内网镜像内容不作产品判据）；13 条记录仍声明本面，仅作门A/W4 的「面须 success」范围门；W4 witness |
 | jadx_semgrep | `semgrep_facts[]`(source/sink/guard) · `cache_found` | 3.3.2 / 3.5.1 / 3.5.5 / 3.2.3 |
 | regex_eval | `whitelist_regexes[]`(求值结果/拒绝原因) | 3.5.2 / 3.5.3 线索 |
 
@@ -371,7 +371,8 @@ step 2  covered 路径：
            门A 面完备：record.evidence_surfaces 中全部非 not_applicable 的面 state==success 且 !truncated
            门B witness：record.witness_prereqs（D2 子集）全 True（评估见下）
                  ∧ ¬outcome.incomplete（AD-11 判据完整性门：判据只搜了一部分时
-                 负面不关闭——3.7.1 四层 scope 只实现 pub 层期间不得判「安全」）
+                 负面不关闭——3.7.1 的 scope 三层〔rev6 撤出 pub 层后：assets JS /
+                 smali Log.x / libapp 字符串池〕期1 一层都未实现，期间不得判「安全」）
            门C R10④：polarity==hit_is_safe 且 pack 字面量清单全局 0 命中 → 降 未检测（清单可能过期），
                      除非门A+门B 全满足才允许 风险（防护缺失）
            三道门全过 → hit_is_risk ⇒ result=安全（absence_witness 必填=各面 scope 聚合 +

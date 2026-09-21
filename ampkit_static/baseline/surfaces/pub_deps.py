@@ -61,8 +61,8 @@ def _fetch_with_deadline(fetcher: Any, dep: Any, budget: float) -> tuple[Any, st
     """在 daemon 线程里跑一次 `fetcher.fetch(dep)`，最多等 `budget` 秒。
 
     为什么不能只靠 PubFetcher 的 per-request `timeout=4.0`：它挡不住「TCP 已建立
-    但对端静默不返回」这一形态。实测（2026-09-21，A 路径账本补跑）内网镜像
-    `pub.cai-inc.com` 就是如此——连接 `ESTABLISHED`、进程 0% CPU、**24 分钟只耗
+    但对端静默不返回」这一形态。实测（2026-09-21，A 路径账本补跑）内网 pub 镜像
+    就是如此——连接 `ESTABLISHED`、进程 0% CPU、**24 分钟只耗
     44 秒 CPU**，而 40 dep × 3 镜像 × 4s 的理论上限才 8 分钟，说明 per-request
     超时在某些 socket 阶段并未生效。`PubFetcher` 是只读库（IT-11），不能改它，
     所以整体 deadline 只能在**调用侧**强制。

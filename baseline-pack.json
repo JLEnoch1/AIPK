@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "pack_id": "baseline-37",
-  "pack_revision": 5,
+  "pack_revision": 6,
   "status": "active",
   "description": "通用合规基准层：把《覆盖范围.md》37 项客户端安全测试基准（原由商业机构人工渗透测试完成）用静态扫描器自动化。本文件是 37 项的唯一结构化事实源。",
   "governance": {
@@ -28,11 +28,11 @@
     "ground_truth_ledger": {
       "records_with_ground_truth": 14,
       "total_entries": 15,
-      "verdict_entries": 11,
-      "open_entries": 1,
+      "verdict_entries": 10,
+      "open_entries": 2,
       "negative_assertion_entries": 2,
       "methodology_reference_entries": 1,
-      "note": "真值 = findings 裸观察 × A1 scope × §6.6 归属 × §6.7 合成（A17）。verdict = 记录级单值判定（唯一可 diff）；open = 未定/未闭环（3.5.6）；negative_assertion = 未验项/撤回推断守护（U3/U5，不得默认判安全）；methodology_reference = 不参与 verdict diff（3.5.2，期3）。夹具 A / E2E-02 / 验收门1 的唯一机器可消费账本。"
+      "note": "真值 = findings 裸观察 × A1 scope × §6.6 归属 × §6.7 合成（A17）。verdict = 记录级单值判定（唯一可 diff）；open = 未定/未闭环（3.5.6 / 3.7.1）；negative_assertion = 未验项/撤回推断守护（U3/U5，不得默认判安全）；methodology_reference = 不参与 verdict diff（3.5.2，期3）。夹具 A / E2E-02 / 验收门1 的唯一机器可消费账本。"
     }
   },
   "verdict_scale": {
@@ -151,7 +151,7 @@
       "id": "pub_deps",
       "desc": "依赖包精确版本 → 镜像拉源码 → grep",
       "tool": "HTTP",
-      "reuse": "只读复用 flutter/pub_fetcher.py（_PUB_MIRROR_HOSTS 含 pub.cai-inc.com / pub.flutter-io.cn / pub.dev）",
+      "reuse": "只读复用 flutter/pub_fetcher.py（_PUB_MIRROR_HOSTS 三级级联：内网镜像 → 国内公共镜像 → 上游）。⚠️ rev6 起本面**不向任何记录提供判据证据**（3.7.1 已撤 pub 层）；13 条记录仍声明它，仅作 gate A / W4 的「面须 success」范围门。内网镜像主机名不入 pack。",
       "phase": 1,
       "applies_when": "detect_flutter().is_aot == True 且 pub-cache 泄漏已提取"
     },
@@ -273,7 +273,6 @@
         "3.2.2",
         "3.2.3",
         "3.3.1",
-        "3.7.1",
         "3.7.4"
       ],
       "action": "开源依赖仍可从 pub.dev 拉（_PUB_MIRROR_HOSTS 有 fallback）；私有依赖源码丢失 → 3.7.1（artifact_sensitive_log detector）降未检测"
@@ -2495,7 +2494,6 @@
       "phase": 1,
       "evidence_surfaces": [
         "aapt2",
-        "pub_deps",
         "jadx_semgrep",
         "dart_surface"
       ],
@@ -2550,7 +2548,6 @@
             "loginInfo"
           ],
           "scope_must_include": [
-            "pub_deps 恢复的依赖 Dart 源码（⭐ 默安漏掉的就是这一层）",
             "assets 中的 JS（console.log）",
             "smali 中的 Log.x",
             "libapp.so 字符串池（特征字符串如 emoji 前缀可作线索）"
@@ -2567,25 +2564,21 @@
       },
       "ground_truth": [
         {
-          "kind": "verdict",
+          "kind": "open",
           "apk_sha256": "8ee2a0bcf24c9c1f6c99c0a9bc1e0a7224e9616f3d2954da6b3f09e3e50c7e63",
           "apk": "cn.gov.zcy.gpcclient 4.80.1",
-          "expected": "风险",
-          "detector_observations": {
-            "config_debuggable": "安全——manifest debuggable 未声明 → false；testOnly 未声明；构建元数据 isDebug=false / env=prod / envTag=ONLINE",
-            "artifact_sensitive_log": "风险——flutter_official_webview-2.8.7/lib/channels/gpc/gpc_get_login_info.dart:44 print('🚀🚀🚀🚀🚀🚀$data') 打入参；:59 print('🛸🛸🛸🛸🛸🛸$res') 打含 access_token 的完整响应（token 来自 Koi.callSync('/flutter_user/getTokenInfo')）；同文件 @jsChannel.return 注释声明「无返回值」与实际回写 5 字段含 accessToken 矛盾（V2）"
-          },
-          "evidence_ref": "§6.7 记录内非对称合成：任一 detector 命中即风险。artifact_sensitive_log 命中（pub 依赖源码）、config_debuggable 未命中",
-          "note": "默安判「安全」（只跑 logcat、未读 pub 依赖源码）→ ❌ 假阴性（V2）。初版存两条 detector 级矛盾 expected，A17 合成单值"
+          "expected": "未定（未闭环）",
+          "evidence_ref": "config_debuggable 层可判：manifest debuggable 未声明 → false；testOnly 未声明；构建元数据 isDebug=false / env=prod / envTag=ONLINE → 无调试标记。但 artifact_sensitive_log 的 scope_must_include 三层（assets 中的 JS / smali 中的 Log.x / libapp.so 字符串池）期1 均未实现 → 敏感日志面未闭环，记录整体不判 safe/risk（§1.1、完成标准4）",
+          "note": "rev6 撤回原 expected=风险。原判定唯一证据来自内网 pub 镜像恢复的依赖 Dart 源码，属内网内容，按用户判定不作为产品判据（DEC-034 口径变更，rev6）。⚠️ 能力净减已认领：默安此项判「安全」（只跑 logcat、未读依赖源码）的假阴性纠正（V2）随之失去 —— 那条真实命中只存在于内网依赖源码里，无内网即不可复现。恢复路径 = 实现余下三层，均不依赖内网（apk_zip / smali / dart_surface 已可用）。"
         }
       ],
       "moan_reference": {
         "item": "3.7.1",
         "moan_group": "组2（logcat）",
         "moan_verdict": "安全",
-        "first_hand": "❌ 假阴性（V2：print(access_token) 在 pub 依赖源码，logcat 看不到）"
+        "first_hand": "❌ 假阴性（V2，2026-09-15 一手人工验证成立：敏感值经 print 打入日志，位置在依赖 Dart 源码内、logcat 看不到）。⚠️ rev6 起**产品不再复现**此纠正 —— 判据已撤 pub 层，本项降 open；能力净减已在 ground_truth.note 认领"
       },
-      "notes": "A12 撤 a/b 拆分。实证：flutter_official_webview-2.8.7/lib/channels/gpc/gpc_get_login_info.dart:44,59 print(access_token)。默安判安全（跑 logcat 未读依赖源码）。"
+      "notes": "A12 撤 a/b 拆分。rev6：原实证依据（内网 pub 镜像恢复的依赖 Dart 源码里的 print 调用，含具体路径与行号）已从本 pack 移除 —— 内网内容不作为产品判据；一手验证过程见 docs/findings/2026-09-15-gpcclient-4.80.1-verification.md（审计记录，非判据来源）。默安判安全（跑 logcat 未读依赖源码）。artifact_sensitive_log 余下三层（assets JS / smali Log.x / libapp.so 字符串池）均不依赖内网，实现后本项可重新闭环。"
     },
     {
       "id": "3.7.2",
@@ -3001,6 +2994,11 @@
       "revision": 5,
       "date": "2026-09-21",
       "changes": "G4 契约校准，消除报告自相矛盾：failed_surfaces [\"pub_deps\"] → []（G5 早有同款空数组先例）。原文让报告附录B 印「failed 面: pub_deps」、附录A 同时印「pub_deps = success」。运行时 G4 形态下面三态确实是 success —— 部分依赖不可达，已恢复部分的正面命中有效（§6.7），且 matrix 的 G4 触发条件本身要求 success，旧值与之循环矛盾。detect 文本按实际触发条件校准（原「PubFetcher.errors 非空 且 无任一镜像成功」既不符代码——只看 fetch_errors 非空——也与本项 action 的部分不可达文案打架；并补注 --no-fetch-deps 走面 failed、不触发 G4）。degraded_records 暂不动，留 rev6。真值/判据/枚举零变化 —— 账本 15 条原样。"
+    },
+    {
+      "revision": 6,
+      "date": "2026-09-21",
+      "changes": "3.7.1 撤出 pub 判据（用户拍板：内网镜像内容不作为产品真值来源，DEC-034 口径变更）。① evidence_surfaces 去 pub_deps ② artifact_sensitive_log.scope_must_include 四层→三层（去 pub 依赖源码层）③ ground_truth 由 verdict(风险) 改 open —— 原判定唯一证据来自内网 pub 镜像恢复的依赖 Dart 源码，同时清掉条目里内嵌的内网源码路径与代码摘录 ④ G4 degraded_records 去 3.7.1 ⑤ pub_deps surface spec 的 reuse 去掉内网镜像主机名。账本口径变动：verdict_entries 11→10、open_entries 1→2（total 15 / records 14 不变）。⚠️ 非零变化：3.7.1 检测能力净减，默安该项假阴性的纠正能力（V2）永久失去；恢复路径 = 实现余下三层（assets JS / smali Log.x / libapp 字符串池），均不依赖内网。其余 36 项真值/判据/枚举零变化。"
     }
   ]
 }
