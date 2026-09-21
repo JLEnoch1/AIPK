@@ -185,13 +185,14 @@ def test_pub_partial_fetch_keeps_success_and_reports_unrecovered(
          matrix 的保守阻塞分支；
       3. 未恢复数量必须落 scope（→ 报告取证面附录），不能只当附录B 脚注。
     """
-    dep = DartDependency(name="flutter_official_webview", version="2.8.7",
-                         pub_host="pub.cai-inc.com", leaked_path="p")
+    dep_ok = DartDependency(name="flutter_official_webview", version="2.8.7",
+                            pub_host="pub.cai-inc.com", leaked_path="p")
+    dep_bad = DartDependency(name="private_sdk", version="1.0.0",
+                             pub_host="pub.cai-inc.com", leaked_path="q")
     _FakeFetcher.sources = {"flutter_official_webview": "void a() {\n  print('$token');\n}\n"}
-    _FakeFetcher.fail_with = ["https://pub.cai-inc.com/priv_a: 403",
-                              "https://pub.cai-inc.com/priv_b: SSL UNEXPECTED_EOF"]
+    _FakeFetcher.fail_with = ["https://pub.cai-inc.com/private_sdk-1.0.0.tar.gz: HTTP Error 502"]
     monkeypatch.setattr(pub_deps, "PubFetcher", _FakeFetcher)
-    ctx = _ctx_with_deps(tmp_path, sha="part" * 7 + "pa", deps=[dep])
+    ctx = _ctx_with_deps(tmp_path, sha="part" * 7 + "pa", deps=[dep_ok, dep_bad])
 
     result = pub_deps.scan_pub_deps(ctx)
 
@@ -199,8 +200,36 @@ def test_pub_partial_fetch_keeps_success_and_reports_unrecovered(
     assert result.facts["log_call_index"], "正面命中必须保住"
     assert result.truncated is False                     # 不变式 2
     assert "truncated_classes" not in result.scope       # 不得伪造按类阻塞
-    assert result.scope["deps_unrecovered_count"] == 2   # 不变式 3
+    assert result.scope["deps_unrecovered_count"] == 1   # 不变式 3（依赖数）
+    assert result.scope["mirror_error_count"] == 1
     assert result.errors and "G4" in result.errors[0]    # 申报不静默
+
+
+def test_unrecovered_counts_deps_not_mirror_errors(tmp_path: Path,
+                                                   monkeypatch: pytest.MonkeyPatch):
+    """1 个依赖级联 3 个镜像 = 3 条 error，但只算 **1** 个未恢复依赖。
+
+    曾按 `len(fetch_errors)` 计数，把「4 个依赖失败」报成「12」——真样本
+    gpcclient 4.80.1 上我据此误读过一次（对外说成「12 个私有依赖没拉到」）。
+    两个量都有用，但必须分开：deps_unrecovered_count 是依赖粒度（影响面），
+    mirror_error_count 是请求粒度（诊断用）。
+    """
+    dep = DartDependency(name="private_sdk", version="1.0.0",
+                         pub_host="pub.cai-inc.com", leaked_path="p")
+    _FakeFetcher.sources = {}
+    _FakeFetcher.fail_with = [
+        "https://pub.flutter-io.cn/…: HTTP Error 502: Bad Gateway",
+        "https://pub.cai-inc.com/…: HTTP Error 502: Bad Gateway",
+        "https://pub.dev/…: SSL: CERTIFICATE_VERIFY_FAILED: certificate has expired",
+    ]
+    monkeypatch.setattr(pub_deps, "PubFetcher", _FakeFetcher)
+    ctx = _ctx_with_deps(tmp_path, sha="cnt" * 10 + "ct", deps=[dep])
+
+    result = pub_deps.scan_pub_deps(ctx)
+
+    assert result.scope["deps_unrecovered_count"] == 1
+    assert result.scope["mirror_error_count"] == 3
+    assert result.state == SUCCESS
 
 
 def test_pub_full_fetch_reports_no_unrecovered(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
