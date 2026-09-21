@@ -57,10 +57,15 @@ jobs:
         with:
           packages: 'build-tools;37.0.0 platforms;android-36'
 
-      - name: 安装 apktool 2.9.3（baseline smali 面依赖；与部署 part5 工具片同源同版本）
+      - name: 安装 apktool 3.0.2（baseline smali 面依赖；与部署 part5 工具片同源同版本）
         run: |
-          curl -sL https://github.com/iBotPeaches/Apktool/releases/download/v2.9.3/apktool_2.9.3.jar -o /tmp/apktool_2.9.3.jar
-          printf '#!/bin/sh\nexec java -jar /tmp/apktool_2.9.3.jar "$@"\n' | sudo tee /usr/local/bin/apktool >/dev/null
+          # ⚠️ 版本钉死 3.0.2，勿盲改：2.9.3 会解码归档内**任意** *.dex，撞上三方 SDK
+          # 塞在 assets/ 下的非 DEX 魔数加密 blob（MSA OAID 形态，国内企业 App 近乎
+          # 标配）即 rc=1 整体 abort → smali 面 failed → 12/37 项失去负面结论能力。
+          # 3.0.2 只解 root classes*.dex。详见 pack.sh:49-58 与 CLAUDE.md Known Issue 0b。
+          # 改动须三处同步：本文件、pack.sh、重跑 A 路径账本。
+          curl -sL https://github.com/iBotPeaches/Apktool/releases/download/v3.0.2/apktool_3.0.2.jar -o /tmp/apktool_3.0.2.jar
+          printf '#!/bin/sh\nexec java -jar /tmp/apktool_3.0.2.jar "$@"\n' | sudo tee /usr/local/bin/apktool >/dev/null
           sudo chmod +x /usr/local/bin/apktool
           apktool --version
 

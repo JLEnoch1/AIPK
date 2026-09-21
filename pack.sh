@@ -50,8 +50,17 @@ PART5="$DIST_DIR/aipk-${VERSION}-part5-compliance-tools.tar.gz"
 TOOLS_CACHE="$DIST_DIR/tools-cache"
 BUILD_TOOLS_ZIP="$TOOLS_CACHE/build-tools_r34-linux.zip"
 BUILD_TOOLS_URL="https://dl.google.com/android/repository/build-tools_r34-linux.zip"
-APKTOOL_JAR="$TOOLS_CACHE/apktool_2.9.3.jar"
-APKTOOL_URL="https://github.com/iBotPeaches/Apktool/releases/download/v2.9.3/apktool_2.9.3.jar"
+# ⚠️ apktool 版本钉死 3.0.2，改之前先读这段（2026-09-21 踩过）：
+#   2.9.3 会枚举归档内**任意** *.dex 并尝试解码；3.0.2 只解 root classes*.dex。
+#   三方 SDK 会在 assets/ 下塞非 DEX 魔数的加密 blob（MSA OAID 的
+#   assets/A3AEECD8.dex，魔数 cf77 4cc7，国内企业 App 近乎标配）—— 2.9.3 撞上
+#   即 rc=1 整体 abort，smali 面 failed，12/37 项失去负面结论能力（真样本实测
+#   covered 20 → 8、账本 15 条里 5 条回归）。
+#   smali 面现已自行重建 dex-only 最小 APK 再喂 apktool（版本无关的结构修复），
+#   但这里仍与 ci.yml / A 路径账本祝圣环境保持同版本，避免行为再次分叉。
+#   三处必须同步改：本文件、.github/workflows/ci.yml、以及重跑 A 路径账本。
+APKTOOL_JAR="$TOOLS_CACHE/apktool_3.0.2.jar"
+APKTOOL_URL="https://github.com/iBotPeaches/Apktool/releases/download/v3.0.2/apktool_3.0.2.jar"
 
 # part1 里的根级文件（部署/运行时数据，含修复所需的分类矩阵源文件）。
 # 注意 VERSION 不在此列——它是 pack_part1 里由 __version__ 生成后写入包内的。
@@ -139,7 +148,7 @@ pack_engines() {
 # ── part5：合规轨工具片（aapt2 + apksigner + apktool，Linux）─────────────────
 # 布局与 find_tools 的部署树模式对齐（DEC-032）：
 #   .tools/android-build-tools-34.0.0/{aapt2,apksigner,lib/apksigner.jar}
-#   .tools/apktool-2.9.3/{apktool(wrapper),apktool_2.9.3.jar}
+#   .tools/apktool-3.0.2/{apktool(wrapper),apktool_3.0.2.jar}
 fetch_tools() {
   say "==> 下载 part5 源到 ${TOOLS_CACHE}（build-tools 需代理：https_proxy=…）"
   mkdir -p "$TOOLS_CACHE"
@@ -163,17 +172,17 @@ pack_part5() {
   done
   local tmp; tmp=$(mktemp -d)
   local bt="$tmp/.tools/android-build-tools-34.0.0"
-  mkdir -p "$bt/lib" "$tmp/.tools/apktool-2.9.3"
+  mkdir -p "$bt/lib" "$tmp/.tools/apktool-3.0.2"
   cp "$ex/aapt2" "$bt/aapt2"
   cp "$ex/apksigner" "$bt/apksigner"
   cp "$ex/lib/apksigner.jar" "$bt/lib/apksigner.jar"
-  cp "$APKTOOL_JAR" "$tmp/.tools/apktool-2.9.3/apktool_2.9.3.jar"
-  cat > "$tmp/.tools/apktool-2.9.3/apktool" <<'WRAP'
+  cp "$APKTOOL_JAR" "$tmp/.tools/apktool-3.0.2/apktool_3.0.2.jar"
+  cat > "$tmp/.tools/apktool-3.0.2/apktool" <<'WRAP'
 #!/bin/sh
 # apktool wrapper（find_apktool 部署树模式 .tools/apktool-*/apktool）
-exec java -jar "$(dirname "$0")/apktool_2.9.3.jar" "$@"
+exec java -jar "$(dirname "$0")/apktool_3.0.2.jar" "$@"
 WRAP
-  chmod 755 "$bt/aapt2" "$bt/apksigner" "$tmp/.tools/apktool-2.9.3/apktool"
+  chmod 755 "$bt/aapt2" "$bt/apksigner" "$tmp/.tools/apktool-3.0.2/apktool"
   # 内容清单（--verify 的比对基准）
   (cd "$tmp" && find .tools -type f -not -name PART5-SHA256SUMS -exec shasum -a 256 {} \; | sort -k2) > "$tmp/.tools/PART5-SHA256SUMS"
   [ -f "$PART5" ] && cp -p "$PART5" "$PART5.bak"
