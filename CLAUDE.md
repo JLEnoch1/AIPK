@@ -2,7 +2,7 @@
 
 > **This is the single source of truth for every new Claude session.**
 > Read this first, then branch into specific files as needed.
-> Last updated: 2026-09-20
+> Last updated: 2026-09-21
 
 ## What This Project Is
 
@@ -14,8 +14,9 @@ Developer submits APK → pipeline runs static analysis → produces a vulnerabi
 ## Current Version
 
 - **Code version**: `2.1.0` (`ampkit_static/__init__.py`)
-- **Scenario pack**: `static-m2@2.0.0` (28 scenarios)
-- **Active branch**: `004-baseline-phase1`（合规轨期1，已 push；fork 点 `c178b8c8`）
+- **Scenario pack**: `static-m2@2.0.0` (28 scenarios，漏洞轨)
+- **Baseline pack**: `baseline-37` **rev 5**（合规轨；rev5 = G4 契约校准，真值/判据/枚举零变化）
+- **Active branch**: `004-baseline-phase1`（合规轨期1；fork 点 `c178b8c8`；截至 2026-09-21 本地**领先 origin 5 commit、未 push**：`1e406c2d` smali 面/工具版本/词汇层 · `b65fa564` pack rev5 · `0f804343` 计数粒度 · `ad7fbf26` webapp v2.1.0 · 本文档回填）
 - **Main branch**: `main`
 
 ## Pipeline Architecture (Current — As Implemented)
@@ -145,6 +146,11 @@ Superseded DECs are struck through. Only the **effective** decision matters:
 
 0. **Toolchain binary lookup convention (DEC-032)** — `find_*()` must resolve via `*_BIN` env → deploy tree `.tools/...` → `PATH` → mac dev fallback. Do NOT rely on a bare hardcoded macOS path (`/opt/homebrew/bin/...`) or bare `PATH`; see `stages/jadx.py` `find_jadx()` as the canonical pattern.
 
+0b. **部署漂移有两个轴，`pack.sh --verify` 只覆盖第一个（2026-09-21 实证）** — 轴1 = 代码漂移（旧包，09-03 的 502 事故）；**轴2 = 工具版本漂移**：代码完全同步、`--verify` 全绿，产出照样从 covered 20 掉到 8。实例：`pack.sh:53` 给部署 part5 钉 **apktool 2.9.3**、`ci.yml:60` 同版本，而 dev mac 是 **3.0.2**；**2.9.3 会枚举归档内任意 `*.dex` 去解码，3.0.2 只解 root `classes*.dex`**。真样本 gpcclient 4.80.1 里 MSA OAID SDK 的 `assets/A3AEECD8.dex` 是魔数 `cf77 4cc7` 的加密 blob（配对 `libA3AEECD8.so` 自身被娜迦保护、内含 `com/bun/miitmdid`，故长得像壳但**不是**壳）→ 2.9.3 rc=1 整体 abort → smali 面 failed → 12/37 项失去负面结论能力，账本 15 条里 5 条回归。
+    **盲区形状（最该记住的）**：09-18 的 A 路径账本用 `3.0.2 × 真样本` 祝圣，CI 用 `2.9.3 × 夹具`，而 11 个夹具 APK **全部 `assets_dex=0`** —— 两条门禁各覆盖一个轴，唯一会炸的组合无人测；且 part5 版本钉死（`d6fbca44`）与账本祝圣发生在**同一天**。
+    **纪律**：① 报告/matrix.json 必须落 resolved 工具版本（`matrix.py` 的 `toolchain` 现为 `{path, version}`；数据本来就有，`context.resolve_toolchain()` 早已填 `versions`，此前只序列化了 `paths`）② 祝圣真值时把工具版本写进 findings 文档 ③ 守护测试优先写成**与工具版本无关**的结构断言（如捕获 argv 断言「apktool 绝不拿到原包」；真 apktool 端到端在 dev 的 3.0.2 下**不具鉴别力**，旧代码也会过）④ 外部工具失败必须能归因到**主体**（apktool 的 `NotADexFile` 只给魔数不给路径）。详见 memory `deploy-drift-guardrail`。
+    **尚未消除**：部署树仍是 2.9.3。结构修复（`smali_ownership._build_dex_only_apk`：重建只含 manifest+arsc+root `classes*.dex` 的最小 APK 再喂 apktool）让它不再崩，但版本差异本身还在。对齐到 3.0.2 需重出 part5 + 重跑账本，待拍板。
+
 1. **pipeline.py is 2857 lines** — decomposed into 7 stage modules (PLAN-011); further reduction possible by extracting judge/evidence-chain
 2. ~~**implementation-run.json is stale**~~ — superseded by PLAN-001~011 tracking
 3. ~~**No CLAUDE.md existed**~~ — this file exists and is maintained
@@ -222,9 +228,24 @@ docs/                       ← architecture docs, diagrams, onboarding
 | 轨 | 入口 | 配置 | 值域 | 产物 |
 |---|---|---|---|---|
 | **漏洞轨**（现有主功能） | `ampkit scan` | `scenario-pack.json`（28 scenarios，只跑 `domain: security` 的 25 个） | 6 级 verdict（proven/suppressed/…/not_seen） | 漏洞报告 |
-| **合规轨**（DEC-034） | `ampkit baseline` ✅ **期1 已落码**（分支 `004-baseline-phase1`） | `baseline-pack.json`（37 条记录 = 对外 37 项，A12 撤 a/b；A17 账本 14 记录 15 条；revision 4〔rev3=数据卫生：删 aggregates_to 残留/修 4 处过期 a/b 引用/status active；rev4=O6 关闭：不设清单维护责任人，新鲜度靠 R10①②④ 报告呈现〕，两 rev 真值/判据/枚举零变化） | 5 档（covered/未检测/proxy/not_applicable/floor，A10 砍 partial）✅ `not_applicable` 已入共享 verdict 链（special，不参与 max 归并） | ✅ 37 项矩阵：matrix.json + md/html/json/sarif 四格式（期2 taint / 期3 semantic = 注册位） |
+| **合规轨**（DEC-034） | `ampkit baseline` ✅ **期1 已落码**（分支 `004-baseline-phase1`） | `baseline-pack.json`（37 条记录 = 对外 37 项，A12 撤 a/b；A17 账本 14 记录 15 条；revision 5〔rev3=数据卫生：删 aggregates_to 残留/修 4 处过期 a/b 引用/status active；rev4=O6 关闭：不设清单维护责任人，新鲜度靠 R10①②④ 报告呈现；rev5=G4 契约校准：`failed_surfaces ["pub_deps"]→[]` + detect 文本按实际触发条件重写（消除报告附录A「pub_deps = success」与附录B「failed 面: pub_deps」自相矛盾；`degraded_records` 10 条留 rev6）〕，三 rev 真值/判据/枚举零变化） | 5 档（covered/未检测/proxy/not_applicable/floor，A10 砍 partial）✅ `not_applicable` 已入共享 verdict 链（special，不参与 max 归并） | ✅ 37 项矩阵：matrix.json + md/html/json/sarif 四格式（期2 taint / 期3 semantic = 注册位） |
 
 **当前实现状态（2026-09-20）**：合规轨**期1 已落码**（分支 `004-baseline-phase1`，fork 点 `c178b8c8`）：`ampkit baseline <apk>` 单命令产出 `matrix.json` + 四格式报告（md/html/json/sarif）。模块齐：`pack.py`（加载即校验）· `context.py`（SampleContext/E1 缓存探测）· `surfaces/`×10（apk_zip/dex/elf/aapt2/apksigner/smali/dart/pub/jadx_semgrep + regex_eval 工具模块；taint/semantic 是期2/3 注册位）· `detectors.py`（Hit/内容类模型/A1 caliber 分流）· `matrix.py`（非对称规则×极性×W1~W6×不变式 I1~I6）· `report.py`（双章节四格式）· `runner.py` · `find_tools.py`（DEC-032 工具解析）· `ground_truth.py`（A17 账本→夹具 A 生成器）。架构设计 `docs/design-baseline-compliance.md`（§11 落码判定指南）。夹具 A 已入库（从 pack 账本生成 + 再生成守护）；CI 门禁 `.github/workflows/ci.yml` + `scripts/pr_gate.sh`（IT-11 只读断言/R1 grep/E2E-09 golden **已入库且字节一致实证**）；部署 part5 工具片（aapt2/apksigner Linux + apktool，`pack.sh --fetch-tools && --all`）。⭐ **A 路径真值回归已跑通（2026-09-18，gpcclient 4.80.1 真样本）：账本 15/15 全过、E2E-02/03 PASSED、默安 3 实错全部纠正复现、五档 covered 20｜未检测 9｜proxy 1｜NA 1｜floor 6**——证据 `~/.cache/aipk-verify/gpcclient-4.80.1/e2e-run-20260918/` + `docs/findings/2026-09-18-baseline-a-path-first-run.md`。全量测试 743 passed。**待办**：夹具 B——**B1 已建成入库 + 2c CI 接线完成**（2026-09-20：账本 15/15、E2E-02/03 双源常绿〔A 人工红线优先/B1 兜底〕、`test_fixture_b_is_regenerable` 守护、pr_gate 全绿 746 passed；构建源 `tests/fixtures/fixture_b_app/`）；剩 AndResGuard guarded 变体（jar 无官方二进制发行，渠道待定）· 部署树 E2E-12 实机验证 part5（需 Linux 部署树，本机仅可跑 `pack.sh --verify` 子集）。✅ pack rev4 已完成（commit `f02475d6`，O6 已关闭）。
+
+**部署树产出回归 → 根因修复（2026-09-21）**：一份部署树产出的合规报告出现 **covered 8｜未检测 21**（09-18 祝圣值是 covered 20｜未检测 9），同一样本（gpcclient 4.80.1，sha256 `8ee2a0bc…`）账本 15 条里 5 条回归（3.1.3/3.3.1/3.3.2/3.5.5/3.7.1）。根因见 Known Issue **0b**（apktool 2.9.3 vs 3.0.2 对 `assets/*.dex` 的行为差异）。四个 commit：
+
+| commit | 内容 |
+|---|---|
+| `1e406c2d` | **F1+F5**：smali 面重建 dex-only 最小 APK 再喂 apktool（只解 root `classes*.dex`）；喂前纯 Python 校验 root dex 魔数 → root 自身非法才是壳信号，且错误串带**条目名+魔数**；scope 落 `root_dex_count`/`non_root_dex_skipped`（跳过项列名）。**F2**：`matrix.py` toolchain 落 `{path, version}`。**N1**：`CONTENT_CLASSES` 提到词汇层 `surfaces/__init__.py`（单一事实源），修 smali 自报 `smali_literals`→`dex_text`、jadx_semgrep 自报 `semgrep_facts`→`java_source_patterns`（两者都不在词汇表 → 截断在裁决层**静默失效**：非空列表绕过「无类细分→保守阻塞」，而 `klass in truncated_classes` 又永不命中）。**F3=C 方案**：pub_deps 落 `deps_unrecovered_count`（只加观测不动裁决） |
+| `b65fa564` | pack **rev5**：G4 `failed_surfaces→[]` + detect 校准；夹具 A regen（diff 恰一行 `pack_revision 4→5`） |
+| `0f804343` | `deps_unrecovered_count` 改按**依赖**粒度（原按 `len(fetch_errors)`，1 依赖级联 3 镜像会虚报 3 倍）；拆出 `mirror_error_count` |
+| `ad7fbf26` | webapp v2.1.0 双卡（独立功能轨，分开落避免混 blame） |
+
+守护 +15 条（`test_baseline_surface_smali.py` +6 / `test_baseline_vocabulary.py` +7 AST 闭包 / `test_baseline_surface_dart.py` +2），三条关键守护都**实证过会失败**（不是空跑）。**验证**：771 passed / 13 skipped；pr_gate PASS；**A 路径真样本账本重跑 7 passed / 0 skipped（16m37s，需 `ANDROID_HOME` + `AMPKIT_BASELINE_TRUTH_APK`），五档 covered 20｜未检测 9｜proxy 1｜NA 1｜floor 6 与 09-18 逐项一致、九面全 success**；真样本 F1 实测 root dex 6 个全解 + `non_root_dex_skipped=['assets/A3AEECD8.dex']`。
+
+⚠️ **仍欠一次 A 路径红线跑**：rev5 之后的 A 路径账本被本机网络阻塞（`pub.cai-inc.com` TCP ESTABLISHED 但 24 分钟仅耗 44s CPU，pub_deps **无整体超时保护**；B1 兜底源三镜像全挂：`pub.flutter-io.cn` 502 / `pub.cai-inc.com` 502 / `pub.dev` SSL 证书已过期）。rev5 的裁决中立性已**双重证明**（静态：`failed_surfaces`/`detect` 全仓仅 4 个消费点且全是展示层，无裁决路径读取；实证：stash 前后 E2E-02/03 结果逐项相同），但发布前仍须按红线2 补跑。
+
+**未修的设计债（独立排期）**：① **内容类机制半接线** —— `_SCOPE_CLASS_HINTS` 只映射 6 种 pack scope 串形态，12 个内容类里 **6 个永不会被任何记录要求**（`dart_strings`/`dep_source_text`/`java_source_patterns`/`manifest_config`/`resource_config`/`signature_schemes`）→ 这些面的 `SURFACE_COVERS` 登记是**装饰性的**，截断只能走钝刀保守阻塞。这正是 `matrix.py:452-456` 不得不故意削弱 W4 的根因（「若 W4 重复拦截，gpcclient 形态下 3.3.1 expected=安全 会被误挡 —— 首跑教训」）。补它属 DEC-034 判据粒度口径变化，**非零变化**。② **AD-10 工具绝对路径泄漏** —— `_redact_volatile` 只替换样本路径与输出目录，`runner.py:137` 的 `render_report` 拿的是未脱敏对象 → 工具绝对路径进 matrix.json 与 report.md/html/json/sarif，与 `report.py:15` 自称的 "no absolute paths" 矛盾；守护测试查不出（两次跑同机）。③ **pub_deps 无整体超时** —— 内网镜像静默不返回时可挂死（本次实测 24 分钟+），A 路径账本跑因此不可靠。
 
 **Web 端接入（2026-09-21，v2.1.0）**：合规轨已接入 webapp —— **双卡拆分**（用户拍板：两个独立功能，不共用一张上传卡）：`#upload-section` 下 `.duo` 网格并列两张完整卡片——`#scan-card` 安全扫描（漏洞轨，原拖放区/LLM/IFDS/进度面板/按钮全部原样）+ `#baseline-card` 合规基线检测（合规轨，独立拖放区 `#drop-b`、独立进度面板 `#upload-progress-b`、独立消息框 `#submit-msg-b`、独立文件槽 `selectedFileB`、无 llm/ifds 选项）。后端 `webapp/server.py`：`BaseJob` 抽取 + `BaselineJob`（5 合成阶段 pack/context/surfaces/matrix/report，经 `run_baseline(progress=…)` 回调驱动；`run_surfaces(on_surface=…)` 逐面进度）；新路由 `POST /api/baseline`（小文件）、`UploadCompleteRequest.mode="baseline"`（分片）、`GET /api/scan/{id}/artifact/{name}`（matrix.json/summary.json/report.md/json/sarif 白名单）；共用 ScanManager 单信号量（两轨串行）；输出在 `DATA_DIR/baselines/<id>/`（scans 目录保持纯净供 E1 缓存探测，`cache_dir=DATA_DIR/scans` 作 jadx_semgrep 提示）。前端五档徽章（covered/未检测/proxy/not_applicable/floor + 需人工跟进）与 verdict 值域绝不混用（AD-6）；历史行「基线」标签。`pack.sh` PART1_ROOT_FILES 已补 `baseline-pack.json`（此前缺失 = 部署树 baseline 加载即败）；顺带修 3 处 `$VAR（` 全角括号粘连变量名的 unbound-variable bug。测试 755 passed + pr_gate 全绿（E2E-09 golden 字节一致）+ 本机 uvicorn 冒烟（B1 真样本 9 面 8 success、双卡结构 8 项断言全过）。⭐ **已上线（2026-09-21）：snow.lingji.cai-inc.com 无口令双卡运行中**——容器 VERSION 2.1.0、part5 工具片校验 ok、公网 `POST /api/baseline` B1 真样本实跑 done（五档 covered 17｜未检测 12｜proxy 1｜NA 1｜floor 6，与本机逐项一致，E2E-12 已勾）；`/data/aipk-web.env` 已删 AMPKIT_WEB_TOKEN（无口令直传）。**部署注意**：旧 2.0.0 part1 分片必须挪走（`shard()` 按字母序 head -1 会选中旧包）；服务是无 supervisor 的 nohup 进程，部署后必须 `pkill -f "uvicorn ampkit_static.webapp"` + `bash /data/start-aipk-web.sh` 重启才生效。剩余：E2E-14（93MB 大样本经 nginx 256m/600s 实测）。
 
