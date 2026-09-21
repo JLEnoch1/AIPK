@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "pack_id": "baseline-37",
-  "pack_revision": 4,
+  "pack_revision": 5,
   "status": "active",
   "description": "通用合规基准层：把《覆盖范围.md》37 项客户端安全测试基准（原由商业机构人工渗透测试完成）用静态扫描器自动化。本文件是 37 项的唯一结构化事实源。",
   "governance": {
@@ -262,10 +262,8 @@
       "action": "3.7.5 从 not_applicable 变为 covered（对真实 C/C++ .so 查 __stack_chk_fail）。见 O5"
     },
     "G4_pub_unreachable": {
-      "detect": "PubFetcher.errors 非空 且 无任一镜像成功",
-      "failed_surfaces": [
-        "pub_deps"
-      ],
+      "detect": "pub_deps 面 facts.fetch_errors 非空（≥1 个声明依赖未能从任一镜像恢复）。是**部分**不可达而非全断：开源依赖仍可经 _PUB_MIRROR_HOSTS fallback 到 pub.dev。面三态此时仍为 success —— 已恢复部分的正面命中有效（§6.7 正面命中只需一面），故本退化不声明 failed 面。注意与「用户主动离线」区分：--no-fetch-deps 走面 state=failed（fetch_errors 为空），不触发 G4。",
+      "failed_surfaces": [],
       "degraded_records": [
         "3.1.1",
         "3.1.2",
@@ -2998,6 +2996,11 @@
       "revision": 4,
       "date": "2026-09-19",
       "changes": "O6 关闭（用户拍板：不设清单维护责任人，新鲜度靠 R10①②④ 报告呈现）。真值/判据/枚举零变化。A 路径真值回归 15/15 全过（e2e-run-20260918 证据归档）。"
+    },
+    {
+      "revision": 5,
+      "date": "2026-09-21",
+      "changes": "G4 契约校准，消除报告自相矛盾：failed_surfaces [\"pub_deps\"] → []（G5 早有同款空数组先例）。原文让报告附录B 印「failed 面: pub_deps」、附录A 同时印「pub_deps = success」。运行时 G4 形态下面三态确实是 success —— 部分依赖不可达，已恢复部分的正面命中有效（§6.7），且 matrix 的 G4 触发条件本身要求 success，旧值与之循环矛盾。detect 文本按实际触发条件校准（原「PubFetcher.errors 非空 且 无任一镜像成功」既不符代码——只看 fetch_errors 非空——也与本项 action 的部分不可达文案打架；并补注 --no-fetch-deps 走面 failed、不触发 G4）。degraded_records 暂不动，留 rev6。真值/判据/枚举零变化 —— 账本 15 条原样。"
     }
   ]
 }
