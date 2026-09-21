@@ -24,6 +24,8 @@ from __future__ import annotations
 
 import os
 import re
+import threading
+import time
 from typing import TYPE_CHECKING, Any
 
 from ampkit_static.baseline.surfaces import FAILED, SurfaceResult
@@ -44,11 +46,48 @@ _MAX_LINE_CHARS = 200
 _CONTEXT_WINDOW = 5        # ±5 行窗口（合取判据在 detectors，见 _dual_detector_371）
 _MAX_SOURCE_BYTES_PER_DEP = 16_000_000   # PubFetcher 构造参数（默认 2MB 截断大包）
 
+#: 依赖拉取的**整体** wall-clock 预算（秒）。内网镜像够用，且把最坏情况从
+#: 「不可预测」压成有界 —— 见 `_fetch_with_deadline` 的为什么。
+_OVERALL_FETCH_DEADLINE_SECONDS = 90.0
+
 #: 机制级预筛：任何 print/log 形态的调用行（判据清单在 pack 3.7.1 detectors）
 _LOG_LINE_RE = re.compile(
     r"(?i)\b(?:print|debugPrint|log|logger|logging|console\s*\.\s*log|"
     r"System\s*\.\s*out\s*\.\s*print\w*)\s*\("
 )
+
+
+def _fetch_with_deadline(fetcher: Any, dep: Any, budget: float) -> tuple[Any, str | None]:
+    """在 daemon 线程里跑一次 `fetcher.fetch(dep)`，最多等 `budget` 秒。
+
+    为什么不能只靠 PubFetcher 的 per-request `timeout=4.0`：它挡不住「TCP 已建立
+    但对端静默不返回」这一形态。实测（2026-09-21，A 路径账本补跑）内网镜像
+    `pub.cai-inc.com` 就是如此——连接 `ESTABLISHED`、进程 0% CPU、**24 分钟只耗
+    44 秒 CPU**，而 40 dep × 3 镜像 × 4s 的理论上限才 8 分钟，说明 per-request
+    超时在某些 socket 阶段并未生效。`PubFetcher` 是只读库（IT-11），不能改它，
+    所以整体 deadline 只能在**调用侧**强制。
+
+    `daemon=True` 是必须的：放弃等待时线程不得阻塞解释器退出。
+    （`ThreadPoolExecutor` 的 worker 是非 daemon 且经 atexit join，一个挂死的
+    worker 能把整个进程退出卡住 —— 对扫描器是致命的。）
+
+    Return `(text, error)`；`error is None` 表示成功。error 串形态与原先
+    except 分支一致（`Type: message`），由调用侧补 `dep-version: ` 前缀。
+    """
+    box: dict[str, Any] = {}
+
+    def _run() -> None:
+        try:
+            box["text"] = fetcher.fetch(dep)
+        except Exception as exc:  # noqa: BLE001 — 单包含器化（EOFError/解压异常等）
+            box["error"] = f"{type(exc).__name__}: {str(exc)[:120]}"
+
+    worker = threading.Thread(target=_run, daemon=True)
+    worker.start()
+    worker.join(budget)
+    if worker.is_alive():
+        return None, f"OverallTimeout: 单次拉取超过剩余预算 {budget:.0f}s（对端静默不返回）"
+    return box.get("text"), box.get("error")
 
 
 def scan_pub_deps(ctx: "SampleContext") -> SurfaceResult:
@@ -103,12 +142,24 @@ def scan_pub_deps(ctx: "SampleContext") -> SurfaceResult:
     if mirror_hosts:
         merged = ",".join(filter(None, [saved_no_proxy, *mirror_hosts]))
         os.environ["no_proxy"] = merged
+    # 整体 wall-clock 预算：per-request timeout 挡不住「对端静默不返回」（见
+    # _fetch_with_deadline）。到点即 break，未尝试的依赖数如实进 scope + errors。
+    deadline = time.monotonic() + _OVERALL_FETCH_DEADLINE_SECONDS
+    overall_timeout = False
+    attempted = 0
     try:
         for dep in deps[:_MAX_DEPS_FETCHED]:
-            try:
-                text = fetcher.fetch(dep)
-            except Exception as exc:  # noqa: BLE001 — 单包含器化（EOFError/解压异常等）
-                fetch_failures.append(f"{dep.name}-{dep.version}: {type(exc).__name__}: {str(exc)[:120]}")
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                overall_timeout = True
+                break
+            attempted += 1
+            text, fetch_error = _fetch_with_deadline(fetcher, dep, remaining)
+            if fetch_error is not None:
+                fetch_failures.append(f"{dep.name}-{dep.version}: {fetch_error}")
+                if fetch_error.startswith("OverallTimeout"):
+                    overall_timeout = True
+                    break
                 continue
             if text is None:
                 continue
@@ -139,6 +190,17 @@ def scan_pub_deps(ctx: "SampleContext") -> SurfaceResult:
             os.environ.pop("no_proxy", None)
         else:
             os.environ["no_proxy"] = saved_no_proxy
+    if overall_timeout:
+        # Never truncate silently：因整体预算耗尽而**没尝试**的依赖必须计数 + 进
+        # fetch_errors（→ G4 照常申报，附录B 可见），不能只留一个 break。
+        not_attempted = min(len(deps), _MAX_DEPS_FETCHED) - attempted
+        scope["overall_timeout"] = True
+        scope["deps_not_attempted"] = not_attempted
+        fetch_failures.append(
+            f"OverallTimeout: 依赖拉取触达整体预算 {_OVERALL_FETCH_DEADLINE_SECONDS:.0f}s "
+            f"上限 —— 已尝试 {attempted} 个、剩余 {not_attempted} 个未尝试"
+            f"（per-request timeout 挡不住「对端静默不返回」，故在调用侧强制 deadline）")
+    scope["fetch_deadline_seconds"] = _OVERALL_FETCH_DEADLINE_SECONDS
     fetcher.errors.extend(fetch_failures)
     if len(deps) > _MAX_DEPS_FETCHED:
         scope["deps_not_fetched"] = len(deps) - _MAX_DEPS_FETCHED
@@ -154,8 +216,8 @@ def scan_pub_deps(ctx: "SampleContext") -> SurfaceResult:
     # 镜像产生 3 条 error，按 error 计数会把 4 个失败依赖显示成 12）。落 scope 即
     # 自动进报告的取证面附录（absence_witness.surface_scope.pub_deps），让「环境
     # 退化」在项级可见，而不只是附录B 的一句脚注。
-    attempted = min(len(deps), _MAX_DEPS_FETCHED)
-    unrecovered = max(0, attempted - len(recovered))
+    in_scope = min(len(deps), _MAX_DEPS_FETCHED)
+    unrecovered = max(0, in_scope - len(recovered))
     if fetcher.errors or unrecovered:
         scope["deps_unrecovered_count"] = unrecovered
         scope["mirror_error_count"] = len(fetcher.errors)

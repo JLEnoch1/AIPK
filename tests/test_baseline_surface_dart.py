@@ -232,6 +232,63 @@ def test_unrecovered_counts_deps_not_mirror_errors(tmp_path: Path,
     assert result.state == SUCCESS
 
 
+def test_pub_overall_deadline_bounds_a_hanging_mirror(tmp_path: Path,
+                                                      monkeypatch: pytest.MonkeyPatch):
+    """整体 wall-clock deadline 必须兜住「对端静默不返回」的镜像。
+
+    实测形态（2026-09-21，A 路径账本补跑）：内网镜像 TCP `ESTABLISHED`、进程 0% CPU、
+    **24 分钟只耗 44 秒 CPU**；而 40 dep × 3 镜像 × per-request 4s 的理论上限才 8 分钟
+    —— 说明 `PubFetcher(timeout=4.0)` 在某些 socket 阶段并未生效。PubFetcher 是只读库
+    （IT-11）不能改，所以 deadline 只能在调用侧用 daemon 线程强制。
+    """
+    import time as _time
+
+    class _HangFetcher:
+        def __init__(self, *a, **k):
+            self.errors: list[str] = []
+
+        def fetch(self, dep):
+            _time.sleep(30)          # 对端静默不返回
+            return None
+
+    monkeypatch.setattr(pub_deps, "PubFetcher", _HangFetcher)
+    monkeypatch.setattr(pub_deps, "_OVERALL_FETCH_DEADLINE_SECONDS", 0.3)
+    deps = [DartDependency(name=f"dep{i}", version="1.0.0",
+                           pub_host="pub.cai-inc.com", leaked_path="p")
+            for i in range(5)]
+    ctx = _ctx_with_deps(tmp_path, sha="hang" * 8, deps=deps)
+
+    started = _time.monotonic()
+    result = pub_deps.scan_pub_deps(ctx)
+    elapsed = _time.monotonic() - started
+
+    assert elapsed < 5.0, f"整体 deadline 未生效：耗时 {elapsed:.1f}s（睡 30s 的 fetch 必须被放弃）"
+    assert result.state == SUCCESS                  # 仍不翻 state（见 pub_deps 的 ⚠️ 注释）
+    assert result.scope["overall_timeout"] is True
+    assert result.scope["deps_not_attempted"] == 4  # 只尝试了第 1 个就触达预算
+    assert result.scope["fetch_deadline_seconds"] == 0.3
+    # Never truncate silently：没尝试的依赖必须进 fetch_errors → G4 照常申报
+    assert any("OverallTimeout" in e for e in result.facts["fetch_errors"])
+    assert result.errors and "G4" in result.errors[0]
+
+
+def test_pub_fast_fetch_has_no_timeout_markers(tmp_path: Path,
+                                               monkeypatch: pytest.MonkeyPatch):
+    """正常拉取不得留下超时痕迹（deadline 存在 ≠ 触发）。"""
+    dep = DartDependency(name="dio", version="5.4.0",
+                         pub_host="pub.flutter-io.cn", leaked_path="p")
+    _FakeFetcher.sources = {"dio": "void a() {}\n"}
+    _FakeFetcher.fail_with = []
+    monkeypatch.setattr(pub_deps, "PubFetcher", _FakeFetcher)
+    ctx = _ctx_with_deps(tmp_path, sha="fast" * 8, deps=[dep])
+
+    result = pub_deps.scan_pub_deps(ctx)
+
+    assert "overall_timeout" not in result.scope
+    assert "deps_not_attempted" not in result.scope
+    assert result.scope["deps_recovered_count"] == 1
+
+
 def test_pub_full_fetch_reports_no_unrecovered(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     """全部依赖可达 → 不落 deps_unrecovered_count（无退化时不制造噪音）。"""
     dep = DartDependency(name="flutter_official_webview", version="2.8.7",
