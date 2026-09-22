@@ -739,3 +739,76 @@ def test_absence_ownership_fallback_unknown(pack):
     hits = _absence(record, surfaces, None, None).get("absence", [])
     app_hit = next(h for h in hits if h.location.startswith("smali/cn/gov/zcy/app/App.smali"))
     assert app_hit.ownership == "unknown"
+
+
+# ── 2.1.4 G0~G3：3.1.6 意图信号过滤（拍板判据，docs/test-plan-2.1.4-intent-filter.md）──
+# 方向纠偏在案：hit_is_safe 的致死方向是「误报防护→假安全」。浙里报/gpcclient 活体：
+# 3.1.6=安全 的 18 个命中全是三方 .so（libsentry/libcrashsdk 的 ptrace 是崩溃处理
+# 副产品）——零一方反调试证据。拍板判据：防护命中须携带意图信号（TracerPid /
+# PTRACE_TRACEME）；裸 ptrace 符号与 /proc/self/* 通用内省串不计。
+
+def _elf_surface(entries) -> "SurfaceResult":
+    return SurfaceResult(surface_id="elf", state=SUCCESS,
+                         facts={"anti_debug_hits": entries, "all_abis_parsed": True},
+                         scope={})
+
+
+CRASHLIB_ENTRY = {  # 浙里报 libcrashsdk.so 活体形态的合成等价物
+    "path": "lib/arm64-v8a/libcrashsdk.so",
+    "symbols": ["ptrace", "dl_iterate_phdr", "fork", "kill"],
+    "strings": ["/proc/self/cmdline", "/proc/self/maps", "/proc/self/status"],
+}
+
+
+def test_316_crashlib_symbols_do_not_count_as_protection(pack):
+    """G0（修复前必须红）：崩溃库形态（ptrace 符号 + 通用 /proc 串）不得计防护。"""
+    from ampkit_static.baseline.detectors import DetectorOutcome, _presence
+    record = pack.record("3.1.6")
+    outcome = DetectorOutcome(record_id="3.1.6")
+    hits = _presence(record, {"elf": _elf_surface([CRASHLIB_ENTRY])}, None, outcome)
+    assert hits.get("presence", []) == [], "崩溃库 ptrace 被计为反调试防护 = 假安全向量（B4/拍板判据）"
+
+
+def test_316_intent_signal_counts(pack):
+    """G1（正对照，防空洞化）：TracerPid 意图信号必须命中——修复前后都绿。"""
+    from ampkit_static.baseline.detectors import DetectorOutcome, _presence
+    record = pack.record("3.1.6")
+    entry = {"path": "lib/arm64-v8a/libsecneo.so",
+             "symbols": ["ptrace"], "strings": ["TracerPid", "/proc/self/status"]}
+    outcome = DetectorOutcome(record_id="3.1.6")
+    hits = _presence(record, {"elf": _elf_surface([entry])}, None, outcome)
+    got = hits.get("presence", [])
+    assert len(got) == 1
+    assert "TracerPid" in got[0].evidence_ref
+
+
+def test_316_smali_noise_tokens_do_not_count(pack):
+    """G2（修复前必须红）：smali 路径的 fork/wait 短 token 噪音不得垫「安全」；
+    TracerPid const-string（Java 层反调试解析）才计。"""
+    from ampkit_static.baseline.detectors import DetectorOutcome, _presence
+    record = pack.record("3.1.6")
+    noise = {"literal_matches": {
+        "fork": [{"loc": "smali/x.smali:1", "ownership": "unknown", "domain": "ref"}],
+        "wait": [{"loc": "smali/y.smali:2", "ownership": "unknown", "domain": "ref"}],
+    }}
+    outcome = DetectorOutcome(record_id="3.1.6")
+    hits = _presence(record, {"smali": SurfaceResult(surface_id="smali", state=SUCCESS,
+                                                     facts=noise, scope={})}, None, outcome)
+    assert hits.get("presence", []) == [], "fork/wait 噪音计入 3.1.6 = 假安全向量"
+    intent = {"literal_matches": {
+        "TracerPid": [{"loc": "smali/z.smali:3", "ownership": "unknown", "domain": "string"}],
+    }}
+    outcome2 = DetectorOutcome(record_id="3.1.6")
+    hits2 = _presence(record, {"smali": SurfaceResult(surface_id="smali", state=SUCCESS,
+                                                      facts=intent, scope={})}, None, outcome2)
+    assert len(hits2.get("presence", [])) == 1
+
+
+def test_316_excluded_entries_are_noted(pack):
+    """G3（修复前必须红）：排除必须可见——被滤掉的条目落 notes（never silent 纪律）。"""
+    from ampkit_static.baseline.detectors import DetectorOutcome, _presence
+    record = pack.record("3.1.6")
+    outcome = DetectorOutcome(record_id="3.1.6")
+    _presence(record, {"elf": _elf_surface([CRASHLIB_ENTRY])}, None, outcome)
+    joined = "\n".join(outcome.notes)
+    assert "意图" in joined and "libcrashsdk.so" in joined
