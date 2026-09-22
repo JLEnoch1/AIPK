@@ -50,7 +50,7 @@ __all__ = ["PackError", "BaselinePack", "BaselineRecord", "SurfaceSpec", "Degrad
 #: pack 是**数据**（每次 job 从磁盘重读），代码在**进程启动时冻结** ——
 #: 重启是唯一同步点；本常量把「忘记重启」从深层不变式错误提前为加载期
 #: 自证错误。改 pack revision 忘了同步这里 = 测试全红，正是想要的方向。
-EXPECTED_PACK_REVISION = 6
+EXPECTED_PACK_REVISION = 7
 
 # Closed enums — values come from the requirements doc, not from the pack, so a
 # mutated pack cannot legalize its own drift.
