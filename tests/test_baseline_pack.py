@@ -14,6 +14,7 @@ import pytest
 
 from ampkit_static.baseline.pack import (
     DEFAULT_PACK_PATH,
+    EXPECTED_PACK_REVISION,
     BaselinePack,
     PackError,
 )
@@ -257,3 +258,25 @@ def test_broken_json_raises(tmp_path: Path):
     path.write_text("{not json", encoding="utf-8")
     with pytest.raises(PackError, match="not valid JSON"):
         BaselinePack.load(path)
+
+
+# ── 代码/pack 握手（2026-09-22 线上 I5 嵌合体事故的加载期防线）───────────────
+
+def test_real_pack_revision_matches_code_expectation():
+    """常量与实发 pack 同 commit 递增的机器化钉死：只改一头 → 本测试红。"""
+    assert REAL_PACK["pack_revision"] == EXPECTED_PACK_REVISION
+
+
+def test_pack_revision_mismatch_fails_fast_as_chimera(tmp_path: Path):
+    """revision 不匹配 = 部署嵌合体（part1 解包了但进程未重启 / 旧分片被选中），
+    必须加载即败且报错自带处置路径 —— 而不是带病进裁决、在 matrix 深层炸出
+    天书般的「I5: 3.7.1 hit attributed to non-success surface pub_deps=None」。"""
+    def mutate(cfg):
+        cfg["pack_revision"] = EXPECTED_PACK_REVISION + 1
+    with pytest.raises(PackError, match="嵌合体"):
+        _load_mutated(tmp_path, mutate)
+    # 反方向（旧 pack + 新代码）同样拦截
+    def mutate_down(cfg):
+        cfg["pack_revision"] = EXPECTED_PACK_REVISION - 1
+    with pytest.raises(PackError, match="runbook"):
+        _load_mutated(tmp_path, mutate_down)

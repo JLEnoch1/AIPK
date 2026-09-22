@@ -14,6 +14,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
+from ampkit_static import __version__
 from ampkit_static.baseline.context import BaselineError, build_context
 from ampkit_static.baseline.detectors import collect_scan_specs, detect
 from ampkit_static.baseline.matrix import CURRENT_PHASE, evaluate_all
@@ -89,11 +90,13 @@ def run_baseline(
         except Exception:  # noqa: BLE001 — observer must never kill the run
             pass
 
-    _emit("pack", "running — loading baseline-pack")
+    _emit("pack", f"running — loading baseline-pack (worker {__version__})")
     pack = BaselinePack.load(pack_path)
     # bug-2 防线：实现面必须与 pack 面 id 完全对齐，否则 matrix join 静默丢面
     check_registry({spec.id for spec in pack.surface_specs.values()})
-    _emit("pack", f"done — {pack.pack_id} rev{pack.revision}, {len(pack.records)} records")
+    # 进度里同时落 pack rev 与代码版本：2026-09-22 I5 事故的 UI 上只能看到
+    # 「rev6」，进程里的旧代码不可见 —— 两个轴都打出来，嵌合体当场现形
+    _emit("pack", f"done — {pack.pack_id} rev{pack.revision}, {len(pack.records)} records, code {__version__}")
 
     _emit("context", "running — building sample context")
     ctx = build_context(
@@ -143,6 +146,7 @@ def run_baseline(
         "apk_sha256": ctx.apk_sha256,
         "pack_id": pack.pack_id,
         "pack_revision": pack.revision,
+        "code_version": __version__,
         "current_phase": CURRENT_PHASE,
         "counts": dict(matrix.counts),
         "manual_followup_count": matrix.manual_followup_count,
