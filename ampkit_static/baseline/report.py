@@ -181,6 +181,9 @@ def build_model(matrix: "MatrixResult", pack: "BaselinePack", ctx: "SampleContex
             "apk_sha256": matrix.apk_sha256,
             "pack_id": pack.pack_id,
             "pack_revision": matrix.pack_revision,
+            # 09-22「时光机报告」误读事故的取证闭环：报告头两轴自证
+            # （pack rev = 数据版本，code = 裁决代码版本），历史产物可独立断代
+            "code_version": matrix.code_version,
             "toolchain": matrix.toolchain,
             "is_flutter": ctx.flutter.is_flutter,
         },
@@ -236,7 +239,7 @@ def _to_markdown(model: ReportModel) -> str:
     lines.append("")
     h = model.header
     lines.append(f"- APK sha256: `{h['apk_sha256']}`")
-    lines.append(f"- pack: {h['pack_id']} revision {h['pack_revision']} · Flutter: {h['is_flutter']}")
+    lines.append(f"- pack: {h['pack_id']} revision {h['pack_revision']} · code {h.get('code_version', '?')} · Flutter: {h['is_flutter']}")
     lines.append(f"- 工具链: {json.dumps(h['toolchain'], ensure_ascii=False)}")
     lines.append("")
     lines.append("## 五档计数（A8/A9：只计数，不出 % KPI）")
@@ -384,6 +387,7 @@ def _to_html(model: ReportModel) -> str:
 <h1>合规基准报告（37 项客户端安全测试基准）</h1>
 <p>APK sha256: <code>{esc(model.header['apk_sha256'])}</code> ·
  pack {esc(model.header['pack_id'])} rev {model.header['pack_revision']} ·
+ code {esc(str(model.header.get('code_version', '?')))} ·
  Flutter: {model.header['is_flutter']}</p>
 <h2>五档计数（只计数，不出 % KPI）</h2>
 <p><b>{esc(_counts_line(model))}</b></p>
@@ -444,7 +448,10 @@ def _to_sarif(model: ReportModel, pack: "BaselinePack") -> dict[str, Any]:
         "runs": [{
             "tool": {"driver": {
                 "name": "ampkit-baseline",
-                "version": f"pack-rev{model.header['pack_revision']}",
+                # SARIF 语义：driver.version = 工具（代码）版本；pack 是数据版本，
+                # 归 properties（此前混装成 "pack-rev{N}"，两轴都读不出来）
+                "version": str(model.header.get("code_version") or "unknown"),
+                "properties": {"pack_revision": model.header["pack_revision"]},
                 "informationUri": "https://example.internal/ampkit/baseline",
                 "rules": rules,
             }},
