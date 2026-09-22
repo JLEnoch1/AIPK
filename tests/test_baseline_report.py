@@ -143,3 +143,35 @@ def test_witness_passthrough_matrix_to_report(pack: BaselinePack, tmp_path: Path
     assert model.witness_rows[0]["absence_witness"] == witness_payload   # 同一对象，非重建
     row = next(r for r in model.matrix_rows if r["编号"] == "3.1.3")
     assert row["absence_witness"] == witness_payload
+
+
+# ── BT-UT-06/07/08（2.1.3 bug 车 R3）：四格式报告头落 code_version ───────────
+# 动机（09-22 时光机报告误读事故）：旧链接取出的 rev4 报告无法自证代码年代，
+# 被当成新 APK 的结果。matrix.json 已有 code_version（防线③），报告头补齐后
+# 任何一份历史产物都能独立断代。
+
+def test_md_html_header_carries_code_version(micro_run: Path):
+    """BT-UT-06：md 与 html 的头部行必须带 code 版本（与 pack rev 并列两轴）。"""
+    from ampkit_static import __version__
+    md = (micro_run / "report.md").read_text(encoding="utf-8")
+    header_md = md.split("\n\n")[0] + "\n" + md.split("\n\n")[1]
+    assert f"code {__version__}" in header_md, f"md 头部缺 code 版本: {header_md[:200]}"
+    html = (micro_run / "report.html").read_text(encoding="utf-8")
+    assert f"code {__version__}" in html
+
+
+def test_json_meta_carries_code_version(micro_run: Path):
+    """BT-UT-07：report.json header 落 code_version。"""
+    from ampkit_static import __version__
+    report = json.loads((micro_run / "report.json").read_text(encoding="utf-8"))
+    assert report["header"]["code_version"] == __version__
+
+
+def test_sarif_driver_version_semantics(micro_run: Path, pack: BaselinePack):
+    """BT-UT-08：SARIF 规范语义 —— driver.version = 工具（代码）版本；
+    pack 数据版本移入 driver.properties（此前混装成 'pack-rev{N}'）。"""
+    from ampkit_static import __version__
+    sarif = json.loads((micro_run / "report.sarif").read_text(encoding="utf-8"))
+    driver = sarif["runs"][0]["tool"]["driver"]
+    assert driver["version"] == __version__
+    assert driver["properties"]["pack_revision"] == pack.revision
