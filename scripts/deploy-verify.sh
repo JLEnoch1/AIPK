@@ -6,7 +6,7 @@
 # 老进程未重启的情况下仍以退出码 0 结束（M2）。断言必须机器可判。
 #
 # 用法（在容器内，代码目录下）：
-#   EXPECT_VERSION=2.1.2 EXPECT_PACK_REV=6 EXPECT_APKTOOL=3.0.2 bash deploy-verify.sh
+#   EXPECT_VERSION=2.1.3 EXPECT_PACK_REV=7 EXPECT_APKTOOL=3.0.2 bash deploy-verify.sh
 #   bash deploy-verify.sh /workspace          # 显式指定工作目录
 #
 # 设计原则：**每条断言都同时打印原始证据与判定**。判定逻辑若有 bug，
@@ -124,7 +124,7 @@ if [ "$FAILS" -gt 0 ]; then
 fi
 echo "OK: 部署一致性断言全过。"
 echo "→ 下一步（runbook 步骤 7，必做）：真样本对账。断言全绿只证部署一致，不证产出正确。"
-echo "   gpcclient 4.80.1 期望 covered 19｜未检测 10｜proxy 1｜NA 1｜floor 6  ← rev6 口径"
+echo "   gpcclient 4.80.1 期望 covered 19｜未检测 10｜proxy 1｜NA 1｜floor 6  ← rev6+ 口径（rev7 数据卫生不改计数）"
 echo "   （rev4/rev5 的旧祝圣值是 covered 20｜未检测 9，拿旧数判会把正确部署误判为失败）"
 echo "   （唯一对 M3 有鉴别力的样本；11 个夹具全 assets_dex=0，测不出来）"
 exit 0
