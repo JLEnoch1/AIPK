@@ -26,6 +26,7 @@ from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel
 
+from ampkit_static import __version__ as AMPKIT_VERSION
 from ampkit_static.stages.infra import set_progress_hook, sha256_file
 
 ROOT = Path(__file__).resolve().parent.parent.parent  # repo root
@@ -502,7 +503,9 @@ class ScanManager:
 
 
 manager = ScanManager()
-app = FastAPI(title="AIPK Static Web", version="2.1.0")
+# 版本号单一来源 = ampkit_static.__version__。此处曾是硬编码字面量 "2.1.0"，
+# 2026-09-22 混合包事故取证时发现的漂移陷阱：openapi 版本无法作为部署鉴别器。
+app = FastAPI(title="AIPK Static Web", version=AMPKIT_VERSION)
 
 
 # ── auth ────────────────────────────────────────────────────────────────
