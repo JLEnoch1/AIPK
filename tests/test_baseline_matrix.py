@@ -680,3 +680,62 @@ def test_g5_resource_obfuscation_declared_and_blocks_w5(pack, apk, tmp_path):
     assert row354.result != RESULT_SAFE               # R2：解析失败绝不判安全
     row372 = item(result, "3.7.2")
     assert "G5_resource_names_obfuscated" in row372.degradations
+
+
+# ── BT-UT-01/02（2.1.3 bug 车 R1）：_absence 归属必须按文件 join，不取全局首条 ──
+
+def _smali_surface_with(literal_matches: dict) -> "SurfaceResult":
+    return SurfaceResult(
+        surface_id="smali", state=SUCCESS,
+        facts={"literal_matches": literal_matches, "dead_classes": []},
+        scope={},
+    )
+
+
+def test_absence_ownership_is_per_file(pack):
+    """BT-UT-01（浙里报 c9a7f6 实锤复刻）：一方文件 GPCClientApp.smali 的 absence
+    命中曾被全局首条匹配（androidx 文件）的 ownership 盖掉 → 整改责任指错主体。
+    修复后：每条 Hit 的 ownership 必须来自**本文件**的匹配条目。"""
+    from ampkit_static.baseline.detectors import _absence
+    record = pack.record("3.2.3")
+    risk = "getSharedPreferences("
+    key = "token"
+    assert risk in record.detectors["risk_apis"] and key in record.detectors["sensitive_keys"]
+    matches = {
+        risk: [
+            {"loc": "smali/androidx/core/app/X.smali:10", "ownership": "third_party:androidx", "domain": "ref"},
+            {"loc": "smali/cn/gov/zcy/app/App.smali:20", "ownership": "unknown", "domain": "ref"},
+        ],
+        key: [
+            {"loc": "smali/androidx/core/app/X.smali:12", "ownership": "third_party:androidx", "domain": "string"},
+            {"loc": "smali/cn/gov/zcy/app/App.smali:22", "ownership": "unknown", "domain": "string"},
+        ],
+    }
+    surfaces = {"smali": _smali_surface_with(matches)}
+    hits = _absence(record, surfaces, None, None).get("absence", [])
+    assert len(hits) == 2
+    by_loc = {h.location.split(":")[0]: h for h in hits}
+    # 核心断言：各自文件的归属，不得串
+    assert by_loc["smali/androidx/core/app/X.smali"].ownership == "third_party:androidx"
+    assert by_loc["smali/cn/gov/zcy/app/App.smali"].ownership == "unknown"
+
+
+def test_absence_ownership_fallback_unknown(pack):
+    """BT-UT-02：本文件条目缺 ownership 键 → 回退 unknown，绝不继承全局首条的归属。"""
+    from ampkit_static.baseline.detectors import _absence
+    record = pack.record("3.2.3")
+    risk = "getSharedPreferences("
+    key = "token"
+    matches = {
+        risk: [
+            {"loc": "smali/androidx/core/app/X.smali:10", "ownership": "third_party:androidx", "domain": "ref"},
+            {"loc": "smali/cn/gov/zcy/app/App.smali:20", "domain": "ref"},  # 无 ownership 键
+        ],
+        key: [
+            {"loc": "smali/cn/gov/zcy/app/App.smali:22", "domain": "string"},
+        ],
+    }
+    surfaces = {"smali": _smali_surface_with(matches)}
+    hits = _absence(record, surfaces, None, None).get("absence", [])
+    app_hit = next(h for h in hits if h.location.startswith("smali/cn/gov/zcy/app/App.smali"))
+    assert app_hit.ownership == "unknown"

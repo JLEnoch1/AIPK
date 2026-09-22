@@ -795,6 +795,17 @@ def _absence(record, surfaces, ctx, outcome) -> dict[str, list[Hit]]:
     sensitive_files = _files(sensitive_keys)
     hits: list[Hit] = []
     dead = set(smali.facts.get("dead_classes", []))
+
+    def _file_ownership(file_key: str, literals: list[str]) -> str:
+        """本文件匹配条目的 ownership —— 绝不取全局首条（2026-09-22 浙里报
+        c9a7f6 实锤：一方 GPCClientApp.smali 被 androidx 文件里同字面量的
+        首条匹配盖成 third_party:androidx，§6.6 标注指错整改主体）。"""
+        for literal in literals:
+            for match in matches.get(literal, []):
+                if match["loc"].split(":", 1)[0] == file_key:
+                    return match.get("ownership", "unknown")
+        return "unknown"
+
     for file_key in sorted(set(risk_files) & set(sensitive_files)):
         klass = _class_from_loc(file_key)
         hits.append(Hit(
@@ -805,7 +816,7 @@ def _absence(record, surfaces, ctx, outcome) -> dict[str, list[Hit]]:
                 f"sensitive_key={sorted(set(sensitive_files[file_key]))[:2]} ∧ "
                 f"safe_apis 0 命中（合取，§3.3 absence）"
             ),
-            ownership=matches[risk_files[file_key][0]][0].get("ownership", "unknown"),
+            ownership=_file_ownership(file_key, risk_files[file_key]),
             dead_code=bool(klass and klass in dead),
         ))
     return _hits(record, "absence", hits)
