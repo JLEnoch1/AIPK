@@ -13,10 +13,10 @@ Developer submits APK → pipeline runs static analysis → produces a vulnerabi
 
 ## Current Version
 
-- **Code version**: `2.1.1` (`ampkit_static/__init__.py`)——**2.1.1 已上线容器**（2026-09-22 12:13 重启，deploy-verify A1~A6 6/6 PASS）；⚠️ 下一次重出 part1 必须换号 2.1.2（09-22 加固 commit `9d929809` 不在已部署的 2.1.1 字节里，同版本号不同字节正是 0b 漂移轴的形态）
+- **Code version**: `2.1.2` (`ampkit_static/__init__.py`)——**2.1.2 已上线容器**（2026-09-22 14:16 部署+重启，deploy-verify A1~A6 6/6 PASS，公网 openapi=2.1.2，真样本对账 TRUTH_RC=OK 且 matrix.json 落 `code_version=2.1.2`；嵌合体三道防线字节已生效）。2.1.1 仅存活于 09-22 12:13~14:16（无防线版本，已被 part1 换版取代，旧分片存 `/data/deploy-archive/`）
 - **Scenario pack**: `static-m2@2.0.0` (28 scenarios，漏洞轨)
 - **Baseline pack**: `baseline-37` **rev 6**（合规轨；rev5 = G4 契约校准；**rev6 = 3.7.1 撤出 pub 判据，非零变化，见下**）
-- **Active branch**: `004-baseline-phase1`（合规轨期1；fork 点 `c178b8c8`；origin 已同步到 `16c89389`；本地新增 `9d929809`〔嵌合体三道防线〕+ `bada4b74`〔runbook 两件套〕**待 push**）
+- **Active branch**: `004-baseline-phase1`（合规轨期1；fork 点 `c178b8c8`；截至 2026-09-22 已 push 到 `a49f1aee`〔2.1.2 换号〕，与 origin 同步）
 - **Main branch**: `main`
 
 ## Pipeline Architecture (Current — As Implemented)
