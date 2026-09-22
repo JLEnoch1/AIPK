@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "pack_id": "baseline-37",
-  "pack_revision": 6,
+  "pack_revision": 7,
   "status": "active",
   "description": "通用合规基准层：把《覆盖范围.md》37 项客户端安全测试基准（原由商业机构人工渗透测试完成）用静态扫描器自动化。本文件是 37 项的唯一结构化事实源。",
   "governance": {
@@ -275,7 +275,7 @@
         "3.3.1",
         "3.7.4"
       ],
-      "action": "开源依赖仍可从 pub.dev 拉（_PUB_MIRROR_HOSTS 有 fallback）；私有依赖源码丢失 → 3.7.1（artifact_sensitive_log detector）降未检测"
+      "action": "开源依赖仍可从 pub.dev 拉（_PUB_MIRROR_HOSTS 有 fallback）；私有依赖源码丢失只影响声明 pub_deps 作范围门的记录——缺口如实申报，不声明 failed 面（rev6 起已无任何记录的判据消费 pub 内容）"
     },
     "G5_resource_names_obfuscated": {
       "detect": "aapt2 dump resources 显示 res/*.xml 为随机名（AndResGuard）",

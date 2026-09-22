@@ -280,3 +280,24 @@ def test_pack_revision_mismatch_fails_fast_as_chimera(tmp_path: Path):
         cfg["pack_revision"] = EXPECTED_PACK_REVISION - 1
     with pytest.raises(PackError, match="runbook"):
         _load_mutated(tmp_path, mutate_down)
+
+
+# ── BT-UT-03/05（2.1.3 bug 车 R2）：rev7 数据卫生 ────────────────────────────
+
+def test_g4_action_matches_degraded_records(pack: BaselinePack):
+    """BT-UT-03：G4 的 action 文本必须与 degraded_records 清单一致 —— rev6 撤了
+    3.7.1 出清单却漏改 action（附录 B 自相矛盾，浙里报 c9a7f6 报告实锤）。"""
+    g4 = pack.degradations["G4_pub_unreachable"]
+    assert "3.7.1" not in g4.degraded_records
+    assert "3.7.1" not in g4.action, f"G4 action 仍引用 3.7.1: {g4.action}"
+
+
+def test_ledger_counts_frozen_at_rev7(pack: BaselinePack):
+    """BT-UT-05：rev7 = 数据卫生（账本零变化的机器化钉死）。"""
+    ledger = pack.ground_truth_ledger
+    assert ledger["records_with_ground_truth"] == 14
+    assert ledger["total_entries"] == 15
+    assert ledger["verdict_entries"] == 10
+    assert ledger["open_entries"] == 2
+    assert ledger["negative_assertion_entries"] == 2
+    assert ledger["methodology_reference_entries"] == 1
