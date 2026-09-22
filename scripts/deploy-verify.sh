@@ -6,19 +6,19 @@
 # 老进程未重启的情况下仍以退出码 0 结束（M2）。断言必须机器可判。
 #
 # 用法（在容器内，代码目录下）：
-#   EXPECT_VERSION=2.1.1 EXPECT_PACK_REV=6 EXPECT_APKTOOL=3.0.2 bash deploy-verify.sh
+#   EXPECT_VERSION=2.1.2 EXPECT_PACK_REV=6 EXPECT_APKTOOL=3.0.2 bash deploy-verify.sh
 #   bash deploy-verify.sh /workspace          # 显式指定工作目录
 #
 # 设计原则：**每条断言都同时打印原始证据与判定**。判定逻辑若有 bug，
 # 证据仍在，可由人复核 —— 绝不只给一个 PASS 就完事。
 #
-# ⚠️ 本脚本编写时本机 Bash 通道不可用，**未经实际执行验证**。首跑请把
-#    完整输出回贴复核，确认判定与证据一致后再信任它。
+# ✅ 2026-09-22 已在容器 f0bcb03e88e5 实跑验证（2.1.1 部署，6/6 PASS，
+#    判定与证据人工复核一致）。
 
 set -uo pipefail
 
 WORKDIR="${1:-$(pwd)}"
-EXPECT_VERSION="${EXPECT_VERSION:-2.1.1}"
+EXPECT_VERSION="${EXPECT_VERSION:-2.1.2}"
 EXPECT_PACK_REV="${EXPECT_PACK_REV:-6}"
 EXPECT_APKTOOL="${EXPECT_APKTOOL:-3.0.2}"
 WEB_URL="${WEB_URL:-http://127.0.0.1:8000}"
