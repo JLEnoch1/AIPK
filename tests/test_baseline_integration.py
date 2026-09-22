@@ -429,3 +429,23 @@ def test_ownership_marker_single_source():
     classified = smali_ownership.classify_path_ownership("com.tencent.mm.X", "cn.gov.zcy.app")
     assert classified.startswith(THIRD_PARTY_MARKER)
     assert detectors.is_third_party(classified)
+
+
+def test_hit_ownership_never_crosses_files(apk: Path, tmp_path: Path):
+    """BT-IT-01（tripwire）：任何 Hit 的 third_party 归属标注必须能在其 location
+    路径里找到对应前缀 —— 浙里报 c9a7f6 实锤的跨文件错标（一方文件被盖
+    third_party:androidx）在此形态下必炸。微夹具无 absence 命中时本断言空转，
+    真覆盖由 BT-UT-01/02（合成）与 BT-E2E-05（真样本）承担。"""
+    out = tmp_path / "out-own"
+    run_baseline(apk, out)
+    matrix = json.loads((out / "matrix.json").read_text(encoding="utf-8"))
+    assert sum(matrix["counts"].values()) == 37
+    for item_ in matrix["items"]:
+        for hit in item_["hits"]:
+            own = hit.get("ownership", "unknown")
+            if own.startswith("third_party:"):
+                prefix_path = "/" + own.split(":", 1)[1].replace(".", "/") + "/"
+                assert prefix_path in "/" + hit["location"], (
+                    f"{item_['record_id']}: 归属 {own} 与命中位置 {hit['location']} 矛盾"
+                    f"（跨文件错标形态，B1）"
+                )
