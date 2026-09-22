@@ -266,6 +266,10 @@ def _presence(record, surfaces, ctx, outcome) -> dict[str, list[Hit]]:
     """
     hits: list[Hit] = []
     literals = collect_literals(record.detectors)
+    if record.item_id == "3.1.6":
+        # smali 路径同受意图判据约束：fork/wait 等短 token（及其子串形态）
+        # 不得垫「安全」——与 elf 路径同一拍板（test-plan-2.1.4 §0）
+        literals = [lit for lit in literals if lit in ANTI_DEBUG_INTENT]
     smali = surfaces.get("smali")
     if smali is not None and smali.state == "success":
         matches = smali.facts.get("literal_matches", {})
@@ -279,22 +283,30 @@ def _presence(record, surfaces, ctx, outcome) -> dict[str, list[Hit]]:
                 ))
     elf = surfaces.get("elf")
     if elf is not None and elf.state == "success" and record.item_id == "3.1.6":
-        # pack combination_rule 机器化：ptrace/inotify 符号或 /proc·TracerPid
-        # 字符串才算强信号；泛用 libc 符号（syscall/mprotect/dl_iterate_phdr/
-        # sigaction/fork 单独出现）每个 SDK .so 都有 —— 计入即假「安全」
-        # （hit_is_safe 极性的最危险形态）。gpcclient 首跑 34 个假命中教训。
+        # 意图信号过滤（2026-09-22 拍板）。历史：初版任何符号/字符串都计 →
+        # gpcclient 首跑 34 假命中；改成「ptrace/inotify 前缀 OR 任意 strings」
+        # 治了噪音却开了假安全向量（崩溃库 ptrace 计防护，浙里报活体实锤）。
+        # 现判据：须携带 ANTI_DEBUG_INTENT 意图信号；排除项落 notes（never silent）。
+        excluded: list[str] = []
         for entry in elf.facts.get("anti_debug_hits", []):
             symbols = [str(s) for s in entry.get("symbols", [])]
             strings = [str(s) for s in entry.get("strings", [])]
-            strong_symbol = any(s.lower().startswith(("ptrace", "inotify")) for s in symbols)
-            if not (strong_symbol or strings):
+            intent = sorted(set(strings) & ANTI_DEBUG_INTENT)
+            if not intent:
+                excluded.append(str(entry.get("path", "?")))
                 continue
             hits.append(Hit(
                 record_id=record.item_id, detector="presence", surface_id="elf",
                 kind="native_anti_debug", location=entry["path"],
-                evidence_ref=f"symbols={symbols[:3]} strings={strings[:3]}",
+                evidence_ref=f"intent={intent} symbols={symbols[:3]} strings={strings[:3]}",
                 ownership="unknown",  # .so 归属待 smali/native 归属面细化
             ))
+        if excluded:
+            outcome.notes.append(
+                f"3.1.6：{len(excluded)} 个 .so 有反调试相关符号/通用内省串但无意图信号"
+                f"（TracerPid/PTRACE_TRACEME），不计防护（崩溃/监控库常态形态）："
+                + "、".join(sorted(set(excluded))[:5])
+            )
     return _hits(record, "presence", hits)
 
 
@@ -327,6 +339,15 @@ LITERAL_SCANNING_SURFACES = ("smali", "dart_surface", "pub_deps")
 MECHANISM_LITERALS: dict[str, frozenset[str]] = {
     "smali": frozenset({"onReceivedSslError", "SslErrorHandler;->proceed"}),
 }
+
+#: 3.1.6 反调试**意图信号**（2026-09-22 拍板，docs/test-plan-2.1.4-intent-filter.md）。
+#: TracerPid = Linux 内核 /proc/<pid>/status 字段名（内核 ABI 格式事实 → D19
+#: MECHANISM 豁免，同 DEX 魔数类）；解析它几乎专用于反调试。PTRACE_TRACEME =
+#: 自附加请求常量。裸 ptrace 符号与 /proc/self/* 通用内省串**不计**——崩溃/监控
+#: 库常态：浙里报/gpcclient 实证 3.1.6=「安全」的 18 个命中全是三方 .so
+#: （libsentry/libcrashsdk 的 ptrace 是崩溃处理副产品）= 假安全由崩溃库垫出。
+#: 归属不过滤：采购的三方安全 SDK 防护凭意图信号照计（与 3.1.5 壳清单机制一致）。
+ANTI_DEBUG_INTENT: frozenset[str] = frozenset({"TracerPid", "PTRACE_TRACEME"})
 
 
 def collect_scan_specs(pack: Any, current_phase: int) -> dict[str, frozenset[str]]:
