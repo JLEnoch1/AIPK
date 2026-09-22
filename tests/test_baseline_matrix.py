@@ -454,6 +454,57 @@ def test_invariants_reject_forged_safe_without_witness():
         _enforce_invariants(bad)
 
 
+def test_i5_hit_on_undeclared_surface_names_chimera():
+    """I5 嵌合体形态（2026-09-22 线上事故复刻）：hit 归因到记录**未声明**的面
+    （pre-rev6 代码给 3.7.1 产出 pub_deps 命中 × rev6 pack 已撤 pub_deps）→
+    报错必须点名「嵌合体」与处置路径，而不是天书般的 `pub_deps=None`。"""
+    from ampkit_static.baseline.matrix import ItemVerdict, MatrixResult, MatrixInvariantError, _enforce_invariants
+    forged_hit = Hit(
+        record_id="3.7.1", detector="artifact_sensitive_log", surface_id="pub_deps",
+        kind="sensitive_log", location="dep/lib.dart:1",
+        evidence_ref="log_api×sensitive_var",
+    )
+    item = ItemVerdict(
+        record_id="3.7.1", name="forged", tier=TIER_COVERED, result=RESULT_RISK,
+        judgment_basis="artifact", polarity="hit_is_risk",
+        conclusion_direction="positive_hit", hits=[forged_hit],
+        surfaces_used={"aapt2": "success", "apk_zip": "success"},  # rev6：无 pub_deps
+    )
+    bad = MatrixResult(
+        apk_sha256="0" * 64, pack_revision=6, toolchain={}, items=[item],
+        counts={TIER_COVERED: 1, TIER_UNTESTED: 0, TIER_PROXY: 0, TIER_NA: 0, TIER_FLOOR: 0},
+        manual_followup_count=0, surface_states={}, degradation_declarations=[],
+        vulnerability_feed=[],
+    )
+    with pytest.raises(MatrixInvariantError, match="嵌合体"):
+        _enforce_invariants(bad)
+
+
+def test_i5_hit_on_declared_failed_surface_keeps_plain_state_message():
+    """I5 的另一支：面**在**声明内但 failed → 保持原 `面=failed` 形态（不是嵌合体，
+    是取证面失败），两种病灶的文案不得混同。"""
+    from ampkit_static.baseline.matrix import ItemVerdict, MatrixResult, MatrixInvariantError, _enforce_invariants
+    hit = Hit(
+        record_id="3.3.1", detector="presence", surface_id="smali",
+        kind="presence_literal", location="a.smali:1", evidence_ref="literal='DES'",
+    )
+    item = ItemVerdict(
+        record_id="3.3.1", name="forged", tier=TIER_COVERED, result=RESULT_RISK,
+        judgment_basis="presence", polarity="hit_is_risk",
+        conclusion_direction="positive_hit", hits=[hit],
+        surfaces_used={"smali": "failed"},
+    )
+    bad = MatrixResult(
+        apk_sha256="0" * 64, pack_revision=6, toolchain={}, items=[item],
+        counts={TIER_COVERED: 1, TIER_UNTESTED: 0, TIER_PROXY: 0, TIER_NA: 0, TIER_FLOOR: 0},
+        manual_followup_count=0, surface_states={}, degradation_declarations=[],
+        vulnerability_feed=[],
+    )
+    with pytest.raises(MatrixInvariantError, match=r"smali=failed") as exc_info:
+        _enforce_invariants(bad)
+    assert "嵌合体" not in str(exc_info.value)
+
+
 def test_dead_code_hits_do_not_count_positive(pack, apk, tmp_path):
     """动作3：dead_code Hit 不触发正面定案（3.5.5 的 ZcyWebView$a 形态）。"""
     ctx = make_ctx(apk, tmp_path)

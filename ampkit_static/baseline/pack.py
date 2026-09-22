@@ -35,7 +35,22 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_PACK_PATH = ROOT / "baseline-pack.json"
 
-__all__ = ["PackError", "BaselinePack", "BaselineRecord", "SurfaceSpec", "DegradationSpec"]
+__all__ = ["PackError", "BaselinePack", "BaselineRecord", "SurfaceSpec", "DegradationSpec",
+           "EXPECTED_PACK_REVISION"]
+
+#: 本代码快照配对的 pack revision —— 与 baseline-pack.json 的 `pack_revision`
+#: **同 commit 递增**（两者同乘 part1 分片，部署后必然同版；不同版 = 漂移）。
+#:
+#: 为什么要在加载时 fail fast（2026-09-22 线上 I5 事故）：容器 part1 已解包
+#: rev6 pack（3.7.1 的 evidence_surfaces 已去 pub_deps），但 uvicorn 进程未
+#: 重启（runbook M2），内存里还是 pre-rev6 代码 —— 旧 `_dual_detector_371`
+#: 仍按 pub 判据给 3.7.1 产出 `surface_id="pub_deps"` 的命中，而
+#: `_surfaces_used` 只登记记录声明过的面 → I5 报出天书般的
+#: 「hit attributed to non-success surface pub_deps=None」。
+#: pack 是**数据**（每次 job 从磁盘重读），代码在**进程启动时冻结** ——
+#: 重启是唯一同步点；本常量把「忘记重启」从深层不变式错误提前为加载期
+#: 自证错误。改 pack revision 忘了同步这里 = 测试全红，正是想要的方向。
+EXPECTED_PACK_REVISION = 6
 
 # Closed enums — values come from the requirements doc, not from the pack, so a
 # mutated pack cannot legalize its own drift.
@@ -221,6 +236,16 @@ class BaselinePack:
 
     def _validate(self) -> None:
         cfg = self.config
+
+        # 0. 代码/pack 握手（EXPECTED_PACK_REVISION 注释即事故记录）：
+        #    不匹配 = 部署嵌合体，加载即败并直指处置路径，绝不带病进裁决
+        if self.revision != EXPECTED_PACK_REVISION:
+            self._fail(
+                f"pack_revision={self.revision} != 代码配对版本 EXPECTED_PACK_REVISION="
+                f"{EXPECTED_PACK_REVISION} —— 代码/pack 嵌合体（部署漂移：part1 解包了"
+                f"但服务进程未重启，或旧分片被选中）。处置：docs/runbook-lingji-deploy.md "
+                f"步骤 5 重启 + scripts/deploy-verify.sh A2/A6 断言"
+            )
 
         # 1. closed five-tier scale (A10: partial 复活 = schema 错误)
         if set(self.verdict_scale) != TIER_VALUES:

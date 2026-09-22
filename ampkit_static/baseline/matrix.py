@@ -34,6 +34,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
+from ampkit_static import __version__
 from ampkit_static.baseline.detectors import DetectorOutcome, Hit, class_coverage, is_third_party
 
 if TYPE_CHECKING:
@@ -145,6 +146,10 @@ class MatrixResult:
     surface_states: dict[str, str]              # 全局逐面三态
     degradation_declarations: list[dict[str, Any]]
     vulnerability_feed: list[Hit]               # 章节② 输入（V1 类，A1/E9）
+    #: 产出本矩阵的代码版本（ampkit __version__）。0b 纪律①的延伸：产出必须
+    #: 自证版本 —— 2026-09-22 I5 事故的取证痛点是 matrix.json 只有 pack rev、
+    #: 没有代码版本，嵌合体无法从产物直接读出。确定性值，不违反 AD-10。
+    code_version: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         """matrix.json 的内容 —— 验收结果载体（E2E-02 diff 的直接输入）。
@@ -153,6 +158,7 @@ class MatrixResult:
             "schema_version": "baseline-matrix/v1",
             "apk_sha256": self.apk_sha256,
             "pack_revision": self.pack_revision,
+            "code_version": self.code_version,
             "toolchain": self.toolchain,
             "counts": dict(self.counts),
             "manual_followup_count": self.manual_followup_count,
@@ -209,6 +215,7 @@ def evaluate_all(
             (h for outcome in outcomes.values() for h in outcome.chapter2),
             key=lambda h: (h.location, h.kind),
         ),
+        code_version=__version__,
     )
     _enforce_invariants(result)
     return result
@@ -613,9 +620,22 @@ def _enforce_invariants(result: MatrixResult) -> None:
             for hit in item.hits:
                 state = item.surfaces_used.get(hit.surface_id)
                 if state != "success":
+                    if hit.surface_id in item.surfaces_used:
+                        detail = f"{hit.surface_id}={state}"
+                    else:
+                        # 面根本不在记录声明的 evidence_surfaces 里 = detector
+                        # 归因与 pack 记录不同版。2026-09-22 线上事故形态：
+                        # pre-rev6 代码给 3.7.1 产出 pub_deps 命中，rev6 pack
+                        # 已把 pub_deps 从该记录撤出 → lookup None。
+                        detail = (
+                            f"{hit.surface_id}=None —— 该面不在记录声明的 "
+                            f"evidence_surfaces {sorted(item.surfaces_used)} 内："
+                            f"代码/pack 嵌合体（进程代码与磁盘 pack 不同版，"
+                            f"runbook M2，重启服务）或 detector 归因 bug"
+                        )
                     raise MatrixInvariantError(
                         f"I5: {item.record_id} hit attributed to non-success surface "
-                        f"{hit.surface_id}={state}"
+                        f"{detail}"
                     )
         # I6: covered 档必须真的下了结论（运行期档位语义，防 §8.4 冒充计数）
         if item.tier == TIER_COVERED and item.result not in (RESULT_SAFE, RESULT_RISK):

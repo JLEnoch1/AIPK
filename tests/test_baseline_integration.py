@@ -83,6 +83,20 @@ def test_missing_apk_raises_baseline_error(tmp_path: Path):
         run_baseline(tmp_path / "nope.apk", tmp_path / "out")
 
 
+def test_artifacts_self_report_code_version(apk: Path, tmp_path: Path):
+    """matrix.json + summary.json 落代码版本（0b 纪律①延伸）。
+
+    2026-09-22 I5 事故的取证痛点：产物只有 pack rev、没有代码版本，
+    「文件新/进程旧」的嵌合体无法从 matrix.json 直接读出。"""
+    from ampkit_static import __version__
+    out = tmp_path / "out-ver"
+    summary = run_baseline(apk, out)
+    matrix = json.loads((out / "matrix.json").read_text(encoding="utf-8"))
+    assert summary["code_version"] == __version__
+    assert matrix["code_version"] == __version__
+    assert summary["pack_revision"] == matrix["pack_revision"]
+
+
 # ── IT-02 lite：surfaces_used 与 pack 声明一致 ───────────────────────────────
 
 def test_surfaces_used_match_pack_declarations(apk: Path, tmp_path: Path, pack: BaselinePack):
