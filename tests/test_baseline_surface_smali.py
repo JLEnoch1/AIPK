@@ -536,3 +536,69 @@ def test_scan_smali_survives_assets_blob(blob_apk: Path, tmp_path: Path):
     # 重建用的临时 dex-only APK 不得残留（可重放 + 不占盘）
     leftover = ctx.workdir / f".smali-{ctx.apk_sha256[:12]}-dexonly.apk"
     assert not leftover.exists()
+
+
+# ── 2.1.5 W1~W3：A 域标识符 token 词边界（test-plan-2.1.5-b3-word-boundary.md）──
+
+NOISE_SMALI = """.class public Lcom/example/Noise;
+.super Ljava/lang/Object;
+.method a()V
+    const-string v0, "android.media.metadata.DESCRIPTION"
+    const-string v1, "assign design signature"
+    const-string v2, "length engine"
+    const-string v3, "DES/CBC/PKCS5Padding"
+    const-string v4, "sign"
+    const-string v5, "/system/bin/su_backup"
+.end method
+"""
+
+
+@pytest.fixture()
+def noise_tree(tmp_path: Path) -> Path:
+    root = tmp_path / "noise-tree"
+    d = root / "smali" / "com" / "example"
+    d.mkdir(parents=True)
+    (root / "AndroidManifest.xml").write_text(
+        MANIFEST.replace(APP, "com.example"), encoding="utf-8")
+    (d / "Noise.smali").write_text(NOISE_SMALI, encoding="utf-8")
+    return root
+
+
+def test_a_domain_identifier_tokens_use_word_boundary(noise_tree: Path):
+    """W1（修复前必须红——旧语义命中数 DES=2/sign=4/eng=2，已直证）：
+    DESCRIPTION 不得产 DES、design/assign/signature 不得产 sign、
+    length/engine 不得产 eng —— 子串噪音出清（B3 普查实锤形态）。
+    string 域 loc 是文件级，无法区分命中的是哪条 const-string → 用计数断言：
+    Noise.smali 里 DES 的合法来源仅 v3（cipher spec）、sign 仅 v4（整值）。"""
+    facts = smali_ownership.analyze_tree(noise_tree, {"DES", "sign", "eng"})
+    matches = facts["literal_matches"]
+    assert len(matches.get("DES", [])) == 1, \
+        f"DES 应恰 1 命中（DES/CBC/PKCS5Padding），子串噪音会 >1：{matches.get('DES')}"
+    assert len(matches.get("sign", [])) == 1, \
+        f"sign 应恰 1 命中（整值 'sign'），子串噪音会 >1：{matches.get('sign')}"
+    assert matches.get("eng", []) == [], "eng 不得命中 length/engine 子串"
+
+
+def test_a_domain_exact_and_cipher_forms_still_match(tmp_path: Path):
+    """W2（正对照，防空洞化，修复前后都绿）：词边界不得过杀——cipher spec
+    （'/' 是边界）必须保持命中；整值形态由既有 tree 夹具（THIRD_PARTY_SMALI
+    的 const-string "DES"）在既有用例里钉死。"""
+    root = tmp_path / "cipher-tree"
+    d = root / "smali" / "com" / "example"
+    d.mkdir(parents=True)
+    (root / "AndroidManifest.xml").write_text(
+        MANIFEST.replace(APP, "com.example"), encoding="utf-8")
+    (d / "C.smali").write_text(
+        '.class public Lcom/example/C;\n.method a()V\n'
+        '    const-string v0, "DES/CBC/PKCS5Padding"\n.end method\n',
+        encoding="utf-8")
+    facts = smali_ownership.analyze_tree(root, {"DES"})
+    assert len(facts["literal_matches"].get("DES", [])) == 1
+
+
+def test_a_domain_punctuation_tokens_keep_substring(noise_tree: Path):
+    """W3（不回归对照）：含标点/路径 token 保持子串语义——'/system/bin/su'
+    在 su_backup 里是合法命中（路径形态）。修复前后都绿。"""
+    facts = smali_ownership.analyze_tree(noise_tree, {"/system/bin/su"})
+    su = facts["literal_matches"].get("/system/bin/su", [])
+    assert len(su) == 1 and su[0]["domain"] == "string"

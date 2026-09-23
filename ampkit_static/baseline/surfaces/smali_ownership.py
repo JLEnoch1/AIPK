@@ -95,6 +95,9 @@ def literal_match_forms(literal: str) -> tuple[list[str], list[str]]:
          —— smali 描述子 `Lorg/…/AllowAllHostnameVerifier;` 内含该 token。
     短 token（`DES`/`MD5`/`MMKV`）**只进 A 域**：全文匹配会让 `DESede`
     之类的标识符子串误命中，hit_is_risk 记录吃进假阳性。
+    ⚠️ 2.1.5/B3 补丁：A 域曾同样是子串语义（`DES`⊂`DESCRIPTION` 实锤污染
+    两真样本报告）——现纯标识符 token 的 A 域形态在 analyze_tree 里走
+    `\b` 词边界（_compile_bounded），路径/标点 token 保持子串。
     """
     a_forms = [literal]
     b_forms: list[str] = []
@@ -114,6 +117,22 @@ def _compile(alternatives: list[str]) -> re.Pattern[str] | None:
     if not unique:
         return None
     return re.compile("|".join(re.escape(a) for a in unique))
+
+
+#: 纯标识符 token（B3/2.1.5）：A 域须词边界匹配 —— `DES`⊂`DESCRIPTION`、
+#: `sign`⊂`design`、`eng`⊂`length` 是子串噪音（两真样本普查实锤，见
+#: docs/findings/2026-09-22-b3-substring-audit.md）。含标点/路径/数字开头的
+#: token（`/system/bin/su`、`.setString(`、`test-keys`）保持子串语义——
+#: 它们在 const-string 里就是以子串形态出现，属合法命中。
+_IDENTIFIER_TOKEN_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+
+
+def _compile_bounded(alternatives: list[str]) -> re.Pattern[str] | None:
+    unique = sorted(set(a for a in alternatives if len(a) >= 3))
+    if not unique:
+        return None
+    unique.sort(key=len, reverse=True)   # 长 token 优先（\b 守护下顺序不敏感，稳健而已）
+    return re.compile("|".join(rf"\b{re.escape(a)}\b" for a in unique))
 
 
 # ── 归属（动作2；THIRD_PARTY_PREFIXES 只读复用，不复制清单）──────────────────
@@ -157,15 +176,20 @@ def analyze_tree(
                 if name:
                     manifest_components.append(name.group(1))
 
-    a_alts: dict[str, str] = {}     # A 域形态 → 原字面量
+    a_alts: dict[str, str] = {}     # A 域子串形态 → 原字面量（路径/标点类 token）
+    ab_alts: dict[str, str] = {}    # A 域词边界形态 → 原字面量（纯标识符 token，B3）
     b_alts: dict[str, str] = {}     # B 域形态 → 原字面量
     for literal in sorted(literals):
         a_forms, b_forms = literal_match_forms(literal)
         for form in a_forms:
-            a_alts.setdefault(form, literal)
+            if _IDENTIFIER_TOKEN_RE.fullmatch(form):
+                ab_alts.setdefault(form, literal)
+            else:
+                a_alts.setdefault(form, literal)
         for form in b_forms:
             b_alts.setdefault(form, literal)
     a_pattern = _compile(list(a_alts))
+    ab_pattern = _compile_bounded(list(ab_alts))
     b_pattern = _compile(list(b_alts))
 
     matches: dict[str, list[dict[str, str]]] = {}
@@ -204,18 +228,21 @@ def analyze_tree(
         if total_matches >= limits.max_total_matches:
             truncated = True
         else:
-            # A 域：const-string 内容
-            if a_pattern is not None:
+            # A 域：const-string 内容（纯标识符 token 词边界，路径/标点 token 子串）
+            if a_pattern is not None or ab_pattern is not None:
                 string_blob = "\n".join(_CONST_STRING_RE.findall(text))
                 if string_blob:
-                    for hit in a_pattern.finditer(string_blob):
-                        literal = a_alts.get(hit.group(0))
-                        if literal and _record_match(matches, literal, rel, ownership,
-                                                     "string", limits):
-                            total_matches += 1
-                            if total_matches >= limits.max_total_matches:
-                                truncated = True
-                                break
+                    for pattern, table in ((a_pattern, a_alts), (ab_pattern, ab_alts)):
+                        if pattern is None or truncated:
+                            continue
+                        for hit in pattern.finditer(string_blob):
+                            literal = table.get(hit.group(0))
+                            if literal and _record_match(matches, literal, rel, ownership,
+                                                         "string", limits):
+                                total_matches += 1
+                                if total_matches >= limits.max_total_matches:
+                                    truncated = True
+                                    break
             # B 域：代码引用（全文）
             if b_pattern is not None and not truncated:
                 for hit in b_pattern.finditer(text):
