@@ -42,6 +42,19 @@
 更正节）。本修正**不是放宽测试**：原断言基于被证伪的前提；修正后断言更严
 （delta 白名单化：只许 3.2.3 变、方向锁定、其余逐位一致）。
 
+## 附录 B：方向断言的拍板修订（2026-09-23，用户）
+
+实跑发现 gpcclient 3.2.3 走的是第三条路径：子串伪影出清后负面结论**正常关闭**
+（其 jadx_semgrep 有缓存=success，门 A 通过）→ covered/安全（带完整
+absence-witness）——非浙里报的「未检测」形态。取证核实两条旧命中均子串伪影
+（`cookie`⊂network_cookie_monitor、`phone`⊂phoneModel）后，用户拍板：
+**接受 →安全 为 §6.1 设计语义的正确后果**；方向断言修订为「→安全必须带完整
+absence_witness」。配套申报的召回缺口（裸词 phone/mobile/cookie 不再兜住
+phone_number 等复合键）入 rev8 拍板队列（清单内容 = 判据 = A2 作者化产物，
+与 3.1.6 TracerPid 判据、elf `_strings` 静默截断修复同车）。修订版断言重跑
+**W2R_RC=OK**（两样本 diff 均恰 {3.2.3}；zlb 18/11/1/1/6；3.3.2 DES=3/
+MediaMetadata=0/风险维持；3.1.6 风险维持）。
+
 ## 3. 执行协议
 
 守护先写先跑（W1 必须红）→ 实现（`analyze_tree` 双 A 模式：plain/bounded）→ 循环至绿 → IT-W1/W2 → 换号 2.1.5 → commit/push → pack + 包内自检 → 容器部署（runbook 2~5）→ deploy-verify @2.1.5/rev7 → E2E-W2 → CLAUDE.md/memory 回填。
