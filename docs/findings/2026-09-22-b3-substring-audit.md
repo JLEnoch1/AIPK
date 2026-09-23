@@ -27,3 +27,15 @@
 - 嫌疑判定是**形态学**的（短 token + string 域），未逐条取 const-string 原值复核——3.1.8 的例子说明短 token 也可能是合法整值。精确 FP 率需要 A 域匹配加词边界后 diff 命中集（改造时顺手产出）。
 - 样本仅政采云系两枚（跨系列缺口按方案 B 已显式认领）。
 - B 域（ref）长 token（≥8 字符）理论上也可子串误报，本次未纳入普查范围（无实锤案例）。
+
+## ⚠️ 更正（2026-09-23，A2 取证触发）
+
+**「0 条 verdict 子串依赖」结论被证伪，存在方法盲区**：本普查的嫌疑识别正则只认
+`literal='X' domain=string` 形态的 evidence_ref——**absence detector（3.2.3）的
+evidence_ref 是 `risk_api=[…] ∧ sensitive_key=[…]` 合取形态，整体逃过了普查**。
+A2 独立取证实锤：浙里报 3.2.3 的两条命中**都是子串产物**（`phone`⊂`"phoneModel"`
+设备型号、`cookie`⊂`"network_cookie_monitor"` 配置键）——词边界改造后该项
+covered/风险 → 未检测（负面被 jadx_semgrep failed 拦，诚实降级），五档
+19/10 → 18/11。教训入档：**普查的探测器必须覆盖全部 evidence_ref 形态**，
+「0 依赖」类全局结论只能由改造前后的全量 diff 产生，不能由形态学抽查产生。
+其余 6 条污染记录的定性不受影响（它们确有独立证据支撑，verdict 不翻转）。
