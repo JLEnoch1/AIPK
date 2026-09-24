@@ -430,6 +430,15 @@ def render(matrix: MatrixResult, pack: BaselinePack, ctx: SampleContext,
     # 章节②：逐条过 report_admission（severity 门 + ownership 门）；章节①：0 过滤（IT-13）
 ```
 
+**2.1.7 模板轮（呈现层改造，verdict/pack/账本零变化）**：合规报告采用漏洞轨报告模板形态，四项拍板在案（`docs/test-plan-2.1.7-report-template.md`）：
+
+1. **md 逐项明细 finding 块化**：`### 编号 · 名称`（头部 bullets：危险等级/检测结果/判定依据）→ `#### 描述与影响` → `#### 证据` → `#### 修复建议`——漏洞轨 `_render_finding_block` 的模板结构；37 行矩阵表/章节②/附录A/B/C 保留。
+2. **危险等级三态** `_DANGER_BY_RESULT`：风险→不安全、安全→安全、无法确定/未检测/不适用→未判定。**呈现别名**（单一映射，值是已定 检测结果 的确定性函数，无独立数据源，不得反向影响裁决）；json 行的契约字段 `风险等级`（§8.1 pack 值）原样保留，两字段并存。
+3. **无 CVSS、无动态段**：漏洞模板的 CVSS 评分位与证据四小节（代码片段/Source→Sink/API 追踪/运行时截图）不引入——合规轨无对应数据，W2/W3 防回归锚定。
+4. **HTML 全模板对等**（新增 `report_html.py`，`report.py::_to_html` 只剩薄调用）：cover/nav/overview 指标卡/五档分布条/清单表（搜索+档位筛选）/详情卡/traceability/print CSS 自 `scripts/render_html_report.py` 移植，三档色系换五档色系；与漏洞轨渲染器的差异——直吃 ReportModel（不读盘）、traceability 不放证据包路径（AD-10）。
+
+**AD-10 收敛**：报告侧 toolchain（header 与逐行 `工具输出摘要`）改**版本-only**；matrix.json 仍落 `{path, version}`（E2E diff 输入 + 工具漂移取证需要路径）。report.json `schema_version` v1→**v1.1**（行字段形状变化如实申报）。
+
 **可重放性（验收门 4）作为设计约束**：ReportModel 及四产物内容**不含时间戳/scan_id/绝对路径**；
 生成时间只写入 `summary.json`（列入 E2E-09 L5 volatile 归一化清单）。所有集合有序
 （记录=pack 序、Hit 按 (surface_id, location) 排序、dict 按插入序）。pub 源码缓存按
