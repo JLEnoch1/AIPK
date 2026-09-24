@@ -418,11 +418,14 @@ COOCCURRENCE_EXEMPT_INTENT: frozenset[str] = (
 #: （防护存在本身）/ 硬编码摘要常量邻近（机制未落地——缺口为假风险方向 =
 #: 保守，入账 plan §7）。排除一律落 notes（never silent，G3 同型）。
 SELF_CHECK_FORM_RECORDS: frozenset[str] = frozenset({"3.1.1", "3.1.2"})
-#: pack detectors 键 → 形态语义：indicator（自校验关键词）/ protection（SDK
-#: 类名，自证防护存在）/ 其余键（apis/digest_algos/flutter_plugins）= 形态
-#: 依赖，仅在同文件合取成立时计入。键名即 pack 判据结构，改键 = 判据变更需
-#: 同 rev（版本纪律）。
-_SELF_CHECK_INDICATOR_KEYS = ("integrity_keywords_in_channel_names", "channel_keywords")
+#: pack detectors 键 → 形态语义：verb（检查动词，A 域 string 命中才认证文件）/
+#: protection（SDK 类名，自证防护存在）/ 其余键（apis/digest_algos/通用名词
+#: keywords/flutter_plugins）= 形态依赖，仅在已认证文件内计入。键名即 pack
+#: 判据结构，改键 = 判据变更需同 rev（版本纪律）。认证集收紧依据 = A2 红线
+#: 活体教训（E2E-02' 首跑，2026-09-24）：通用名词 cert/sign/signature 会给
+#: androidx 签名 plumbing（PackageInfoCompat 日志文案）发通行证 = 假安全。
+_SELF_CHECK_VERB_KEYS = ("self_check_verbs",)
+_SELF_CHECK_NOUN_KEYS = ("integrity_keywords_in_channel_names", "channel_keywords")
 _SELF_CHECK_PROTECTION_KEYS = ("shell_or_integrity_sdk_classes",)
 
 
@@ -437,10 +440,33 @@ def _literals_under_keys(detectors: Any, keys: tuple[str, ...]) -> set[str]:
 
 def _self_check_form_hits(record, literals, matches, outcome) -> list[Hit]:
     """R1：3.1.1/3.1.2 smali 命中的 per-file 形态过滤（同文件合取；
-    per-file join 先例 = BT-UT-01 归属修复）。"""
-    indicators = _literals_under_keys(record.detectors, _SELF_CHECK_INDICATOR_KEYS)
+    per-file join 先例 = BT-UT-01 归属修复）。
+
+    认证集（冻结计划 §1 R1「checkSign·verifyApk·tamper 类关键词」+ A2 红线
+    活体教训收紧，2026-09-24）：
+    - **完整性/壳 SDK 类名**（protection）：防护存在自证，无条件认证+计入；
+    - **检查动词**（pack `self_check_verbs`）× **真 API**（apis/digest_algos
+      等形态依赖键）**同文件合取**才认证，且动词仅 **A 域 string 命中**算数
+      （词边界保护）。三条活体教训：① 通用名词（cert/sign/signature——如
+      androidx PackageInfoCompat 日志文案 "SHA256 cert checking" 的 \\bcert\\b
+      命中）**不认证**，否则平台签名 plumbing 借名词复活假安全（E2E-02'
+      首跑 3.1.2=安全≠真值风险 实锤，N8「fq2 族=R8 androidx 桥」的非混淆
+      孪生）；② B 域 ref 子串**不认证**——「checkSign」≥8 字符有 B 域子串
+      形态，WXAPI「checkSignature」平台鉴权（P1 明文排除）会借子串认证
+      （N18/B3 同族泄漏）；③ 合取两侧须来自**不同桶**——anet 网络库
+      dispatch/b.smali 的 "checkSign" 是 ALog.e **日志标签**（网络响应验签 =
+      P1「检测对方可信」鉴权类），若动词自身 ref 命中可充当合取另一侧，
+      动词×动词自我合取会让零 API 文件通过（双样本 3.1.1 实证 hits 全为
+      checkSign 自配对）。名词桶同不算 API 侧。假阴性=假风险方向，保守
+      不致死（plan §7 入账）。
+    - 其余（签名/摘要 API、通用名词、ref 域动词）= 形态依赖：仅在已认证
+      文件内计入。排除文件落 notes（never silent）。
+    """
+    verbs = _literals_under_keys(record.detectors, _SELF_CHECK_VERB_KEYS)
     protection = _literals_under_keys(record.detectors, _SELF_CHECK_PROTECTION_KEYS)
+    nouns = _literals_under_keys(record.detectors, _SELF_CHECK_NOUN_KEYS) - verbs
     per_file: dict[str, dict[str, list[Hit]]] = {}
+    verb_string_seen: set[str] = set()
     for literal in literals:                       # collect_literals 已排序 → 确定性
         for match in matches.get(literal, [])[:3]:
             loc = match["loc"]
@@ -451,25 +477,34 @@ def _self_check_form_hits(record, literals, matches, outcome) -> list[Hit]:
                 evidence_ref=f"literal={literal!r} domain={match.get('domain', '?')}",
                 ownership=match.get("ownership", "unknown"),
             )
-            bucket = ("protection" if literal in protection
-                      else "indicator" if literal in indicators else "api")
+            if literal in protection:
+                bucket = "protection"
+            elif literal in verbs:
+                bucket = "verb"
+                if match.get("domain") == "string":   # A 域词边界才认证（教训②）
+                    verb_string_seen.add(file_key)
+            elif literal in nouns:
+                bucket = "noun"                       # 通用名词：不认证（教训①）
+            else:
+                bucket = "api"                        # 形态依赖：合取的 API 侧
             per_file.setdefault(
-                file_key, {"protection": [], "indicator": [], "api": []}
+                file_key, {"protection": [], "verb": [], "noun": [], "api": []}
             )[bucket].append(hit)
     hits: list[Hit] = []
     excluded: list[str] = []
     for file_key in sorted(per_file):
         buckets = per_file[file_key]
-        if buckets["protection"] or (buckets["indicator"] and buckets["api"]):
-            hits.extend(buckets["protection"] + buckets["indicator"] + buckets["api"])
+        if buckets["protection"] or (file_key in verb_string_seen and buckets["api"]):
+            hits.extend(buckets["protection"] + buckets["verb"]
+                        + buckets["noun"] + buckets["api"])
         else:
             excluded.append(file_key)
     if excluded:
         outcome.notes.append(
             f"{record.item_id}：{len(excluded)} 个文件命中签名/完整性 API 或孤立关键词，"
             f"但无同文件自校验比对形态（摘要/签名 API × checkSign·verifyApk·tamper 类"
-            f"关键词合取，或完整性/壳 SDK 类名），窄读裁决为平台鉴权/plumbing 转发形态"
-            f"（D-A2-6），不计防护：" + "、".join(excluded[:5])
+            f"检查动词〔A 域词边界命中〕合取，或完整性/壳 SDK 类名），窄读裁决为平台"
+            f"鉴权/plumbing 转发形态（D-A2-6），不计防护：" + "、".join(excluded[:5])
         )
     return hits
 

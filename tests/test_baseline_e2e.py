@@ -1,4 +1,4 @@
-"""E2E-02/03：真值账本回归（双源）+ 夹具 A/B schema 与字节守护（常绿路径）。
+"""E2E-02/03：真值账本回归（双源）+ E2E-02'/03'：A2 独立真值红线 + 夹具 schema 与字节守护（常绿路径）。
 
 三轨执行（测试计划 §2 / 红线 2 / 设计稿 fixture-b §7-2c）：
 - **A 路径（人工红线）**：env `AMPKIT_BASELINE_TRUTH_APK` 或缓存目录存在
@@ -7,6 +7,10 @@
 - **B 路径（CI 常绿）**：仓库内夹具 `tests/fixtures/synthetic/
   B1-flutter-clean.apk`（sha256 pin）→ A 样本缺位时兜底跑同一套账本 diff
   （15 条 entries 复用夹具 A，设计稿 §2）。CI 上恒可跑，不再 allowed-skip。
+- **A2 路径（rev8 车，D-A2-8）**：浙里报 3.0.3 手写账本（16 条，v1.1）——
+  独立 env `AMPKIT_BASELINE_TRUTH_APK_A2` + 独立缓存目录 + 独立 sha pin，
+  与 A 互不复用（G-A2-4 接线断言）。无人工样本时 allowed-skip（红线 2 同 A：
+  发布前必须实跑）。M5④ = A/A2 对各自独立真值零特判一致。
 - 两者皆缺/工具链不全 → allowed-skip，原因显式打印（不得假绿）。
 
 ⚠️ 网络依赖（2026-09-21 rev6 起大幅收窄）：3.7.1 已撤出 pub 判据（内网镜像内容
@@ -302,3 +306,117 @@ def test_e2e03_moan_corrections_and_v1_routing(fixture_a: dict, truth_baseline_r
     # R2 不复现：3.5.4 的 NSC 命中必须经资源 ID 解析（W5）
     assert items["3.5.4"]["witnesses"].get("W5_nsc_resolved", False) or \
         any(h["kind"].startswith("nsc_") for h in items["3.5.4"]["hits"])
+
+
+# ── A2 路径（rev8 车 / D-A2-8）：浙里报 3.0.3 独立真值红线 ────────────────────
+# 双源隔离（G-A2-4 接线断言）：独立 env（AMPKIT_BASELINE_TRUTH_APK_A2）、独立
+# 缓存目录（~/.cache/aipk-verify/zhelibao-3.0.3）、独立 sha pin——与 A 解析链
+# 互不复用。夹具 A2 = 手写账本（v1.1，16 条；3.2.3 副署重开记录 = test-plan-
+# a2-authoring.md 附录 A）。rev8 起 A2 红线**无需 scan 缓存前置**：3.2.3 =
+# 正面命中单面定案（W-1 重拍板 2026-09-24，r5-authoring §5）——原「覆盖缺口→
+# 需 scan 缓存」口径仅适用于无命中场景（B6/E1 挂账文案保留给该场景）。
+
+FIXTURE_A2 = ROOT / "tests/fixtures/baseline-ground-truth-A2.json"
+_ZHELIBAO_SHA = "cc3733ecc1afb6a4d01e33cb7f596a8a9ddf4f0dbffb529c7b24076adbc6432a"
+
+
+def _resolve_truth_apk_a2() -> tuple[Path | None, str]:
+    """A2 解析链（与 A 互不复用）：env 显式指定 → 独立缓存目录 glob。
+    sha 不符 = 不是真值样本（浙里报 3.0.3，夹具 A2 primary_sample pin）。"""
+    candidates: list[Path] = []
+    env = os.environ.get("AMPKIT_BASELINE_TRUTH_APK_A2", "").strip()
+    if env:
+        candidates.append(Path(env).expanduser())
+    cache_dir = Path.home() / ".cache/aipk-verify/zhelibao-3.0.3"
+    if cache_dir.is_dir():
+        candidates.extend(sorted(cache_dir.glob("*.apk")))
+    for path in candidates:
+        if not path.is_file():
+            continue
+        digest = _sha256_of(path)
+        if digest == _ZHELIBAO_SHA:
+            return path, ""
+        return None, f"找到 {path.name} 但 sha256 不符浙里报真值样本（{digest[:12]}…）"
+    return None, ("浙里报 3.0.3 APK 不在本机（env AMPKIT_BASELINE_TRUTH_APK_A2 "
+                  "或 ~/.cache/aipk-verify/zhelibao-3.0.3/）")
+
+
+_TRUTH_APK_A2, _APK_A2_WHY = _resolve_truth_apk_a2()
+_SKIP_WHY_A2 = _APK_A2_WHY or _TOOLS_WHY
+
+
+@pytest.fixture(scope="module")
+def fixture_a2() -> dict:
+    return json.loads(FIXTURE_A2.read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="module")
+def truth_baseline_run_a2(tmp_path_factory) -> dict:
+    """A2 红线全链只跑一次（99.5MB 样本 ≈15-25 分钟），e2e02'/03' 共享 matrix。
+    cache_dir=None：rev8 起 3.2.3 正面命中关闭（§6.7 单面即可），不依赖 scan 缓存。"""
+    if _SKIP_WHY_A2:
+        pytest.skip(_SKIP_WHY_A2)
+    from ampkit_static.baseline import run_baseline
+    out = tmp_path_factory.mktemp("truth-baseline-a2") / "run"
+    run_baseline(_TRUTH_APK_A2, out, cache_dir=None)
+    return {
+        "out": out,
+        "matrix": json.loads((out / "matrix.json").read_text(encoding="utf-8")),
+    }
+
+
+@pytest.mark.skipif(bool(_SKIP_WHY_A2), reason=f"E2E-02' A2 路径 allowed-skip：{_SKIP_WHY_A2}（红线2：发布前人工确认已跑）")
+def test_e2e02_a2_truth_ledger_regression(fixture_a2: dict, truth_baseline_run_a2: dict):
+    """E2E-02'（rev8 车收口 = M5④）：A2 手写账本 16 条对 scanner **零特判** diff。
+    A/A2 双源对各自独立真值一致——单样本过拟合治理的终态指标。"""
+    matrix = truth_baseline_run_a2["matrix"]
+    assert len(matrix["items"]) == 37
+    for row in matrix["items"]:
+        assert row["result"] in LEGAL_RESULTS, row["record_id"]
+        assert row["tier"] in LEGAL_TIERS, row["record_id"]
+    failures = diff_ledger(matrix, fixture_a2)
+    assert not failures, (
+        "A2 账本 diff 失败（修 scanner 不修夹具——夹具=手写副署账本，改 expected "
+        "须重开副署流程，附录 A）:\n" + "\n".join(failures))
+
+
+@pytest.mark.skipif(bool(_SKIP_WHY_A2), reason=f"E2E-03' A2 路径 allowed-skip：{_SKIP_WHY_A2}")
+def test_e2e03_a2_conflict_register_resolutions(truth_baseline_run_a2: dict):
+    """E2E-03'：冲突登记册 3⚡ 修复实证 + 3.2.3 方向语义（真值冲突 vs 覆盖缺口
+    区分，登记册 §5 口径）+ 3.7.1 保守方向维持（rev6）。"""
+    matrix = truth_baseline_run_a2["matrix"]
+    items = {i["record_id"]: i for i in matrix["items"]}
+
+    # ⚡3.1.6（过严→漏认真防护）：frida 检测例程命中支撑「安全」（N26 活体实锤）
+    assert items["3.1.6"]["result"] == "安全", items["3.1.6"]["result"]
+    frida_hits = [h for h in items["3.1.6"]["hits"] if "libtiny_magic" in h["location"]]
+    assert frida_hits and "frida" in frida_hits[0]["evidence_ref"], \
+        "3.1.6 安全必须由 libtiny_magic.so frida 族命中支撑（豁免共现路径，非 TracerPid）"
+
+    # ⚡3.1.1/3.1.2（过宽→假安全）：窄读形态过滤后鉴权转发排除 → 风险（D-A2-6）
+    for iid in ("3.1.1", "3.1.2"):
+        assert items[iid]["result"] == "风险", \
+            f"{iid} 窄读后仍非风险 = 形态过滤未生效（冲突登记册 ⚡，实得 {items[iid]['result']}）"
+
+    # 3.2.3（W-1 重拍板 2026-09-24）：device 族复合键正面命中 → 风险 + §6.6 归属标注
+    r323 = items["3.2.3"]["result"]
+    assert r323 == "风险", (
+        f"3.2.3 实得 {r323}——方向语义区分（authoring §5）：「未检测」= 面 failed/覆盖缺口"
+        f"（指向 B6/E1 挂账，非真值冲突）；「安全」= 真值冲突（W-1 重拍板判据回归，查 R5 清单/合取机制）")
+    assert items["3.2.3"]["hits"], "3.2.3 风险必须带合取命中证据（risk_api × sensitive_key 同文件）"
+    # §6.6 断言 = 命中未被归属门吃掉（合规矩阵豁免 ownership 门 → verdict 由命中支撑，
+    # 默安「DES 全在三方 SDK 被吃成安全」的成因不复现）。具体 ownership 标签不在本断言：
+    # ① 生产匹配 caps（per-literal=10/total=5000，归属无关截断、非 §6.6 过滤）下三方 SDK
+    #    文件命中潜伏，A2 样本存活命中 = 兄弟包 GPCClientApp（device_id B 域 ref）；
+    # ② 标签精度 = B2 挂账（归属前缀表缺 anet/兄弟包：浙里报 app 包 reimburse.client 下
+    #    cn.gov.zcy.gpcclient 判 unknown）。此处只锁 ownership 值域合法（标注存在）。
+    for h in items["3.2.3"]["hits"]:
+        own = h.get("ownership") or ""
+        assert own in ("unknown", "first_party") or own.startswith("third_party:"), \
+            f"3.2.3 命中 ownership 值域非法：{own!r}（§6.6 标注协议）"
+
+    # 3.7.1 open（rev6 撤层）：失败方向保守——恒缺口声明，绝不误判安全
+    assert items["3.7.1"]["result"] in ("未检测", "无法确定"), items["3.7.1"]["result"]
+    assert items["3.7.1"]["result"] != "安全"
+    assert "rev6" in (items["3.7.1"]["reason"] + items["3.7.1"]["uncovered_note"]), \
+        "缺口声明须指明 rev6 撤层（同 A 侧 E2E-03 口径）"
