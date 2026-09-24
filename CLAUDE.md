@@ -210,6 +210,17 @@ pytest tests/ -v
 - New scenarios go through `scenario-pack.json`, not hardcoded
 - LLM findings are never equivalent to tool findings — they are advisory/semantic
 
+### Agent 产出协议（报告分诊，2026-09-23 固化）
+用户注意力是稀缺资源，所有产出（审计/实现/调研/子 Agent 报告）按固定头部交付，用户只扫头部不读正文：
+
+1. **每个发现一条头部**：摘要（≤3 行）+ 严重程度（🔴🟠🟡🔵）+ 建议动作（修/缓/忽略 + 一句理由）
+2. **只有 🔴 和「需要业务拍板」的条目升级到用户面前**，其余按建议动作自行消化或执行
+3. **每天固定一个时间块批量读**——不要把产出碎片化成多条消息
+4. **派出的每个子 Agent 在 spawn prompt 里必须写明此头部格式**；主会话只扫头部，转述时原样传头部、不展开正文
+5. **同类低优问题出现 ≥3 次 → 写进项目 Skill** 让 Agent 以后自己消化（Skill 库随项目生长；首例：`audit-shared-vocabulary`，2026-09-19 共享词汇类命中 4 次触发）
+
+元检查必答题：「最简的正确解法是什么？为什么没用？」自审结论全绿时主动加深一轮对抗性扫描再交。
+
 ## Document Hierarchy
 
 ```
@@ -264,6 +275,8 @@ docs/                       ← architecture docs, diagrams, onboarding
 **2.1.4 = 3.1.6 意图信号过滤（2026-09-22 拍板判据，`docs/test-plan-2.1.4-intent-filter.md`）**：小队审计（用户侧 3 agent）两轴合成排序 🔴1 = 3.1.6「mixed 检测器 × 无 oracle」两重失效，且假安全是**活体**（两真样本判「安全」的 18 个命中全是三方 .so——libsentry/libcrashsdk 的 ptrace 是崩溃处理副产品）。**方向纠偏在案**：hit_is_safe 致死方向 = 误报防护→假安全（审计原文「漏报→假安全」系笔误；漏报实为假风险/噪音方向），故其「白名单扩容 getppid/waitpid/tgkill」提案**否决**（会扩大假安全面，缓议且须先有归属/意图过滤）。拍板判据：防护命中须携带**意图信号**（`TracerPid`=内核 /proc/status 字段名、`PTRACE_TRACEME`；内核 ABI 格式事实 → D19 MECHANISM 豁免，提取清单仍在 pack → **零 pack/零账本/零 rev 变化**）；归属不过滤（采购的三方安全 SDK 凭意图信号照计）；smali 路径同受约束（fork/wait 短 token 噪音不再垫安全）；排除项落 notes（never silent）。守护 G0~G3 先红后绿（3红/1绿基线与计划吻合）；791 passed / pr_gate 全绿；双样本实证 3.1.6 安全→风险、五档不变。**审计其余结论入账**：23 项无 oracle 拆账（6 floor+1 proxy+6 future_phase+10 covered_no_oracle，其中 9 项真危险）；「overfit_count=0」仅覆盖 detectors——②(b) `_artifact_331` keystore 处置不对称与 ④ W4 削弱**不销案**。**Phase 3 已启动**：A2 作者化工作单入库（`docs/findings/2026-09-22-a2-authoring-worksheet-zhelibao.md`，15 项靶向、M6 去锚定理由、独立取证命令、起草人污染级 full 申报、9 个 hit_is_safe 项逐项副署位；3.1.6 为首项——若作者独立结论=风险则 2.1.4 方向被真值确认）。A2 红线：**不配 is_regenerable**（从 pack 再生成=再闭环）。
 
 **2.1.5 = B3 词边界 + A2 取证启动（2026-09-23，`docs/test-plan-2.1.5-b3-word-boundary.md`）**：A 域（const-string）纯标识符 token 改 `\b` 词边界（`_compile_bounded`），路径/标点 token 保持子串——DES⊂DESCRIPTION、sign⊂design、eng⊂length、**phone⊂phoneModel、cookie⊂network_cookie_monitor**（后两条由 A2 独立取证实锤，均 3.2.3 absence 命中）出清。**非零变化（拍板在案）**：3.2.3 两真样本各翻一档——gpcclient 风险→**安全**（jadx_semgrep 有缓存→负面正常关闭，带 absence-witness，用户拍板接受为 §6.1 正确后果）、浙里报 风险→**未检测**（jadx_semgrep failed 拦负面，诚实降级，五档 19/10→**18/11**）。**B3 普查更正**：「0 条 verdict 子串依赖」被证伪——absence evidence_ref 形态逃过普查正则；教训=全局结论只能由改造前后全量 diff 产生（audit 文档更正节）。**A2 取证证据包入库**（`docs/findings/2026-09-23-a2-evidence-zhelibao.md`：15 项原始输出+操作员注记 N1~N6，裁决列留白待用户副署）；**冲突候选 #1 根因实锤**：libhigh_available_android.so 40,480 条 strings、TracerPid 在第 39,957 位 → `elf.py::_strings(limit=20000)` 静默截断（触顶不落 error，违反 never-truncate-silently）。**rev8 拍板队列（三件同车）**：① 3.1.6 判据——三方监控 SDK 读 TracerPid 算不算防护（A2 作者裁决）② sensitive_keys 复合形态补全（phone_number/phoneNumber 等——`\b` 后裸词不再兜住复合键，两样本暂无实锤 FN，属理论缺口）③ elf `_strings` 截断诚实化（触顶落 errors/truncated；需评估对 gate A 的传导，非零变化）。**守护 W1~W3**（旧语义 DES=2/sign=4/eng=2 直证）+ 794 passed + pr_gate 全绿 + E2E-09 字节一致。
+
+**A2 副署交换期拍板（2026-09-23 下午，用户；详录 `docs/test-plan-a2-authoring.md` §6b）**：**D-A2-1 学说**——3.1.x 防护类静态真值 = 找「检测标识」（反 frida/反调试器类检测代码标记），**有一个就是有，都没有就是都没有（非对称）**；**归属不是判据维度**（「看第三方」方向性错误）；裸 API 触碰（崩溃库 ptrace）与平台鉴权用途（sharesdk/baidu 签名转发）不是检测标识。**D-A2-2**——NIM SDK 的 `TracerPid:`（带冒号）= aws-c-common 崩溃报告**输出标签**，非检测标识；2.1.4「TracerPid 裸串=意图信号」被双样本字节证伪（gpcclient 同库同位次 39,957）。**D-A2-3 默安分层处置**（守则 §1 已修订）：审计纠偏保留（3.5.4/3.7.5/3.1.1 证据伪影——全本解析新发现其「重打包安装失败」与 3.1.2「重签名正常运行」自相矛盾）/动态分析判定不入账（只抽方法论原则）/确认正确升格事实源（3.3.2/3.5.5/3.5.6/3.3.1）/**原则抽取禁判定硬编码**。**A/B/C 方法论框架**（OWASP MASTG 0x04c 背书）：A 动态绕过=有效性评估，域外（DEC-013/020）留作动态轨验收门；B 判据区分度=rev8；C 人导静态上下文确认「命中是否真防护」=GAP 取证。**⚠️ rev8 形态钉死（✅ 2026-09-23 用户确认生效）**：③ 截断诚实化必须与「串命中→代码路径判定」**同车**（提取+路径判定两段），纯提取修复禁止——否则诊断性 TracerPid 可见后 3.1.6 翻活体假安全；位次是红鲱鱼（只证截断机制，意图由代码路径决定）。**GAP-6/7 已扫**（检测标识双样本+3.1.1/3.1.2 形态；自查 lesson：case-insensitive `frida` 命中 `Friday` = B3 同款子串坑，GAP-8 大小写敏感重扫）；**GAP-8 已完（N17~N20）**：libtiny_magic.so=百度 mshield native 库（JNI 串实锤），含**全 APK 唯一真小写 frida 串**（上下文=odex/dalvik-cache 路径扫描形态）；DEX 层命中全为 `blackfriday` TLD 子串假阳（第三踩，已立 `evidence-grep-hygiene` Skill 草案）；F2 明细全假阳（systrace/c-ares）；s35.smali=完整检测代码（root+xposed+substrate+/proc/*/maps 扫描，引用者 ry4 一跳可达）。**🔴1 已裁=先 GAP-9**（frida 串 vaddr 反汇编 xref：扫描例程引用=检测实锤→安全；孤立数据→风险）；**🔴3 已裁=窄读**（平台鉴权 verify 形态检测「对方可信」非「自己被魔改」，不算检测标识 → 3.1.1/3.1.2=**风险**）。推导翻案（待副署确认）：3.1.4/3.1.8/3.1.9 草案风险→**安全**（检测标识存在，归属非判据）。
 
 **两轨互不干扰**：合规轨**不反转** `pipeline.py:1509-1515` 的 `is_security` 过滤，不经 scenario-pack，只把 `flowdroid_adapter` / `flutter/pub_fetcher` / `flutter/surface_extract` / `flutter/flutter_detect` 当**只读库**调用。`ampkit scan` 的输出在合规轨合并前后必须字节级一致。
 
