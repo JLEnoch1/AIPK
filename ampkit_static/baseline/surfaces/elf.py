@@ -36,7 +36,14 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from ampkit_static.baseline.surfaces import FAILED, SUCCESS, SurfaceResult
+from ampkit_static.baseline.surfaces import (
+    FAILED,
+    SUCCESS,
+    SurfaceResult,
+    _compile,
+    _compile_bounded,
+    _IDENTIFIER_TOKEN_RE,
+)
 
 __all__ = ["scan_elf", "inspect_elf_blob", "ElfFacts", "STACK_CHK_SYMBOLS"]
 
@@ -88,13 +95,44 @@ ANTI_DEBUG_STRINGS: tuple[str, ...] = (
     "/proc/self/task", "/proc/self/cmdline",
     "/proc/sys/kernel/yama/ptrace_scope", "PTRACE_TRACEME", "kern.boottime",
     "anti-debug", "antidbg", "sysctl",
+    # rev8/R2 frida 族（D-A2-5/N26 指令级 xref 实锤：libtiny_magic.so
+    # strstr(栈缓冲,"frida") 检测例程 = 活体反 frida 防护）。裸词 frida 走 \b
+    # 词边界（N18：blackfriday TLD/日历 Friday 子串假阳教训，evidence-grep-
+    # hygiene 铁律2）。⚠️ 三落点耦合：本清单（elf 提取）+ pack 3.1.6
+    # detectors.strings（rev8）+ detectors.ANTI_DEBUG_INTENT（smali 门禁
+    # detectors.py:272）——单动一处无效（R2 红基线实证）。
+    "frida", "frida-server", "frida-agent", "frida-gadget",
+    "gum-js-loop", "linjector", "re.frida.server",
 )
+
+#: rev8/R3：anti-debug 串**直接正则匹配**，取代旧「枚举全部串再子串过滤
+#: （limit=20000）」。旧 count-cap 静默截断（libhigh_available_android.so
+#: TracerPid@位次 39,957 活体漏检，N3/N13；byte-cap 落 error 而 count-cap
+#: 无信号，违反 never-truncate-silently）。直匹配后字节帽内不存在枚举上限
+#: ——截断面从机制上消除；byte-cap（48MB）error signaling 原样保留。
+#: 分类规则复用词汇层（B3 同构）：纯标识符 token（TracerPid/sysctl/frida/
+#: linjector…）走 \b 词边界；路径/标点 token（/proc/…、anti-debug、
+#: re.frida.server、frida-server…）保持子串。
+_AD_IDENT_TOKENS = [s for s in ANTI_DEBUG_STRINGS if _IDENTIFIER_TOKEN_RE.fullmatch(s)]
+_AD_SUBSTR_TOKENS = [s for s in ANTI_DEBUG_STRINGS if not _IDENTIFIER_TOKEN_RE.fullmatch(s)]
+
+
+def _as_bytes_pattern(pat: re.Pattern[str] | None) -> re.Pattern[bytes] | None:
+    """词汇层 str 模式 → bytes 载体等价迁移（token 全 ASCII，import 期 fail-fast）。
+    bytes 模式下 \\b/\\w 只认 ASCII —— 与旧 `_strings` 可打印 run 语义同构
+    （0x80+ 字节即 run 分隔符），词边界防线不因载体迁移走样。"""
+    if pat is None:
+        return None
+    return re.compile(pat.pattern.encode("ascii"))
+
+
+_ANTI_DEBUG_BOUNDED_RE = _as_bytes_pattern(_compile_bounded(_AD_IDENT_TOKENS))
+_ANTI_DEBUG_SUBSTR_RE = _as_bytes_pattern(_compile(_AD_SUBSTR_TOKENS))
 
 #: Per-`.so` read cap. gpcclient's `libapp.so` is 37 MB.
 _MAX_SO_BYTES = 96 * 1024 * 1024
 _MAX_STRINGS_SCAN_BYTES = 48 * 1024 * 1024
 _MAX_SYMBOLS_KEPT = 4000
-_MIN_STRING_RUN = 6
 
 
 @dataclass
@@ -152,8 +190,15 @@ class ElfFacts:
 _MACHINES = {0x28: "ARM", 0xB7: "AArch64", 0x03: "x86", 0x3E: "x86-64", 0xF3: "RISC-V"}
 
 
-def _strings(blob: bytes, min_run: int = _MIN_STRING_RUN, limit: int = 4000) -> list[str]:
-    """Printable ASCII runs — enough for anti-debug string markers."""
+def _strings(blob: bytes, min_run: int = 6, limit: int = 4000) -> list[str]:
+    """Printable ASCII runs.
+
+    ⚠️ rev8/R3 后 anti-debug 提取不再经过本函数（直接正则匹配，见
+    ``_ANTI_DEBUG_BOUNDED_RE``/``_ANTI_DEBUG_SUBSTR_RE``）——旧调用形态
+    ``_strings(scan, limit=20000)`` 的 count-cap 会静默截断（TracerPid@39,957
+    活体漏检，N3/N13）。保留本函数仅供诊断/人工取证复用；生产路径禁用
+    count-cap 语义（never-truncate-silently）。
+    """
     out: list[str] = []
     run = bytearray()
     for byte in blob:
@@ -328,18 +373,19 @@ def inspect_elf_blob(path: str, abi: str, blob: bytes) -> ElfFacts:
         and all(n.startswith(DART_SNAPSHOT_PREFIX) for n in unique)
     )
 
-    # ── anti-debug strings (bounded scan) ──
+    # ── anti-debug strings (direct pattern scan, rev8/R3 — no count-cap) ──
     scan = blob[:_MAX_STRINGS_SCAN_BYTES]
     if len(blob) > len(scan):
         facts.errors.append(
             f"strings scan capped at {_MAX_STRINGS_SCAN_BYTES} bytes of {len(blob)}"
         )
     else:
-        found = set(_strings(scan, limit=20000))
-        facts.anti_debug_strings = sorted(
-            s for s in ANTI_DEBUG_STRINGS
-            if any(s in f for f in found)
-        )
+        found: set[str] = set()
+        if _ANTI_DEBUG_BOUNDED_RE is not None:
+            found.update(m.group().decode("ascii") for m in _ANTI_DEBUG_BOUNDED_RE.finditer(scan))
+        if _ANTI_DEBUG_SUBSTR_RE is not None:
+            found.update(m.group().decode("ascii") for m in _ANTI_DEBUG_SUBSTR_RE.finditer(scan))
+        facts.anti_debug_strings = sorted(found)
     return facts
 
 

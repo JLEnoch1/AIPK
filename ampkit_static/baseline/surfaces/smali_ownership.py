@@ -47,7 +47,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from ampkit_static.baseline.surfaces import THIRD_PARTY_MARKER, SurfaceResult
+from ampkit_static.baseline.surfaces import (
+    THIRD_PARTY_MARKER,
+    SurfaceResult,
+    _compile,
+    _compile_bounded,
+    _IDENTIFIER_TOKEN_RE,
+)
 # DEX_MAGICS 只读复用（不复制清单 —— 58dbe74d 收敛过的四类信息泄露之一）。
 # 3.1.3 的 dex 面与本面对「什么是合法 DEX 魔数」必须是同一个事实源。
 from ampkit_static.baseline.surfaces.dex_pack import DEX_MAGICS
@@ -112,27 +118,10 @@ def literal_match_forms(literal: str) -> tuple[list[str], list[str]]:
     return a_forms, b_forms
 
 
-def _compile(alternatives: list[str]) -> re.Pattern[str] | None:
-    unique = sorted(set(a for a in alternatives if len(a) >= 3))
-    if not unique:
-        return None
-    return re.compile("|".join(re.escape(a) for a in unique))
-
-
-#: 纯标识符 token（B3/2.1.5）：A 域须词边界匹配 —— `DES`⊂`DESCRIPTION`、
-#: `sign`⊂`design`、`eng`⊂`length` 是子串噪音（两真样本普查实锤，见
-#: docs/findings/2026-09-22-b3-substring-audit.md）。含标点/路径/数字开头的
-#: token（`/system/bin/su`、`.setString(`、`test-keys`）保持子串语义——
-#: 它们在 const-string 里就是以子串形态出现，属合法命中。
-_IDENTIFIER_TOKEN_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
-
-
-def _compile_bounded(alternatives: list[str]) -> re.Pattern[str] | None:
-    unique = sorted(set(a for a in alternatives if len(a) >= 3))
-    if not unique:
-        return None
-    unique.sort(key=len, reverse=True)   # 长 token 优先（\b 守护下顺序不敏感，稳健而已）
-    return re.compile("|".join(rf"\b{re.escape(a)}\b" for a in unique))
+# _compile / _compile_bounded / _IDENTIFIER_TOKEN_RE（B3 词边界匹配机制）已提到
+# 词汇层 surfaces/__init__.py（rev8/R3：elf 面复用同一分类规则，单一事实源，
+# N1 同款）。本模块顶部 re-import，旧导入路径 `from ...smali_ownership import
+# _compile_bounded` 保持可用。
 
 
 # ── 归属（动作2；THIRD_PARTY_PREFIXES 只读复用，不复制清单）──────────────────

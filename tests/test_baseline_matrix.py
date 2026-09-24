@@ -812,3 +812,227 @@ def test_316_excluded_entries_are_noted(pack):
     _presence(record, {"elf": _elf_surface([CRASHLIB_ENTRY])}, None, outcome)
     joined = "\n".join(outcome.notes)
     assert "意图" in joined and "libcrashsdk.so" in joined
+
+
+# ── 2.1.6 R1：3.1.1/3.1.2 窄读形态过滤（D-A2-6，test-plan-2.1.6-rev8-criteria.md §1）──
+# 真值背景：A2 冲突登记册 ⚡——3.1.1/3.1.2 真值=风险 vs 实得=安全（hits=71/27），
+# 宽清单命中全部是平台鉴权/plumbing 形态（N16：sharesdk 转发、baidu AK 鉴权、
+# R8 androidx 桥）。窄读判据：「检测自己被魔改」的自校验比对形态才计入；
+# 「检测对方是否可信」的鉴权转发形态排除。排除项落 notes（never silent，G3 同型）。
+# 字面量全部取自 pack 真实判据清单（红必须来自过宽缺陷，不是测试写错）。
+
+AUTH_FORWARD_312 = {  # sharesdk 转发形态合成等价物：签名外送平台，无本地比对
+    "PackageInfo.signatures": [
+        {"loc": "smali/com/example/share/WXSign.smali:315", "ownership": "third_party:share", "domain": "ref"}],
+    "Signature.toCharsString": [
+        {"loc": "smali/com/example/share/WXSign.smali:320", "ownership": "third_party:share", "domain": "ref"}],
+}
+AK_AUTH_311 = {  # 地图 SDK AK 鉴权形态合成等价物：hashCode 供外部鉴权，无摘要/常量比对
+    "PackageManager.getPackageInfo": [
+        {"loc": "smali/com/example/map/SignUtils.smali:116", "ownership": "third_party:map", "domain": "ref"}],
+    "Signature.hashCode": [
+        {"loc": "smali/com/example/map/SignUtils.smali:193", "ownership": "third_party:map", "domain": "ref"}],
+}
+SELF_CHECK_312 = {  # 自校验比对形态：同文件 Signature 摘要 API + checkSign 关键词
+    "Signature.toByteArray": [
+        {"loc": "smali/com/example/app/Guard.smali:40", "ownership": "unknown", "domain": "ref"}],
+    "checkSign": [
+        {"loc": "smali/com/example/app/Guard.smali:50", "ownership": "unknown", "domain": "string"}],
+}
+INTEGRITY_SDK_311 = {  # 完整性/壳 SDK 类名 = 防护存在本身（pack shell_or_integrity_sdk_classes）
+    "com.secneo.apkwrapper.ApplicationWrapper": [
+        {"loc": "smali/com/secneo/apkwrapper/ApplicationWrapper.smali:1",
+         "ownership": "third_party:secneo", "domain": "ref"}],
+}
+
+
+def test_r1_312_auth_forward_excluded(pack):
+    """R1-a（修复前必须红）：签名外送形态无本地比对 ≠ 签名自校验 → 不计防护。"""
+    from ampkit_static.baseline.detectors import DetectorOutcome, _presence
+    record = pack.record("3.1.2")
+    outcome = DetectorOutcome(record_id="3.1.2")
+    hits = _presence(record, {"smali": _smali_surface_with(AUTH_FORWARD_312)}, None, outcome)
+    assert hits.get("presence", []) == [], (
+        "鉴权转发形态被计为『有签名自校验』= 假安全方向（D-A2-6 窄读/冲突登记册 ⚡3.1.2）")
+
+
+def test_r1_311_ak_auth_excluded(pack):
+    """R1-b（修复前必须红）：AK 鉴权 hashCode（无摘要、无常量比对、无关键词）≠ 完整性自校验。"""
+    from ampkit_static.baseline.detectors import DetectorOutcome, _presence
+    record = pack.record("3.1.1")
+    outcome = DetectorOutcome(record_id="3.1.1")
+    hits = _presence(record, {"smali": _smali_surface_with(AK_AUTH_311)}, None, outcome)
+    assert hits.get("presence", []) == [], (
+        "AK 鉴权形态被计为『有完整性检测』= 假安全方向（D-A2-6 窄读/冲突登记册 ⚡3.1.1）")
+
+
+def test_r1_312_self_check_counts(pack):
+    """R1-c 正对照（防空洞化，修复前后都绿）：同文件摘要 API + checkSign = 自校验形态，必须计。"""
+    from ampkit_static.baseline.detectors import DetectorOutcome, _presence
+    record = pack.record("3.1.2")
+    outcome = DetectorOutcome(record_id="3.1.2")
+    hits = _presence(record, {"smali": _smali_surface_with(SELF_CHECK_312)}, None, outcome)
+    assert len(hits.get("presence", [])) >= 1, "自校验比对形态必须计入（窄读≠全滤）"
+
+
+def test_r1_311_integrity_sdk_counts(pack):
+    """R1-d 正对照（修复前后都绿）：完整性/壳 SDK 类名是防护存在本身。"""
+    from ampkit_static.baseline.detectors import DetectorOutcome, _presence
+    record = pack.record("3.1.1")
+    outcome = DetectorOutcome(record_id="3.1.1")
+    hits = _presence(record, {"smali": _smali_surface_with(INTEGRITY_SDK_311)}, None, outcome)
+    assert len(hits.get("presence", [])) >= 1, "完整性 SDK 类名必须计入"
+
+
+def test_r1b_mixed_corpus_no_overcount(pack):
+    """R1b（修复前必须红）：混合语料——鉴权形态被排除、自校验形态保留（命中不归零）、
+    排除项落 notes（never silent）。"""
+    from ampkit_static.baseline.detectors import DetectorOutcome, _presence
+    record = pack.record("3.1.2")
+    merged = {}
+    for d in (AUTH_FORWARD_312, SELF_CHECK_312):
+        for k, v in d.items():
+            merged.setdefault(k, []).extend(v)
+    outcome = DetectorOutcome(record_id="3.1.2")
+    hits = _presence(record, {"smali": _smali_surface_with(merged)}, None, outcome)
+    got = hits.get("presence", [])
+    assert got, "过滤过紧：自校验形态必须保留（R1b 不归零）"
+    assert all("WXSign" not in h.location for h in got), "鉴权转发文件不得出现在命中"
+    joined = "\n".join(outcome.notes)
+    assert "WXSign" in joined or "鉴权" in joined, "排除项必须落 notes（never silent，G3 同型）"
+
+
+# ── 2.1.6 R2/R3：3.1.6 frida 族入判据 + _strings 截断诚实化（D-A2-5，test-plan §1）──
+# 真值背景：A2 冲突登记册 ⚡3.1.6——真值=安全（frida 检测例程 N26 指令级 xref 实锤，
+# libtiny_magic.so strstr(栈缓冲,"frida")）vs 实得=风险（hits=0）。三重缺陷叠加：
+# ① detectors.strings 无 frida 族 ② ANTI_DEBUG_INTENT 只含 TracerPid/PTRACE_TRACEME
+# ③ _strings(limit=20000) 静默截断（TracerPid@39,957，N3/N13）。
+# 关键耦合（写进 plan §0）：detectors.py:272 `literals=[l for l in literals if l in
+# ANTI_DEBUG_INTENT]`——frida 族入 pack detectors.strings 后仍被这行门禁滤掉，
+# 故 rev8 须**同时**动 pack detectors.strings **和** detectors.py:350 ANTI_DEBUG_INTENT，
+# 单动 pack 无效。纯提取修复禁止（D-A2-5）。
+
+FRIDA_DETECT_ENTRY = {  # libtiny_magic.so 活体等价物：frida 检测串（N26 strstr 例程）
+    "path": "lib/arm64-v8a/libtiny_magic.so",
+    "symbols": [],
+    "strings": ["frida-server", "gum-js-loop", "frida-agent"],
+}
+
+
+def test_r2_316_frida_family_detected(pack):
+    """R2（修复前必须红）：frida 检测串（frida-server/gum-js-loop/frida-agent）
+    是活体反 frida 防护，须计入——ANTI_DEBUG_INTENT 缺 frida 族 = 漏认真防护（过严方向，N26）。"""
+    from ampkit_static.baseline.detectors import DetectorOutcome, _presence
+    record = pack.record("3.1.6")
+    outcome = DetectorOutcome(record_id="3.1.6")
+    hits = _presence(record, {"elf": _elf_surface([FRIDA_DETECT_ENTRY])}, None, outcome)
+    assert hits.get("presence", []), (
+        "frida 检测串未被计为反调试防护 = 漏认真防护（D-A2-5/N26；ANTI_DEBUG_INTENT 缺 frida 族）")
+
+
+def test_r2b_316_frida_word_boundary_excludes_blackfriday():
+    """R2b（绿→保持绿，子串防线）：frida 族中纯标识符 token（bare 'frida'）走 \\b 词边界
+    ——blackfriday/Friday 不命中（N18，evidence-grep-hygiene 铁律2，B3 同款）。
+    frida 族入判据后须仍不误命中（regression guard）。"""
+    from ampkit_static.baseline.surfaces.smali_ownership import _compile_bounded
+    pat = _compile_bounded(["frida"])
+    assert pat is not None, "frida token 须进 _compile_bounded（纯标识符）"
+    assert pat.search("frida"), "真命中：bare frida 必须匹配"
+    assert not pat.search("blackfriday"), "frida⊂blackfriday 但 \\b 须挡住（N18 假阳形态）"
+    assert not pat.search("Friday"), "case-sensitive + \\b 须挡住日历/locale 串"
+
+
+def test_r3_elf_strings_truncation_honest():
+    """R3（修复前必须红）：_strings(limit=20000) 命中串数上限时不得静默截断——
+    TracerPid@位次>20000 须被提取到，或 errors 记录 count-cap 截断（N3/N13，活体漏检）。"""
+    import struct
+    from ampkit_static.baseline.surfaces.elf import inspect_elf_blob
+    # 最小 ELF64：e_phnum=0/e_shnum=0 → 无 program/section 解析，直抵 :332 strings 扫描段
+    e_ident = b"\x7fELF" + bytes([2, 1, 1, 0]) + b"\x00" * 8           # 16 bytes
+    fields = struct.pack("<HHIQQQIHHHHHH", 3, 0xB7, 1, 0, 0, 0, 0, 64, 0, 0, 0, 0, 0)  # 48 bytes
+    header = e_ident + fields                                          # 64 bytes
+    # 20000 个 ≥6 字符串占满 limit，TracerPid 作第 20001 个 → 静默截断
+    payload = (b"aaaaaa\x00" * 20000) + b"TracerPid\x00"
+    blob = header + payload
+    facts = inspect_elf_blob("lib/arm64-v8a/libhuge.so", "arm64-v8a", blob)
+    joined = "\n".join(facts.errors).lower()
+    recovered = "TracerPid" in facts.anti_debug_strings
+    signaled = ("truncat" in joined) or ("20000" in joined) or ("count" in joined)
+    assert recovered or signaled, (
+        "_strings(limit=20000) 静默截断：TracerPid@20001 既未提取也未落 errors = 活体漏检"
+        "（D-A2-5/N3·N13；纯提取修复禁止，须与路径判定同 commit）")
+
+
+def test_r3b_elf_strings_gate_A_not_over_blocked(pack):
+    """R3b（待实证→绿）：截断诚实化后 gate A 不误拦——count-cap 落 errors 不得
+    把面判 failed（非零变化传导评估，test-plan §1 R3b）。占位：实现后跑双样本 gate A。"""
+    # R3b 为实证型，实现后以 A 路径红线 + 双样本 gate A 状态断言（非单测）
+    pytest.skip("R3b：实现后以 A 路径红线 gate A 状态实证（test-plan §1 标注待实证）")
+
+
+# ── 2.1.6 R4：TracerPid 库级防御上下文共现（拍板=候选 B，2026-09-24）──────────
+# 规则（D-A2-2/N9/N13 + 拍板①）：TracerPid 串计入意图信号 **当且仅当同一 .so
+# 同时含 ptrace 系防御符号/串**（防御上下文共现）；串形态（冒号与否）不作判别键
+# ——候选 A 的语义反例：真检测解析 /proc/self/status 的标准 token 恰是 "TracerPid:"。
+# PTRACE_TRACEME（自占=直接防御动作）与 frida 族（R2）不受共现约束。
+# 双样本回归锚：NIM libhigh_available（TracerPid + 反调试符号=0，ITEM 1/N9）→ 排除；
+# 2.1.4 G1 正对照（TracerPid + ptrace 符号）→ 保持计入（向后兼容）。
+# 已知局限（plan §7）：库粒度代理——「同库既有崩溃处理 ptrace 又打印 TracerPid」
+# 的第三形态会误计；指令级 xref（GAP-9d 工具链）留作人工裁决增强。
+
+NIM_MONITOR_ENTRY = {  # libhigh_available_android.so 活体等价物（N9/N13：监控 SDK 崩溃报告标签）
+    "path": "lib/arm64-v8a/libhigh_available_android.so",
+    "symbols": [],                                  # ITEM 1 实测：反调试系符号=0
+    "strings": ["TracerPid", "/proc/self/status"],  # 截断修复后可见（位次 39,957）
+}
+DEFENSIVE_ENTRY = {  # 真反调试库形态：TracerPid 解析 + ptrace 防御符号共现
+    "path": "lib/arm64-v8a/libsecneo.so",
+    "symbols": ["ptrace"],
+    "strings": ["TracerPid", "/proc/self/status"],
+}
+
+
+def test_r4_nim_form_tracerpid_without_defense_context_excluded(pack):
+    """R4-a（修复前必须红）：TracerPid 无防御上下文（同 .so 零 ptrace 系符号）=
+    监控/崩溃报告标签形态 → 不计防护（D-A2-2：2.1.4 裸串=意图信号被字节证伪）。"""
+    from ampkit_static.baseline.detectors import DetectorOutcome, _presence
+    record = pack.record("3.1.6")
+    outcome = DetectorOutcome(record_id="3.1.6")
+    hits = _presence(record, {"elf": _elf_surface([NIM_MONITOR_ENTRY])}, None, outcome)
+    assert hits.get("presence", []) == [], (
+        "TracerPid 无防御上下文被计防护 = 假安全向量（拍板①=B 库级共现；NIM 活体形态）")
+
+
+def test_r4_nim_exclusion_is_noted(pack):
+    """R4-d（修复前必须红）：共现不满足的排除必须落 notes（never silent，G3 同型）
+    ——截断诚实化后该串会可见，静默排除会让报告读者无从对账。"""
+    from ampkit_static.baseline.detectors import DetectorOutcome, _presence
+    record = pack.record("3.1.6")
+    outcome = DetectorOutcome(record_id="3.1.6")
+    _presence(record, {"elf": _elf_surface([NIM_MONITOR_ENTRY])}, None, outcome)
+    joined = "\n".join(outcome.notes)
+    assert "libhigh_available_android.so" in joined and ("共现" in joined or "防御" in joined), (
+        "TracerPid 无共现排除项未落 notes（never silent）")
+
+
+def test_r4_defensive_cooccurrence_counts(pack):
+    """R4-b 正对照（修复前后都绿，含 2.1.4 G1 向后兼容）：TracerPid + ptrace 防御
+    符号同库共现 = 防御路径形态 → 必须计入。"""
+    from ampkit_static.baseline.detectors import DetectorOutcome, _presence
+    record = pack.record("3.1.6")
+    outcome = DetectorOutcome(record_id="3.1.6")
+    hits = _presence(record, {"elf": _elf_surface([DEFENSIVE_ENTRY])}, None, outcome)
+    got = hits.get("presence", [])
+    assert len(got) == 1, "防御上下文共现形态必须计入（窄读≠全滤）"
+    assert "TracerPid" in got[0].evidence_ref
+
+
+def test_r4_ptrace_traceme_counts_alone(pack):
+    """R4-c 正对照（修复前后都绿）：PTRACE_TRACEME 自占=直接防御动作，
+    不受共现约束（拍板①明文豁免）。"""
+    from ampkit_static.baseline.detectors import DetectorOutcome, _presence
+    record = pack.record("3.1.6")
+    entry = {"path": "lib/arm64-v8a/libguard.so", "symbols": [], "strings": ["PTRACE_TRACEME"]}
+    outcome = DetectorOutcome(record_id="3.1.6")
+    hits = _presence(record, {"elf": _elf_surface([entry])}, None, outcome)
+    assert len(hits.get("presence", [])) == 1, "PTRACE_TRACEME 自占须独立计入"
