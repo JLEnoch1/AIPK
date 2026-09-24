@@ -1325,3 +1325,32 @@ PLT 全部导入: ['__cxa_finalize', '__stack_chk_fail', '__system_property_get'
   槽0(0x2850) 非标准入口形态（32B resolver 头的后半）；槽 0x2860+16j → rela[j] 全部吻合
   bl 0x28b0 = strncmp（rela[5]）；bl 0x2990 = strcmp（rela[19]）；bl 0x29e0 = strstr（rela[24]）
 ```
+
+## 补缺取证（第七轮，2026-09-24）—— GAP-9 gpcclient 副本补跑（N21 前置闭合，rev8 #10）
+
+> 角色声明同上：工具操作员产出（取证含义，非裁决）。判定语义按 D-A2-6/🔴1 **预设定拍板**机械适用（扫描例程引用=检测实锤→安全；孤立数据=弱信号→风险）。
+> 执行位置：**本机**（gpcclient 4.80.1 真样本本机在档 `~/Downloads/1__prod__ONLINE__….apk`，sha256 `8ee2a0bc…` 先行校验吻合）。工具 = `work/gap9-gpcclient-xref.py`（本地运维目录持久化，**不入库**——`work/` gitignored，与 a2-gap9*.sh 同约定；按 N24~N26 方法论重写：frida vaddr 自动定位〔N21 不同 sha 不得硬编码〕+ PLT header 双假设槽位字节核验〔N25 纪律〕+ 指针面扫描〔N22〕+ 串表语境〔N23〕；重写方法以本注记与第六轮方法论为据）。
+
+### 操作员注记（取证含义，不是裁决）
+
+- **N27（GAP-9 gpcclient 补跑 = 检测实锤）**：① 样本身份：`lib/arm64-v8a/libtiny_magic.so` 84,168B，sha256 `31703ac3…` 与 N21 申报值逐字节吻合（≠浙里报 `94cde61f…`，双副本确证）。② frida 串：**唯一**词边界小写命中 @vaddr `0x1090d`（浙里报为 `0x10c8d`——布局不同，N21「同库假设证伪」再证）。③ 串表语境（N23 同款形态）：嵌于完整检测目标表——前邻 su 路径×9 + `daemonsu`/`--daemon` + `.oat/.dex/odex` + `/data/dalvik-cache/system@framework` + `-1:oops*error`；后邻 JNI 注册表（`com/baidu/xclient/gdid/jni/Native`、`com/baidu/mshield/x0/jni/Native`）+ **`-1:jdwp:*java`**。④ 指针面：8B/4B 直指 `0x1090d` = **0**（N22 同款，指针表/字面量池形态排除）。⑤ PLT：header 双假设核验 = **32B 全槽吻合（40/40 ok）**、16B 全败（0/40）——与浙里报副本同非标布局（N25 教训适用，按惯例假设会全体错位）。⑥ **指令级 xref：区域 [0x1050d,0x10d0d] 共 104 处，直指 frida 恰 1 处（@0xab28）**，装载序列 = `adrp x1,0x10000; add x0,sp,#0x680(栈行缓冲); add x1,x1,#0x90d("frida"); bl <strstr@plt>(0x28c0，槽位核验后映射); cbz x0,…` —— **strstr(栈缓冲,"frida") 扫描例程，与浙里报 N26 同形态**；同例程前置 strncmp×3、后置 strcmp/strncmp（进程/路径名比较），主簇 [0x9de0~0xbd0c] 68 处装载 su/daemon/odex 检测表。
+- **结论材料（按 🔴1 预设定语义）**：gpcclient 副本 frida 串 = **被扫描例程引用 → 检测实锤 → 3.1.6 = 安全**。E2E-rev8-W 的 gpcclient 3.1.6 翻档前置（N21 申报「GAP-9 跑通前不信 gpcclient 3.1.6 翻档」）**至此闭合**。两副本 sha 不同但检测例程形态逐段同构（同厂 mshield 不同构建），「同库家族」在**功能层面**成立、在**字节层面**不成立——申报口径以本注记为准。
+
+### 原始输出（未删改，节选关键段；全文 = 当时会话 /tmp/gap9-gpcclient-out.txt）
+
+```
+### META: /tmp/libtiny_magic_gpcclient.so size=84168 sha256=31703ac309f471a1…
+### ① frida 串定位: foff=0x1090d vaddr=0x1090d wb=True（唯一命中）
+### ③ 指针面扫描: vaddr 0x1090d: 8B 指针=0 4B 指针=0
+### ④ PLT header 双假设槽位字节核验: header=16B: ok=0 bad=40 / header=32B: ok=40 bad=0 → 采用 32B
+### ⑤ 区域[0x1050d,0x10d0d] xref=104; 直指 frida=1
+
+== XREF[add] → 0x1090d @ 0xab28
+    0xab18: bl 0x2790   ; <strncmp@plt>（槽位字节核验后映射）
+    0xab20: adrp x1, 0x10000
+    0xab24: add x0, x31, #0x680
+ >> 0xab28: add x1, x1, #0x90d
+    0xab2c: bl 0x28c0   ; <strstr@plt>（槽位字节核验后映射）——检测实锤关键调用
+    0xab30: .word 0xb4fff5c0   (cbz x0, …)
+    0xab3c: bl 0x2870   ; <strcmp@plt>（槽位字节核验后映射）
+```
