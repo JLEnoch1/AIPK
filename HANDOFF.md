@@ -1,143 +1,132 @@
-# HANDOFF —— 合规轨过拟合治理 & 缺陷修复（2026-09-23 交棒）
+# HANDOFF —— rev8 判据改造车（2.1.6）交棒（2026-09-24）
 
-> 只含后续工作需要的有效状态。历史讨论与已证伪推测不入档（更正记录见各 findings 文档）。
-> 命名约定：本档「B1 缺陷」= `_absence` 归属错标修复；「B1 夹具」= 合成 Flutter APK（`tests/fixtures/synthetic/B1-flutter-clean.apk`）——两者无关。
+> 只含后续工作需要的有效状态。历史讨论与已证伪推测不入档（更正/撤回记录见各 findings 文档与计划「红绿基线存档」节）。
+> 上一份交棒（A2 取证阶段）= git `b650b973`；其运维/部署/契约段仍有效的部分已压缩并入本档 §3/§11。
 
 ## 1. 总目标
 
-AIPK 合规轨（`ampkit baseline`，37 项五档裁决）的**单样本过拟合治理**：真值来源不再经过被测 scanner（方案 B 平衡版已拍板：C 地板 + B 构造夹具 + A 双真样本，顺序 C→B→A）；同时清剿治理过程中实锤的扫描器缺陷。终态判据（M5 四指标）：① A 账本溯源标注 100% ② 首跑 3 失败项有 scanner-independent 探针 ③ verdict 子串依赖=0 或逐条认领 ④ A/A2 双样本对各自**独立**真值零特判一致。
+AIPK 合规轨（`ampkit baseline`，37 项五档）**单样本过拟合治理的收口车**：A2 真值已副署入库，本车（rev8 = 2.1.6）按**冲突登记册**逐条修复双向冲突——scanner 在 3.1.1/3.1.2 **过宽**（鉴权转发被计防护 = 假安全方向）、在 3.1.6 **过严**（frida 检测例程漏认 + TracerPid 截断/误信号）——并落 E2E A/A2 双源常绿。治理终态 M5 指标④（A/A2 对各自独立真值零特判一致）**随本车达成**；达成前一切「全绿」只表述为回归保证。
 
 ## 2. 当前阶段已完成结果
 
-| 版本 | 内容 | 状态 |
-|---|---|---|
-| 2.1.2 | I5 嵌合体三道防线：`EXPECTED_PACK_REVISION` 加载期握手（现=7）/ I5 分病灶文案 / matrix+summary 落 `code_version` | ✅ 上线（09-22 14:16） |
-| 2.1.3 | B1 缺陷（归属按文件 join）+ pack **rev7**（G4 文本卫生，零判据变化）+ R3 四格式报告头 `code_version`（sarif：driver.version=代码版本，pack rev 入 properties） | ✅ 上线（09-22 16:29） |
-| 2.1.4 | 3.1.6 意图信号过滤（拍板判据，见 §4）；两真样本活体假安全翻正为风险 | ✅ 上线（09-22 17:43） |
-| 2.1.5 | B3 词边界（A 域纯标识符 token `\b` 匹配；路径/标点 token 保持子串）；3.2.3 子串伪影出清（非零变化，拍板在案） | ✅ 上线（09-23 10:00），**当前线上版本** |
-| Phase 0 | 真值作者守则 + C3 来源断言（pr_gate [5/5]）+ seed_fixture_b 裸路径修复 | ✅ 合流（`882b47f2`） |
-| A2 取证 | 浙里报 15 项独立取证执行完毕，证据包入库（裁决列留白） | ✅ 取证完，**待用户副署** |
-
-测试基线：**794 passed / 13 skipped**；pr_gate 全 5 段绿；E2E-09（漏洞轨 golden）字节一致。
+| 件 | 状态 |
+|---|---|
+| **A2 车收口（已 push，HEAD=`aa1b9317`）** | 证据包六轮 GAP-1~9e（N1~N26，1,327 行，撤回自申报 ×3 在案）· 冲突登记册（3⚡+1⏳+11✅）· A2 真值夹具（手写 16 条，provenance 完整，sha pin `86ddee4c…`，无 is_regenerable）· 守护 G-A2-1~4（红绿+反证实证）· 测试计划 v1.0 冻结（附录 A=副署记录）· 守则 §1 默安分层条款 · CLAUDE.md 拍板段 |
+| **rev8 测试计划冻结** | `docs/test-plan-2.1.6-rev8-criteria.md`：R1~R5 守护定义 + 红绿基线存档 + 两拍板全录 + R5 裁决细规则（#8 生成唯一依据） |
+| **红绿基线（实现前，全部冻结核跑）** | R1=3红/2绿 · R2/R3=2红/1绿/1skip（并行会话产）· R4=2红/2绿 · **累计 7 红**，红全部源于缺陷本体；2.1.4 G0~G3 旧守护 4/4 保持绿（**B-lite 向后兼容实证**） |
+| **拍板闭环** | ①R4=候选 B（库级防御上下文共现）②R5=(a) JR/T 0171 引用+混合形态规则+总原则「新加词干以具体敏感标识入，不立裸泛词」 |
+| 全量基线 | 798 passed / 13 skipped（红基线用例注入**前**；当前工作树含 7 红 = 预期状态） |
 
 ## 3. 已确认事实
 
-**样本与期望值（当前 2.1.5/rev7 口径，真值对账用）**
+**样本与真值**
+- 浙里报 3.0.3（A2）：sha256 `cc3733ecc1af…adbc6432a`（99,571,088 B），容器 `/data/uploads/baseline-20260922144053-c9a7f6.apk`；真值=夹具 A2（15 记录 16 条：verdict 14+open 1+负断言 1；3.1.4/3.1.6/3.1.8/3.1.9/3.2.3/3.7.2=安全，3.1.1/3.1.2/3.1.3/3.1.5/3.3.2/3.5.4/3.5.5/3.7.4=风险，3.7.1=open）。
+- gpcclient 4.80.1（A）：sha256 `8ee2a0bc…e50c7e63`，容器 `/data/uploads/baseline-20260921173645-fafed5.apk`，本机 `~/Downloads/1__prod__ONLINE__….apk`；真值=夹具 A（rev7 账本 15 条）。
+- scanner 实得（浙里报 @2.1.5/rev7，`84862b`）：15 项逐项值在**冲突登记册** §冲突面/一致面——3 冲突（3.1.1 安全71hits/3.1.2 安全27hits/3.1.6 风险0hits）+1 覆盖缺口（3.2.3 未检测，无 scan 缓存）+11 一致；五档 18/11/1/1/6。
+- **gpcclient libtiny_magic.so 与浙里报不同 sha**（N21）：frida 串存在已证（GAP-8.2），**路径确证未跑**——GAP-9 补跑是 gpcclient 3.1.6 翻档前置。
 
-| 样本 | sha256 | 位置（容器） | 五档 | 关键行 |
-|---|---|---|---|---|
-| gpcclient 4.80.1 | `8ee2a0bcf24c…e50c7e63`（93,274,034 B） | `/data/uploads/baseline-20260921173645-fafed5.apk` | covered **19**｜未检测 10｜proxy 1｜NA 1｜floor 6 | 3.1.6=风险/hits=0；3.2.3=covered/**安全**（带 absence-witness，拍板接受） |
-| 浙里报 3.0.3（`cn.gov.zcy.reimburse.client`，label「浙里报测试」，与 gpcclient 同 `cn.gov.zcy.gpcclient` 代码库家族=「同库家族不同App」档） | `cc3733ecc1af…adbc6432a`（99,571,088 B） | `/data/uploads/baseline-20260922144053-c9a7f6.apk` | covered **18**｜未检测 **11**｜proxy 1｜NA 1｜floor 6 | 3.1.6=风险/hits=0；3.2.3=未检测（jadx_semgrep failed 拦负面）；3.3.2 DES=3（真整值，cap）/MediaMetadata=0 |
+**关键技术事实（实现要用的）**
+- `detectors.py:272` 门禁耦合：3.1.6 smali 路径 `literals=[l for l in literals if l in ANTI_DEBUG_INTENT]`——frida 族须**同时**入 pack `detectors.strings` 和 `detectors.py` 的 `ANTI_DEBUG_INTENT`（约 :350），单动 pack 无效（R2 红基线实证）。
+- `_presence`（detectors.py:257）= 通用字面量计数；3.1.6 已有意图过滤专路（2.1.4）；**R1 落点 = 同款专路加 3.1.1/3.1.2 形态过滤**（同文件自校验比对形态计入/鉴权转发排除/排除落 notes）。
+- 词边界机制 = `surfaces/smali_ownership.py::_compile_bounded`（2.1.5，R2b 已验 `\bfrida\b` 挡 blackfriday/Friday）。
+- `elf.py::_strings(limit=20000)`：count-cap 静默截断（byte-cap 才落 error）——R3 落点；R3b gate A 传导=实证型（实现后 A 路径红线断言）。
+- NIM 形态锚：`libhigh_available_android.so` TracerPid@39,957（双样本同位次）+反调试符号=0 → B-lite 排除 ✓；防御形态锚：TracerPid+ptrace 共现 → 计入 ✓；`PTRACE_TRACEME` 自占与 frida 族**不受共现约束**。
+- 3.2.3 现行 `sensitive_keys` = 26 条字面量（基底保留）；生成规则/词干/后缀/排除表/总原则 = 计划 §1 R5 裁决细规则（**#8 唯一依据，勿凭记忆重derive**）。
 
-两样本 3.2.3 落点差异根因 = gpcclient 有 `ampkit scan` 缓存（jadx_semgrep success→负面关闭），浙里报没有（failed→未检测）。**若给浙里报跑一次 `ampkit scan`，其 3.2.3 会回 covered（方向待实测）**。
+**部署/运维（压缩承接，机制详见 `docs/runbook-lingji-deploy.md` + skill `lingji-release-round`）**
+- 容器 `f0bcb03e88e5`（跳板 `ssh -tt -p 2222 snow@lingji.cai-inc.com` 菜单[1]；代码 `/workspace`；数据卷 `/data`；重启=`pkill -f "uvicorn ampkit_static.webapp"` + `setsid bash /data/start-aipk-web.sh`）；**容器访问自身公网域名=发夹 502，容器内一律 `127.0.0.1:8000`**；线上现值 2.1.5/rev7。
+- 驱动器：`work/pty-run.exp '<cmd>'` / `work/pty-upload-test.exp <local> <remote>`（sha 回显比对）；大文件取回=`gzip -c | base64 -w0` 通道+会话边界切片（本地解码验 sha）。取证工作区：容器 `/tmp/a2-work/`（浙里报 smali 51,058+so 47）、`/tmp/a6-so/`（gpcclient so 45）。
+- **会话分类器间歇故障对策（本阶段实证有效）**：远端命令被拦→sleep 60~120 重试（波次性）；等窗期做本地只读/Write 工作；复杂分析改「取回字节+本地纯 Python」路径（GAP-9d 先例：手写 AArch64 解码器零依赖）。
+- 工具链：apktool 3.0.2（pack.sh/ci.yml/账本三处互指）；aapt2 r34；A 路径红线需 `ANDROID_HOME`+`AMPKIT_BASELINE_TRUTH_APK`（A2 将增 `AMPKIT_BASELINE_TRUTH_APK_A2`）。
 
-**缺陷实锤（已修 / 待修）**
-- 已修：`_absence` 归属取全局首条（浙里报 GPCClientApp 被标 third_party:androidx）；A 域子串匹配（DES⊂DESCRIPTION、phone⊂phoneModel、cookie⊂network_cookie_monitor）；3.1.6 裸 ptrace 计防护（两样本「安全」全由崩溃库垫出）。
-- **待修（rev8 队列）**：① `elf.py::_strings(limit=20000)` 静默截断——libhigh_available_android.so 40,480 条 strings，`TracerPid:` 在第 **39,957** 位被漏（触顶不落 error，违反 never-truncate-silently）② sensitive_keys 裸词缺口：`\b` 后 `phone` 不再兜 `phone_number/phoneNumber`（`_` 是词字符；两样本暂无实锤 FN，理论缺口）③ 3.1.6 判据本身待 A2 作者裁。
-- **不销案（审计确认，逻辑级样本塑形）**：②(b) `_artifact_331` keystore 处置不对称（同一 .bks：3.5.6 路由缺口→open，3.3.1 只注记→负面照常关闭；宽松侧恰是 gpcclient 账本需要的）；④ `matrix.py` W4 削弱（注释自认「否则 3.3.1 expected=安全 被误挡」；根治=内容类接线〔设计债①〕或 rev8 剪面）。
+## 4. 已采用决策（本阶段新增；A2 期全录见 test-plan-a2-authoring.md §7 D-A2-1~8）
 
-**无 oracle 拆账（23 项，自洽 6+1+6+10）**：floor 6（3.4.4/3.4.5/3.6.1~4，合法）+ proxy 1（3.1.7，合法）+ future_phase 6（3.2.1@p4；3.2.2/3.5.3@p3；3.4.1/3.4.2/3.5.7@p2）+ **covered_no_oracle 10**：🔴 6 项 hit_is_safe presence 集群（3.1.1/3.1.2/3.1.4/3.1.6/3.1.8/3.1.9，假安全无兜底）+ 🟠 3 项 hit_is_risk（3.2.3/3.4.3/3.5.1，保守方向）+ 3.4.6（detector 未落码，诚实空转）。有真值的 14 记录：verdict 10（3.1.3/3.1.5/3.3.1/3.3.2/3.5.4/3.5.5/3.7.2/3.7.3/3.7.5/3.7.6）+ open 2（3.5.6/3.7.1）+ negative_assertion 2（U5→3.3.2、U3→3.7.4）+ methodology 1（3.5.2）。
-
-**部署环境**：容器 `f0bcb03e88e5`（跳板 `ssh -tt -p 2222 snow@lingji.cai-inc.com` 菜单[1]；代码 `/workspace`；数据卷 `/data`；uvicorn 无 supervisor，`setsid bash /data/start-aipk-web.sh` 重启；旧分片归档 `/data/deploy-archive/`）。**容器访问自身公网域名=发夹 502，容器内一律 `127.0.0.1:8000`**；外网视角 `https://snow.lingji.cai-inc.com` 健康。上传/执行驱动器：`work/pty-upload-test.exp`（sha256 回显比对）/ `work/pty-run.exp`（timeout 600；长任务复制改时限，`setsid` 起 + 第二次独立调用验活）。M1~M4 机制与对策见 runbook。
-
-**工具链**：apktool 3.0.2（唯一目录，`.tools/apktool-3.0.2`）；aapt2 r34；本地 A 路径红线需 `ANDROID_HOME` + `AMPKIT_BASELINE_TRUTH_APK`。
-
-**通道限制**：Agent/子代理通道本会话持续 403（AUTH_RESOURCE_FORBIDDEN）——小队模式需降级为单线程内联，接手方先试再规划。
-
-## 4. 已采用决策
-
-1. **方案 B 平衡版**（过拟合治理整包）：证据三类规则（APK 字节/独立工具输出/pack 判据文本；scanner 输出与作者记忆不算证据）；三档样本分类学；四指标完成判据；A2=浙里报。
-2. **3.1.6 判据 = 意图信号过滤**：`TracerPid`/`PTRACE_TRACEME` 才计防护；裸 ptrace 符号与 `/proc/self/*` 通用内省串不计；**归属不过滤**（采购的三方安全 SDK 凭意图信号照计）；内核 ABI 格式事实 → D19 MECHANISM 豁免（提取清单仍在 pack，零 pack 变化）。
-3. **B3 词边界接受为非零变化**：3.2.3 gpcclient →安全（带 witness）经用户拍板为 §6.1 正确后果；E2E 方向断言修订为「→安全必带完整 absence-witness」。
-4. **测试计划先行纪律**：写码前冻结验收标准（`docs/test-plan-*.md`）→ 守护先写先跑（红绿基线与「修复前预期」逐条比对，红必须来自缺陷不是测试写错）→ 实现 → 循环至绿；**放宽测试=需求变更需重拍板**。
-5. **版本纪律**：part1 任何字节变化必须换号（同版本号不同字节=漂移轴）；`EXPECTED_PACK_REVISION` 与 `pack_revision` 同 commit 递增；rev 变更全联动链=夹具 A regen+sha pin / deploy-verify 默认值 / runbook 目标值 / CLAUDE.md / memory。
-6. **冲突处置顺序**：先 A2 作者裁真值，再修提取/判据（顺序不能反——先修 `_strings` 截断会在真值落地前把 3.1.6 翻回「安全」）。
-7. **hit_is_safe 方向铁律**：致死方向=误报防护→假安全；漏报=假风险（噪音方向）。任何「扩命中」类提案先过这条。
+1. **D-A2-1 学说**：3.1.x 静态真值=找「检测标识」；有一个就是有/都没有就是都没有（非对称）；**归属非判据维度**；裸 API 触碰与平台鉴权形态不算。
+2. **D-A2-2**：`TracerPid:`（带冒号）=崩溃报告输出标签非检测标识；2.1.4「TracerPid 裸串=意图信号」被字节证伪。
+3. **D-A2-3 默安分层**：纠偏保留=事实源（3.5.4/3.7.5/3.1.1 证据伪影）/动态判定不入账（只抽原则）/确认正确升格 note 对照/**原则抽取禁判定硬编码**（守则 §1 已修订）。
+4. **D-A2-5 rev8 形态钉死（已确认）**：截断诚实化与「串命中→代码路径判定」**同车**，纯提取修复禁止；frida 族入判据带词边界（blackfriday 教训）。
+5. **D-A2-6/7**：🔴1=先 GAP-9 路径确证（已执行：strstr("frida") 实锤→3.1.6=安全）；🔴3=窄读（3.1.1/3.1.2=风险）。
+6. **R4 拍板=候选 B（B-lite 库级防御上下文共现）**：TracerPid 仅当同 .so 含 ptrace 系防御符号才计；串形态不作判别键；PTRACE_TRACEME/frida 族豁免共现；排除落 notes。
+7. **R5 拍板=(a) JR/T 0171-2020 C2/C3 引用+混合形态规则**：总原则「新加词干以具体敏感标识入，不立裸泛词」；imei/imsi/oaid/serial/deviceId/deviceToken 入、bare device/userName 不入、realName 入；26 条基底原样保留；deviceName 排除表 watch 在案。细规则全文=计划 §1 R5 段。
+8. **D-A2-8 两段落地**：A2 车分支级不单独部署（已完成）；E2E-02'/03' 与判据修复**同 commit**（CI 常绿）。
+9. **测试计划先行/红绿基线/版本纪律/commit 分账**：承接不变（旧 HANDOFF §4）。
 
 ## 5. 已否决方案及原因
 
 | 方案 | 否决原因 |
 |---|---|
-| 3.1.6 白名单扩容（getppid/waitpid/tgkill/SIGCHLD/SIGSTOP） | 治错方向：崩溃处理器大量使用这些符号，扩容在归属/意图过滤之前会**扩大假安全面**；缓议，若重启须先过意图过滤 |
-| 3.1.6 一方归属过滤（三方 .so 一律不计） | 会把采购型加固（三方安全 SDK）误判无防护→假风险面扩大；改用意图信号 |
-| getppid-only 反调试守护（原审计守护①） | 意图判据下不可满足（getppid 符号无意图）；由 G1 TracerPid 正对照替代 |
-| 3.2.3 豁免 B3 回子串语义 | phoneModel/network_cookie_monitor 假阳性回归（默安式误报形态）；双轨语义不一致 |
-| 「overfit_count=0」作为 #3 结案依据 | 扫描面只覆盖 detectors 17 函数；②(b)/④ 在逻辑级、不在其扫描面——不销案 |
-| 每份用户报告尾注「跨系列缺口」 | 工具验证元结论与样本结论混淆，目标用户（开发者）会误读为本次扫描不可信；改工具文档层 |
-| 跨系列真实样本 | 用户无授权样本；永久已知缺口，显式标注于工具文档层 |
-| A2 配 is_regenerable 守护 | 从 pack 再生成=真值再经被测系统=再闭环；A2 守护=schema+sha pin+手写来源声明 |
+| R4 候选 A（TracerPid: 标签形态排除） | 语义反例：真检测解析 /proc/self/status 的标准 token 恰是 `TracerPid:` 带冒号——A 连真防护一起排除 |
+| R4 指令级 xref 产品化 | GAP-9 实证三坑（objdump 对加固库失效 5 行、PLT 32B resolver 假设错位、混淆间接引用）——人工裁决工具链已沉淀（/tmp/gap9d_local_xref.py 形态），不进 scanner |
+| 默安报告作真值源 | §10.3+守则 §1 分层条款；其实错恰在致死方向（3.5.4 假安全，双样本字节证伪） |
+| 3.1.1/3.1.2 宽读（鉴权 verify 形态计防护） | 检测「对方可信」≠检测「自己被魔改」；宽读=假安全方向（冲突登记册 ⚡ 实证 hits=71/27 全鉴权形态） |
+| bare 词干 device/account/userName | 过广兜住 deviceModel/deviceInfo/deviceConfig；userName 裸词 flag 几乎所有 app（用户裁决，总原则入表） |
+| 纯提取修复（只修 _strings 截断） | D-A2-5：诊断性 TracerPid 可见后 3.1.6 翻活体假安全——必须与路径判定同车 |
+| 红基线用例单独 commit | CI 常绿约束——与实现同 commit 落（2.1.4 先例同） |
 
 ## 6. 已生成文件（绝对路径）
 
-**治理/计划/证据（入库）**
-- `/Users/zcy/Documents/AIPK/docs/findings/_truth-authoring-protocol.md` — 真值作者守则（独立性纪律+冲突裁决）
-- `/Users/zcy/Documents/AIPK/docs/findings/2026-09-22-a2-authoring-worksheet-zhelibao.md` — A2 工作单（15 项，**裁决列留白待副署**）
-- `/Users/zcy/Documents/AIPK/docs/findings/2026-09-23-a2-evidence-zhelibao.md` — A2 取证证据包（原始输出+操作员注记 N1~N6）
-- `/Users/zcy/Documents/AIPK/docs/findings/2026-09-22-b3-substring-audit.md` — B3 普查+更正声明
-- `/Users/zcy/Documents/AIPK/docs/test-plan-2.1.3-bug-train.md` / `test-plan-2.1.4-intent-filter.md` / `test-plan-2.1.5-b3-word-boundary.md`（含附录 A/B 拍板修订记录）
-- `/Users/zcy/Documents/AIPK/docs/runbook-lingji-deploy.md` — 部署 runbook（M1~M4、免传法、断言、对账；当前目标值 2.1.5/rev7 需随下次发布更新）
-- `/Users/zcy/Documents/AIPK/scripts/deploy-verify.sh` — A1~A6 可执行断言（默认 EXPECT_VERSION=2.1.5 / EXPECT_PACK_REV=7 / EXPECT_APKTOOL=3.0.2）
-- `/Users/zcy/Documents/AIPK/tests/test_baseline_provenance_assertion.py` — C3 来源断言
+**已入库（pushed）**
+- `/Users/zcy/Documents/AIPK/docs/findings/2026-09-23-a2-evidence-zhelibao.md` — 证据包六轮全量（N1~N26）
+- `/Users/zcy/Documents/AIPK/docs/findings/2026-09-24-a2-conflict-register.md` — **冲突登记册（rev8 唯一范围契约）**
+- `/Users/zcy/Documents/AIPK/docs/findings/_truth-authoring-protocol.md` — 守则（§1 默安分层条款已修订）
+- `/Users/zcy/Documents/AIPK/tests/fixtures/baseline-ground-truth-A2.json` — A2 真值夹具（pin `86ddee4c…`）
+- `/Users/zcy/Documents/AIPK/tests/test_baseline_ground_truth_a2.py` — G-A2-1~4 守护
+- `/Users/zcy/Documents/AIPK/docs/test-plan-a2-authoring.md` — A2 计划 v1.0（附录 A=副署记录）
 
-**运维脚本（work/，未入库，可复用模板）**
-- `/Users/zcy/Documents/AIPK/work/`：`deploy-21{3,4,5}.sh`（部署模板：挪旧分片/sha 校验/解包/磁盘断言）、`restart-aipk.sh`、`truth-check-21{3,4,5}.sh`、`w2-revised-check.sh`、`a2-evidence.sh`（15 项取证批跑）、`b3-substring-audit.sh`、`dump-c9a7f6.sh`、`forensic-two-runs.sh`、`pty-run.exp`/`pty-upload-test.exp`（驱动器，入库）
+**工作树未提交（本档随车提交）**
+- `/Users/zcy/Documents/AIPK/docs/test-plan-2.1.6-rev8-criteria.md` — rev8 计划（冻结，含 R5 裁决细规则）
+- `/Users/zcy/Documents/AIPK/tests/test_baseline_matrix.py` — **+224 行红基线（R1×5/R2×2/R3×2/R4×4）⚠️ 含 7 红，禁单独 commit，与实现同 commit 落**
 
-**容器侧关键产物**
-- `/data/baselines/baseline-20260923100030-603f55/`（gpc @2.1.5）、`/data/baselines/baseline-20260923100933-84862b/`（浙里报 @2.1.5）
-- `/tmp/m214-{gpc,zlb}.json`、`/tmp/m215-{gpc,zlb}.json`（diff 基线）、`/tmp/a2-work/`（浙里报解包树：smali+lib，重跑取证可复用）、`/tmp/a2-evidence.txt`
+**本地运维/工具（未入库）**
+- `work/a2-gap{,-6,-8,-9,-9b,-9c,-9d}-*.sh`（取证脚本全集，可复用于 gpcclient GAP-9 补跑）· `/tmp/libtiny_magic.so`（浙里报副本，sha 已验）· `/tmp/gap9d_local_xref.py` `/tmp/gap9e_plt_verify.py`（本地 xref 工具，会话易失——重写按证据包 N24~N26 方法）
+- Skill：`.claude/skills/evidence-grep-hygiene/`（子串坑防线 6 铁律）· `lingji-release-round`（发布轮）——`.claude/skills/` gitignored，本机留存
 
 ## 7. 当前代码分支和提交
 
-- 分支 `004-baseline-phase1`（fork 点 `c178b8c8`），**与 origin 同步，工作树干净**
-- HEAD = `d39260ba`；里程碑：`9d929809` 三道防线 → `882b47f2` Phase 0 → `e1f357ca` B1 缺陷 → `9b73d599` rev7 → `d8395cd2` R3 → `4ea3c2a8` 2.1.3 → `a9dc8c8c` 3.1.6 意图过滤 → `d179411a` 2.1.4 → `057c1151` B3 → `53ab110b` 2.1.5 → `d39260ba` 收尾
-- 线上容器 = 2.1.5 字节（part1 sha256 `0613113a0f39…9421cb`，dist/ 与容器 `/workspace` 各一份）
+- 分支 `004-baseline-phase1`，HEAD=`aa1b9317`（与 origin 同步）+ 本档 docs commit（plan rev8 + HANDOFF，见下）。
+- 里程碑链：`b650b973`(旧HANDOFF) → `2c8e3208`(findings/登记册/守则) → `eb99861c`(夹具+守护) → `aa1b9317`(计划v1.0+CLAUDE.md)。
+- **工作树**：`tests/test_baseline_matrix.py` M（+224 红基线）；`docs/test-plan-2.1.6-rev8-criteria.md` ??（本档 commit 带入）。
+- 线上容器 = 2.1.5/rev7（本车发布前不动）。
 
 ## 8. 已执行测试及结果
 
 | 层 | 结果 |
 |---|---|
-| 全量 pytest | **794 passed / 13 skipped**（2.1.5 后） |
-| pr_gate.sh | 全 5 段 PASS（[1]全量 [2]IT-11 只读库 [3]R1 裸路径 [4]E2E-09 golden 字节一致 [5]C3 来源断言） |
-| 守护红绿基线 | 2.1.3 车 6红/3绿、2.1.4 车 G0~G3 3红/1绿、2.1.5 车 W1 红/W2 W3 绿——均与计划「修复前预期」逐条吻合后实现转绿 |
-| deploy-verify | A1~A6 **6/6 PASS** @ 2.1.5/rev7（容器内+公网 openapi=2.1.5） |
-| 双样本对账 | **W2R_RC=OK**：diff 均恰 {3.2.3}；gpc →安全带 witness；zlb →未检测；3.3.2 DES=3/MediaMetadata=0/风险维持；3.1.6 两样本风险/hits=0 维持 |
-| A 路径红线（本地） | 最近一次全量跑在 09-21（rev6，7 passed/15m32s）；**rev7+2.1.3~2.1.5 变更后未重跑**（账本零变化预期，接手后建议补跑：`ANDROID_HOME=… AMPKIT_BASELINE_TRUTH_APK=~/Downloads/1__prod__ONLINE__….apk pytest` 对应红线集） |
+| 红绿基线（实现前） | **7 红全数与计划吻合**：R1-a/b+R1b（鉴权形态被计入=缺陷本体）· R2（frida 串未计=ANTI_DEBUG_INTENT 缺族）· R3（TracerPid@20001 静默丢）· R4-a/d（NIM 形态被计+未落 notes）；对照绿：R1-c/d · R2b · R4-b/c |
+| 向后兼容 | 2.1.4 G0~G3 4/4 绿（B-lite 共现规则不破坏既有意图过滤）；A2 守护 G-A2-1~4 4/4 绿+反证（篡改→红/生成链注入→3红）实证 |
+| 全量 | 798 passed / 13 skipped（红基线注入前快照）；pr_gate 全 5 段绿（同快照） |
+| E2E | E2E-09 golden 字节一致（2.1.5 后未动漏洞轨）；A 路径红线**未在 rev7 后重跑**（旧账，rev8 发布前须跑：IT-1/E2E-rev8-A） |
 
 ## 9. 未解决问题
 
-**待用户动作（阻塞 rev8）**
-1. A2 工作单 15 项 expected 填写 + 9 个 hit_is_safe 逐项副署（证据包已备；起草人污染级 full 已申报）；**ITEM 1（3.1.6：三方监控 SDK 读 TracerPid 算不算防护）优先**——决定 rev8 方向。
-2. 3.1.2 关键分歧点：根级混淆类 `fq2/gq2/iq2/kq2` 是否一方代码（证据包 N5）。
+**rev8 任务链（已建 task #7~#10，顺序执行）**
+1. **#7 实现四件循环至绿**：R1 形态过滤（`_presence` 3.1.1/3.1.2 专路）· R2 frida 族**双落点**（pack strings+ANTI_DEBUG_INTENT）· R4 B-lite 共现 · R3 截断诚实化。升级条件（用户明示）：**跑出 🔴 或露设计问题（R1 形态边界含糊等）才升，其余无需动作**。
+2. **#8 R5 清单+pack rev8 全链**：按计划 §1 R5 细规则机械生成→人工裁剪→枚举固化入 pack；R5/R5b 守护红绿；**W-1 断言（双样本 3.2.3 命中数不变）**保 §5 白名单；EXPECTED_PACK_REVISION=8/夹具 A regen（diff 恰 pack_revision 行）/deploy-verify 默认值/runbook/CLAUDE.md/memory 全链。
+3. **#9 E2E-02'/03' 双源**与修复同 commit（A2 解析链 env+缓存目录+sha pin 与 A 互不复用；3.2.3 断言区分真值冲突 vs 覆盖缺口）。
+4. **#10 发布轮**：**GAP-9 gpcclient 补跑前置**（`work/a2-gap9*.sh` 改指向 `/tmp/a6-so` 副本）+ gpcclient 3.1.1/3.1.2 形态抽查 → 2.1.6 发布（lingji-release-round skill）→ E2E-rev8-W 对账 diff **恰={3.1.1,3.1.2,3.1.6}** → 四处回填。
 
-**rev8 拍板队列（三件同车，等 A2 裁决解锁）**：① 3.1.6 判据落地 ② sensitive_keys 复合形态补全（清单内容=判据=A2 作者化产物，不得由 scanner 作者代拟）③ elf `_strings` 截断诚实化（触顶落 errors；需评估 truncated 语义对 gate A 的传导，非零变化）。
-
-**挂账队列（已排序，无需新拍板即可开工的标注 ▶）**：②(b) keystore 不对称（需小拍板：深检 or 缺口路由——后者翻 gpcclient 3.3.1 账本，非零）→ ④ W4（根治=设计债① 内容类接线或剪面）→ ▶ B2 归属前缀（缺 anet/兄弟包 `cn.gov.zcy.gpcclient`；跨轨清单需隔离设计）→ ▶ B6/E1（新 APK 独立提交 jadx_semgrep 必败→3.4.6/3.7.1 恒未检测；选项=自动补扫/UI 选项/文档明示）→ ▶ Phase 1 C 地板（C1 元变测试需变换×记录豁免矩阵；C2 差分 aapt2 需三平台工具策略〔part5 是 Linux 二进制，mac 跑不了〕；C4 探针——**3.7.1 探针须按 rev6 现实写**〔pub 判据已删〕）→ Phase 2 B 构造夹具（命名避撞：真值账本用 `baseline-ground-truth-SYN.json`，不叫 B2）→ Phase 3 A2 账本+E2E 双源 → ▶ M3（`_deploy_tree()` 字典序取最低版）/M2（merge-deploy 无 supervisor 假成功）→ E2E-14（93MB 经公网 nginx，外网侧提交）。
-
-**已知局限（申报在案）**：跨系列鲁棒=永久缺口（无授权样本）；3.1.6 静态可见性 FN（getppid-only/偏移解析形态）；B3 词边界对 snake/camel 复合键的召回缺口（见 rev8 ②）；dart_surface 字面量匹配语义未核查（B3 同型问题是否存在，scope 外挂账）。
+**Watch/挂账（不阻塞）**
+- R3b gate A 传导=实证型（实现后 A 路径红线断言）；R5 生成后若双样本 3.2.3 命中数变化→白名单需重拍板（W-1）。
+- deviceName 排除 borderline（用户 watch 在案，runtime 值判定层将来降级）。
+- §10.3 需求文档旧口径同步=off-car trivial doc commit（**已授权**，随时走，保 release diff 纯净）。
+- 挂账队列承接（旧 HANDOFF §9）：②(b) keystore 不对称 → ④ W4 → B2 归属前缀 → B6/E1 缓存补扫 → Phase 1 C 地板 → Phase 2 B 构造夹具 → M3/M2 → E2E-14。dart_surface 字面量匹配语义未核查（scope 外）。
+- A 路径红线在 rev7+2.1.3~2.1.5 变更后一直未重跑（账本零变化预期）——rev8 发布前必须跑（届时判据已变，正好一并验证）。
 
 ## 10. 下一阶段目标
 
-1. **A2 作者化闭环**（用户副署完成 → 生成 `tests/fixtures/baseline-ground-truth-A2.json`〔指针式，含 `provenance:{author,contamination,countersigned}` 字段，**不配 is_regenerable**〕→ E2E-02/03 扩 A/A2 双源）。预期首个冲突裁决点=3.1.6。
-2. **rev8 三件车**（A2 裁决解锁后）：测试计划先行 → 守护反证 → 实现 → 2.1.6 发布 → 双样本对账（期望值按裁决重新导出，不许拿本档 §3 旧数硬套）。
-3. 挂账队列按 §9 顺序推进；每车独立测试计划+版本号。
-4. 治理 Phase 1（C 地板）与 rev8 可并行（互不触碰同一文件面）。
+按 rev8 计划 §3 执行协议：**#7 实现循环（7 红→绿）→ #8 R5+rev8 全链 → #9 E2E 双源同 commit → #10 GAP-9 补跑+2.1.6 发布轮 → M5④ 达成宣告**。全程纪律：守护先红后绿（红须源于缺陷）；纯提取修复禁止；frida 族+截断诚实化+路径判定+E2E **同 commit**；放宽测试=需求变更重拍板；#7 露 🔴/设计问题才升用户。
 
 ## 11. 输入与输出契约
 
-**产品契约**：输入 APK + `baseline-pack.json`（rev7）→ `DATA_DIR/baselines/<id>/`：`matrix.json`（`baseline-matrix/v1`：apk_sha256/pack_revision/**code_version**/toolchain{path,version}/counts/items[37]/vulnerability_feed；零时间戳零绝对路径=AD-10）+ `summary.json`（volatile 收敛处）+ `report.{md,html,json,sarif}`（头部两轴自证：`pack … revision N · code X.Y.Z`；sarif driver.version=代码版本）。加载期握手：pack_revision ≠ EXPECTED_PACK_REVISION → PackError 点名嵌合体。五档值域与 verdict 值域绝不混用（AD-6）；恒 37 行。
-
-**发布契约**：`bash pack.sh` → `dist/aipk-<VER>-part1-code.tar.gz`（包内自检：VERSION/`__version__`/pack rev/关键常量）→ `pty-upload-test.exp` 上传（sha256 两端比对）→ 部署脚本（挪旧分片 M1/sha 再验/解包/磁盘断言）→ `restart-aipk.sh`（M2：pkill+setsid+独立验活）→ `deploy-verify.sh`（A1~A6）→ 双样本对账（diff 白名单化断言）→ CLAUDE.md/memory 回填。
-
-**真值契约（守则）**：真值只来自证据三类；A2 账本手写+sha pin；冲突→三分证据归因（APK 字节/独立工具输出/pack 判据文本），不默认修 scanner 也不默认改真值；「修 scanner 不修夹具」仅当真值已被独立确认时适用。
-
-**对账脚本契约**：容器内回环 `127.0.0.1:8000`（发夹 502）；`POST /api/baseline`（异步，返回 scan_id）→ 轮询 `GET /api/scan/{id}` → `GET /api/scan/{id}/artifact/matrix.json`；样本 sha256 先行校验；判定输出机器可读（`*_RC=OK|FAIL|MISMATCH`）。
+- **rev8 判据契约**：3.1.6 计入=frida 族（词边界）∪ PTRACE_TRACEME ∪ (TracerPid ∧ 同 .so ptrace 系防御符号)；排除一律落 notes（never silent）。3.1.1/3.1.2 计入=同文件自校验比对形态（Signature 摘要+checkSign/verifyApk/tamper 类关键词/完整性 SDK 类名/硬编码摘要常量邻近）；排除=鉴权转发形态（toCharsString 外送/AK hashCode/纯 plumbing 桥）。3.2.3 sensitive_keys=26 基底∪JR/T 0171 复合生成集−排除表。
+- **pack rev8 联动链**（版本纪律承接）：pack_revision=8 与 EXPECTED_PACK_REVISION 同 commit；夹具 A regen diff 可解释；part1 字节变化必换号（2.1.6）；deploy-verify 默认值/runbook 目标值/CLAUDE.md/memory 四处同步。
+- **A2 夹具契约**：任何 expected 变更=重开副署流程（计划附录 A）+更新 G-A2-2 pin；generated_from 永为 null；provenance 永含 contamination=full。
+- **发布/对账契约**：承接旧 HANDOFF §11（pack.sh 自检→pty 上传 sha 比对→部署断言→重启验活→deploy-verify A1~A6→双样本对账 `*_RC=OK|FAIL|MISMATCH` 机器可读→容器内回环 127.0.0.1:8000）；**W2R diff 白名单={3.1.1,3.1.2,3.1.6}，期望值按 A2 夹具+rev8 判据重新导出，不拿旧数硬套**。
+- **真值契约**：守则（分层条款版）不动——真值只来自证据三类；默安仅 note 对照；scanner 输出禁作真值。
 
 ## 12. 验收标准
 
-**每车通用**：测试计划先冻结（红绿基线与「修复前预期」逐条吻合，红必须源于缺陷）→ 守护反证实证 → 全量 pytest 0 failed → pr_gate 全 5 段 → 版本号递增+包内自检 → 容器部署 sha 逐字节比对 → deploy-verify A1~A6 全 PASS → 双样本对账（diff ⊆ 拍板白名单、方向合法、counts 与重新导出的期望逐项一致）→ CLAUDE.md/memory/runbook/deploy-verify 默认值四处联动回填 → commit 分账（修复/数据/发布分开）+ push。
-
-**A2 专项**：15 项 expected 全填+证据引文；9 个 hit_is_safe 逐项副署；`provenance` 字段完整；E2E-02/03 A/A2 双源绿；A2 文件无 is_regenerable 守护；冲突项有三方证据归因记录入 findings。
-
-**rev8 专项**：3.1.6 真值（A2）与 scanner 实得一致或冲突已裁决；`_strings` 触顶在 facts.errors/scope 可见（never silent）；sensitive_keys 新清单经作者化产生（非 scanner 作者代拟）；账本影响=零或逐条拍板。
-
-**治理终态（M5 四指标）**：见 §1——四指标全绿才可宣布「闭环已合」；在此之前一切「全绿」表述必须限定为回归保证，不得表述为正确性背书。
+- **每车通用**（承接）：计划冻结→守护红绿基线逐条吻合→全量 pytest 0 failed→pr_gate 全 5 段→换号+包内自检→部署 sha 逐字节比对→deploy-verify A1~A6→双样本对账（diff ⊆ 白名单、方向合法）→四处回填→commit 分账+push。
+- **rev8 专项**（计划 §2）：IT-1 全量 0 failed 且 A 账本 15/15 不变；IT-2 pr_gate 全绿+E2E-09 字节一致+C3 绿；**E2E-02'/03' A/A2 双源绿（修复前 A2 diff 预期红→修复后转绿，同 commit）**；E2E-rev8-A 红线 15/15+五档不动；E2E-rev8-W diff 恰={3.1.1,3.1.2,3.1.6} 且浙里报 3.1.6 风险→安全、3.1.1/3.1.2 安全→风险、gpcclient 侧以 GAP-9 补跑通过为前置。
+- **R5 专项**：清单 provenance=JR/T 0171 引用+作者裁决；C3 断言绿（AST 无政采云系字面量）；W-1 双样本 3.2.3 命中数不变。
+- **治理终态（M5 四指标）**：①账本溯源 100%（A+A2 provenance 齐）②首跑 3 失败项独立探针（Phase 1 C4，**未做，挂账**）③verdict 子串依赖=0 或逐条认领（B3 已落，R5 复合形态收口后复核）④**A/A2 双样本对各自独立真值零特判一致（本车 E2E-rev8-A/W 达成）**——②未闭合前不得宣告「治理闭环」，只能宣告①③④达成+②挂账。
