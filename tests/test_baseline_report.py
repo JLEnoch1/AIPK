@@ -62,8 +62,8 @@ def test_four_formats_parse_and_agree(micro_run: Path):
     md = (micro_run / "report.md").read_text(encoding="utf-8")
     html_text = (micro_run / "report.html").read_text(encoding="utf-8")
 
-    # md：37 个逐项明细小节 + 矩阵表 37 数据行
-    assert md.count("#### 3.") == 37
+    # md：37 个逐项明细 finding 块（2.1.7 模板轮：`### 3.` 块形态）+ 矩阵表 37 数据行
+    assert md.count("### 3.") == 37
     # html：可被标准解析器完整喂入（标签闭合健全）
     parser = HTMLParser()
     parser.feed(html_text)

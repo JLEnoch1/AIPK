@@ -23,7 +23,6 @@ express a safe-semantics conclusion for them.
 """
 from __future__ import annotations
 
-import html as html_mod
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -44,13 +43,14 @@ from ampkit_static.baseline.matrix import (
     TIER_PROXY,
     TIER_UNTESTED,
 )
+from ampkit_static.baseline.report_html import render_html
 
 if TYPE_CHECKING:
     from ampkit_static.baseline.context import SampleContext
     from ampkit_static.baseline.matrix import ItemVerdict, MatrixResult
     from ampkit_static.baseline.pack import BaselinePack, BaselineRecord
 
-__all__ = ["render_report", "build_model", "ReportModel"]
+__all__ = ["render_report", "build_model", "ReportModel", "_DANGER_BY_RESULT"]
 
 SARIF_KIND_BY_RESULT = {
     RESULT_RISK: ("fail", "warning"),
@@ -58,6 +58,19 @@ SARIF_KIND_BY_RESULT = {
     RESULT_UNDETERMINED: ("review", "none"),
     RESULT_UNTESTED: ("open", "none"),
     RESULT_NA: ("notApplicable", "none"),
+}
+
+#: 危险等级三态（2.1.7 模板轮拍板）：**呈现别名**，不是新裁决——值是已定
+#: 「检测结果」的确定性函数（单一映射、无独立数据源、不得反向影响裁决）。
+#: 漏洞轨报告的危险等级位（高危/中危/低危）在合规轨没有对应判据数据
+#: （pack risk_level 全 TODO(期N)），故映射到检测结果的客户视角：命中风险
+#: →不安全、判安全→安全、其余（无法确定/未检测/不适用）→未判定。
+_DANGER_BY_RESULT = {
+    RESULT_RISK: "不安全",
+    RESULT_SAFE: "安全",
+    RESULT_UNDETERMINED: "未判定",
+    RESULT_UNTESTED: "未判定",
+    RESULT_NA: "未判定",
 }
 
 # 章节② severity 门（provisional：kind → 严重度。smali 归属面落地后接
@@ -82,7 +95,9 @@ class ReportModel:
 
     def to_dict(self) -> dict[str, Any]:
         return {
-            "schema_version": "baseline-report/v1",
+            # 2.1.7：逐行新增呈现字段「危险等级」（_DANGER_BY_RESULT 映射）且
+            # 工具输出摘要 toolchain 改版本-only（AD-10）——行字段形状变化如实申报
+            "schema_version": "baseline-report/v1.1",
             "header": self.header,
             "tier_counts": self.tier_counts,
             "matrix": self.matrix_rows,
@@ -117,7 +132,13 @@ def _row(item: "ItemVerdict", record: "BaselineRecord", matrix: "MatrixResult") 
         ],
         "工具输出摘要": {
             "pack_revision": matrix.pack_revision,
-            "toolchain": matrix.toolchain,
+            # 2.1.7 AD-10：报告侧 toolchain 版本-only（matrix.json 仍落
+            # {path, version}——它是 E2E diff 输入且工具漂移取证需要路径；
+            # 报告是给人读的，路径只会泄漏环境）
+            "toolchain": {
+                name: info.get("version", "unavailable")
+                for name, info in matrix.toolchain.items()
+            },
             "surfaces": item.surfaces_used,
         },
         "未检测或无法确定原因": item.reason,
@@ -134,6 +155,7 @@ def _row(item: "ItemVerdict", record: "BaselineRecord", matrix: "MatrixResult") 
         "ownership": item.ownership_notes,
         "method_variant": item.method_variant,
         # 契约外的补充呈现字段
+        "危险等级": _DANGER_BY_RESULT[item.result],   # 呈现别名（2.1.7，非新裁决）
         "uncovered_note": item.uncovered_note,
         "search_list_version": item.search_list_version,
         "mandatory_disclaimer": rep.get("mandatory_disclaimer", ""),
@@ -184,7 +206,11 @@ def build_model(matrix: "MatrixResult", pack: "BaselinePack", ctx: "SampleContex
             # 09-22「时光机报告」误读事故的取证闭环：报告头两轴自证
             # （pack rev = 数据版本，code = 裁决代码版本），历史产物可独立断代
             "code_version": matrix.code_version,
-            "toolchain": matrix.toolchain,
+            # 版本-only（同 _row 工具输出摘要；路径留在 matrix.json）
+            "toolchain": {
+                name: info.get("version", "unavailable")
+                for name, info in matrix.toolchain.items()
+            },
             "is_flutter": ctx.flutter.is_flutter,
         },
         tier_counts=tier_counts,
@@ -235,12 +261,15 @@ def _counts_line(model: ReportModel) -> str:
 
 def _to_markdown(model: ReportModel) -> str:
     lines: list[str] = []
-    lines.append("# 合规基准报告（37 项客户端安全测试基准）")
+    lines.append("# 合规基线检测报告（37 项客户端安全测试基准）")
     lines.append("")
     h = model.header
     lines.append(f"- APK sha256: `{h['apk_sha256']}`")
     lines.append(f"- pack: {h['pack_id']} revision {h['pack_revision']} · code {h.get('code_version', '?')} · Flutter: {h['is_flutter']}")
-    lines.append(f"- 工具链: {json.dumps(h['toolchain'], ensure_ascii=False)}")
+    lines.append(f"- 工具链: {json.dumps(h['toolchain'], ensure_ascii=False)}（版本；解析路径见 matrix.json）")
+    lines.append("")
+    lines.append("> 五档结论只覆盖本 pack 声明的判据与取证面；「未检测」是缺口声明不是安全结论，"
+                 "未判定项不代表无风险。")
     lines.append("")
     lines.append("## 五档计数（A8/A9：只计数，不出 % KPI）")
     lines.append("")
@@ -257,52 +286,9 @@ def _to_markdown(model: ReportModel) -> str:
             f"| {row['判定依据']} | {row['polarity'] or '—'} | {reason[:120]} |"
         )
     lines.append("")
-    lines.append("### 逐项明细（§8.1 11 字段 + §8.2 10 字段）")
+    lines.append("### 逐项明细（§8.1 11 字段 + §8.2 10 字段；模板形态＝漏洞轨 finding 块）")
     for row in model.matrix_rows:
-        lines.append("")
-        lines.append(f"#### {row['编号']} {row['名称']}")
-        lines.append("")
-        lines.append(f"- 档位: **{row['档位']}** · 检测结果: **{row['检测结果']}** · "
-                     f"风险等级: {row['风险等级'] or '—'} · 判定依据: {row['判定依据']} · "
-                     f"polarity: {row['polarity'] or '—'} · 结论方向: {row['conclusion_direction']}")
-        if row["mandatory_disclaimer"]:
-            lines.append(f"- ⚠️ {row['mandatory_disclaimer']}")
-        if row["method_variant"]:
-            lines.append(f"- method_variant: {row['method_variant']}")
-        if row["not_applicable_reason"]:
-            lines.append(f"- 不适用原因: {row['not_applicable_reason']}")
-        lines.append(f"- 检测描述: {row['检测描述']}")
-        if row["影响说明"]:
-            lines.append(f"- 影响说明: {row['影响说明']}")
-        if row["整改建议"]:
-            lines.append(f"- 整改建议: {row['整改建议']}")
-        if row["未检测或无法确定原因"]:
-            lines.append(f"- 未检测或无法确定原因: {row['未检测或无法确定原因']}")
-        if row["uncovered_note"]:
-            lines.append(f"- {row['uncovered_note']}")
-        surfaces = "、".join(f"{k}={v}" for k, v in row["evidence_surfaces_used"].items())
-        lines.append(f"- 取证面（三态）: {surfaces or '—'}")
-        if row["evidence_refs"]:
-            lines.append("- 证据:")
-            for ref in row["evidence_refs"]:
-                tag = "（线索）" if ref.get("clue") else ("（死代码）" if ref.get("dead_code") else "")
-                lines.append(f"  - [{ref['surface']}] {ref['kind']} @ `{ref['location']}`"
-                             f" — {ref['evidence_ref']}{tag}")
-        if row["absence_witness"]:
-            lines.append(f"- absence_witness: 搜索范围见附录C（pack revision "
-                         f"{row['absence_witness'].get('pack_revision')}）")
-        if row["search_list_version"]:
-            counts = row["search_list_version"].get("detector_literal_counts", {})
-            lines.append(f"- 已搜清单: pack revision {row['search_list_version'].get('pack_revision')}"
-                         f" · 条目数 {json.dumps(counts, ensure_ascii=False)}（R10②）")
-        if row["degradation"]:
-            lines.append(f"- 命中退化: {', '.join(row['degradation'])}")
-        if row["ownership"]:
-            for note in row["ownership"]:
-                lines.append(f"- 归属标注: {note}")
-        if row["proxy_of"]:
-            lines.append(f"- proxy_of: {row['proxy_of']} · strength: {row['proxy_strength']}"
-                         f"（weak 禁止产生「安全」，R7）")
+        lines.extend(_render_item_block(row))
     lines.append("")
     lines.append("## ② 漏洞清单（受 severity/ownership 门约束，§8.3）")
     lines.append("")
@@ -344,66 +330,82 @@ def _to_markdown(model: ReportModel) -> str:
     return "\n".join(lines)
 
 
+def _is_todo(value: str) -> bool:
+    return not value or value.startswith("TODO(")
+
+
+def _render_item_block(row: dict[str, Any]) -> list[str]:
+    """单个检测项的 finding 块（漏洞轨 `_render_finding_block` 的模板形态移植）。
+
+    结构序（W6）：`### 编号 · 名称` 头部 bullets → 描述与影响 → 证据 → 修复建议。
+    证据小节只含静态取证面事实（W3：无 代码片段/Source→Sink/API 追踪/运行时截图）。
+    """
+    lines: list[str] = ["", f"### {row['编号']} · {row['名称']}", ""]
+    lines.append(f"- **危险等级**：`{row['危险等级']}`")
+    lines.append(f"- **检测结果**：`{row['检测结果']}`（档位 {row['档位']}）")
+    lines.append(f"- 判定依据：`{row['判定依据']}` · polarity：`{row['polarity'] or '—'}`"
+                 f" · 结论方向：{row['conclusion_direction']}")
+    if row["mandatory_disclaimer"]:
+        lines.append(f"- ⚠️ {row['mandatory_disclaimer']}")
+    if row["method_variant"]:
+        lines.append(f"- method_variant: {row['method_variant']}")
+    if row["not_applicable_reason"]:
+        lines.append(f"- 不适用原因: {row['not_applicable_reason']}")
+    # ── 描述与影响 ──
+    lines.extend(["", "#### 描述与影响", ""])
+    lines.append(f"- **描述**：{row['检测描述']}")
+    impact = row["影响说明"]
+    lines.append(f"- **影响**：{impact if not _is_todo(impact) else '待补（pack ' + row['风险等级'] + '）'}"
+                 if _is_todo(impact) or row["风险等级"].startswith("TODO")
+                 else f"- **影响**：{impact}")
+    # ── 证据 ──
+    lines.extend(["", "#### 证据", ""])
+    surfaces = "、".join(f"{k}={v}" for k, v in row["evidence_surfaces_used"].items())
+    lines.append(f"- 取证面（三态）: {surfaces or '—'}")
+    if row["evidence_refs"]:
+        lines.append("- 证据引用:")
+        for ref in row["evidence_refs"]:
+            tag = "（线索）" if ref.get("clue") else ("（死代码）" if ref.get("dead_code") else "")
+            lines.append(f"  - [{ref['surface']}] {ref['kind']} @ `{ref['location']}`"
+                         f" — {ref['evidence_ref']}{tag}")
+    else:
+        lines.append("- 证据引用: （无命中——见下方未检测/无法确定原因）")
+    if row["未检测或无法确定原因"]:
+        lines.append(f"- 未检测或无法确定原因: {row['未检测或无法确定原因']}")
+    if row["uncovered_note"]:
+        lines.append(f"- {row['uncovered_note']}")
+    if row["absence_witness"]:
+        lines.append(f"- absence_witness: 搜索范围见附录C（pack revision "
+                     f"{row['absence_witness'].get('pack_revision')}）")
+    if row["search_list_version"]:
+        counts = row["search_list_version"].get("detector_literal_counts", {})
+        lines.append(f"- 已搜清单: pack revision {row['search_list_version'].get('pack_revision')}"
+                     f" · 条目数 {json.dumps(counts, ensure_ascii=False)}（R10②）")
+    if row["degradation"]:
+        lines.append(f"- 命中退化: {', '.join(row['degradation'])}")
+    if row["ownership"]:
+        for note in row["ownership"]:
+            lines.append(f"- 归属标注: {note}")
+    if row["proxy_of"]:
+        lines.append(f"- proxy_of: {row['proxy_of']} · strength: {row['proxy_strength']}"
+                     f"（weak 禁止产生「安全」，R7）")
+    # ── 修复建议 ──
+    lines.extend(["", "#### 修复建议", ""])
+    remediation = row["整改建议"]
+    if _is_todo(remediation):
+        lines.append("1. 待补（pack 整改建议字段为 TODO(期N) 占位）")
+    else:
+        lines.append(f"1. {remediation}")
+    return lines
+
+
 def _to_html(model: ReportModel) -> str:
-    esc = html_mod.escape
-    rows_html = []
-    for row in model.matrix_rows:
-        reason = esc(row["未检测或无法确定原因"] or row["uncovered_note"] or "")
-        rows_html.append(
-            "<tr>"
-            f"<td>{esc(row['编号'])}</td><td>{esc(row['名称'])}</td>"
-            f"<td>{esc(row['档位'])}</td><td><b>{esc(row['检测结果'])}</b></td>"
-            f"<td>{esc(row['判定依据'])}</td><td>{esc(str(row['polarity'] or '—'))}</td>"
-            f"<td>{reason[:200]}</td>"
-            "</tr>"
-        )
-    vuln_html = "".join(
-        f"<li>[{esc(v['severity'])}] {esc(v['kind'])} @ <code>{esc(v['location'])}</code>"
-        f" — {esc(v['evidence_ref'])}</li>"
-        for v in model.vulnerabilities
-    ) or "<li>（本次扫描无章节②条目）</li>"
-    surfaces_html = "".join(
-        f"<li><code>{esc(sid)}</code> = {esc(state)}</li>"
-        for sid, state in model.surface_states.items()
-    )
-    deg_html = "".join(
-        f"<li><b>{esc(d['id'])}</b>: {esc(d['action'])}</li>" for d in model.degradations
-    ) or "<li>（未命中退化条件）</li>"
-    detail_json = esc(json.dumps(model.matrix_rows, ensure_ascii=False, indent=1))
-    return f"""<!DOCTYPE html>
-<html lang="zh">
-<head>
-<meta charset="utf-8">
-<title>合规基准报告（37 项）</title>
-<style>
- body{{font-family:system-ui,sans-serif;margin:2rem;color:#222}}
- table{{border-collapse:collapse;width:100%}}
- td,th{{border:1px solid #ccc;padding:4px 8px;font-size:13px;text-align:left}}
- th{{background:#f5f5f5}}
- details pre{{max-height:24rem;overflow:auto;background:#fafafa;padding:8px}}
-</style>
-</head>
-<body>
-<h1>合规基准报告（37 项客户端安全测试基准）</h1>
-<p>APK sha256: <code>{esc(model.header['apk_sha256'])}</code> ·
- pack {esc(model.header['pack_id'])} rev {model.header['pack_revision']} ·
- code {esc(str(model.header.get('code_version', '?')))} ·
- Flutter: {model.header['is_flutter']}</p>
-<h2>五档计数（只计数，不出 % KPI）</h2>
-<p><b>{esc(_counts_line(model))}</b></p>
-<h2>① 37 项合规矩阵（豁免 admission gate）</h2>
-<table>
-<tr><th>编号</th><th>名称</th><th>档位</th><th>检测结果</th><th>依据</th><th>polarity</th><th>原因/缺口</th></tr>
-{''.join(rows_html)}
-</table>
-<h2>② 漏洞清单（受 severity/ownership 门约束）</h2>
-<ul>{vuln_html}</ul>
-<h2>附录A 逐面三态</h2><ul>{surfaces_html}</ul>
-<h2>附录B 退化声明</h2><ul>{deg_html}</ul>
-<details><summary>逐项明细（21 契约字段，JSON）</summary><pre>{detail_json}</pre></details>
-</body>
-</html>
-"""
+    """2.1.7 模板轮：HTML 全模板对等渲染移交 `report_html.render_html`。
+
+    旧内联轻量 html（表格+details 折叠）已被漏洞轨模板形态取代——结构/样式/
+    print CSS 见 report_html.py（AD-9 不变：仍只转格式，内容一律来自 model）。
+    """
+    return render_html(model)
 
 
 def _to_sarif(model: ReportModel, pack: "BaselinePack") -> dict[str, Any]:

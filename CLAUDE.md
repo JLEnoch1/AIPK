@@ -67,7 +67,7 @@ APK → preflight → manifest → JADX → Semgrep
 | `scenario_pack.py` | 241 | Scenario-pack.json loader — scenarios, profiles, selectors |
 | `signature_discovery.py` | 179 | Semgrep source anchors → Soot signatures |
 | `cli.py` | 207 | CLI entry point — argparse, subparsers（scan / scan-flutter / baseline）, profile selection |
-| `baseline/`（8 模块 + surfaces×10） | 6030 | 合规轨全部代码 — pack(加载即校验)/context/detectors(观察)/matrix(裁决,五档+不变式)/report(双章节四格式)/runner/find_tools(DEC-032 工具解析)/ground_truth(A17 账本→夹具)；架构与落码守则见 `docs/design-baseline-compliance.md`（§11 判定指南 + AD-1~11） |
+| `baseline/`（9 模块 + surfaces×10） | 6632 | 合规轨全部代码 — pack(加载即校验)/context/detectors(观察)/matrix(裁决,五档+不变式)/report(双章节四格式；2.1.7 模板轮=finding 块化+危险等级三态呈现别名+工具链版本-only)/report_html(2.1.7 漏洞轨模板全对等 HTML：cover/总览/清单表筛选/详情卡/print)/runner/find_tools(DEC-032 工具解析)/ground_truth(A17 账本→夹具)；架构与落码守则见 `docs/design-baseline-compliance.md`（§11 判定指南 + AD-1~11） |
 
 ## Verdict Levels
 
