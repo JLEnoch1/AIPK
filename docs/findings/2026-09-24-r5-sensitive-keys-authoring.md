@@ -49,7 +49,9 @@
 
 **方法**：apktool 3.0.2 全量解码双样本（浙里报 51,058 smali / gpcclient 50,644 smali，`matches_truncated=False`），`analyze_tree` 真实机制（A 域 `\b` + B 域 ≥8 字符标识符子串——与产品路径同构，非字符串比对）跑 45 新键 ∪ risk_apis ∪ safe_apis，按 `_absence` 文件级合取口径比对。
 
-**结果（两样本同形态，同代码库家族）**：
+> ⚠️ **caps 口径更正（2026-09-24 追加，如实申报）**：本节「15 文件/11 三方 SDK」是**解除生产 caps 的穷举核验视图**（`_Limits(max_total_matches=5e6, max_matches_per_literal=1e5)`），目的是枚举所有潜在合取以判 verdict 方向。**生产 caps = `_MAX_MATCHES_PER_LITERAL=10 / _MAX_TOTAL_MATCHES=5000`**（smali 面既有行为，非 rev8 引入）：`device_id` 有 129 处匹配但 per-literal 只留 rglob 序前 10 → 生产实际每样本 **1 个存活合取命中 = `GPCClientApp.smali`**（`smali/` 靠前存活；`smali_classes3+` 的 SDK 文件被 cap 截断）。**判决不受影响**：3.2.3 = 风险（≥1 合取 ∧ safe_apis=0）在两 caps 下都成立 → 翻档真实、白名单扩容有效、重拍板结论不变。生产报表只呈现 1 命中（欠报）= 报告完备性观察，属既有 caps 行为、非本车判据缺陷；E2E-03' 断言据此改锁 §6.6「命中未被归属门吃掉」（verdict=风险 即证）而非脆弱的 third_party 标签。**教训（入 Skill 候选）**：真值/回归核验必须用**生产 caps** 复算一遍判决，穷举 caps 只作证据枚举——两者结论一致才算实证（与 B3「全局结论只能由改造前后全量 diff 产生」同源）。
+
+**结果（两样本同形态，同代码库家族；下表 = 穷举核验视图，生产 caps 见上更正）**：
 
 | 口径 | 浙里报 A2 | gpcclient A |
 |---|---|---|

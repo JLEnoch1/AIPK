@@ -109,13 +109,29 @@ def test_g_a2_3_no_regeneration_path():
 
 
 def test_g_a2_4_dual_source_isolation(a2: dict):
-    """双源隔离（结构级，当前可断言部分）：A/A2 样本与 schema 互异。
-
-    env 名/缓存目录隔离断言随 E2E-02'/03' 扩展（rev8 车，D-A2-8）补入。
-    """
+    """双源隔离（结构级 + rev8/D-A2-8 接线断言）：A/A2 样本与 schema 互异；
+    A2 解析链独立 env/独立缓存目录/独立 sha pin（test_baseline_e2e.py 侧）。"""
     fixture_a = json.loads(FIXTURE_A.read_text(encoding="utf-8"))
     assert a2["primary_sample"]["sha256"] != fixture_a["primary_sample"]["sha256"], \
         "A/A2 必须指向不同样本（双源意义）"
     assert a2["schema"] != fixture_a["schema"]
     assert a2["generated_from"] is None and fixture_a["generated_from"] is not None, \
         "A=pack 生成（A17），A2=手写——生成链形态必须相反"
+
+    # ── rev8 接线断言（E2E-02'/03' 已落 test_baseline_e2e.py，D-A2-8）──
+    e2e_src = (ROOT / "tests" / "test_baseline_e2e.py").read_text(encoding="utf-8")
+    tree = ast.parse(e2e_src)
+    fn = next((n for n in ast.walk(tree)
+               if isinstance(n, ast.FunctionDef) and n.name == "_resolve_truth_apk_a2"), None)
+    assert fn is not None, "E2E-02'/03' A2 解析链缺失（rev8 车 D-A2-8 接线）"
+    seg = ast.get_source_segment(e2e_src, fn)
+    assert "AMPKIT_BASELINE_TRUTH_APK_A2" in seg, "A2 解析链必须用独立 env（不复用 A）"
+    assert "zhelibao" in seg, "A2 解析链必须用独立缓存目录（不复用 A 的 gpcclient 目录）"
+    assert '"AMPKIT_BASELINE_TRUTH_APK"' not in seg, \
+        "A2 解析链不得读 A 的 env 名（双源隔离，G-A2-4）"
+    assert "gpcclient" not in seg, "A2 解析链不得引用 A 缓存目录（双源隔离）"
+    assert ZHELIBAO_SHA in e2e_src, "A2 sha pin 必须进 E2E 解析链"
+    for tname in ("test_e2e02_a2_truth_ledger_regression",
+                  "test_e2e03_a2_conflict_register_resolutions"):
+        assert any(isinstance(n, ast.FunctionDef) and n.name == tname
+                   for n in ast.walk(tree)), f"E2E 双源红线缺 {tname}"

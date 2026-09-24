@@ -902,6 +902,86 @@ def test_r1b_mixed_corpus_no_overcount(pack):
     assert "WXSign" in joined or "鉴权" in joined, "排除项必须落 notes（never silent，G3 同型）"
 
 
+# ── 2.1.6 R1e/R1f：认证集收紧（A2 红线活体教训，2026-09-24）─────────────────
+# 活体病灶（E2E-02' 首跑 3.1.2=安全≠真值风险）：androidx PackageInfoCompat.smali
+# 的日志文案 const-string（"SHA256 cert checking"）以 \bcert\b 命中 channel_keyword
+# 「cert」→ 通用名词给同文件签名 API 发了「自校验」通行证。该文件 = N8「fq2 族 =
+# R8 androidx 桥」的非混淆孪生 = P1 拍板的鉴权/plumbing 类，非检测标识。
+# 修复对齐冻结计划 §1 R1 认证集：「checkSign·verifyApk·tamper 类关键词」（检查动词，
+# pack self_check_verbs 键）才认证；通用名词（cert/sign/signature/integrity/checksum）
+# 只作命中不认证。R1f：认证只认 A 域 string 命中——「checkSign」≥8 字符有 B 域子串
+# 形态，代码 ref 里的 WXAPI「checkSignature」（P1 明文排除）不得认证（N18/B3 同族；
+# 假阴性=假风险方向保守，非致死）。
+
+PACKAGE_INFO_COMPAT_FORM = {  # androidx PackageInfoCompat 活体等价物（A2 红线实锤形态）
+    "cert": [  # 日志文案 "SHA256 cert checking" 的 \bcert\b A 域命中
+        {"loc": "smali/androidx/core/content/pm/PackageInfoCompat.smali", "ownership": "third_party:androidx", "domain": "string"}],
+    "PackageInfo.signatures": [
+        {"loc": "smali/androidx/core/content/pm/PackageInfoCompat.smali:287", "ownership": "third_party:androidx", "domain": "ref"}],
+    "Signature.toByteArray": [
+        {"loc": "smali/androidx/core/content/pm/PackageInfoCompat.smali:823", "ownership": "third_party:androidx", "domain": "ref"}],
+}
+
+
+def test_r1e_generic_noun_does_not_qualify_file(pack):
+    """R1e（修复前必须红）：通用名词（cert 日志文案）× 签名 API 同文件 ≠ 自校验
+    ——认证集 = 检查动词（计划 §1 R1：checkSign·verifyApk·tamper 类），名词不认证。"""
+    from ampkit_static.baseline.detectors import DetectorOutcome, _presence
+    record = pack.record("3.1.2")
+    outcome = DetectorOutcome(record_id="3.1.2")
+    hits = _presence(record, {"smali": _smali_surface_with(PACKAGE_INFO_COMPAT_FORM)}, None, outcome)
+    assert hits.get("presence", []) == [], (
+        "通用名词 cert（日志文案）给 androidx 签名 plumbing 发了自校验通行证 = 假安全方向"
+        "（A2 红线活体教训；认证集=检查动词，计划 §1 R1）")
+
+
+WXAPI_CHECK_SIGNATURE_FORM = {  # P1 明文排除形态：WXAPI checkSignature 平台鉴权（B 域子串泄漏）
+    "checkSign": [  # "checkSign"⊂"checkSignature" 的 B 域 ref 命中（子串形态）
+        {"loc": "smali/com/example/wxapi/WXAPIEntry.smali:88", "ownership": "third_party:tencent", "domain": "ref"}],
+    "PackageInfo.signatures": [
+        {"loc": "smali/com/example/wxapi/WXAPIEntry.smali:120", "ownership": "third_party:tencent", "domain": "ref"}],
+}
+
+
+def test_r1f_ref_domain_verb_does_not_qualify(pack):
+    """R1f（修复前必须红）：B 域 ref 命中的 checkSign（实为 checkSignature 子串，
+    WXAPI 平台鉴权 = P1 明文排除）不得认证——认证只认 A 域 string（词边界保护下
+    「checkSign」不命中「checkSignature」）；假阴性=假风险方向保守。"""
+    from ampkit_static.baseline.detectors import DetectorOutcome, _presence
+    record = pack.record("3.1.2")
+    outcome = DetectorOutcome(record_id="3.1.2")
+    hits = _presence(record, {"smali": _smali_surface_with(WXAPI_CHECK_SIGNATURE_FORM)}, None, outcome)
+    assert hits.get("presence", []) == [], (
+        "checkSignature（WXAPI 平台鉴权，P1 明文排除）经 B 域子串认证 = 假安全方向（N18/B3 同族）")
+
+
+ANET_LOG_TAG_FORM = {  # anet 网络库 dispatch/b.smali 活体等价物（A2 红线第二形态实锤）：
+    # "checkSign" = ALog.e 日志标签（网络响应验签失败分支 = P1「检测对方可信」鉴权类），
+    # 全文件零签名/摘要 API——动词×动词自我合取（string 认证 + 自身 ref 充当另一侧）
+    # 不得放行；名词 sign（日志文案）不算 API 侧。
+    "checkSign": [
+        {"loc": "smali/anet/channel/strategy/dispatch/b.smali", "ownership": "third_party:anet", "domain": "string"},
+        {"loc": "smali/anet/channel/strategy/dispatch/b.smali:674", "ownership": "third_party:anet", "domain": "ref"}],
+    "sign": [
+        {"loc": "smali/anet/channel/strategy/dispatch/b.smali", "ownership": "third_party:anet", "domain": "string"}],
+}
+
+
+def test_r1g_verb_without_api_does_not_qualify(pack):
+    """R1g（A2 红线活体教训③）：合取两侧须不同桶——检查动词 A 域命中（日志
+    标签形态）× 零真 API 文件不得认证；动词自身 ref 命中/通用名词不算 API 侧。"""
+    from ampkit_static.baseline.detectors import DetectorOutcome, _presence
+    for iid in ("3.1.1", "3.1.2"):
+        record = pack.record(iid)
+        outcome = DetectorOutcome(record_id=iid)
+        hits = _presence(record, {"smali": _smali_surface_with(ANET_LOG_TAG_FORM)}, None, outcome)
+        assert hits.get("presence", []) == [], (
+            f"{iid}: anet 验签日志标签形态（checkSign 零 API）被认证 = 假安全方向"
+            f"（活体教训③：动词×动词自我合取禁止）")
+        joined = "\n".join(outcome.notes)
+        assert "dispatch/b.smali" in joined, f"{iid}: 排除未落 notes（never silent）"
+
+
 # ── 2.1.6 R2/R3：3.1.6 frida 族入判据 + _strings 截断诚实化（D-A2-5，test-plan §1）──
 # 真值背景：A2 冲突登记册 ⚡3.1.6——真值=安全（frida 检测例程 N26 指令级 xref 实锤，
 # libtiny_magic.so strstr(栈缓冲,"frida")）vs 实得=风险（hits=0）。三重缺陷叠加：
