@@ -22,6 +22,7 @@ of twelve.
 """
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Literal
@@ -86,6 +87,34 @@ THIRD_PARTY_MARKER = "third_party:"
 
 def is_third_party(ownership: str) -> bool:
     return str(ownership).startswith(THIRD_PARTY_MARKER)
+
+
+# ── 字面量匹配机制（B3/2.1.5 词边界语义）—— 词汇层单一事实源 ────────────────
+#
+# 生产方 smali_ownership（A 域 const-string 匹配）；rev8/R3 起 elf 面
+# （anti-debug 串提取）复用同一分类规则：纯标识符 token 走 `\b` 词边界
+# （`DES`⊂`DESCRIPTION`、`frida`⊂`blackfriday` 是子串噪音，两真样本普查实锤，
+# docs/findings/2026-09-22-b3-substring-audit.md + N18）；含标点/路径 token
+# 保持子串语义（它们在目标载体里就以子串形态出现，属合法命中）。
+# 分类规则若与消费方各自演化，词边界防线会单面失效 —— 故住词汇层（N1 同款）。
+
+#: 纯标识符 token 判定（B3）：fullmatch → `\b` 词边界；否则子串。
+_IDENTIFIER_TOKEN_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+
+
+def _compile(alternatives: list[str]) -> re.Pattern[str] | None:
+    unique = sorted(set(a for a in alternatives if len(a) >= 3))
+    if not unique:
+        return None
+    return re.compile("|".join(re.escape(a) for a in unique))
+
+
+def _compile_bounded(alternatives: list[str]) -> re.Pattern[str] | None:
+    unique = sorted(set(a for a in alternatives if len(a) >= 3))
+    if not unique:
+        return None
+    unique.sort(key=len, reverse=True)   # 长 token 优先（\b 守护下顺序不敏感，稳健而已）
+    return re.compile("|".join(rf"\b{re.escape(a)}\b" for a in unique))
 
 
 @dataclass

@@ -273,39 +273,68 @@ def _presence(record, surfaces, ctx, outcome) -> dict[str, list[Hit]]:
     smali = surfaces.get("smali")
     if smali is not None and smali.state == "success":
         matches = smali.facts.get("literal_matches", {})
-        for literal in literals:
-            for match in matches.get(literal, [])[:3]:
-                hits.append(Hit(
-                    record_id=record.item_id, detector="presence", surface_id="smali",
-                    kind="presence_literal", location=match["loc"],
-                    evidence_ref=f"literal={literal!r} domain={match.get('domain', '?')}",
-                    ownership=match.get("ownership", "unknown"),
-                ))
+        if record.item_id in SELF_CHECK_FORM_RECORDS:
+            # rev8/R1：3.1.1/3.1.2 窄读形态过滤（鉴权转发 ≠ 自校验，D-A2-6）
+            hits.extend(_self_check_form_hits(record, literals, matches, outcome))
+        else:
+            for literal in literals:
+                for match in matches.get(literal, [])[:3]:
+                    hits.append(Hit(
+                        record_id=record.item_id, detector="presence", surface_id="smali",
+                        kind="presence_literal", location=match["loc"],
+                        evidence_ref=f"literal={literal!r} domain={match.get('domain', '?')}",
+                        ownership=match.get("ownership", "unknown"),
+                    ))
     elf = surfaces.get("elf")
     if elf is not None and elf.state == "success" and record.item_id == "3.1.6":
-        # 意图信号过滤（2026-09-22 拍板）。历史：初版任何符号/字符串都计 →
-        # gpcclient 首跑 34 假命中；改成「ptrace/inotify 前缀 OR 任意 strings」
-        # 治了噪音却开了假安全向量（崩溃库 ptrace 计防护，浙里报活体实锤）。
-        # 现判据：须携带 ANTI_DEBUG_INTENT 意图信号；排除项落 notes（never silent）。
-        excluded: list[str] = []
+        # 意图信号过滤（2026-09-22 初拍板 → rev8 拍板① B-lite 库级防御上下文
+        # 共现）。历史：初版任何符号/字符串都计 → gpcclient 首跑 34 假命中；
+        # 「ptrace/inotify 前缀 OR 任意 strings」治了噪音却开了假安全向量
+        # （崩溃库 ptrace 计防护）；2.1.4「TracerPid 裸串=意图信号」又被
+        # D-A2-2 字节证伪（NIM/崩溃报告输出标签）。现判据：意图信号 ×
+        # 共现规则（TracerPid 须同 .so ptrace 系防御符号/串；PTRACE_TRACEME/
+        # frida 族豁免）。排除一律落 notes（never silent）。
+        excluded_no_intent: list[str] = []
+        excluded_no_context: list[str] = []
         for entry in elf.facts.get("anti_debug_hits", []):
             symbols = [str(s) for s in entry.get("symbols", [])]
             strings = [str(s) for s in entry.get("strings", [])]
+            path = str(entry.get("path", "?"))
             intent = sorted(set(strings) & ANTI_DEBUG_INTENT)
             if not intent:
-                excluded.append(str(entry.get("path", "?")))
+                excluded_no_intent.append(path)
+                continue
+            unconditional = sorted(set(intent) & COOCCURRENCE_EXEMPT_INTENT)
+            needs_context = sorted(set(intent) - COOCCURRENCE_EXEMPT_INTENT)
+            context = sorted((set(symbols) | set(strings)) & PTRACE_DEFENSE_CONTEXT)
+            counted = list(unconditional)
+            if needs_context:
+                if context:
+                    counted.extend(needs_context)
+                else:
+                    excluded_no_context.append(path)
+            if not counted:
                 continue
             hits.append(Hit(
                 record_id=record.item_id, detector="presence", surface_id="elf",
-                kind="native_anti_debug", location=entry["path"],
-                evidence_ref=f"intent={intent} symbols={symbols[:3]} strings={strings[:3]}",
+                kind="native_anti_debug", location=path,
+                evidence_ref=(f"intent={counted}"
+                              + (f" context={context}" if context else "")
+                              + f" symbols={symbols[:3]} strings={strings[:3]}"),
                 ownership="unknown",  # .so 归属待 smali/native 归属面细化
             ))
-        if excluded:
+        if excluded_no_intent:
             outcome.notes.append(
-                f"3.1.6：{len(excluded)} 个 .so 有反调试相关符号/通用内省串但无意图信号"
-                f"（TracerPid/PTRACE_TRACEME），不计防护（崩溃/监控库常态形态）："
-                + "、".join(sorted(set(excluded))[:5])
+                f"3.1.6：{len(excluded_no_intent)} 个 .so 有反调试相关符号/通用内省串但无意图信号"
+                f"（TracerPid/PTRACE_TRACEME/frida 族），不计防护（崩溃/监控库常态形态）："
+                + "、".join(sorted(set(excluded_no_intent))[:5])
+            )
+        if excluded_no_context:
+            outcome.notes.append(
+                f"3.1.6：{len(excluded_no_context)} 个 .so 命中 TracerPid 但同库无 ptrace 系"
+                f"防御符号/串共现（B-lite 库级防御上下文共现，rev8 拍板①）——监控/崩溃报告"
+                f"输出标签形态（D-A2-2），不计防护："
+                + "、".join(sorted(set(excluded_no_context))[:5])
             )
     return _hits(record, "presence", hits)
 
@@ -340,14 +369,109 @@ MECHANISM_LITERALS: dict[str, frozenset[str]] = {
     "smali": frozenset({"onReceivedSslError", "SslErrorHandler;->proceed"}),
 }
 
-#: 3.1.6 反调试**意图信号**（2026-09-22 拍板，docs/test-plan-2.1.4-intent-filter.md）。
-#: TracerPid = Linux 内核 /proc/<pid>/status 字段名（内核 ABI 格式事实 → D19
-#: MECHANISM 豁免，同 DEX 魔数类）；解析它几乎专用于反调试。PTRACE_TRACEME =
-#: 自附加请求常量。裸 ptrace 符号与 /proc/self/* 通用内省串**不计**——崩溃/监控
-#: 库常态：浙里报/gpcclient 实证 3.1.6=「安全」的 18 个命中全是三方 .so
-#: （libsentry/libcrashsdk 的 ptrace 是崩溃处理副产品）= 假安全由崩溃库垫出。
-#: 归属不过滤：采购的三方安全 SDK 防护凭意图信号照计（与 3.1.5 壳清单机制一致）。
-ANTI_DEBUG_INTENT: frozenset[str] = frozenset({"TracerPid", "PTRACE_TRACEME"})
+#: 3.1.6 frida 族意图信号（rev8/R2，D-A2-5/N26）：frida 生态工具工件名。
+#: 活体实锤 = libtiny_magic.so（百度 mshield）strstr(栈缓冲,"frida") 检测例程
+#: （GAP-9 指令级 xref）。不受 B-lite 共现约束（豁免见 COOCCURRENCE_EXEMPT_INTENT）。
+#: ⚠️ 三落点耦合：本集合 + pack 3.1.6 detectors.strings（rev8）+ surfaces/elf.py
+#: ANTI_DEBUG_STRINGS（提取侧）——单动一处无效（R2 红基线实证）。裸词 frida 的
+#: 词边界防 blackfriday/Friday 子串假阳（N18，B3 同款）在两个提取面各自落实。
+FRIDA_FAMILY_INTENT: frozenset[str] = frozenset({
+    "frida", "frida-server", "frida-agent", "frida-gadget",
+    "gum-js-loop", "linjector", "re.frida.server",
+})
+
+#: 3.1.6 反调试**意图信号**（2026-09-22 初拍板 → rev8/2026-09-24 修订）。
+#: 历史：2.1.4 曾定「TracerPid 裸串=意图信号」——被双样本字节证伪（D-A2-2：
+#: NIM libhigh_available_android.so 的 "TracerPid:" 是 aws-c-common 崩溃报告
+#: **输出标签**，与浙里报/gpcclient 双样本同位次 39,957）。rev8 拍板① =
+#: 候选 B（B-lite 库级防御上下文共现）：TracerPid 仅当同一 .so 含 ptrace 系
+#: 防御符号/串才计；串形态（冒号与否）不作判别键——候选 A 有语义反例（真检测
+#: 解析 /proc/self/status 的标准 token 恰是 "TracerPid:" 带冒号）。
+#: PTRACE_TRACEME 自占与 frida 族不受共现约束。裸 ptrace 符号与 /proc/self/*
+#: 通用内省串**不计**（崩溃/监控库常态，2.1.4 判据保留）。归属不过滤：采购的
+#: 三方安全 SDK 防护凭意图信号照计（§6.6，与 3.1.5 壳清单机制一致）。
+ANTI_DEBUG_INTENT: frozenset[str] = (
+    frozenset({"TracerPid", "PTRACE_TRACEME"}) | FRIDA_FAMILY_INTENT
+)
+
+#: B-lite 共现判键：ptrace 系防御符号/串（Linux ABI 常量名 = 格式事实，D19
+#: MECHANISM 豁免，与 TracerPid 字段名同类）。已知局限（拍板①入账，plan §7）：
+#: 库粒度代理——「同库既有崩溃处理 ptrace 又打印 TracerPid」第三形态会误计；
+#: 指令级 xref（GAP-9d 工具链已沉淀）留作人工裁决增强，不产品化（GAP-9 三坑）。
+PTRACE_DEFENSE_CONTEXT: frozenset[str] = frozenset({
+    "ptrace", "PTRACE_TRACEME", "PTRACE_ATTACH", "PTRACE_DETACH",
+    "PTRACE_PEEKDATA", "PTRACE_POKEDATA",
+})
+
+#: 共现豁免（拍板①明文）：PTRACE_TRACEME 自占 = 直接防御动作；frida 族 =
+#: 活体反 frida 检测例程标记（N26 实锤），均无需防御上下文佐证。
+COOCCURRENCE_EXEMPT_INTENT: frozenset[str] = (
+    frozenset({"PTRACE_TRACEME"}) | FRIDA_FAMILY_INTENT
+)
+
+#: 3.1.1/3.1.2 窄读形态过滤（rev8/R1，D-A2-6/冲突登记册 ⚡）：真值裁决 =
+#: 「检测对方是否可信」（平台鉴权转发）≠「检测自己是否被魔改」（自校验比对）。
+#: 活体：浙里报 hits=71/27 全部为 sharesdk 签名外送 / baidu AK hashCode 鉴权 /
+#: R8 plumbing 桥形态（N16）——宽清单任一 API 触碰即计防护 = hit_is_safe
+#: 致死方向（假安全）。计入形态（契约 §11）：同文件自校验比对（摘要/签名 API
+#: × checkSign·verifyApk·tamper 类关键词**同文件合取**）/ 完整性·壳 SDK 类名
+#: （防护存在本身）/ 硬编码摘要常量邻近（机制未落地——缺口为假风险方向 =
+#: 保守，入账 plan §7）。排除一律落 notes（never silent，G3 同型）。
+SELF_CHECK_FORM_RECORDS: frozenset[str] = frozenset({"3.1.1", "3.1.2"})
+#: pack detectors 键 → 形态语义：indicator（自校验关键词）/ protection（SDK
+#: 类名，自证防护存在）/ 其余键（apis/digest_algos/flutter_plugins）= 形态
+#: 依赖，仅在同文件合取成立时计入。键名即 pack 判据结构，改键 = 判据变更需
+#: 同 rev（版本纪律）。
+_SELF_CHECK_INDICATOR_KEYS = ("integrity_keywords_in_channel_names", "channel_keywords")
+_SELF_CHECK_PROTECTION_KEYS = ("shell_or_integrity_sdk_classes",)
+
+
+def _literals_under_keys(detectors: Any, keys: tuple[str, ...]) -> set[str]:
+    out: set[str] = set()
+    if isinstance(detectors, dict):
+        for key in keys:
+            if key in detectors:
+                out.update(collect_literals(detectors[key]))
+    return out
+
+
+def _self_check_form_hits(record, literals, matches, outcome) -> list[Hit]:
+    """R1：3.1.1/3.1.2 smali 命中的 per-file 形态过滤（同文件合取；
+    per-file join 先例 = BT-UT-01 归属修复）。"""
+    indicators = _literals_under_keys(record.detectors, _SELF_CHECK_INDICATOR_KEYS)
+    protection = _literals_under_keys(record.detectors, _SELF_CHECK_PROTECTION_KEYS)
+    per_file: dict[str, dict[str, list[Hit]]] = {}
+    for literal in literals:                       # collect_literals 已排序 → 确定性
+        for match in matches.get(literal, [])[:3]:
+            loc = match["loc"]
+            file_key = loc.rsplit(":", 1)[0]
+            hit = Hit(
+                record_id=record.item_id, detector="presence", surface_id="smali",
+                kind="presence_literal", location=loc,
+                evidence_ref=f"literal={literal!r} domain={match.get('domain', '?')}",
+                ownership=match.get("ownership", "unknown"),
+            )
+            bucket = ("protection" if literal in protection
+                      else "indicator" if literal in indicators else "api")
+            per_file.setdefault(
+                file_key, {"protection": [], "indicator": [], "api": []}
+            )[bucket].append(hit)
+    hits: list[Hit] = []
+    excluded: list[str] = []
+    for file_key in sorted(per_file):
+        buckets = per_file[file_key]
+        if buckets["protection"] or (buckets["indicator"] and buckets["api"]):
+            hits.extend(buckets["protection"] + buckets["indicator"] + buckets["api"])
+        else:
+            excluded.append(file_key)
+    if excluded:
+        outcome.notes.append(
+            f"{record.item_id}：{len(excluded)} 个文件命中签名/完整性 API 或孤立关键词，"
+            f"但无同文件自校验比对形态（摘要/签名 API × checkSign·verifyApk·tamper 类"
+            f"关键词合取，或完整性/壳 SDK 类名），窄读裁决为平台鉴权/plumbing 转发形态"
+            f"（D-A2-6），不计防护：" + "、".join(excluded[:5])
+        )
+    return hits
 
 
 def collect_scan_specs(pack: Any, current_phase: int) -> dict[str, frozenset[str]]:
