@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "pack_id": "baseline-37",
-  "pack_revision": 7,
+  "pack_revision": 8,
   "status": "active",
   "description": "通用合规基准层：把《覆盖范围.md》37 项客户端安全测试基准（原由商业机构人工渗透测试完成）用静态扫描器自动化。本文件是 37 项的唯一结构化事实源。",
   "governance": {
@@ -329,7 +329,7 @@
       "id": "3.1.1",
       "reported_as": "3.1.1",
       "name": "应用完整性检测",
-      "intent": "App 是否自校验完整性（防重打包）。判定目标为「自校验存在性」，不是「重打包抵抗性」（D18：不预留 floor 子项）。",
+      "intent": "App 是否自校验完整性（防重打包）。判定目标为「自校验存在性」，不是「重打包抵抗性」（D18：不预留 floor 子项）。rev8 窄读（D-A2-6）：自校验比对形态才计入——同文件合取（摘要/签名 API × checkSign·verifyApk·tamper 类关键词）/ 完整性·壳 SDK 类名 / 硬编码摘要常量邻近（机制未落地，缺口为假风险方向=保守，plan §7 入账）；平台鉴权转发形态（签名外送 toCharsString / AK 鉴权 hashCode / plumbing 桥）排除且落 notes——「检测对方是否可信」≠「检测自己被魔改」。",
       "judgment_basis": "presence",
       "polarity": "hit_is_safe",
       "tier": "covered",
@@ -434,7 +434,7 @@
       "id": "3.1.2",
       "reported_as": "3.1.2",
       "name": "应用签名校验检测（App 自校验）",
-      "intent": "App 是否在运行时校验自身签名（App 自校验）。presence，hit_is_safe。A12：APK 签名方案（V1/V2/V3、Janus）归 3.7.6，不在此项。",
+      "intent": "App 是否在运行时校验自身签名（App 自校验）。presence，hit_is_safe。A12：APK 签名方案（V1/V2/V3、Janus）归 3.7.6，不在此项。rev8 窄读（D-A2-6，与 3.1.1 同车）：同文件自校验比对形态计入；平台鉴权转发形态（签名外送/AK 鉴权）排除且落 notes。",
       "judgment_basis": "presence",
       "polarity": "hit_is_safe",
       "tier": "covered",
@@ -788,9 +788,16 @@
           "sysctl",
           "kern.boottime",
           "anti-debug",
-          "antidbg"
+          "antidbg",
+          "frida",
+          "frida-server",
+          "frida-agent",
+          "frida-gadget",
+          "gum-js-loop",
+          "linjector",
+          "re.frida.server"
         ],
-        "combination_rule": "ptrace + fork 组合，或 ptrace(PTRACE_TRACEME) 自占，或读 /proc/self/status 解析 TracerPid，或 inotify 监控 /proc/self/mem → 命中"
+        "combination_rule": "rev8（拍板①/D-A2-5）：frida 族（frida/frida-server/frida-agent/frida-gadget/gum-js-loop/linjector/re.frida.server，裸词 frida 词边界匹配防 blackfriday 类子串假阳，N18）∪ PTRACE_TRACEME 自占 ∪（TracerPid ∧ 同一 .so 内 ptrace 系防御符号/串共现——B-lite 库级防御上下文共现；TracerPid 裸串=意图信号已被 D-A2-2 字节证伪：NIM/崩溃报告输出标签形态）→ 命中；裸 ptrace 符号与 /proc/self/* 通用内省串不计（崩溃/监控库常态）；豁免共现：PTRACE_TRACEME 与 frida 族；排除一律落 notes（never silent）"
       },
       "report": {
         "risk_level": "TODO(期1)",
@@ -803,7 +810,7 @@
         "item": "3.1.6",
         "moan_method": "真机 gdbserver（组2）"
       },
-      "notes": "Dart 层无法调 ptrace，实现必然在 .so 内 → elf 面是主判据。"
+      "notes": "Dart 层无法调 ptrace，实现必然在 .so 内 → elf 面是主判据。rev8（D-A2-5 三件同车）：frida 族入判据（带词边界）+ TracerPid 改库级防御上下文共现（B-lite，拍板①；裸串=意图信号被 D-A2-2 字节证伪）+ elf _strings 截断诚实化（count-cap 静默截断机制性消除）。活体实锤：libtiny_magic.so strstr(栈缓冲,\"frida\") 检测例程（N26 指令级 xref，百度 mshield）。"
     },
     {
       "id": "3.1.7",
@@ -1376,7 +1383,52 @@
           "cvv",
           "pin",
           "private_key",
-          "appSecret"
+          "appSecret",
+          "phone_number",
+          "phoneNumber",
+          "phone_no",
+          "phoneNo",
+          "phone_num",
+          "phoneNum",
+          "mobile_number",
+          "mobileNumber",
+          "mobile_no",
+          "mobileNo",
+          "mobile_num",
+          "mobileNum",
+          "imei",
+          "imei_number",
+          "imeiNumber",
+          "imei_no",
+          "imeiNo",
+          "imsi",
+          "imsi_number",
+          "imsiNumber",
+          "imsi_no",
+          "imsiNo",
+          "oaid",
+          "serial",
+          "serial_number",
+          "serialNumber",
+          "serial_no",
+          "serialNo",
+          "serial_num",
+          "serialNum",
+          "deviceId",
+          "device_id",
+          "deviceToken",
+          "device_token",
+          "bankAccount",
+          "bank_account",
+          "bankAccountNo",
+          "bank_account_no",
+          "bankAccountNum",
+          "bank_account_num",
+          "bankAccountNumber",
+          "bank_account_number",
+          "realName",
+          "real_name",
+          "realname"
         ],
         "conjunction_rule": "无 safe_apis 命中 且 有 risk_apis 以敏感键写入 → 风险"
       },
@@ -1391,7 +1443,7 @@
         "item": "3.2.3",
         "moan_method": "真机取 SP 文件（组2）"
       },
-      "notes": "⚠️ 极性发现：本项与 3.1.x 六项同向（命中保护机制 = 安全）。需求文档初版把 hit_is_safe 写成 6 项，漏了本项与 3.2.2；填骨架时修正为 10 项。crosswalk 旧状态 partial（E08/G01）。"
+      "notes": "⚠️ 极性发现：本项与 3.1.x 六项同向（命中保护机制 = 安全）。需求文档初版把 hit_is_safe 写成 6 项，漏了本项与 3.2.2；填骨架时修正为 10 项。crosswalk 旧状态 partial（E08/G01）。rev8 复合键 45 条 provenance：来源 = JR/T 0171-2020 个人金融信息 C2/C3 类目引用 + 作者裁决（设备标识/姓名子项 = 标准引用 + 作者批准），不经被测 scanner；生成 = 词干×连接×后缀机械生成→人工裁剪→枚举固化（运行时不生成）；总原则 = 新加词干以具体敏感标识入、不立裸泛词（device/account/userName 裸词拒入）；排除表 = 设备属性后缀族（phoneModel 类，N2）+ deviceName（borderline watch，runtime 值判定层将来降级）+ kebab/直连/混合约定族；26 条基底原样保留（裸词继续服役 3.7.1 判据）。作者化记录 = docs/findings/2026-09-24-r5-sensitive-keys-authoring.md。"
     },
     {
       "id": "3.3.1",
@@ -2999,6 +3051,16 @@
       "revision": 6,
       "date": "2026-09-21",
       "changes": "3.7.1 撤出 pub 判据（用户拍板：内网镜像内容不作为产品真值来源，DEC-034 口径变更）。① evidence_surfaces 去 pub_deps ② artifact_sensitive_log.scope_must_include 四层→三层（去 pub 依赖源码层）③ ground_truth 由 verdict(风险) 改 open —— 原判定唯一证据来自内网 pub 镜像恢复的依赖 Dart 源码，同时清掉条目里内嵌的内网源码路径与代码摘录 ④ G4 degraded_records 去 3.7.1 ⑤ pub_deps surface spec 的 reuse 去掉内网镜像主机名。账本口径变动：verdict_entries 11→10、open_entries 1→2（total 15 / records 14 不变）。⚠️ 非零变化：3.7.1 检测能力净减，默安该项假阴性的纠正能力（V2）永久失去；恢复路径 = 实现余下三层（assets JS / smali Log.x / libapp 字符串池），均不依赖内网。其余 36 项真值/判据/枚举零变化。"
+    },
+    {
+      "revision": 7,
+      "date": "2026-09-22",
+      "changes": "【补录（rev8 车数据卫生，本条当时未入 history）】2.1.3 bug 车 B5：G4 action 文本卫生——action 残留 3.7.1 引用与 degraded_records（rev6 已撤出）自相矛盾（浙里报 c9a7f6 报告附录 B 实锤），文本清除。判据/真值/账本零变化（BT-UT-05 钉死账本计数），详见 commit 链与 CLAUDE.md 2.1.3 段。"
+    },
+    {
+      "revision": 8,
+      "date": "2026-09-24",
+      "changes": "rev8 判据改造车（2.1.6，冲突登记册逐条修复，双向冲突收口）。① 3.1.6 frida 族入 detectors.strings（frida/frida-server/frida-agent/frida-gadget/gum-js-loop/linjector/re.frida.server，词边界+排除表防 blackfriday 类假阳，N18/N26）；combination_rule 重写为 B-lite 库级防御上下文共现（拍板①：TracerPid 仅当同 .so 含 ptrace 系防御符号/串才计——裸串=意图信号被 D-A2-2 字节证伪；PTRACE_TRACEME/frida 族豁免共现）。② 3.2.3 sensitive_keys 26→71：补复合键 45 条（JR/T 0171-2020 C2/C3 类目引用+作者裁决，词干×连接×后缀机械生成→人工裁剪→枚举固化；总原则=具体敏感标识入、裸泛词不入；26 条基底原样保留；作者化记录 docs/findings/2026-09-24-r5-sensitive-keys-authoring.md）。③ 3.1.1/3.1.2 intent 补窄读形态判据文本（D-A2-6：自校验比对形态计入/平台鉴权转发排除，代码侧 per-file 合取过滤）。⚠️ 非零变化（用户拍板 2026-09-24，W-1 重拍板）：3.2.3 双样本翻档——device 族复合键在两真样本各产生 15 个文件级合取命中（11 个为三方 SDK 真 const-string 写入：umeng/小米 push/agoo/网易云信/cntrust/hisign 明文 SP 写设备标识，§6.6 归属标注），gpcclient 安全→风险、浙里报 未检测→风险（五档 18/11→19/10）；W2R 对账白名单扩为 {3.1.1,3.1.2,3.1.6,3.2.3}；A2 夹具 3.2.3 expected 经副署重开更新（附录 A 重开记录）。3.1.1/3.1.2 安全→风险、3.1.6 风险→安全（两样本联动，gpcclient 侧 GAP-9 补跑前置）。账本（counts.ground_truth_ledger）零变化：15 条/14 记录原样。"
     }
   ]
 }

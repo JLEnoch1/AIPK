@@ -2,7 +2,7 @@
   "schema": "baseline-fixture-a/v1",
   "generated_from": {
     "pack_id": "baseline-37",
-    "pack_revision": 7,
+    "pack_revision": 8,
     "policy": "A17：本文件由 baseline-pack.json ground_truth_ledger 生成，禁止从 findings 裸观察反向回填；改真值 → 改 pack → regen 本夹具",
     "requirements_doc": "12_baseline_compliance_requirements.md",
     "ground_truth_source": "docs/findings/2026-09-15-gpcclient-4.80.1-verification.md"

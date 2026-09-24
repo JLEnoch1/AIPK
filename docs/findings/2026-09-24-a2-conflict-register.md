@@ -12,7 +12,7 @@
 | **3.1.1 应用完整性** | 风险 | **安全** | 71 | 判据文本：pack `detectors.apis` 宽清单（getPackageInfo/MessageDigest/ZipFile/PathClassLoader 任一触碰即计防护）× APK 字节：命中全为鉴权/plumbing 形态（N16：sharesdk 转发、baidu AK 鉴权、R8 androidx 桥），无「自校验比对」形态 → **判据缺形态区分**（scanner 过宽 = hit_is_safe 致死方向） | rev8：窄读形态过滤（D-A2-6） |
 | **3.1.2 签名自校验** | 风险 | **安全** | 27 | 同上：apis 清单含 `PackageInfo.signatures`/`getPackageInfo`，鉴权形态全命中；真值窄读=「检测对方可信」≠「检测自己被魔改」 | rev8：与 3.1.1 同车 |
 | **3.1.6 Native 反调试** | **安全** | 风险 | 0 | APK 字节：`strstr(栈缓冲,"frida")` 检测例程实锤（N26 指令级 xref，百度 mshield libtiny_magic.so）× 判据文本：`detectors.strings` **无 frida 族** × 提取缺陷：`_strings(limit=20000)` 截断（TracerPid@39,957，N3/N13）且 TracerPid 意图信号本身被证伪（D-A2-2：报告标签形态）→ **三重缺陷叠加**（scanner 过严 = 漏认真防护） | rev8：frida 族入判据（带词边界）+ 截断诚实化 + 「串命中→代码路径判定」同车（D-A2-5 已确认） |
-| ⏳ 3.2.3 SP 敏感键 | 安全 | 未检测 | 0 | **非真值冲突**：web 提交无 `ampkit scan` 缓存 → jadx_semgrep failed 拦负面关闭（诚实降级，§6.1 正确方向）。E2E A2 红线跑带 scan 缓存前置后预期关闭为安全（方向待实测，计划 R2） | E2E 前置 scan 缓存；产品侧 = B6/E1 挂账（自动补扫或文档明示） |
+| ⏳ 3.2.3 SP 敏感键 | 安全 | 未检测 | 0 | **非真值冲突**：web 提交无 `ampkit scan` 缓存 → jadx_semgrep failed 拦负面关闭（诚实降级，§6.1 正确方向）。E2E A2 红线跑带 scan 缓存前置后预期关闭为安全（方向待实测，计划 R2） | E2E 前置 scan 缓存；产品侧 = B6/E1 挂账（自动补扫或文档明示）。**【rev8 追记 2026-09-24】**本行被 W-1 重拍板超越：R5 复合键（device 族，子项1 拍板入）在本样本产生 15 文件合取命中（11 为三方 SDK 真 const-string 写入）→ 正面命中 smali 单面即定案（§6.7），**不再依赖 scan 缓存前置**；A2 夹具 3.2.3 expected 安全→**风险**（副署重开 v1.1，附录 A 重开记录 + `2026-09-24-r5-sensitive-keys-authoring.md` §5）；白名单扩为 {3.1.1,3.1.2,3.1.6,3.2.3} |
 
 ## 一致面（11 ✅ + 1 open 合法）
 

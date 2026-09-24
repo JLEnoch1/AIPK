@@ -1036,3 +1036,87 @@ def test_r4_ptrace_traceme_counts_alone(pack):
     outcome = DetectorOutcome(record_id="3.1.6")
     hits = _presence(record, {"elf": _elf_surface([entry])}, None, outcome)
     assert len(hits.get("presence", [])) == 1, "PTRACE_TRACEME 自占须独立计入"
+
+
+# ── 2.1.6 R5：3.2.3 sensitive_keys 复合形态（rev8 队列③，test-plan §1 R5 裁决细规则）──
+# 真值背景：2.1.5/B3 词边界改造（\b）出清 phone⊂phoneModel、cookie⊂
+# network_cookie_monitor 子串假阳，同时暴露召回缺口——复合键（phone_number/
+# phoneNumber 等）不再被裸词兜住。R5 = 26 条基底**原样保留**上补复合键
+# （子项3；裸词 phone/cookie/token 继续服役 3.7.1 判据），非删裸词。
+# 清单作者化 = JR/T 0171-2020 C2/C3 类目引用 + 作者裁决（计划 §1 R5 细规则
+# = 唯一依据；生成流程 = 词干×连接×后缀机械生成→人工裁剪→枚举固化入 pack，
+# 运行时不生成）。总原则：新加词干以具体敏感标识入，不立裸泛词。
+
+def _sp_file_with_key(key: str) -> dict:
+    """合成等价物：同一文件 risk_api × 敏感键（合取形态，_absence 联结规则）。"""
+    return {
+        "getSharedPreferences(": [
+            {"loc": "smali/com/example/app/Prefs.smali:20", "ownership": "unknown", "domain": "ref"}],
+        key: [
+            {"loc": "smali/com/example/app/Prefs.smali:22", "ownership": "unknown", "domain": "string"}],
+    }
+
+
+def test_sensitive_keys_compound_forms(pack):
+    """R5（修复前必须红）：复合键须独立入判据——\b 后裸词 phone/mobile 不再
+    兜住 phone_number/phoneNumber/mobile_number（2.1.5 召回缺口，A2 独立取证实锤）。"""
+    from ampkit_static.baseline.detectors import _absence
+    record = pack.record("3.2.3")
+    for key in ("phone_number", "phoneNumber", "mobile_number"):
+        hits = _absence(record, {"smali": _smali_surface_with(_sp_file_with_key(key))},
+                        None, None).get("absence", [])
+        assert hits, (
+            f"复合键 {key!r} 未入 sensitive_keys = 2.1.5 召回缺口（rev8 队列③；"
+            f"清单作者化=JR/T 0171 引用+作者裁决，计划 §1 R5 细规则）")
+
+
+def test_sensitive_keys_base_26_retained(pack):
+    """R5 子项3（绿→保持绿）：26 条基底原样保留——R5 是基底上补复合键，
+    非删裸词（裸词继续服役 3.7.1 判据；3.2.3 侧 \b 已防 phoneModel 类假阳）。"""
+    base26 = {
+        "token", "access_token", "accessToken", "refresh_token", "refreshToken",
+        "password", "passwd", "pwd", "secret", "idcard", "id_card", "identity",
+        "phone", "mobile", "credential", "session", "sessionId", "cookie",
+        "auth", "authorization", "bankcard", "card_no", "cvv", "pin",
+        "private_key", "appSecret",
+    }
+    keys = set(pack.record("3.2.3").detectors["sensitive_keys"])
+    assert base26 <= keys, f"基底被删改：{sorted(base26 - keys)}（子项3：原样保留）"
+
+
+def test_sensitive_keys_bare_generic_words_not_admitted(pack):
+    """R5 总原则守护（绿→保持绿）：裸泛词 device/account/userName 不入，
+    deviceName 留排除表（watch 在案，runtime 值判定层将来降级）——防未来
+    清单扩容回退到裸泛词方向（兜住 deviceModel/deviceInfo/deviceConfig 假阳）。"""
+    keys = set(pack.record("3.2.3").detectors["sensitive_keys"])
+    for banned in ("device", "account", "userName", "user_name", "deviceName", "device_name"):
+        assert banned not in keys, f"裸泛词 {banned!r} 入表违反总原则（计划 §1 R5）"
+
+
+def test_sensitive_keys_list_author_sourced(pack):
+    """R5b（绿→保持绿，守则 §2/C3 同轴）：清单为作者化产生的**通用形态**——
+    ① 形态语法闭包：全部为纯标识符 token（A 域 \\b 词边界保护成立；无路径/
+    标点形态混入，无子串语义弱防护 token）② 无单样本特征（政采云系字面量
+    不得经清单入判定路径，C3 来源断言同轴）③ 复合键均可由词干×后缀语法
+    derive（枚举固化，运行时不生成）。"""
+    import re as _re
+    keys = pack.record("3.2.3").detectors["sensitive_keys"]
+    ident = _re.compile(r"[A-Za-z][A-Za-z0-9_]*")
+    for key in keys:
+        assert ident.fullmatch(key), f"非纯标识符 token（\\b 防线不成立）：{key!r}"
+        lowered = key.lower()
+        for feature in ("zcy", "gpcclient", "zhelibao", "reimburse", "480", "303"):
+            assert feature not in lowered, f"键含单样本特征 {feature!r}：{key!r}（C3 同轴）"
+    # ③ 词干×后缀语法闭包：复合键 = 已裁决词干 + 已裁决后缀（或词干形态变体）
+    stems = {"phone", "mobile", "imei", "imsi", "oaid", "serial",
+             "device", "token", "bank", "account", "real", "name",
+             # 基底自带词干（26 条内的复合形态）
+             "access", "refresh", "id", "card", "session", "private", "app"}
+    suffixes = {"number", "no", "num", "code", "id", "value", "key",
+                "token", "card", "name", "secret", "id"}
+    for key in keys:
+        parts = [p for p in _re.split(r"[_]+", key.lower()) if p]
+        if len(parts) == 1:
+            continue  # 裸词/直连形态：camel 拆分成本高，靠 ①② + 人工裁剪记录兜底
+        assert parts[0] in stems or parts[-1] in suffixes, (
+            f"复合键 {key!r} 不可由裁决词干×后缀语法 derive（防清单私扩容）")
