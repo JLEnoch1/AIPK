@@ -270,7 +270,7 @@ test "$(ls -d .tools/apktool-* | wc -l)" = "1" && echo PASS || echo "FAIL: 多�
 
 **A2 为什么关键**：`16c89389` 之前 openapi 版本是硬编码字面量 `"2.1.0"`，脏包与干净包在 openapi 上**不可区分**——本次事故取证正是踩了这个陷阱。现在它从 `__version__` 派生，才真正成为「进程是否重启」的鉴别器。**若 A1 PASS 而 A2 FAIL，就是 M2 触发（文件新、进程旧）。**
 
-`<VER>` / `<REV>` 替换为本次目标值（当前：`2.1.3` / `7`）。
+`<VER>` / `<REV>` 替换为本次目标值（当前：`2.1.6` / `8`）。
 
 ---
 
@@ -284,8 +284,9 @@ test "$(ls -d .tools/apktool-* | wc -l)" = "1" && echo PASS || echo "FAIL: 多�
 | B1 夹具真样本 | covered 17｜未检测 12｜proxy 1｜NA 1｜floor 6 | 2.1.0 上线时已逐项一致；对混合包零鉴别力，只作回归基线。 |
 
 ⚠️ **期望值随 pack revision 变，别抄旧数**：
-- **rev6（当前）**：covered **19**｜未检测 **10** —— 3.7.1 撤出 pub 判据后由 `verdict` 改 `open`，一项从 covered 移到未检测。
-- rev4/rev5（09-18 祝圣值）：covered 20｜未检测 9。**拿 20 去判 rev6 会把正确部署误判为失败。**
+- **rev8（当前，2.1.6）**：gpcclient covered **19**｜未检测 **10**（档位不变，verdict 变：3.1.1/3.1.2 安全→风险、3.1.6 风险→安全〔GAP-9 补跑前置〕、3.2.3 安全→风险——W-1 重拍板 2026-09-24，白名单 {3.1.1,3.1.2,3.1.6,3.2.3}）。**浙里报 3.0.3**（A2，sha256 `cc3733ecc1afb6a4d01e33cb7f596a8a9ddf4f0dbffb529c7b24076adbc6432a`）：covered **19**｜未检测 **10**（3.2.3 未检测→covered/风险，正面命中单面即定案不再依赖 scan 缓存；期望明细 = 夹具 A2 v1.1）。
+- rev6/rev7：covered **19**｜未检测 **10**（gpcclient）—— 3.7.1 撤出 pub 判据后由 `verdict` 改 `open`，一项从 covered 移到未检测。
+- rev4/rev5（09-18 祝圣值）：covered 20｜未检测 9。**拿 20 去判 rev6+ 会把正确部署误判为失败。**
 
 事故期在容器上留有的对照证据（`/data/baselines/*/matrix.json`）：
 

@@ -22,7 +22,10 @@ FIXTURE_A2 = ROOT / "tests" / "fixtures" / "baseline-ground-truth-A2.json"
 FIXTURE_A = ROOT / "tests" / "fixtures" / "baseline-ground-truth-A.json"
 
 #: G-A2-2 字节 pin —— 改一个字节即红；更新前提 = 走完副署流程（test-plan 附录 A）
-FIXTURE_A2_SHA256 = "86ddee4c7cb3c483e9e534133f34e4eb1707da38230b78e2dd317b989e858858"
+#: 当前值 = v1.1（2026-09-24 副署重开：3.2.3 expected 安全→风险，rev8 R5 复合键
+#: W-1 重拍板，记录 = 附录 A v1.1 + 夹具 provenance.countersign_reopens）；
+#: 旧值 86ddee4c7cb3c483e9e534133f34e4eb1707da38230b78e2dd317b989e858858 = v1.0。
+FIXTURE_A2_SHA256 = "30aaab72db50116ed35128b50d1194b7239cec43a88b4c7d7967014748fa077d"
 
 A2_SCHEMA = "baseline-fixture-a2/v1"
 LEGAL_KINDS = {"verdict", "open", "negative_assertion", "methodology_reference"}

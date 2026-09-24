@@ -1,6 +1,6 @@
 # 测试计划 —— A2 作者化闭环车（Phase 3 第一车）
 
-> 状态：**v1.0 已冻结（2026-09-23，副署记录=附录 A）**
+> 状态：**v1.0 已冻结（2026-09-23，副署记录=附录 A）；v1.1 副署重开（2026-09-24，仅 3.2.3 expected 安全→风险，见附录 A 重开记录）**
 > 依据：`docs/findings/_truth-authoring-protocol.md`（守则）· `docs/findings/2026-09-22-a2-authoring-worksheet-zhelibao.md`（工作单）· `docs/findings/2026-09-23-a2-evidence-zhelibao.md`（证据包）· HANDOFF §10.1/§12（验收标准）
 > 纪律：本计划先于任何实现代码冻结（§4 决策 4）。**expected 值不在本计划内**——值只来自副署记录（附录 A 引用），本计划冻结的是**判据结构、守护与红绿基线**。放宽任何一条 = 需求变更，需重拍板。
 
@@ -149,3 +149,11 @@
 ### 状态
 
 **v1.0 已冻结（2026-09-23）**——本附录即夹具 `provenance` 的裁决来源；改任何 expected = 重开副署流程 + 更新 G-A2-2 pin。
+
+**v1.1 副署重开记录（2026-09-24，rev8 车）**：**3.2.3 expected 安全 → 风险**（15 项中仅此一条更新，其余 14 项不动）。
+
+- **触发**：rev8 R5 复合键清单落地（45 条，JR/T 0171-2020 C2/C3 引用+作者裁决，词干×连接×后缀机械生成→人工裁剪→枚举固化）触发 W-1 申报条款（rev8 计划 §9：双样本 3.2.3 命中数变化 → 白名单重拍板）。
+- **证据**（`docs/findings/2026-09-24-r5-sensitive-keys-authoring.md` §5；apktool 3.0.2 全量解码 + `analyze_tree` 真实机制，`matches_truncated=False`）：device 族键在本样本产生 **15 个文件级合取命中**——11 文件为三方 SDK **真 const-string 键写入**（umeng×6：oaid/device_id/serial；小米 push：device_id；agoo：deviceId；网易云信：device_id；cntrust：device_id；hisign：deviceId/device_id），4 文件 B 域标识符 ref（文件级合取 = `_absence` 判据明言「精度下限」）；safe_apis 全树 0 命中（无加密 SP 保护）。phone/mobile/imei/imsi/bankAccount/realName 族 0 合取——N1/N2 子串假阳出清结论**维持不变**（phoneModel/network_cookie_monitor 仍不命中）。
+- **裁决要旨**（用户，2026-09-24 会话内 W-1 重拍板 =「接受翻档，扩白名单」）：45 键全量入 pack；**清单不裁剪**——裁 device 族 = 按样本命中反向裁剪清单 = 单样本过拟合方向，与本车治理目标相悖，且 device_id/oaid/serial 正是子项1 拍板明示入的具体敏感标识；W2R 对账白名单 {3.1.1,3.1.2,3.1.6} → **{3.1.1,3.1.2,3.1.6,3.2.3}**；浙里报五档 18/11 → **19/10**（3.2.3 未检测→covered/风险：正面命中 smali 单面即定案，§6.7，不再依赖 scan 缓存前置）；§6.6 归属标注不过滤（三方命中指向 SDK 治理）。
+- **与既裁决的关系**：rev7「安全」是 26 键判据下的正确后果（2.1.5 W2R 拍板在案，**非翻案**）；本重开 = 判据演进后的真值重判（真值是判据相对量——v1.0 冻结纪律「改 expected = 重开副署」正是为此场景设立）。原证据引文 N2 事实全部保留（rev7 判据层记录），rev8 证据叠加其上。
+- **联动**：夹具 3.2.3 条目更新 + `provenance.countersign_reopens` 新增 + G-A2-2 pin 同 commit 更新（旧值 `86ddee4c…`，新值见 `tests/test_baseline_ground_truth_a2.py`）。

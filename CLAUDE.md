@@ -15,7 +15,7 @@ Developer submits APK → pipeline runs static analysis → produces a vulnerabi
 
 - **Code version**: `2.1.5` (`ampkit_static/__init__.py`)——**2.1.5 已上线容器**（2026-09-23 10:00 部署+重启，deploy-verify A1~A6 6/6 PASS @ 2.1.5/rev7，公网 openapi=2.1.5，**双样本对账 W2R_RC=OK**：gpcclient `603f55` 3.2.3 风险→安全〔带 witness，拍板接受〕、浙里报 `84862b` 18/11/1/1/6、diff 均恰 {3.2.3}、MediaMetadata 子串出清、3.1.6 维持风险）
 - **Scenario pack**: `static-m2@2.0.0` (28 scenarios，漏洞轨)
-- **Baseline pack**: `baseline-37` **rev 7**（合规轨；rev5 = G4 契约校准；rev6 = 3.7.1 撤出 pub 判据（非零变化，见下）；**rev7 = G4 action 文本卫生，判据/真值/账本零变化**，BT-UT-05 钉死账本计数）
+- **Baseline pack**: `baseline-37` **rev 8**（合规轨；rev6 = 3.7.1 撤出 pub 判据；rev7 = G4 action 文本卫生（判据/真值/账本零变化）；**rev8 = 判据改造车（2.1.6）非零变化**：3.1.6 frida 族入判据 + TracerPid 改 B-lite 库级防御上下文共现（D-A2-2/拍板①，裸串=意图信号被字节证伪）+ 3.1.1/3.1.2 窄读形态过滤（D-A2-6，鉴权转发排除）+ 3.2.3 sensitive_keys 26→71（R5 复合键，JR/T 0171 C2/C3 引用+作者裁决，`docs/findings/2026-09-24-r5-sensitive-keys-authoring.md`）。**W2R 白名单扩为 {3.1.1,3.1.2,3.1.6,3.2.3}**（3.2.3 W-1 重拍板 2026-09-24：device 族键双样本各 15 文件合取命中，11 为三方 SDK 真 const-string 写入 → gpcclient 安全→风险、浙里报 未检测→风险 19/10；A2 夹具 3.2.3 副署重开 v1.1）。账本计数零变化，BT-UT-05 仍钉死。⚠️ **未上线**——待 #9 E2E 双源 + #10 发布轮）
 - **Active branch**: `004-baseline-phase1`（合规轨期1；fork 点 `c178b8c8`；截至 2026-09-22 已 push 到 2.1.3 发布 commit，与 origin 同步）
 - **Main branch**: `main`
 
