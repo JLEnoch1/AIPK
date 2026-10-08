@@ -211,7 +211,7 @@ def _build_registry() -> dict[str, SurfaceFn]:
     """
     from ampkit_static.baseline.surfaces import (
         aapt2_nsc, apk_zip, apksigner, dart_surface, dex_pack, elf,
-        jadx_semgrep, pub_deps, smali_ownership,
+        jadx_semgrep, pub_deps, smali_ownership, taint,
     )
 
     return {
@@ -224,6 +224,7 @@ def _build_registry() -> dict[str, SurfaceFn]:
         "dart_surface": dart_surface.scan_dart_surface,
         "pub_deps": pub_deps.scan_pub_deps,
         "jadx_semgrep": jadx_semgrep.scan_jadx_semgrep,
+        "taint": taint.scan_taint,
     }
 
 

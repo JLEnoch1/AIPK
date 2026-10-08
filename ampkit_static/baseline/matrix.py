@@ -67,7 +67,10 @@ CTX_CHANNEL = "flutter_detect"
 
 #: 当前构建已实现的最高期次（期2 taint / 期3 semantic / 期4 structural 落地时递增）。
 #: 高于此期次的记录如实出「未检测 + reason」，报告恒 37 行（design AD-5）。
-CURRENT_PHASE = 1
+#: 期2（2026-10-08）：taint 面接入（surfaces/taint.py 只读消费 scan 产物），
+#: 3.4.1/3.4.2/3.5.7 从期次门控转 detector 求值——正面方向（污点路径→风险）
+#: 生效；负面方向（0 路径判安全）恒由 INCOMPLETE_CRITERIA 挡住。
+CURRENT_PHASE = 2
 
 
 class MatrixInvariantError(RuntimeError):
