@@ -151,7 +151,10 @@ SURFACE_COVERS: dict[str, frozenset[str]] = {
     "apksigner": frozenset({"signature_schemes"}),
     "jadx_semgrep": frozenset({"java_source_patterns"}),
     "dex": frozenset(),          # DEX 魔数/壳判定是 artifact 事实，不贡献内容类覆盖
-    "taint": frozenset(),        # 期2
+    # 期2（2026-10-08）：taint 面读的是 scan 的 jadx/semgrep/appshark 产物，
+    # 场景数据流路径锚定在 java 源层 → 覆盖 java_source_patterns（与
+    # jadx_semgrep 同源同能力口径；截断自报因此合法）。
+    "taint": frozenset({"java_source_patterns"}),
     "semantic": frozenset(),     # 期3
 }
 
@@ -1002,15 +1005,70 @@ def _absence(record, surfaces, ctx, outcome) -> dict[str, list[Hit]]:
     return _hits(record, "absence", hits)
 
 
+def _taint(record, surfaces, ctx, outcome) -> dict[str, list[Hit]]:
+    """污点口径（期2）：taint 面的场景数据流路径 → Hit。
+
+    数据源是 `ampkit scan` 产物（E1）：findings.json 的 taint_path（IFDS，
+    judge 正典化后）优先，AppShark SecurityInfo 同格式次之。判据映射
+    `taint.TAINT_SCENARIO_MAP`（pack detectors.existing_scenario 的机器化）。
+
+    极性语义（与漏洞轨 judge 对齐）：
+    - **有路径 = 命中** → hit_is_risk 记录判「风险」（3.4.1/3.4.2/3.5.7 全部
+      hit_is_risk：污点路径存在即漏洞形态成立）。
+    - **无路径不判安全**：本 detector 的求值范围限于「scan 是否跑过 taint 引擎
+      且场景模型覆盖」——IFDS 默认关闭（web 跑法 enable_ifds=False）时 findings
+      里只有 heuristic 级锚点，不构成污点证据；即使 IFDS 跑过，静态污点引擎
+      的 0 路径也只是「模型内未见」（guard/反射/动态注册都可能绕过模型）。
+      故负面结论（安全）恒由 INCOMPLETE_CRITERIA 挡住 —— 3.4.1/3.4.2/3.5.7
+      的「安全」判定留待动态轨（DEC-013/020 域外），本轨诚实停在「未检测」。
+    - heuristic_anchors 只进 notes（cha_reachable 级线索，never silent）。
+    """
+    taint = surfaces.get("taint")
+    if taint is None or taint.state != "success":
+        return {}
+    from ampkit_static.baseline.surfaces.taint import TAINT_SCENARIO_MAP
+
+    scenario_ids = TAINT_SCENARIO_MAP.get(record.item_id, ())
+    paths_by_scenario: dict[str, list[dict[str, Any]]] = taint.facts.get(
+        "taint_paths", {})
+
+    hits: list[Hit] = []
+    for sid in scenario_ids:
+        for path in paths_by_scenario.get(sid, [])[:5]:
+            sink = path.get("sink") or {}
+            sink_repr = (
+                sink.get("display", {}).get("path")
+                if isinstance(sink, dict) else None
+            ) or (path.get("location") or "?")
+            hits.append(Hit(
+                record_id=record.item_id, detector="taint", surface_id="taint",
+                kind="taint_path",
+                location=str(sink_repr),
+                evidence_ref=(
+                    f"[{sid}] entry={path.get('entry_method') or '?'} "
+                    f"engines={','.join(path.get('engines') or ['?'])}"
+                ),
+            ))
+
+    anchors = taint.facts.get("heuristic_anchors", {})
+    anchor_count = sum(anchors.get(sid, 0) for sid in scenario_ids)
+    if not hits and anchor_count:
+        outcome.notes.append(
+            f"heuristic 锚点 {anchor_count} 处（semgrep source/sink 共现，"
+            "cha_reachable 级线索——非污点路径，不构成命中）")
+    return _hits(record, "taint", hits)
+
+
 _DETECTORS: dict[str, Callable[..., dict[str, list[Hit]]]] = {
     "presence": _presence,
     "artifact": _artifact,
     "config": _config,
     "absence": _absence,
     "pattern": _pattern,
+    "taint": _taint,
     "not_applicable": _not_applicable,
     "none": _none,
-    # 期2 "taint" / 期3 "branch","classify","structural"：注册即接入（AD-7）
+    # 期3 "branch","classify","structural"：注册即接入（AD-7）
 }
 
 
@@ -1065,6 +1123,16 @@ INCOMPLETE_CRITERIA: dict[str, str] = {
              "smali 中的 Log.x/libapp.so 字符串池），期1 **一层都未实现**——原第四层"
              "「pub 依赖源码」已于 pack rev6 撤出（内网镜像内容不作产品判据），"
              "detector 随之失去唯一数据源。三层齐前负面结论（安全）不关闭",
+    # 期2（2026-10-08）：taint 面已接（污点路径→风险命中），但**负面方向恒开**：
+    # 静态污点引擎的 0 路径只是「模型内未见」（guard/反射/动态注册均可绕过），
+    # 且 web 默认跑法 IFDS 关闭——「安全」判定属动态轨（DEC-013/020），本轨停未检测。
+    "3.4.1": "taint 判据只实现了正面方向（污点路径→风险）；0 路径不判安全——"
+             "静态污点引擎的模型内未见 ≠ 无漏洞（guard/反射/动态注册可绕过模型）",
+    "3.4.2": "taint 判据只实现了正面方向（污点路径→风险）；0 路径不判安全——"
+             "静态污点引擎的模型内未见 ≠ 无漏洞（guard/反射/动态注册可绕过模型）",
+    "3.5.7": "taint+pattern 判据只实现了正面方向（污点路径→风险）；0 路径不判安全"
+             "——静态污点引擎的模型内未见 ≠ 无漏洞；Dart 侧网络调用仅 surface 级"
+             "线索（flutter_limitation），O4 的「敏感」分类口径以 pattern 侧为准",
 }
 
 
