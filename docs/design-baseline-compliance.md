@@ -715,3 +715,34 @@ Q5  它是某一外部工具的格式细节吗？
 7. **期次是横向扩展，不是纵向加层**：期2/3 = 新增面模块 + detector 注册 + pack `phase`
    字段消费，matrix 裁决算法与五档值域是封闭集，永不因期次改动。若某期需要改
    `_adjudicate`，说明该期需求动的是裁决语义 → 先回需求文档出决策，再动代码。
+
+### 11.4 双证据晋级通则（rev9，2026-10-09 用户拍板 OPS-1）
+
+> hit_is_safe 记录（防护存在性，9 项）判「安全」的**证据门槛**。灵感源 =
+> reverse-skill R4* 双证据晋级规则（`reverse-skill/skills/ops/analysis-decision-framework.md:45`）；
+> 活体根因 = 10-08 三 App 假安全报障（孤立日常词 any-match 静默垫「安全」）。
+
+**门槛（满足其一才可判「安全」，否则停「未检测+缺口声明」）**：
+
+1. **≥2 条独立证据线**——不同面、不同机理（如 smali API 形态 × elf 意图信号）；
+   同面同机理的两处命中算 1 条
+2. **1 条强证据**，强 = 以下任一：
+   - **per-file 形态合取**（判据 API × 意图信号/值域，同文件）——rev8 R1
+     `self_check_verbs` 合取与 B-lite 共现、rev9 `_api_value_conjunction_hits` 即此形态
+   - **高特异性字面量**（厂商 so 名、root 路径族、su 检测表——误报概率可忽略）
+   - **判据本身即形态判据**（如 3.1.3 root-dex 魔数）
+
+**弱证据** = 低特异性字面量 any-match（build 值 'unknown'/'sdk'、命令名
+'which'/'mount'、短 token）——单线命中**不得定「安全」**。hit_is_safe 的致死
+方向是「误报防护→假安全」（漏报只是假风险/噪音），故窄读的漏杀是保守方向。
+
+**机械落点**：词级分档清单（值域词/泛读 API vs 强检测词/高特异性清单）在
+detectors.py 的 frozenset（`_CONJUNCTION_*_KEYS` / `_STRONG_DEBUG_API_WORDS` 等）。
+**I7 不变式延后**（拍板明示）：等 rev9 词汇表稳定后，下一车把「单弱证据支撑
+的 hit_is_safe 安全判定 → 阻塞降未检测」做成 matrix 结构断言（I1~I6 同族；
+同车做易过挡，W4 削弱前科 `matrix.py`——词汇表先于守卫）。
+
+**判例**：3.1.4 mshield `isDebuggerConnected` 单 ref = 强检测词 → 安全 ✓；
+3.1.8 umeng `Build.MODEL` 读 × 同文件 'sdk' 串 = 合取 → 计入（文件级代理，
+已知局限：不证明值域串用于检测判定——假风险方向保守，指令级数据流留动态轨）；
+3.1.8 孤立 'sdk'（无 API）= 弱证据单线 → 排除 ✓（10-08 根因）。

@@ -533,20 +533,46 @@ API_VALUE_CONJUNCTION_RECORDS: frozenset[str] = frozenset({"3.1.4", "3.1.8", "3.
 #: system_properties 里的 'ro.debuggable' 等值域属性）按 value 处理——
 #: sensor_rule 等标量是规则描述不参与匹配（collect_literals 不取标量）。
 _CONJUNCTION_VALUE_KEYS: dict[str, tuple[str, ...]] = {
-    "3.1.4": ("build_type_values_flagged", "system_properties", "jdwp_thread_detection"),
+    "3.1.4": ("build_type_values_flagged", "system_properties"),
     "3.1.8": ("build_values", "system_properties", "proc_markers", "telephony_markers"),
     "3.1.9": ("binaries", "commands", "system_properties"),
 }
+#: 3.1.4 的 apis 桶按检测语义分两档（rev9/R2，A2 真值仲裁）：强检测 API
+#: （isDebuggerConnected/waitingForDebugger/VMDebug——显式调试器检测语义，
+#: mshield 活体）独立计入（high）；泛读（ApplicationInfo.flags/Build.TYPE/
+#: Thread.getAllStackTraces——崩溃库/日常代码常态触碰）须合取（api）。
+#: jdwp 标识词（JDWP/jdwp）= 检测意图明确，升 high。
 _CONJUNCTION_API_KEYS: dict[str, tuple[str, ...]] = {
-    "3.1.4": ("apis", "native_side"),
+    "3.1.4": (),  # 强检测 API 由 _STRONG_DEBUG_API_WORDS 承载（按词分档，不按键）
     "3.1.8": ("build_fields", "apis"),
     "3.1.9": ("apis",),
 }
 _CONJUNCTION_HIGH_KEYS: dict[str, tuple[str, ...]] = {
-    "3.1.4": (),  # flutter_plugins 三键皆具名 SDK 插件名 → high（防护存在自证）
+    "3.1.4": ("flutter_plugins",),  # jdwp 键内混档：JDWP/jdwp 标识词升 high（词级判别），
+                                     # Thread.getAllStackTraces/getThreadGroup 泛读留合取
     "3.1.8": ("emulator_files", "flutter_plugins"),
     "3.1.9": ("su_paths", "root_packages", "flutter_plugins"),
 }
+#: 3.1.4 apis 桶内的**强检测**词（rev9/R2，独立计入）：显式调试器检测
+#: 语义。R2 红基线 = A2 3.1.4 真值锚（com.baidu.mshield MsConfig 的
+#: isDebuggerConnected 单 ref）——泛读词（ApplicationInfo.flags/Build.TYPE/
+#: Debug.threadCpuTimeNanos——性能采样常态）留在合取左侧。
+_STRONG_DEBUG_API_WORDS: frozenset[str] = frozenset({
+    "android.os.Debug.isDebuggerConnected", "Debug.isDebuggerConnected",
+    "android.os.Debug.waitingForDebugger", "Debug.waitingForDebugger",
+    "dalvik.system.VMDebug",
+})
+#: 3.1.4 native_side 意图判据（rev9/R3，3.1.6 拍板同款）：TracerPid =
+#: 意图信号（独立计入）；/proc/self/status = 通用内省串（崩溃库常态，
+#: 须与意图信号同文件合取才计——native_side 键内的区分不走 pack 键
+#: 结构，走词级判别：TracerPid ∈ ANTI_DEBUG_INTENT 复用）。
+_314_NATIVE_INTENT_WORDS: frozenset[str] = frozenset({"TracerPid"})
+#: 3.1.4 jdwp_thread_detection 键内的**标识词**（升 high）：JDWP 协议名
+#: 自证检测意图。Thread.getAllStackTraces/getThreadGroup = 崩溃/监控库
+#: 常态 API（R2-c 红基线：小米 CrashHandler 活体形态），留合取左侧
+#: （该键整体不在 value/api/high 任一映射 → 落保守缺省 value 桶 →
+#: 孤立命中被排除，须同文件强 API 合取）。
+_314_JDWP_MARKER_WORDS: frozenset[str] = frozenset({"JDWP", "jdwp"})
 
 
 def _api_value_conjunction_hits(record, literals, matches, outcome) -> list[Hit]:
@@ -577,6 +603,11 @@ def _api_value_conjunction_hits(record, literals, matches, outcome) -> list[Hit]
             )
             if literal in high_words:
                 bucket = "high"
+            elif rid == "3.1.4" and (
+                    literal in _STRONG_DEBUG_API_WORDS
+                    or literal in _314_NATIVE_INTENT_WORDS
+                    or literal in _314_JDWP_MARKER_WORDS):
+                bucket = "high"       # R2/R3：强检测 API / TracerPid / JDWP 标识独立计入
             elif literal in value_words:
                 bucket = "value"
             elif literal in api_words:

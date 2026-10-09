@@ -1303,3 +1303,141 @@ def test_rev9_r1_exclusions_in_notes(pack):
     _presence(record, {"smali": _smali_surface_with(DAILY_VALUE_318)}, None, outcome)
     joined = "\n".join(outcome.notes)
     assert "值域" in joined or "合取" in joined, "排除项必须落 notes（never silent）"
+
+
+# ── rev9 R2/R3：3.1.4 窄读（test-plan-rev9-narrow-read.md §2）──────────────────
+# 真值锚：A2 3.1.4 = 安全 由 com.baidu.mshield 的 Debug.isDebuggerConnected
+# ref 撑（2.1.4 归属不过滤拍板照计）——强检测 API 单命中是真防护，不得被
+# 合取误杀（双向红线）。孤立值域词（'eng'/'userdebug'/'ro.debuggable'）排除。
+
+STRONG_DEBUG_API_314 = {  # A2 真值锚的合成等价物：mshield isDebuggerConnected 单 API ref
+    "Debug.isDebuggerConnected": [
+        {"loc": "smali/com/baidu/mshield/MsConfig.smali:120",
+         "ownership": "third_party:baidu", "domain": "ref"}],
+}
+ISOLATED_VALUE_314 = {  # 孤立值域词：无同文件 API（三方日常串）
+    "eng": [
+        {"loc": "smali/com/alibaba/sdk/utils/Config.smali:33",
+         "ownership": "third_party:alibaba", "domain": "string"}],
+    "ro.debuggable": [
+        {"loc": "smali/io/sentry/android/core/Util.smali:201",
+         "ownership": "third_party:sentry", "domain": "string"}],
+}
+JDWP_NOISE_314 = {  # jdwp 通用词孤立命中（Thread.getAllStackTraces 是崩溃库常态 API）
+    "Thread.getAllStackTraces": [
+        {"loc": "smali/com/xiaomi/crash/CrashHandler.smali:88",
+         "ownership": "third_party:xiaomi", "domain": "ref"}],
+}
+NATIVE_TRACERPID_314 = {  # R3：TracerPid 意图信号（3.1.6 同款判据）
+    "TracerPid": [
+        {"loc": "smali/com/example/app/AntiDebug.smali:10",
+         "ownership": "unknown", "domain": "string"}],
+}
+NATIVE_PROCSTATUS_ONLY_314 = {  # R3：/proc/self/status 通用内省串（无意图信号）
+    "/proc/self/status": [
+        {"loc": "smali/com/tencent/bugly/CrashReport.smali:55",
+         "ownership": "third_party:tencent", "domain": "string"}],
+}
+
+
+def test_rev9_r2_strong_debug_api_counts_alone(pack):
+    """rev9-R2（A2 真值锚，修复前必须红）：Debug.isDebuggerConnected 单 API
+    ref = 强检测意图（显式调试器检测语义），独立计入——合取不得误杀
+    mshield 真防护（E2E-02' 双向红线）。"""
+    from ampkit_static.baseline.detectors import DetectorOutcome, _presence
+    record = pack.record("3.1.4")
+    outcome = DetectorOutcome(record_id="3.1.4")
+    hits = _presence(record, {"smali": _smali_surface_with(STRONG_DEBUG_API_314)}, None, outcome)
+    assert len(hits.get("presence", [])) >= 1, (
+        "强检测 API 单命中被合取排除 = 窄过头（A2 3.1.4 mshield 真防护误杀）")
+
+
+def test_rev9_r2_isolated_values_excluded_314(pack):
+    """rev9-R2（修复前状态视 R2-a 实现而定）：孤立 'eng'/'ro.debuggable'
+    无同文件 API → 排除（notes 声明）。"""
+    from ampkit_static.baseline.detectors import DetectorOutcome, _presence
+    record = pack.record("3.1.4")
+    outcome = DetectorOutcome(record_id="3.1.4")
+    hits = _presence(record, {"smali": _smali_surface_with(ISOLATED_VALUE_314)}, None, outcome)
+    assert hits.get("presence", []) == [], "孤立值域词计入 3.1.4 = 假安全方向"
+
+
+def test_rev9_r2_jdwp_generic_thread_api_needs_conjunction(pack):
+    """rev9-R2：jdwp_thread_detection 的 Thread.getAllStackTraces 是崩溃/
+    监控库常态 API（泛），孤立命中不算调试检测——须同文件强检测 API
+    或 JDWP 标识合取。"""
+    from ampkit_static.baseline.detectors import DetectorOutcome, _presence
+    record = pack.record("3.1.4")
+    outcome = DetectorOutcome(record_id="3.1.4")
+    hits = _presence(record, {"smali": _smali_surface_with(JDWP_NOISE_314)}, None, outcome)
+    assert hits.get("presence", []) == [], (
+        "Thread.getAllStackTraces 孤立命中计入 3.1.4 = 三方崩溃库垫假安全")
+
+
+def test_rev9_r3_tracerpid_counts_procstatus_alone_does_not(pack):
+    """rev9-R3（计划 §0：native_side 沿用 3.1.6 意图判据）：TracerPid =
+    意图信号（计入）；/proc/self/status = 通用内省串（无 TracerPid/JDWP
+    合取不计，崩溃库常态——3.1.6 拍板同款）。"""
+    from ampkit_static.baseline.detectors import DetectorOutcome, _presence
+    record = pack.record("3.1.4")
+    outcome = DetectorOutcome(record_id="3.1.4")
+    hits = _presence(record, {"smali": _smali_surface_with(NATIVE_TRACERPID_314)}, None, outcome)
+    assert len(hits.get("presence", [])) >= 1, "TracerPid 意图信号必须计入 3.1.4"
+
+    outcome2 = DetectorOutcome(record_id="3.1.4")
+    hits2 = _presence(record, {"smali": _smali_surface_with(NATIVE_PROCSTATUS_ONLY_314)},
+                      None, outcome2)
+    assert hits2.get("presence", []) == [], (
+        "/proc/self/status 孤立串计入 3.1.4 = 崩溃库常态垫假安全（3.1.6 同款判据）")
+
+
+def test_rev9_r4_a2_true_protection_survives_matrix(pack, apk, tmp_path):
+    """rev9-R4（A2 真值锚矩阵层复证）：mshield 强检测 API + libtiny_magic
+    su 检测表形态 → 3.1.4/3.1.9 仍判「安全」——窄读不得误杀真防护
+    （双向红线，E2E-02' 的合成语料前置）。"""
+    from ampkit_static.baseline.detectors import detect
+    from ampkit_static.baseline.matrix import evaluate_all
+    from ampkit_static.baseline.context import SampleContext, ScanCacheProbe, Toolchain
+    from ampkit_static.flutter.flutter_detect import FlutterTarget
+
+    ctx = SampleContext(
+        apk=apk, apk_sha256="0" * 64, tools=Toolchain(paths={}, versions={}),
+        flutter=FlutterTarget(is_flutter=True, is_aot=True, snapshot_flags={}),
+        scan_cache=ScanCacheProbe.missing(), workdir=tmp_path)
+    surfaces = {"smali": _smali_surface_with({
+        # A2 3.1.4 真值锚：mshield isDebuggerConnected 单 API ref
+        "Debug.isDebuggerConnected": [
+            {"loc": "smali/com/baidu/mshield/MsConfig.smali:120",
+             "ownership": "third_party:baidu", "domain": "ref"}],
+        # A2 3.1.9 真值锚：libtiny_magic su 检测表（N20/N23，高特异性）
+        "/system/xbin/su": [
+            {"loc": "smali/baidu/mshield/tiny_magic.smali:3957",
+             "ownership": "third_party:baidu", "domain": "string"}],
+        # A2 3.1.8：模拟器检测形态（Build API × 值域合取）
+        "Build.FINGERPRINT": [
+            {"loc": "smali/com/example/app/EmuCheck.smali:20",
+             "ownership": "unknown", "domain": "ref"}],
+        "generic": [
+            {"loc": "smali/com/example/app/EmuCheck.smali:35",
+             "ownership": "unknown", "domain": "string"}],
+    })}
+    outcomes = {r.item_id: detect(r, surfaces, ctx) for r in pack.records}
+    result = evaluate_all(pack, surfaces, outcomes, ctx)
+    for rid in ("3.1.4", "3.1.8", "3.1.9"):
+        row = next(i for i in result.items if i.record_id == rid)
+        assert row.tier == "covered" and row.result == "安全", (
+            f"{rid} 真防护被窄读误杀：tier={row.tier} result={row.result}（A2 双向红线）")
+
+
+def test_rev9_r6_other_records_untouched(pack, apk, tmp_path):
+    """rev9-R6：窄读只挂 3.1.4/3.1.8/3.1.9——default 分支记录语义不变。
+    3.2.3（hit_is_risk，走 `_presence` default any-match）的敏感键孤立
+    命中照产 absence-Hit（孤立字面量不计入的只应是三个窄读记录）。"""
+    from ampkit_static.baseline.detectors import DetectorOutcome, _presence
+    record = pack.record("3.2.3")
+    outcome = DetectorOutcome(record_id="3.2.3")
+    corpus = {"token": [
+        {"loc": "smali/com/x/App.smali:5", "ownership": "unknown", "domain": "string"}]}
+    hits = _presence(record, {"smali": _smali_surface_with(corpus)}, None, outcome)
+    assert len(hits.get("presence", [])) >= 1, (
+        "default 分支记录的孤立字面量命中消失 = 窄读外溢（R6 零扰动红线被破坏）")
