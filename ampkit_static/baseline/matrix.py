@@ -70,7 +70,10 @@ CTX_CHANNEL = "flutter_detect"
 #: 期2（2026-10-08）：taint 面接入（surfaces/taint.py 只读消费 scan 产物），
 #: 3.4.1/3.4.2/3.5.7 从期次门控转 detector 求值——正面方向（污点路径→风险）
 #: 生效；负面方向（0 路径判安全）恒由 INCOMPLETE_CRITERIA 挡住。
-CURRENT_PHASE = 2
+#: 期3（2026-10-08）：semantic 面接入（surfaces/semantic.py LLM 窄口），
+#: 3.5.2/3.5.3（branch：LLM 审查 × semgrep 锚点合取）+ 3.2.2（classify：
+#: safe_apis 存在性）转 detector 求值；负面方向同恒开。
+CURRENT_PHASE = 3
 
 
 class MatrixInvariantError(RuntimeError):

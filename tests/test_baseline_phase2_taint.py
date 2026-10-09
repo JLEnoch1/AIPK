@@ -227,13 +227,14 @@ def test_taint_surface_failed_defers_items(tmp_path, pack, apk):
 
 # ── 3. 期次门控回归 ─────────────────────────────────────────────────────────
 
-def test_phase2_lifted_but_phase3_4_still_gated(pack, apk, tmp_path):
-    """CURRENT_PHASE=2：期2 项不再因期次出未检测（面缺失也走 detector 路径）；
-    期3/期4 项仍被门控（reason 带期次号）。"""
+def test_phase2_lifted_but_later_phases_still_gated(pack, apk, tmp_path):
+    """CURRENT_PHASE=2 时：期2 项不再因期次出未检测；期3/期4 项仍被门控。
+    （期3 落码后 CURRENT_PHASE=3——本测试显式传 current_phase=2 保留
+    门控机制的期次视角回归，与「当前期次」解耦。）"""
     ctx = make_ctx(apk, tmp_path)
     surfaces: dict = {}
     outcomes = {r.item_id: detect(r, surfaces, ctx) for r in pack.records}
-    result = evaluate_all(pack, surfaces, outcomes, ctx)
+    result = evaluate_all(pack, surfaces, outcomes, ctx, current_phase=2)
     for rid in ("3.4.1", "3.4.2", "3.5.7"):
         row = item(result, rid)
         assert "期2" not in row.reason, (

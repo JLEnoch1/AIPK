@@ -33,6 +33,7 @@ Provisional notes (phase-1 walking skeleton, flagged for later migration):
 """
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -155,7 +156,8 @@ SURFACE_COVERS: dict[str, frozenset[str]] = {
     # 场景数据流路径锚定在 java 源层 → 覆盖 java_source_patterns（与
     # jadx_semgrep 同源同能力口径；截断自报因此合法）。
     "taint": frozenset({"java_source_patterns"}),
-    "semantic": frozenset(),     # 期3
+    # 期3（2026-10-08）：semantic 面读 jadx 源码树（LLM 窄口），同源口径。
+    "semantic": frozenset({"java_source_patterns"}),
 }
 
 # (pack scope 字符串形态, 所需内容类) — 先匹配更具体的形态。
@@ -510,7 +512,6 @@ def _self_check_form_hits(record, literals, matches, outcome) -> list[Hit]:
             f"鉴权/plumbing 转发形态（D-A2-6），不计防护：" + "、".join(excluded[:5])
         )
     return hits
-
 
 def collect_scan_specs(pack: Any, current_phase: int) -> dict[str, frozenset[str]]:
     """runner 侧收集：每个字面量扫描面 ← 声明它的全部当期记录的字面量并集
@@ -1059,6 +1060,122 @@ def _taint(record, surfaces, ctx, outcome) -> dict[str, list[Hit]]:
     return _hits(record, "taint", hits)
 
 
+def _branch(record, surfaces, ctx, outcome) -> dict[str, list[Hit]]:
+    """分支完备性口径（期3）：semantic 面的 LLM 审查意见 × jadx_semgrep
+    entry 锚点**合取** → Hit（3.5.2/3.5.3）。
+
+    DEC-021 纪律的 baseline 侧表达：LLM 判「branch_incomplete」单独不定案——
+    必须同时有 jadx_semgrep 面（semgrep facts）里对应 entry 模式的源码锚点
+    （证明该实现类真实存在于本 APK 的 java 源层，非 LLM 幻觉）。两证据
+    不同源（LLM 语义审查 × semgrep 字面锚点）→ 合取即跨源验证。
+
+    负面方向（判安全）恒由 INCOMPLETE_CRITERIA 挡住：LLM 说「branch_complete」
+    不构成安全证明（上下文截断/反编译失真/动态注入均可骗过窄口）。
+    """
+    semantic = surfaces.get("semantic")
+    if semantic is None or semantic.state != "success":
+        return {}
+    from ampkit_static.baseline.surfaces.semantic import SEMANTIC_TARGETS
+
+    spec = SEMANTIC_TARGETS.get(record.item_id)
+    if spec is None:
+        return {}
+
+    # 源码锚点：jadx_semgrep 的 semgrep facts 里含 entry 模式锚点（粗锚点，
+    # 证明实现类存在；分支完备性由 LLM 审查意见承载）。
+    # 匹配口径 = 去分隔符归一：pack entry「HostnameVerifier」与 semgrep
+    # check_id「hostname-verifier」是同一概念的 camel/kebab 两种拼写——
+    # 去掉所有非字母数字再小写后即对齐（裸子串/裸分词都会漏）。
+    def _norm(text: str) -> str:
+        return re.sub(r"[^a-z0-9]", "", text.lower())
+
+    def _meaningful(entry_pattern: str) -> list[str]:
+        # 只取含「类型名」的 entry 模式（接口/类名），丢弃语法性短语
+        # （implements/override fun/括号块）——它们归一后是噪音。
+        words = [w for w in re.split(r"[\s({\[]+", entry_pattern) if w]
+        return [w for w in words
+                if w not in ("implements", "override", "fun", "extends")
+                and not w.startswith(("(", ")"))]
+
+    anchor_keys: list[str] = []
+    for pat in spec["entry"]:
+        for word in _meaningful(pat):
+            key = _norm(word)
+            if len(key) >= 6 and key not in anchor_keys:   # HostnameVerifier/X509TrustManager 级
+                anchor_keys.append(key)
+
+    entry_anchored = False
+    jadx = surfaces.get("jadx_semgrep")
+    if jadx is not None and jadx.state == "success":
+        for fact in jadx.facts.get("semgrep_facts", [])[:2000]:
+            blob = _norm(f"{fact.get('check_id', '')} {fact.get('path', '')}")
+            if any(key in blob for key in anchor_keys):
+                entry_anchored = True
+                break
+    if not entry_anchored:
+        # jadx_semgrep 不可用/无锚点 → LLM 意见悬空（无法跨源验证），不命中
+        if semantic.facts.get("review_count"):
+            outcome.notes.append(
+                "semantic 面有审查意见但 jadx_semgrep 锚点缺失——跨源合取不成立，"
+                "不构成命中（DEC-021）")
+        return {}
+
+    hits: list[Hit] = []
+    for review in semantic.facts.get("review_items", []):
+        if review.get("record_id") != record.item_id:
+            continue
+        if review.get("finding") != "branch_incomplete":
+            continue
+        hits.append(Hit(
+            record_id=record.item_id, detector="branch", surface_id="semantic",
+            kind="branch_incomplete", location=str(review.get("target_class", "?")),
+            evidence_ref=(
+                f"LLM 审查：{review.get('branches_summary', '')[:100]} ∧ "
+                f"jadx_semgrep entry 锚点（合取，DEC-021 跨源验证）"),
+        ))
+        break       # 一个不完备实现即本记录定论
+    return _hits(record, "branch", hits)
+
+
+def _classify(record, surfaces, ctx, outcome) -> dict[str, list[Hit]]:
+    """语义分类口径（期3，3.2.2 SQLite 加密，hit_is_safe）。
+
+    pack conjunction_rule：无 safe_apis 命中 且 有 risk_apis 命中 且 存在
+    敏感字段写入 → 风险。期3 实现前两级（safe/risk API 存在性——smali 面
+    字面量匹配可工具化），第三级「敏感字段写入」已有 3.2.3 的 smali 合取
+    先例但**本项不重复求值**：DB 内容需真机（pack notes），静态判「有无
+    加密机制」——故本 detector 只做 safe/risk 合取，判词方向：
+
+    - safe_apis 命中（SQLCipher/加密包装存在）→ Hit（hit_is_safe → 安全）
+    - risk_apis 命中且 safe_apis 0 命中 → 风险线索，但「敏感字段写入」
+      未验证 → 不单独定案，notes 声明（诚实停在未检测/由 INCOMPLETE 挡）
+    """
+    hits: list[Hit] = []
+    smali = surfaces.get("smali")
+    if smali is None or smali.state != "success":
+        return {}
+    matches = smali.facts.get("literal_matches", {})
+
+    safe_apis = [k for k in (record.detectors.get("safe_apis") or [])
+                 if matches.get(k)]
+    risk_apis = [k for k in (record.detectors.get("risk_apis") or [])
+                 if matches.get(k)]
+
+    if safe_apis:
+        for api in safe_apis[:3]:
+            hits.append(Hit(
+                record_id=record.item_id, detector="classify", surface_id="smali",
+                kind="db_encryption_present", location="AndroidManifest/DEX",
+                evidence_ref=f"safe_api={api!r} 命中（SQLite 加密机制存在）",
+            ))
+    elif risk_apis:
+        outcome.notes.append(
+            f"risk_apis 命中 {[a[:40] for a in risk_apis[:2]]} 且 safe_apis "
+            "0 命中——但「敏感字段实际写入 DB」静态不可验（需真机，pack notes），"
+            "不单独定案（conjunction_rule 第三级未满足）")
+    return _hits(record, "classify", hits)
+
+
 _DETECTORS: dict[str, Callable[..., dict[str, list[Hit]]]] = {
     "presence": _presence,
     "artifact": _artifact,
@@ -1066,9 +1183,11 @@ _DETECTORS: dict[str, Callable[..., dict[str, list[Hit]]]] = {
     "absence": _absence,
     "pattern": _pattern,
     "taint": _taint,
+    "branch": _branch,
+    "classify": _classify,
     "not_applicable": _not_applicable,
     "none": _none,
-    # 期3 "branch","classify","structural"：注册即接入（AD-7）
+    # 期4 "structural"：注册即接入（AD-7）
 }
 
 
@@ -1133,6 +1252,18 @@ INCOMPLETE_CRITERIA: dict[str, str] = {
     "3.5.7": "taint+pattern 判据只实现了正面方向（污点路径→风险）；0 路径不判安全"
              "——静态污点引擎的模型内未见 ≠ 无漏洞；Dart 侧网络调用仅 surface 级"
              "线索（flutter_limitation），O4 的「敏感」分类口径以 pattern 侧为准",
+    # 期3（2026-10-08）：branch/classify 已接（正面方向），负面恒开——LLM
+    # 「branch_complete」不构成安全证明（窄口上下文截断/反编译失真可骗过）；
+    # 3.2.2 的 conjunction_rule 第三级（敏感字段实际写入 DB）静态不可验。
+    "3.5.2": "branch 判据只实现了正面方向（LLM 判不完备 × semgrep 锚点合取→风险）；"
+             "LLM 判「branch_complete」不构成安全证明（窄口可被上下文截断/反编译"
+             "失真骗过），负面方向恒开",
+    "3.5.3": "branch 判据只实现了正面方向（LLM 判不完备 × semgrep 锚点合取→风险）；"
+             "LLM 判「branch_complete」不构成安全证明（窄口可被上下文截断/反编译"
+             "失真骗过），负面方向恒开",
+    "3.2.2": "classify 判据只实现了 safe_apis 方向（加密机制存在→安全）；"
+             "risk_apis 命中不单独定案——conjunction_rule 第三级「敏感字段实际"
+             "写入 DB」静态不可验（需真机，pack notes），负面风险方向恒开",
 }
 
 
