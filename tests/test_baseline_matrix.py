@@ -1200,3 +1200,106 @@ def test_sensitive_keys_list_author_sourced(pack):
             continue  # 裸词/直连形态：camel 拆分成本高，靠 ①② + 人工裁剪记录兜底
         assert parts[0] in stems or parts[-1] in suffixes, (
             f"复合键 {key!r} 不可由裁决词干×后缀语法 derive（防清单私扩容）")
+
+
+# ── rev9 R1：3.1.8/3.1.9 API×值域合取（test-plan-rev9-narrow-read.md §2）──────
+# 真值背景：10-08 三 App 假安全报障（job 99062d/c65d6a/5ae8f6）——first_party
+# hits=0，「安全」全由三方 SDK 日常词命中支撑（umeng Build.MODEL / sentry
+# File.exists / 'unknown'/'sdk'/'which'/'eng' 字面量 any-match）。
+# 窄读判据（OPS-1 拍板 2026-10-09）：值域词（build_values/binaries/commands/
+# build_type_values_flagged/system_properties 的日常词）撤出独立匹配，须同文件
+# 判据 API 命中（build_fields / su_paths·root_packages·apis）合取；
+# 高特异性清单（emulator_files/su_paths/root_packages）保持独立计入
+# （§11.4 通则强证据第 2 条——撤的是值域词不是高特异性清单）。
+# 字面量全部取自 pack 真实判据清单（红必须来自过宽缺陷，不是测试写错）。
+
+DAILY_VALUE_318 = {  # 三 App 假安全活体形态的合成等价物：孤立 'sdk' 值，无同文件 Build API
+    "sdk": [
+        {"loc": "smali/com/umeng/analytics/AnalyticsConfig.smali:88",
+         "ownership": "third_party:umeng", "domain": "string"}],
+    "unknown": [
+        {"loc": "smali/com/alibaba/sdk/baichuan/TradeConfig.smali:12",
+         "ownership": "third_party:alibaba", "domain": "string"}],
+}
+CONJUNCTION_318 = {  # 合取正对照：同文件 Build.MODEL API 读 × 'sdk' 值 = 模拟器检测形态
+    "Build.MODEL": [
+        {"loc": "smali/com/example/app/EmuCheck.smali:30",
+         "ownership": "unknown", "domain": "ref"}],
+    "sdk": [
+        {"loc": "smali/com/example/app/EmuCheck.smali:42",
+         "ownership": "unknown", "domain": "string"}],
+}
+HIGH_SPECIFICITY_318 = {  # 高特异性独立计入正对照：/dev/qemu_pipe 无 API 也计
+    "/dev/qemu_pipe": [
+        {"loc": "smali/com/example/app/EmuCheck.smali:55",
+         "ownership": "unknown", "domain": "string"}],
+}
+DAILY_VALUE_319 = {  # 孤立命令词（'which su'），无同文件 exec/exists API
+    "which su": [
+        {"loc": "smali/com/bytedance/bdp/tools/DeviceUtil.smali:210",
+         "ownership": "third_party:bytedance", "domain": "string"}],
+    "id": [
+        {"loc": "smali/io/sentry/environment/SentryEnvironment.smali:77",
+         "ownership": "third_party:sentry", "domain": "string"}],
+}
+HIGH_SPECIFICITY_319 = {  # su_paths 高特异性：独立计入（§11.4 强证据）
+    "/system/xbin/su": [
+        {"loc": "smali/com/example/app/RootCheck.smali:20",
+         "ownership": "unknown", "domain": "string"}],
+}
+
+
+def test_rev9_r1_isolated_daily_values_excluded(pack):
+    """rev9-R1（修复前必须红）：孤立值域词（'sdk'/'unknown'，无同文件
+    Build API）不得垫 3.1.8 的「安全」——三 App 假安全活体形态。"""
+    from ampkit_static.baseline.detectors import DetectorOutcome, _presence
+    record = pack.record("3.1.8")
+    outcome = DetectorOutcome(record_id="3.1.8")
+    hits = _presence(record, {"smali": _smali_surface_with(DAILY_VALUE_318)}, None, outcome)
+    assert hits.get("presence", []) == [], (
+        "孤立日常词计入 3.1.8 = 假安全方向（10-08 三 App 报障根因①②）")
+
+
+def test_rev9_r1_isolated_commands_excluded_319(pack):
+    """rev9-R1（修复前必须红）：孤立命令词（'which su'/'id'，无同文件
+    su 路径/root 包/API）不得垫 3.1.9 的「安全」。"""
+    from ampkit_static.baseline.detectors import DetectorOutcome, _presence
+    record = pack.record("3.1.9")
+    outcome = DetectorOutcome(record_id="3.1.9")
+    hits = _presence(record, {"smali": _smali_surface_with(DAILY_VALUE_319)}, None, outcome)
+    assert hits.get("presence", []) == [], (
+        "孤立命令词计入 3.1.9 = 假安全方向（10-08 三 App 报障根因①②）")
+
+
+def test_rev9_r1_conjunction_counts(pack):
+    """rev9-R1 正对照（防空洞化，修复前后都绿）：同文件 Build.MODEL API
+    × 'sdk' 值 = 模拟器检测形态，必须计。"""
+    from ampkit_static.baseline.detectors import DetectorOutcome, _presence
+    record = pack.record("3.1.8")
+    outcome = DetectorOutcome(record_id="3.1.8")
+    hits = _presence(record, {"smali": _smali_surface_with(CONJUNCTION_318)}, None, outcome)
+    assert len(hits.get("presence", [])) >= 1, "合取形态必须计入（窄读≠全滤）"
+
+
+def test_rev9_r1b_high_specificity_still_independent(pack):
+    """rev9-R1b（红绿基线定形态）：高特异性清单（emulator_files/su_paths）
+    保持独立计入——§11.4 通则强证据第 2 条。若实现一刀切合取会误杀真
+    防护（A2 3.1.9 libtiny_magic su 检测表 = 高特异性命中，无 API 侧）。"""
+    from ampkit_static.baseline.detectors import DetectorOutcome, _presence
+    for rid, corpus in (("3.1.8", HIGH_SPECIFICITY_318),
+                        ("3.1.9", HIGH_SPECIFICITY_319)):
+        record = pack.record(rid)
+        outcome = DetectorOutcome(record_id=rid)
+        hits = _presence(record, {"smali": _smali_surface_with(corpus)}, None, outcome)
+        assert len(hits.get("presence", [])) >= 1, (
+            f"{rid} 高特异性清单独立计入被破坏 = 窄过头（A2 真防护误杀风险）")
+
+
+def test_rev9_r1_exclusions_in_notes(pack):
+    """rev9-R5 同型（never silent）：被合取排除的值域词命中落 notes。"""
+    from ampkit_static.baseline.detectors import DetectorOutcome, _presence
+    record = pack.record("3.1.8")
+    outcome = DetectorOutcome(record_id="3.1.8")
+    _presence(record, {"smali": _smali_surface_with(DAILY_VALUE_318)}, None, outcome)
+    joined = "\n".join(outcome.notes)
+    assert "值域" in joined or "合取" in joined, "排除项必须落 notes（never silent）"
