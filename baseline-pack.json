@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "pack_id": "baseline-37",
-  "pack_revision": 8,
+  "pack_revision": 9,
   "status": "active",
   "description": "通用合规基准层：把《覆盖范围.md》37 项客户端安全测试基准（原由商业机构人工渗透测试完成）用静态扫描器自动化。本文件是 37 项的唯一结构化事实源。",
   "governance": {
@@ -557,7 +557,9 @@
           "libkiwi.so",
           "libNSaferOnly.so",
           "libnqshield.so",
-          "libegis.so"
+          "libegis.so",
+          "libexec.so",
+          "libnaga.so"
         ],
         "shell_assets": [
           "bangcle_classes.jar",
@@ -3075,6 +3077,11 @@
       "revision": 8,
       "date": "2026-09-24",
       "changes": "rev8 判据改造车（2.1.6，冲突登记册逐条修复，双向冲突收口）。① 3.1.6 frida 族入 detectors.strings（frida/frida-server/frida-agent/frida-gadget/gum-js-loop/linjector/re.frida.server，词边界+排除表防 blackfriday 类假阳，N18/N26）；combination_rule 重写为 B-lite 库级防御上下文共现（拍板①：TracerPid 仅当同 .so 含 ptrace 系防御符号/串才计——裸串=意图信号被 D-A2-2 字节证伪；PTRACE_TRACEME/frida 族豁免共现）。② 3.2.3 sensitive_keys 26→71：补复合键 45 条（JR/T 0171-2020 C2/C3 类目引用+作者裁决，词干×连接×后缀机械生成→人工裁剪→枚举固化；总原则=具体敏感标识入、裸泛词不入；26 条基底原样保留；作者化记录 docs/findings/2026-09-24-r5-sensitive-keys-authoring.md）。③ 3.1.1/3.1.2 窄读形态判据（D-A2-6）：intent 补文本 + 新增 self_check_verbs 认证键（checkSign/verifyApk/apkVerify/sign_check/tamper）——认证=「检查动词 A 域词边界命中 × 真签名/摘要 API 同文件合取，或完整性/壳 SDK 类名」；通用名词（cert/sign/signature/integrity/checksum）与 B 域 ref 子串不认证。A2 红线活体教训三则：androidx PackageInfoCompat 日志文案 \\bcert\\b 假认证（E2E-02' 首跑 3.1.2=安全≠真值风险实锤）；checkSign⊂checkSignature B 域子串泄漏（WXAPI 鉴权=P1 排除类）；anet 验签日志标签 checkSign 动词自我合取（零 API 文件）。认证集用户确认 2026-09-24。⚠️ 非零变化（用户拍板 2026-09-24，W-1 重拍板）：3.2.3 双样本翻档——device 族复合键在两真样本各产生 15 个文件级合取命中（11 个为三方 SDK 真 const-string 写入：umeng/小米 push/agoo/网易云信/cntrust/hisign 明文 SP 写设备标识，§6.6 归属标注），gpcclient 安全→风险、浙里报 未检测→风险（五档 18/11→19/10）；W2R 对账白名单扩为 {3.1.1,3.1.2,3.1.6,3.2.3}；A2 夹具 3.2.3 expected 经副署重开更新（附录 A 重开记录）。3.1.1/3.1.2 安全→风险、3.1.6 风险→安全（两样本联动，gpcclient 侧 GAP-9 补跑前置）。账本（counts.ground_truth_ledger）零变化：15 条/14 记录原样。"
+    },
+    {
+      "revision": 9,
+      "date": "2026-10-09",
+      "changes": "rev9 窄读车（10-08 三 App 假安全收口，用户拍板 OPS-1/OPS-2 2026-10-09：通则+窄读，I7 机械不变式延后一车）。① 3.1.4/3.1.8/3.1.9 判据窄读（代码侧 _api_value_conjunction_hits，词级分档）：值域词（build_values/binaries/commands/build_type_values_flagged/system_properties 的日常词——'unknown'/'sdk'/'which'/'eng' 类）撤出独立匹配，须同文件判据 API 合取；强检测词（isDebuggerConnected/waitingForDebugger/VMDebug/TracerPid/JDWP 标识——A2 真值锚 mshield 活体仲裁）与高特异性清单（emulator_files/su_paths/root_packages/flutter_plugins）独立计入。根因：三 App（job 99062d/c65d6a/5ae8f6）first_party hits=0，「安全」全由三方 SDK 日常词 any-match 支撑。② APK-1（用户拍板 2026-10-09 补两行）：3.1.3 shell_so_names 23→25——补爱加密 libexec.so + 娜迦 libnaga.so（android-advanced.md 厂商表 6 家中 pack 缺这 2 家；gpcclient MSA SDK 即娜迦保护实例；libexec.so 名字较通用，命中只是辅助信号，主判据 root-dex 魔数形态不动）。③ 判据学通则落 docs/design-baseline-compliance.md §11.4（hit_is_safe 判「安全」须 ≥2 独立证据线或 1 条强证据——灵感源 reverse-skill R4*）。⚠️ 非零变化（计划 §5 预告）：三 App 3.1.4/3.1.8/3.1.9 安全→未检测（预期翻档，报障闭环）；W2R 白名单 = {3.1.4,3.1.8,3.1.9}。账本（counts.ground_truth_ledger）零变化：15 条/14 记录原样（A 账本无此三条；A2 三条真防护预期存活，E2E-02' 16/16 为本车红线）。"
     }
   ]
 }

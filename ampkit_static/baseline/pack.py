@@ -50,7 +50,12 @@ __all__ = ["PackError", "BaselinePack", "BaselineRecord", "SurfaceSpec", "Degrad
 #: pack 是**数据**（每次 job 从磁盘重读），代码在**进程启动时冻结** ——
 #: 重启是唯一同步点；本常量把「忘记重启」从深层不变式错误提前为加载期
 #: 自证错误。改 pack revision 忘了同步这里 = 测试全红，正是想要的方向。
-EXPECTED_PACK_REVISION = 8
+#: rev9（2026-10-09）：窄读车——3.1.4/3.1.8/3.1.9 值域词×API 合取（代码侧
+#: 词级分档）+ 3.1.3 shell_so_names 补爱加密/娜迦（APK-1 拍板补两行）。
+#: 判据机械语义在 detectors._api_value_conjunction_hits（纯 code 落点，
+#: pack 键结构未动）；版本号递增承载「10-08 三 App 假安全收口」的判据
+#: 口径变化（W2R 白名单 {3.1.4,3.1.8,3.1.9}）。
+EXPECTED_PACK_REVISION = 9
 
 # Closed enums — values come from the requirements doc, not from the pack, so a
 # mutated pack cannot legalize its own drift.

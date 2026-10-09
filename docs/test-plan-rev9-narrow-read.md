@@ -2,7 +2,7 @@
 
 **文档身份**：测试计划（写码前冻结；红则调试-修复循环；放宽=需求变更需重拍板）
 **依据**：2026-10-09 用户拍板（OPS-1/OPS-2：通则+窄读，I7 延后一车）· 10-08 三 App 假安全报障（job `99062d`/`c65d6a`/`5ae8f6`，memory `baseline-phase1-landed.md` 🔴 段）· reverse-skill R4* 双证据晋级（灵感源，`reverse-skill/skills/ops/analysis-decision-framework.md:45`）
-**状态**：已冻结（2026-10-09）；R1 红绿基线已收口（§2 存档）
+**状态**：已冻结（2026-10-09）；R1~R6 红绿基线全部收口（§2 存档，11/11 绿 + 全量 859 passed）
 
 > **范围铁律**：本车 = 判据学通则落文档 + 三记录窄读落码。**I7 机械不变式不在本车**（拍板明示延后，等 rev9 建立形态质量词汇后下一车钉死——W4 过挡前科 `matrix.py:452`）。范围外判据变动 = 需求变更需重拍板。
 
@@ -59,6 +59,7 @@
 - **R1（2026-10-09 首跑，实现前）**：`3 failed / 2 passed` —— 红=R1-a（3.1.8 孤立 'sdk'/'unknown' 合成语料计入 = 10-08 根因本体）/R1-b（3.1.9 孤立 'which su'/'id' 计入）/R1-e（排除无 notes）；绿=R1-c（合取正对照——any-match 现状恰好绿）+ R1b（高特异性独立，同前）。实现后两者转为真边界守护（防一刀切合取误杀）。**红全部源于缺陷本体** ✓。
 - **R1 实现（同日）**：`detectors.py::_api_value_conjunction_hits`——per-file 三桶（high/value/api），未知键保守缺省 value 桶；键映射 `_CONJUNCTION_{VALUE,API,HIGH}_KEYS` 落 code（键名即 pack 判据结构，改键 = 判据变更需同 rev，版本纪律锚点）。R1 五条全绿；rev8 R1e~g 9/9 保持（R6 侧证）；全量 853 passed / 0 failed。红基线用例与实现同 commit 落（CI 常绿，未单独 commit）。
 - ⚠️ **R2/R3 对当前实现预期红（红绿循环正常推进，非缺陷逃逸）**：① 计划 R2 明示「`Debug.isDebuggerConnected` API → 计入」，但当前 3.1.4 的 apis 落 api 桶（合取左侧）→ 孤立 API 文件被排除——**A2 3.1.4 真值正是 mshield `isDebuggerConnected` 单 API ref 撑的，照当前布局 A2 3.1.4 会翻未检测 = 双向红线违背**。修法方向（R2 循环内定稿）：3.1.4 检测意图 API 升 high——注意 apis 桶内混泛读（`ApplicationInfo.flags`/`Build.TYPE`），可能需分「强检测 API vs 泛读」两档，A2 真值为仲裁。② R3 native_side 当前也在 api 桶；按计划须过 `ANTI_DEBUG_INTENT` 语义（TracerPid 独立计入、/proc/self/status 不单独计）。
+- **R2/R3/R4/R6（2026-10-09 首跑 + 同日转绿）**：首跑（在 R1 实现树上）`2 failed / 7 passed`——红=R2-a（isDebuggerConnected 单 ref 被合取排除 = 预判①实锤）/R3 前半（TracerPid 不计入 = 预判②实锤）；实现中途 R2-c 亦红一次（jdwp 键整键升 high 后 `Thread.getAllStackTraces` 崩溃库形态误计——键内混档教训）。**实现定稿（词级分档，非键级）**：`_STRONG_DEBUG_API_WORDS`（isDebuggerConnected/waitingForDebugger/VMDebug——mshield 活体仲裁）+ `_314_NATIVE_INTENT_WORDS`（TracerPid）+ `_314_JDWP_MARKER_WORDS`（JDWP/jdwp）三个词级 frozenset 升 high；`Thread.getAllStackTraces`/`getThreadGroup`（崩溃库常态）与 `ApplicationInfo.flags`/`Build.TYPE`（泛读）留合取左侧。**R6 首版用例写错消费面**（3.1.5 走 `_artifact_315` 非 `_presence`）——改用 3.2.3（default 分支代表，孤立 'token' 照计）钉零扰动。R4 矩阵层复证绿（mshield API + su 检测表 + Build 合取 → 三条全「安全」）。**终态 11/11 绿 + 全量 859 passed**（R1×5 + R2×3 + R3×1 + R4×1 + R6×1；R5 = R1-e 覆盖不单列）。
 
 ## 3. 集成/E2E 验收
 
