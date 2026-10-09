@@ -281,6 +281,9 @@ def _presence(record, surfaces, ctx, outcome) -> dict[str, list[Hit]]:
         if record.item_id in SELF_CHECK_FORM_RECORDS:
             # rev8/R1：3.1.1/3.1.2 窄读形态过滤（鉴权转发 ≠ 自校验，D-A2-6）
             hits.extend(_self_check_form_hits(record, literals, matches, outcome))
+        elif record.item_id in API_VALUE_CONJUNCTION_RECORDS:
+            # rev9/R1：3.1.4/3.1.8/3.1.9 值域词 × 判据 API 同文件合取
+            hits.extend(_api_value_conjunction_hits(record, literals, matches, outcome))
         else:
             for literal in literals:
                 for match in matches.get(literal, [])[:3]:
@@ -512,6 +515,94 @@ def _self_check_form_hits(record, literals, matches, outcome) -> list[Hit]:
             f"鉴权/plumbing 转发形态（D-A2-6），不计防护：" + "、".join(excluded[:5])
         )
     return hits
+
+
+#: 3.1.4/3.1.8/3.1.9 窄读（rev9/R1，test-plan-rev9-narrow-read.md §0）：值域词
+#: 撤出独立匹配，须同文件判据 API 合取；高特异性清单独立计入（§11.4 通则
+#: 强证据第 2 条）。活体：10-08 三 App 假安全（job 99062d/c65d6a/5ae8f6）——
+#: first_party hits=0，「安全」全由三方 SDK 日常词 any-match 支撑（umeng
+#: Build.MODEL / 'unknown'/'sdk'/'which'/'eng'）。机制同构 rev8
+#: `_self_check_form_hits`（per-file 分桶 + 合取 + 排除落 notes）。
+API_VALUE_CONJUNCTION_RECORDS: frozenset[str] = frozenset({"3.1.4", "3.1.8", "3.1.9"})
+#: pack detectors 键 → 合取语义（键名即判据结构，改键 = 判据变更需同 rev）：
+#: - value：值域词（日常词，独立命中 = 噪音方向致死〔假安全〕，须合取）
+#: - api：判据 API（检测意图侧——Build.*/Debug.*/exec/exists 等，合取左侧）
+#: - high：高特异性清单（独立计入，§11.4 强证据：emulator_files/su_paths/
+#:   root_packages——误报概率可忽略）
+#: 其余键（flutter_plugins/proc_markers/telephony_markers/jdwp/native_side/
+#: system_properties 里的 'ro.debuggable' 等值域属性）按 value 处理——
+#: sensor_rule 等标量是规则描述不参与匹配（collect_literals 不取标量）。
+_CONJUNCTION_VALUE_KEYS: dict[str, tuple[str, ...]] = {
+    "3.1.4": ("build_type_values_flagged", "system_properties", "jdwp_thread_detection"),
+    "3.1.8": ("build_values", "system_properties", "proc_markers", "telephony_markers"),
+    "3.1.9": ("binaries", "commands", "system_properties"),
+}
+_CONJUNCTION_API_KEYS: dict[str, tuple[str, ...]] = {
+    "3.1.4": ("apis", "native_side"),
+    "3.1.8": ("build_fields", "apis"),
+    "3.1.9": ("apis",),
+}
+_CONJUNCTION_HIGH_KEYS: dict[str, tuple[str, ...]] = {
+    "3.1.4": (),  # flutter_plugins 三键皆具名 SDK 插件名 → high（防护存在自证）
+    "3.1.8": ("emulator_files", "flutter_plugins"),
+    "3.1.9": ("su_paths", "root_packages", "flutter_plugins"),
+}
+
+
+def _api_value_conjunction_hits(record, literals, matches, outcome) -> list[Hit]:
+    """rev9/R1：3.1.4/3.1.8/3.1.9 smali 命中的 per-file 合取过滤。
+
+    认证形态（§11.4 双证据晋级通则的机械落地）：
+    - **高特异性清单**（emulator_files/su_paths/root_packages/flutter_plugins）
+      独立计入——误报概率可忽略（A2 3.1.9 libtiny_magic su 检测表即此形态，
+      一刀切合取会误杀真防护，R1b 边界）；
+    - **值域词 × 判据 API 同文件合取**才计入（Build.MODEL 读 × 'sdk' 值）；
+      孤立值域词（umeng AnalyticsConfig 的 'sdk'）排除。
+    排除文件落 notes（never silent，G3/R1b 同型）。
+    """
+    rid = record.item_id
+    value_words = _literals_under_keys(record.detectors, _CONJUNCTION_VALUE_KEYS[rid])
+    api_words = _literals_under_keys(record.detectors, _CONJUNCTION_API_KEYS[rid])
+    high_words = _literals_under_keys(record.detectors, _CONJUNCTION_HIGH_KEYS[rid])
+    per_file: dict[str, dict[str, list[Hit]]] = {}
+    for literal in literals:                       # collect_literals 已排序 → 确定性
+        for match in matches.get(literal, [])[:3]:
+            loc = match["loc"]
+            file_key = loc.rsplit(":", 1)[0]
+            hit = Hit(
+                record_id=rid, detector="presence", surface_id="smali",
+                kind="presence_literal", location=loc,
+                evidence_ref=f"literal={literal!r} domain={match.get('domain', '?')}",
+                ownership=match.get("ownership", "unknown"),
+            )
+            if literal in high_words:
+                bucket = "high"
+            elif literal in value_words:
+                bucket = "value"
+            elif literal in api_words:
+                bucket = "api"
+            else:
+                bucket = "value"   # 未知键的保守缺省：当值域词处理（窄读不对称）
+            per_file.setdefault(
+                file_key, {"high": [], "value": [], "api": []}
+            )[bucket].append(hit)
+    hits: list[Hit] = []
+    excluded: list[str] = []
+    for file_key in sorted(per_file):
+        buckets = per_file[file_key]
+        if buckets["high"] or (buckets["value"] and buckets["api"]):
+            hits.extend(buckets["high"] + buckets["value"] + buckets["api"])
+        else:
+            excluded.append(file_key)
+    if excluded:
+        outcome.notes.append(
+            f"{rid}：{len(excluded)} 个文件命中孤立值域词（sdk/unknown/which/eng 类"
+            f"日常词）或孤立 API 触碰，但无同文件「判据 API × 值域」合取形态，"
+            f"窄读裁决为三方 SDK 日常触碰（rev9，10-08 三 App 假安全根因），"
+            f"不计防护：" + "、".join(excluded[:5])
+        )
+    return hits
+
 
 def collect_scan_specs(pack: Any, current_phase: int) -> dict[str, frozenset[str]]:
     """runner 侧收集：每个字面量扫描面 ← 声明它的全部当期记录的字面量并集
