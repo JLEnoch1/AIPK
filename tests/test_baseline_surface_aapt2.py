@@ -142,7 +142,11 @@ def aapt2_facts(**overrides) -> dict:
 
 def test_parse_badging_golden():
     parsed = aapt2_nsc.parse_badging(BADGING)
-    assert parsed == {"package": "com.example.app", "min_sdk": 21, "target_sdk": 30}
+    # 2.1.8：+version_name/app_label（报告「应用」字段数据源）
+    assert parsed == {
+        "package": "com.example.app", "min_sdk": 21, "target_sdk": 30,
+        "version_name": "1.0.0", "app_label": "Example",
+    }
 
 
 def test_parse_xmltree_manifest_golden():
@@ -445,7 +449,11 @@ def test_parse_badging_buildtools37_format():
     """新版 badging 用 minSdkVersion:'21'（非 sdkVersion）—— 首跑 min_sdk=None
     导致 3.5.4 平台默认口径失效的根因之一。"""
     parsed = aapt2_nsc.parse_badging(BADGING_37)
-    assert parsed == {"package": "cn.gov.zcy.gpcclient", "min_sdk": 21, "target_sdk": 30}
+    # 2.1.8：versionName 在新版 package 行同样可取；无 application-label 行 → None
+    assert parsed == {
+        "package": "cn.gov.zcy.gpcclient", "min_sdk": 21, "target_sdk": 30,
+        "version_name": "4.80.1", "app_label": None,
+    }
 
 
 def test_manifest_facts_buildtools37_uri_attrs():

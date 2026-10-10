@@ -1,24 +1,30 @@
-"""2.1.7 模板轮：合规轨 HTML 报告（漏洞轨模板全对等移植）。
+"""2.1.8 模板轮：合规轨 HTML 报告（简化呈现，与 report.py 同构）。
 
-模板来源：`scripts/render_html_report.py`（漏洞轨 1253 行 HTML 模板）——
-cover / nav / overview 指标卡 / 分布条 / 清单表（搜索+档位筛选）/ 详情卡 /
-traceability / print CSS 的结构与样式骨架原样移植，三档色系换五档色系。
+模板来源：`scripts/render_html_report.py`（漏洞轨 HTML 模板）的
+cover / nav / overview 指标卡 / 分布条 / 清单表（搜索+结果筛选）/ 详情卡 /
+traceability / print CSS 骨架。2.1.8 章节拍板（docs/test-plan-2.1.8-report-simplify.md）：
+
+  总览 = 三卡（检测项总数/安全/不安全）+ z 注记 + 三段分布条 + 检测对象面板；
+  ✂ 七个检测域 / 逐面三态 / 退化计数 / 章节②计数。
+  清单 = 四列（序号/检测项/检测结果/依据）；筛选从档位改检测结果。
+  详情卡 = 危险等级 + 证据 + 修复建议；✂ 描述与影响 / meta 行 / 取证面三态。
+  traceability 尾段保留（AD-10 版本自证）；✂ 附录A/B 面板、章节② 漏洞清单段。
 
 与漏洞轨渲染器的两点结构差异（如实申报，AD-9「渲染器只转格式」不变——
 内容一律来自 ReportModel，不读磁盘、不做判定）：
 
-  1. **不读 findings.json**：直接吃 ReportModel（matrix_rows 等 21 契约
-     字段行），比漏洞轨「跑完再读盘」更干净——单一事实源强制成立。
-  2. **无 CVSS 面板、无动态段**（测试计划 W2/W3 锚定）：合规轨无 CVSS
-     数据；证据小节只有静态取证面事实（面三态 + hit 引用 + witness 指针）。
+  1. **不读 findings.json**：直接吃 ReportModel（契约字段行），
+     比漏洞轨「跑完再读盘」更干净——单一事实源强制成立。
+  2. **无 CVSS 面板、无动态段**：合规轨无 CVSS 数据；证据小节只有静态
+     取证事实（hit 引用 + witness 内联）。
 
-五档色系（对应漏洞轨 --critical/--red/--amber/--blue/--info）：
-  covered=绿 · 未检测=蓝 · proxy=琥珀 · not_applicable=灰 · floor=藏青。
+三态色系（2.1.8，替代 2.1.7 五档卡位）：安全=绿 · 不安全=红 · 未判定=蓝。
 无 % KPI（A8/A9）——指标卡只显示计数与「分母恒 37」。
 """
 from __future__ import annotations
 
 import html as html_mod
+import json
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -28,25 +34,12 @@ __all__ = ["render_html"]
 
 esc = html_mod.escape
 
-#: 五档呈现名（tier_counts 键 → 中文短名 + 色系类名 + 副文案）。
-#: 首位覆盖绿、其余同漏洞轨三卡的「优先级导引」文案位。
-_TIER_CARDS = (
-    ("covered", "已定案", "covered", "机器下了结论的项（含安全与风险两侧）"),
-    ("未检测", "未检测", "untested", "缺口声明——不是安全结论"),
-    ("proxy", "代理提示", "proxy", "静态不可定案，给线索"),
-    ("not_applicable", "不适用", "na", "方法对该样本结构性失效"),
-    ("floor", "底线项", "floor", "静态不可定案，需动态/服务端"),
-)
-
-#: 37 项七个域（对应漏洞轨 scope-list 的 11 安全域位）。
-_SCOPE_DOMAINS = (
-    ("3.1", "逆向工程防护（9 项）"),
-    ("3.2", "本地用户数据安全（3 项）"),
-    ("3.3", "加密算法安全（2 项）"),
-    ("3.4", "进程间数据交互（6 项）"),
-    ("3.5", "通信安全（7 项）"),
-    ("3.6", "会话管理（4 项）"),
-    ("3.7", "应用开发规范（6 项）"),
+#: 三态卡位（2.1.8 总览三卡）：安全=绿 / 不安全=红 / 未判定=蓝。
+#: x/y = 行级 result 聚合（header.danger_counts——W1 恒等式锚，无独立数据源）。
+_DANGER_CARDS = (
+    ("安全", "safe", "判定通过，防护在位或无命中风险"),
+    ("不安全", "risk", "风险命中——需按修复建议整改"),
+    ("未判定", "undet", "缺口声明——不是安全结论"),
 )
 
 _RESULT_CLASS = {
@@ -54,10 +47,12 @@ _RESULT_CLASS = {
     "无法确定": "undet", "未检测": "undet", "不适用": "na",
 }
 
+#: 清单筛选选项（2.1.8：档位列已裁 → 按检测结果筛）。
+_RESULT_FILTERS = ("风险", "安全", "未检测", "无法确定", "不适用")
 
-def _counts(model: "ReportModel") -> dict[str, int]:
-    c = model.tier_counts
-    return {tier: c.get(tier, 0) for tier, *_ in _TIER_CARDS}
+
+def _danger_counts(model: "ReportModel") -> dict[str, int]:
+    return model.header.get("danger_counts") or {}
 
 
 def _fmt_toolchain(model: "ReportModel") -> str:
@@ -69,18 +64,20 @@ def _cover(model: "ReportModel") -> str:
     h = model.header
     sha = h["apk_sha256"]
     short_sha = sha[:16] + "…" + sha[-16:] if len(sha) > 32 else sha
+    summary = h.get("cover_summary", "未检测是缺口声明，不代表安全。")
     return f"""
   <header class="cover">
     <div class="shell cover-grid">
       <div>
         <p class="kicker">CLIENT SECURITY COMPLIANCE BASELINE</p>
         <h1>合规基线<br>检测报告</h1>
-        <p class="cover-summary">面向研发整改的 37 项客户端安全基线矩阵，逐项给出档位、证据与修复建议；未检测是缺口声明，不代表安全。</p>
+        <p class="cover-summary">{esc(summary)}</p>
       </div>
       <aside class="artifact">
         <span>检测对象</span>
         <h2>APK <code title="{esc(sha)}">{esc(short_sha)}</code></h2>
         <dl>
+          <dt>应用</dt><dd>{esc(str(h.get('应用', '—')))}</dd>
           <dt>基准包</dt><dd>{esc(h['pack_id'])} rev {h['pack_revision']}</dd>
           <dt>代码版本</dt><dd>code {esc(str(h.get('code_version', '?')))}</dd>
           <dt>Flutter</dt><dd>{h['is_flutter']}</dd>
@@ -93,60 +90,42 @@ def _cover(model: "ReportModel") -> str:
 
 
 def _overview(model: "ReportModel") -> str:
-    c = _counts(model)
-    total = c["covered"] + c["未检测"] + c["proxy"] + c["not_applicable"] + c["floor"]
+    d = _danger_counts(model)
+    total = len(model.matrix_rows)
+    safe, risk, undet = d.get("安全", 0), d.get("不安全", 0), d.get("未判定", 0)
     followup = model.tier_counts.get("仍需人工", 0)
-    proxy_detail = "、".join(
-        f"{p['编号']}({p['proxy_strength']})" for p in model.tier_counts["proxy_detail"]
-    ) or "无"
-    scope_items = "".join(
-        f'<li><span>{code}</span>{label}</li>' for code, label in _SCOPE_DOMAINS
-    )
-    surface_items = "".join(
-        f'<div><span>{esc(sid)}</span><strong>{esc(state)}</strong></div>'
-        for sid, state in model.surface_states.items()
-    )
-    deg_count = len(model.degradations)
-    vuln_count = len(model.vulnerabilities)
+    h = model.header
     summary_text = (
-        f"经过本次合规基线检测，37 项基准（分母恒 37）形成 "
-        f"<strong>已定案 {c['covered']} 项、未检测 {c['未检测']} 项、代理提示 {c['proxy']} 项、"
-        f"不适用 {c['not_applicable']} 项、底线项 {c['floor']} 项</strong>的结论分布，"
-        f"需人工跟进 <strong>{followup} 项</strong>。"
+        f"本次核验 37 项基准（分母恒 {total}）形成 "
+        f"<strong>安全 {safe} 项，不安全 {risk} 项</strong>。"
+        f"其余 {undet} 项未判定——未检测是缺口声明，不代表安全"
+        f"（仍需人工 {followup} 项）。"
     )
     return f"""
     <section class="section" id="overview">
       <div class="section-title">
         <h2>报告总览</h2>
-        <p>五档分开计数（A8/A9：不出 % KPI）；「未检测」是缺口声明不是安全结论。</p>
+        <p>三卡只计数不出 % KPI（A8/A9）；「未检测」是缺口声明不是安全结论。</p>
       </div>
       <div class="summary-copy">
         <p>{summary_text}</p>
       </div>
       <div class="metrics">
         <article class="metric"><span>检测项总数</span><strong>{total}</strong><small>分母恒 37</small></article>
-        <article class="metric covered"><span>已定案</span><strong>{c['covered']}</strong><small>机器下了结论（含风险与安全）</small></article>
-        <article class="metric untested"><span>未检测</span><strong>{c['未检测']}</strong><small>缺口声明——不是安全</small></article>
-        <article class="metric proxy"><span>代理提示</span><strong>{c['proxy']}</strong><small>{esc(proxy_detail)}（weak 禁止判安全）</small></article>
-        <article class="metric na"><span>不适用</span><strong>{c['not_applicable']}</strong><small>方法结构性失效</small></article>
-        <article class="metric floor"><span>底线项</span><strong>{c['floor']}</strong><small>需动态 / 服务端取证</small></article>
+        <article class="metric safe"><span>安全</span><strong>{safe}</strong><small>防护在位 / 无命中风险</small></article>
+        <article class="metric risk"><span>不安全</span><strong>{risk}</strong><small>风险命中，需整改</small></article>
       </div>
-      <div class="tier-bar" aria-label="五档分布">
-        <span class="covered"></span><span class="untested"></span><span class="proxy"></span><span class="na"></span><span class="floor"></span>
+      <div class="tier-bar" aria-label="三态分布">
+        <span class="safe" style="flex:{safe}"></span><span class="risk" style="flex:{risk}"></span><span class="undet" style="flex:{undet}"></span>
       </div>
-
       <div class="scope-grid">
-        <article class="scope-panel">
-          <h3>基准覆盖范围 · 七个检测域</h3>
-          <ul class="scope-list">{scope_items}</ul>
-        </article>
         <article class="info-panel">
-          <h3>取证面与工具</h3>
+          <h3>检测对象</h3>
           <div class="info-list">
-            {surface_items}
-            <div><span>工具链（版本）</span><strong>{esc(_fmt_toolchain(model))}</strong></div>
-            <div><span>退化条件命中</span><strong>{deg_count} 项</strong></div>
-            <div><span>章节② 漏洞条目</span><strong>{vuln_count} 条</strong></div>
+            <div><span>APK</span><strong><code>{esc(h['apk_sha256'])}</code></strong></div>
+            <div><span>应用</span><strong>{esc(str(h.get('应用', '—')))}</strong></div>
+            <div><span>基准包</span><strong>{esc(h['pack_id'])} rev {h['pack_revision']}</strong></div>
+            <div><span>工具链</span><strong>{esc(_fmt_toolchain(model))}</strong></div>
           </div>
         </article>
       </div>
@@ -156,44 +135,46 @@ def _overview(model: "ReportModel") -> str:
 
 def _row_search_text(row: dict) -> str:
     return " ".join(filter(None, (
-        row["编号"], row["名称"], row["检测结果"], row["档位"], row["判定依据"],
+        row["编号"], row["名称"], row["检测结果"], row.get("依据", ""),
     ))).lower()
 
 
 def _item_list(model: "ReportModel") -> str:
-    c = _counts(model)
+    result_counts: dict[str, int] = {}
+    for row in model.matrix_rows:
+        result_counts[row["检测结果"]] = result_counts.get(row["检测结果"], 0) + 1
     filter_options = "".join(
-        f'<option value="{tier}">{label}（{c[tier]}）</option>'
-        for tier, label, _, _ in _TIER_CARDS if c[tier] > 0
+        f'<option value="{result}">{result}（{result_counts[result]}）</option>'
+        for result in _RESULT_FILTERS if result_counts.get(result, 0) > 0
     )
     rows = ""
     for i, row in enumerate(model.matrix_rows):
         result_cls = _RESULT_CLASS.get(row["检测结果"], "undet")
-        reason = (row["未检测或无法确定原因"] or row["uncovered_note"] or "")[:60]
+        basis = (row.get("依据") or "—")[:80]
         rows += (
-            f'<tr data-tier="{esc(row["档位"])}" data-search="{esc(_row_search_text(row))}">'
+            f'<tr data-result="{esc(row["检测结果"])}" data-search="{esc(_row_search_text(row))}">'
             f'<td><a href="#item-{i + 1:02d}">{i + 1:02d}</a></td>'
-            f'<td><span class="result-badge {result_cls}">{esc(row["检测结果"])}</span></td>'
             f'<td><a class="item-link" href="#item-{i + 1:02d}">{esc(row["编号"])} {esc(row["名称"])}</a></td>'
-            f'<td>{esc(row["档位"])}</td><td>{esc(reason)}</td></tr>'
+            f'<td><span class="result-badge {result_cls}">{esc(row["检测结果"])}</span></td>'
+            f'<td class="basis-cell">{esc(basis)}</td></tr>'
         )
     return f"""
     <section class="section" id="item-list">
       <div class="section-title">
         <h2>检测项清单</h2>
-        <p>先看检测结果与档位；点击检测项名称可直接跳转至该项的详细说明与证据。</p>
+        <p>先看检测结果与依据；点击检测项名称可直接跳转至该项的详细证据与修复建议。</p>
       </div>
       <div class="toolbar">
-        <input id="item-search" type="search" placeholder="搜索检测项编号、名称、档位…" aria-label="搜索检测项">
-        <select id="tier-filter" aria-label="按档位筛选">
-          <option value="">全部档位</option>
+        <input id="item-search" type="search" placeholder="搜索检测项编号、名称、依据…" aria-label="搜索检测项">
+        <select id="result-filter" aria-label="按检测结果筛选">
+          <option value="">全部结果</option>
           {filter_options}
         </select>
       </div>
       <p class="result-count" id="list-count">显示 {len(model.matrix_rows)} / {len(model.matrix_rows)} 项</p>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>序号</th><th>检测结果</th><th>检测项</th><th>档位</th><th>原因/缺口</th></tr></thead>
+          <thead><tr><th>序号</th><th>检测项</th><th>检测结果</th><th>依据</th></tr></thead>
           <tbody>{rows}</tbody>
         </table>
       </div>
@@ -202,9 +183,13 @@ def _item_list(model: "ReportModel") -> str:
 
 
 def _evidence_html(row: dict) -> str:
-    surfaces = "、".join(f"{k}={v}" for k, v in row["evidence_surfaces_used"].items())
+    """证据节（2.1.8）：hit 引用 + 未检测原因 + witness 内联 + 已搜清单 +
+    归属标注 + 命中退化 + proxy。✂ 取证面（三态）行（用户拍板「其余去除」）。
+
+    witness 内联（非附录C 指针）：负面结论搜索范围不得静默——附录C 已裁剪，
+    截断呈现 + 完整 JSON 在 report.json/matrix.json（机器载体不变）。
+    """
     items = []
-    items.append(f'<div class="evidence-line"><span>取证面（三态）</span><code>{esc(surfaces or "—")}</code></div>')
     refs = row["evidence_refs"]
     if refs:
         refs_html = "".join(
@@ -224,8 +209,9 @@ def _evidence_html(row: dict) -> str:
         items.append(f'<div class="evidence-line"><span>已声明缺口</span>'
                      f'<code>{esc(row["uncovered_note"])}</code></div>')
     if row["absence_witness"]:
-        items.append('<div class="evidence-line"><span>absence_witness</span>'
-                     '<code>搜索范围详见报告附录C（Markdown/JSON 格式）</code></div>')
+        witness_text = json.dumps(row["absence_witness"], ensure_ascii=False, sort_keys=True)[:500]
+        items.append(f'<div class="evidence-line"><span>absence_witness</span>'
+                     f'<code>{esc(witness_text)}</code></div>')
     if row["search_list_version"]:
         counts = row["search_list_version"].get("detector_literal_counts", {})
         items.append(f'<div class="evidence-line"><span>已搜清单</span>'
@@ -253,17 +239,10 @@ def _remediation_html(row: dict) -> str:
 
 
 def _item_card(row: dict, index: int) -> str:
+    """2.1.8 瘦身卡：kicker + 名称 + 检测结果徽章 + 危险等级 → 证据 → 修复建议。
+    ✂ 档位/判定依据/polarity/结论方向/风险等级（pack）meta 行、描述与影响节、
+    method_variant/不适用原因（用户拍板「其余去除」）。"""
     result_cls = _RESULT_CLASS.get(row["检测结果"], "undet")
-    impact = row["影响说明"]
-    impact_html = esc(impact) if impact and not impact.startswith("TODO(") else "待补（pack 影响说明为 TODO(期N) 占位）"
-    disclaimer = (f'<p class="disclaimer">⚠️ {esc(row["mandatory_disclaimer"])}</p>'
-                  if row["mandatory_disclaimer"] else "")
-    variant = (f'<div class="evidence-line"><span>method_variant</span>'
-               f'<code>{esc(row["method_variant"])}</code></div>'
-               if row["method_variant"] else "")
-    na_reason = (f'<div class="evidence-line"><span>不适用原因</span>'
-                 f'<code>{esc(row["not_applicable_reason"])}</code></div>'
-                 if row["not_applicable_reason"] else "")
     return f"""
       <article class="item-card" id="item-{index:02d}">
       <header class="item-head">
@@ -275,21 +254,7 @@ def _item_card(row: dict, index: int) -> str:
       </header>
       <div class="item-meta">
         <div><span>危险等级</span><strong class="danger-{result_cls}">{esc(row['危险等级'])}</strong></div>
-        <div><span>档位</span><strong>{esc(row['档位'])}</strong></div>
-        <div><span>判定依据</span><strong>{esc(row['判定依据'] or '—')}</strong></div>
-        <div><span>polarity</span><strong>{esc(row['polarity'] or '—')}</strong></div>
-        <div><span>结论方向</span><strong>{esc(row['conclusion_direction'])}</strong></div>
-        <div><span>风险等级（pack）</span><strong>{esc(row['风险等级'] or '—')}</strong></div>
       </div>
-      {disclaimer}
-      <section class="item-section">
-        <h4>描述与影响</h4>
-        <dl class="description-impact">
-          <dt>描述</dt><dd>{esc(row['检测描述'])}</dd>
-          <dt>影响</dt><dd>{impact_html}</dd>
-        </dl>
-        {variant}{na_reason}
-      </section>
       <section class="item-section">
         <h4>证据</h4>
         {_evidence_html(row)}
@@ -302,36 +267,20 @@ def _item_card(row: dict, index: int) -> str:
 
 def _details(model: "ReportModel") -> str:
     cards = "\n".join(_item_card(row, i + 1) for i, row in enumerate(model.matrix_rows))
-    vuln_html = "".join(
-        f'<li>[{esc(v["severity"])}] {esc(v["kind"])} @ <code>{esc(v["location"])}</code>'
-        f" — {esc(v['evidence_ref'])}</li>"
-        for v in model.vulnerabilities
-    ) or "<li>（本次扫描无章节②条目）</li>"
     return f"""
     <section class="section" id="details">
       <div class="section-title">
         <h2>检测详情</h2>
-        <p>37 项逐项给出档位、判定依据、取证面证据与修复建议；无命中项给出未检测原因（never-silent）。</p>
+        <p>37 项逐项给出危险等级、证据与修复建议；无命中项给出未检测原因（never-silent）。</p>
       </div>
       <p class="result-count" id="detail-count">显示 {len(model.matrix_rows)} / {len(model.matrix_rows)} 项</p>
       <div class="item-list">{cards}</div>
-      <div class="section-title" style="margin-top:40px">
-        <h2>② 漏洞清单（受 severity/ownership 门约束，§8.3）</h2>
-      </div>
-      <ul class="vuln-list">{vuln_html}</ul>
     </section>
 """
 
 
 def _traceability(model: "ReportModel") -> str:
     h = model.header
-    deg_html = "".join(
-        f'<li><b>{esc(d["id"])}</b>: {esc(d["action"])}</li>' for d in model.degradations
-    ) or "<li>（未命中退化条件）</li>"
-    surface_html = "".join(
-        f'<div><span>{esc(sid)}</span><code>{esc(state)}</code></div>'
-        for sid, state in model.surface_states.items()
-    )
     return f"""
     <section class="section" id="traceability">
       <div class="section-title">
@@ -343,16 +292,6 @@ def _traceability(model: "ReportModel") -> str:
         <div><span>基准包</span><code>{esc(h['pack_id'])} rev {h['pack_revision']}</code></div>
         <div><span>代码版本</span><code>{esc(str(h.get('code_version', '?')))}</code></div>
         <div><span>工具链（版本）</span><code>{esc(_fmt_toolchain(model))}</code></div>
-      </div>
-      <div class="scope-grid">
-        <article class="info-panel">
-          <h3>附录A 逐面三态（§6.8）</h3>
-          <div class="info-list">{surface_html}</div>
-        </article>
-        <article class="info-panel">
-          <h3>附录B 退化声明（§6.3 禁止静默降级）</h3>
-          <ul class="deg-list">{deg_html}</ul>
-        </article>
       </div>
     </section>
 """
@@ -406,24 +345,20 @@ _STYLES = """
     .section-title h2 { font-size: 22px; margin: 0 0 4px; }
     .section-title p { color: var(--muted); font-size: 13px; margin: 0 0 18px; }
     .summary-copy p { font-size: 16px; }
-    .metrics { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin: 18px 0; }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
     .metric { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow);
       padding: 14px 16px; }
     .metric span { font-size: 12px; color: var(--muted); }
     .metric strong { display: block; font-size: 26px; line-height: 1.2; margin: 4px 0 2px; }
     .metric small { font-size: 11px; color: var(--muted); display: block; }
-    .metric.covered strong { color: var(--green); }
-    .metric.untested strong { color: var(--blue); }
-    .metric.proxy strong { color: var(--amber); }
-    .metric.na strong { color: var(--info); }
-    .metric.floor strong { color: var(--navy-c); }
+    .metric.safe strong { color: var(--green); }
+    .metric.risk strong { color: var(--risk); }
+    .metric.undet strong { color: var(--blue); }
     .tier-bar { display: flex; height: 10px; border-radius: 6px; overflow: hidden;
       background: var(--info-soft); }
-    .tier-bar .covered { background: var(--green); }
-    .tier-bar .untested { background: var(--blue); }
-    .tier-bar .proxy { background: var(--amber); }
-    .tier-bar .na { background: var(--info); }
-    .tier-bar .floor { background: var(--navy-c); }
+    .tier-bar .safe { background: var(--green); }
+    .tier-bar .risk { background: var(--risk); }
+    .tier-bar .undet { background: var(--blue); }
     .scope-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin-top: 18px; }
     .scope-panel, .info-panel { background: var(--surface); border-radius: var(--radius);
       box-shadow: var(--shadow); padding: 18px 20px; }
@@ -451,6 +386,7 @@ _STYLES = """
     tbody tr:hover { background: var(--paper); }
     .item-link { text-decoration: none; font-weight: 600; }
     .item-link:hover { text-decoration: underline; }
+    .basis-cell { max-width: 30em; overflow-wrap: anywhere; color: var(--muted); }
     .result-badge { display: inline-block; border-radius: 999px; padding: 2px 10px;
       font-size: 12px; font-weight: 600; white-space: nowrap; }
     .result-badge.risk { background: var(--risk-soft); color: var(--risk); }
@@ -490,8 +426,6 @@ _STYLES = """
     .back-link { display: inline-block; margin-top: 16px; font-size: 13px; color: var(--muted);
       text-decoration: none; }
     .back-link:hover { color: var(--ink); }
-    .vuln-list { font-size: 14px; }
-    .deg-list { font-size: 13px; padding-left: 18px; }
     .trace { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
       background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow);
       padding: 18px 20px; }
@@ -525,16 +459,16 @@ _SCRIPT = """
     var cards = Array.prototype.slice.call(
       document.querySelectorAll('#details .item-card'));
     var search = document.getElementById('item-search');
-    var tierFilter = document.getElementById('tier-filter');
+    var resultFilter = document.getElementById('result-filter');
     var listCount = document.getElementById('list-count');
     var detailCount = document.getElementById('detail-count');
 
     function match(row) {
       var q = (search.value || '').trim().toLowerCase();
-      var tier = tierFilter.value;
+      var result = resultFilter.value;
       var hitSearch = !q || row.getAttribute('data-search').indexOf(q) !== -1;
-      var hitTier = !tier || row.getAttribute('data-tier') === tier;
-      return hitSearch && hitTier;
+      var hitResult = !result || row.getAttribute('data-result') === result;
+      return hitSearch && hitResult;
     }
     function apply() {
       var visible = 0;
@@ -558,7 +492,7 @@ _SCRIPT = """
       detailCount.textContent = '显示 ' + visible + ' / ' + cards.length + ' 项';
     }
     if (search) search.addEventListener('input', apply);
-    if (tierFilter) tierFilter.addEventListener('change', apply);
+    if (resultFilter) resultFilter.addEventListener('change', apply);
   })();
   </script>
 """

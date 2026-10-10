@@ -14,6 +14,7 @@ from ampkit_static.baseline.pack import BaselinePack
 SECRET_VALUE = "s3cr3t-value-123456"
 
 # §8.1 的 11 字段 + §8.2 的 10 字段（row schema 的验收清单，UT-14a）
+# + 2.1.7/2.1.8 呈现字段（危险等级/依据——契约外补充，同 pack 零变化纪律）
 CONTRACT_FIELDS_81 = (
     "编号", "名称", "风险等级", "检测结果", "检测描述", "检测依据",
     "影响说明", "整改建议", "evidence_refs", "工具输出摘要", "未检测或无法确定原因",
@@ -23,6 +24,7 @@ CONTRACT_FIELDS_82 = (
     "absence_witness", "proxy_of", "proxy_strength", "degradation", "ownership",
     "method_variant",
 )
+PRESENTED_FIELDS = ("危险等级", "依据")
 
 
 @pytest.fixture(scope="module")
@@ -49,7 +51,8 @@ def test_every_row_carries_full_contract(micro_run: Path, pack: BaselinePack):
     rows = report["matrix"]
     assert len(rows) == 37
     for row in rows:
-        missing = [k for k in (*CONTRACT_FIELDS_81, *CONTRACT_FIELDS_82) if k not in row]
+        missing = [k for k in (*CONTRACT_FIELDS_81, *CONTRACT_FIELDS_82, *PRESENTED_FIELDS)
+                   if k not in row]
         assert not missing, f"{row.get('编号')}: 缺契约字段 {missing}"
         assert row["编号"] in {r.item_id for r in pack.records}
 
@@ -93,10 +96,12 @@ def test_credential_value_never_emitted_in_any_format(micro_run: Path):
 # ── UT-14e：退化声明（§6.3 无静默降级）──────────────────────────────────────
 
 def test_degradation_section_rendered(micro_run: Path):
-    """微夹具非 Flutter → G3 必命中 → 附录B 出现 G3 申报（含影响面）。"""
+    """微夹具非 Flutter → G3 必命中。2.1.8 章节裁剪后载体迁移：全局附录B →
+    report.json degradations（机器契约）+ md 逐项证据节「命中退化」行——
+    never-silent 不落空，只是不再占独立章节（W5 锚）。"""
     md = (micro_run / "report.md").read_text(encoding="utf-8")
-    assert "退化声明" in md
-    assert "G3_not_flutter" in md
+    assert "命中退化" in md, "md 逐项证据节缺「命中退化」行（附录B 裁剪后迁移落点）"
+    assert "附录B" not in md, "2.1.8 已裁剪附录B 章节（呈现侧）"
     report = json.loads((micro_run / "report.json").read_text(encoding="utf-8"))
     g3 = next(d for d in report["degradations"] if d["id"] == "G3_not_flutter")
     assert g3["not_applicable_surfaces"] == ["dart_surface", "pub_deps"]
