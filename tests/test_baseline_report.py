@@ -65,14 +65,16 @@ def test_four_formats_parse_and_agree(micro_run: Path):
     md = (micro_run / "report.md").read_text(encoding="utf-8")
     html_text = (micro_run / "report.html").read_text(encoding="utf-8")
 
-    # md：37 个逐项明细 finding 块（2.1.7 模板轮：`### 3.` 块形态）+ 矩阵表 37 数据行
-    assert md.count("### 3.") == 37
+    # md：covered 行的 finding 块（2.1.8 v6：清单/详情只列 covered）——块数 =
+    # report.json matrix 档位 covered 计数（数据不裁剪：json 仍 37 行全量）
+    covered = sum(1 for row in report["matrix"] if row["档位"] == "covered")
+    assert md.count("### 3.") == covered
     # html：可被标准解析器完整喂入（标签闭合健全）
     parser = HTMLParser()
     parser.feed(html_text)
     parser.close()
     assert "<table>" in html_text
-    # sarif：37 results + 37 rules
+    # sarif：37 results + 37 rules（机器格式恒全量）
     results = sarif["runs"][0]["results"]
     assert len(results) == 37
     # 跨格式一致性：json 行结果 == sarif kind 映射（同一 ReportModel 渲染）
@@ -96,15 +98,24 @@ def test_credential_value_never_emitted_in_any_format(micro_run: Path):
 # ── UT-14e：退化声明（§6.3 无静默降级）──────────────────────────────────────
 
 def test_degradation_section_rendered(micro_run: Path):
-    """微夹具非 Flutter → G3 必命中。2.1.8 章节裁剪后载体迁移：全局附录B →
-    report.json degradations（机器契约）+ md 逐项证据节「命中退化」行——
-    never-silent 不落空，只是不再占独立章节（W5 锚）。"""
-    md = (micro_run / "report.md").read_text(encoding="utf-8")
-    assert "命中退化" in md, "md 逐项证据节缺「命中退化」行（附录B 裁剪后迁移落点）"
-    assert "附录B" not in md, "2.1.8 已裁剪附录B 章节（呈现侧）"
+    """微夹具非 Flutter → G3 必命中。2.1.8 v6：清单/详情只列 covered 行，退化
+    申报的机器载体 = report.json degradations（恒全量）+ covered 行内
+    「命中退化」证据行（呈现侧）——never-silent 不落空。"""
     report = json.loads((micro_run / "report.json").read_text(encoding="utf-8"))
     g3 = next(d for d in report["degradations"] if d["id"] == "G3_not_flutter")
     assert g3["not_applicable_surfaces"] == ["dart_surface", "pub_deps"]
+    # 呈现侧：covered 行里命中退化的必须在卡内申报；md 无附录B 章节
+    md = (micro_run / "report.md").read_text(encoding="utf-8")
+    assert "附录B" not in md
+    covered_with_degradation = [
+        row for row in report["matrix"]
+        if row["档位"] == "covered" and row["degradation"]
+    ]
+    for row in covered_with_degradation:
+        rid = row["编号"]
+        block = md.split(f"### {rid} ·", 1)
+        assert len(block) == 2 and "命中退化" in block[1], (
+            f"{rid} 卡缺「命中退化」行（covered 行退化必须呈现侧申报）")
 
 
 # ── IT-03：absence_witness 从 matrix 透传到报告可复核 ────────────────────────
@@ -156,13 +167,14 @@ def test_witness_passthrough_matrix_to_report(pack: BaselinePack, tmp_path: Path
 # 任何一份历史产物都能独立断代。
 
 def test_md_html_header_carries_code_version(micro_run: Path):
-    """BT-UT-06：md 与 html 的头部行必须带 code 版本（与 pack rev 并列两轴）。"""
+    """BT-UT-06：md 与 html 的头部行必须带 code 版本（2.1.8 v6 形态：
+    「代码版本: {ver}」行；pack rev 两轴自证保留在 report.json header）。"""
     from ampkit_static import __version__
     md = (micro_run / "report.md").read_text(encoding="utf-8")
     header_md = md.split("\n\n")[0] + "\n" + md.split("\n\n")[1]
-    assert f"code {__version__}" in header_md, f"md 头部缺 code 版本: {header_md[:200]}"
+    assert f"代码版本: {__version__}" in header_md, f"md 头部缺 code 版本: {header_md[:200]}"
     html = (micro_run / "report.html").read_text(encoding="utf-8")
-    assert f"code {__version__}" in html
+    assert f"代码版本</dt><dd>{__version__}" in html or f">{__version__}<" in html
 
 
 def test_json_meta_carries_code_version(micro_run: Path):

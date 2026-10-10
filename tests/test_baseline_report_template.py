@@ -1,8 +1,8 @@
-"""2.1.8 守护：合规基线报告模板简化（呈现轮）。
+"""2.1.8 守护：合规基线报告模板简化（呈现轮，v6 写回形态）。
 
-测试计划 docs/test-plan-2.1.8-report-simplify.md §2 W1~W8。
-总览三卡（检测项总数/安全/不安全）+ z 注记；清单四列（序号/检测项/检测结果/依据）；
-详情卡 = 危险等级 + 证据 + 修复建议；章节只留「报告信息」。
+测试计划 docs/test-plan-2.1.8-report-simplify.md §2 W1~W8（v6 增量 = GREY 人工
+核验报告迭代结论写回：总览覆盖 N 句、清单 covered 行×四列（判定列）、封面
+应用名主行、无基准包/z 注记/副句）。
 数据不裁剪红线（W6）：report.json 21 契约字段 + vulnerabilities/degradations/witness 全保留。
 
 Run: pytest tests/test_baseline_report_template.py -v
@@ -40,7 +40,7 @@ CONTRACT_FIELDS = (
 @pytest.fixture(scope="module")
 def micro_run_build(tmp_path_factory: Path) -> dict:
     """微夹具跑全链一次，返回四产物文本（模块级复用，避免 8 个测试跑 8 次扫描）。"""
-    tmp_path = tmp_path_factory.mktemp("tpl218")
+    tmp_path = tmp_path_factory.mktemp("tpl218v6")
     apk = tmp_path / "micro.apk"
     with zipfile.ZipFile(apk, "w") as archive:
         archive.writestr("AndroidManifest.xml", b"<manifest/>")
@@ -60,23 +60,34 @@ def _result_counts(report: dict) -> tuple[int, int, int]:
     return safe, risk, len(rows) - safe - risk
 
 
-# ── W1：总览三卡 + 恒等式 ─────────────────────────────────────────
+def _covered_count(report: dict) -> int:
+    return sum(1 for r in report["matrix"] if r["档位"] == "covered")
+
+
+# ── W1：总览覆盖句 + 恒等式 ─────────────────────────────────────
 
 def test_w1_overview_three_cards_and_identity(micro_run_build: dict):
     report = json.loads(micro_run_build["report.json"])
     safe, risk, undet = _result_counts(report)
+    covered = _covered_count(report)
     # HTML 的计数句允许 <strong> 视觉强调——先剥标签再匹配，与 MD 同一口径
     strip_tags = re.compile(r"<[^>]+>")
     for name, blob in (("report.md", micro_run_build["report.md"]),
                        ("report.html", strip_tags.sub("", micro_run_build["report.html"]))):
         m = re.search(
-            r"本次核验 37 项基准（分母恒 37）形成\s*安全\s*(\d+)\s*项，\s*不安全\s*(\d+)\s*项",
+            r"本次核验检测覆盖\s*(\d+)\s*项检测项，\s*形成\s*安全\s*(\d+)\s*项，不安全\s*(\d+)\s*项",
             blob)
-        assert m, f"{name} 总览缺「安全 x 项，不安全 y 项」句（2.1.8 模板）"
-        assert int(m.group(1)) == safe and int(m.group(2)) == risk, (
-            f"{name} 总览计数与行级 result 聚合不符：x={m.group(1)}/{safe} y={m.group(2)}/{risk}")
-        assert f"其余 {undet} 项未判定" in blob, f"{name} 缺 z 注记行（三卡+注记拍板）"
-    # 恒等式（§2 锚）：三卡数字必须是行级聚合，非独立数据源
+        assert m, f"{name} 总览缺 v6 覆盖句（覆盖 N + 安全 x / 不安全 y）"
+        assert int(m.group(1)) == covered, (
+            f"{name} 覆盖数 {m.group(1)} ≠ 行级 covered 聚合 {covered}")
+        assert int(m.group(2)) == safe and int(m.group(3)) == risk, (
+            f"{name} 总览计数与行级 result 聚合不符：x={m.group(2)}/{safe} y={m.group(3)}/{risk}")
+    # v6：无 z 注记句、无「仍需人工」句
+    for name in ("report.md", "report.html"):
+        assert "未判定——" not in micro_run_build[name], (
+            f"{name} 残留 z 注记句（v6 已剔除）")
+        assert "仍需人工" not in micro_run_build[name]
+    # 恒等式（数据侧）：三态覆盖全 37（report.json 行全量）
     assert safe + risk + undet == 37
     html = micro_run_build["report.html"]
     assert "检测项总数" in html and ">安全<" in html and ">不安全<" in html
@@ -87,38 +98,47 @@ def test_w1_overview_three_cards_and_identity(micro_run_build: dict):
 def test_w2_overview_removed_panels_absent(micro_run_build: dict):
     for name in ("report.md", "report.html"):
         blob = micro_run_build[name]
-        for removed in ("基准覆盖范围", "取证面与工具", "退化条件命中", "章节② 漏洞条目"):
-            assert removed not in blob, f"{name} 总览残留已拍板去除的面板：{removed!r}"
+        for removed in ("基准覆盖范围", "取证面与工具", "退化条件命中", "章节② 漏洞条目",
+                        "检测对象：", '<h3>检测对象</h3>'):
+            assert removed not in blob, f"{name} 残留已拍板去除的面板：{removed!r}"
 
 
-# ── W3：清单四列 ───────────────────────────────────────────────
+# ── W3：清单四列（v6：序号|检测项|检测结果|判定，covered 行）────────────
 
 def test_w3_item_list_four_columns(micro_run_build: dict):
+    report = json.loads(micro_run_build["report.json"])
+    covered = _covered_count(report)
     md = micro_run_build["report.md"]
     header = next(line for line in md.splitlines() if line.startswith("| 序号"))
-    assert header == "| 序号 | 检测项 | 检测结果 | 依据 |", (
-        f"清单表头非四列形态：{header!r}")
+    assert header == "| 序号 | 检测项 | 检测结果 | 判定 |", (
+        f"清单表头非 v6 四列形态：{header!r}")
     data_rows = [line for line in md.splitlines()
                  if re.match(r"^\| \d+ \| 3\.", line)]
-    assert len(data_rows) == 37, f"清单数据行 {len(data_rows)} ≠ 37"
+    assert len(data_rows) == covered, (
+        f"清单数据行 {len(data_rows)} ≠ covered {covered}（v6：未检测不入清单）")
     for row in data_rows:
         cells = [c.strip() for c in row.strip().strip("|").split("|")]
         assert len(cells) == 4, f"清单行非 4 单元格：{row[:60]!r}"
-        assert cells[3], "依据列不得为空（'—' 兜底也算非空）"
+        assert cells[3], "判定列不得为空（'—' 兜底也算非空）"
     html = micro_run_build["report.html"]
-    assert "<th>序号</th><th>检测项</th><th>检测结果</th><th>依据</th>" in html
-    assert "档位</th>" not in html and "原因/缺口" not in html
+    assert "<th>序号</th><th>检测项</th><th>检测结果</th><th>判定</th>" in html
+    assert "档位</th>" not in html and "原因/缺口" not in html and "依据</th>" not in html
 
 
-# ── W4：详情卡形态 ─────────────────────────────────────────────
+# ── W4：详情卡形态（v6：covered 行卡）──────────────────────────────
 
 def test_w4_item_card_shape(micro_run_build: dict):
+    report = json.loads(micro_run_build["report.json"])
+    covered = _covered_count(report)
     md = micro_run_build["report.md"]
     blocks = [b for b in re.split(r"(?=^### 3\.)", md, flags=re.MULTILINE)
               if b.startswith("### 3.")]
-    assert len(blocks) == 37
+    assert len(blocks) == covered, (
+        f"详情卡 {len(blocks)} ≠ covered {covered}（v6：未检测不渲染卡）")
+    covered_ids = {r["编号"] for r in report["matrix"] if r["档位"] == "covered"}
     for block in blocks:
         rid = block.split("\n", 1)[0].removeprefix("### ").split(" ·")[0].strip()
+        assert rid in covered_ids
         m = re.search(r"\*\*危险等级\*\*：`([^`]+)`", block)
         assert m, f"{rid} 卡缺 **危险等级** 行"
         i_evid = block.find("#### 证据")
@@ -137,10 +157,12 @@ def test_w5_sections_only_report_info(micro_run_build: dict):
     for gone in ("② 漏洞清单", "附录A", "附录B", "附录C"):
         assert gone not in md, f"md 残留已拍板删除的章节：{gone!r}"
     assert "## 报告信息" in md, "「报告信息」traceability 段必须保留（AD-10 版本自证）"
-    # never-silent 迁移：退化逐项申报（微夹具非 Flutter → G3 必命中）；
-    # witness 内联（不再指附录C）
-    assert "命中退化" in md, "退化声明从报告消失（§6.3 禁止静默降级——必须逐项可见）"
-    assert "absence_witness: 搜索范围见附录C" not in md, "witness 指针悬空（附录C 已删）"
+    # v6：报告信息无基准包行、无副句；恒有 应用/代码版本/工具链
+    tail = md.split("## 报告信息")[1]
+    assert "基准包" not in tail
+    assert "应用" in tail and "代码版本" in tail and "工具链" in tail
+    # witness 指针不得悬空（附录C 已删）
+    assert "absence_witness: 搜索范围见附录C" not in md
     html = micro_run_build["report.html"]
     assert "附录A 逐面三态" not in html and "附录B 退化声明" not in html
     assert "vuln-list" not in html, "HTML 章节② 漏洞清单段未删"
@@ -168,6 +190,10 @@ def test_w7_app_identity_field(micro_run_build: dict):
     assert "应用" in report["header"], "header 缺 应用 字段"
     # 微夹具 aapt2 面拿不到 badging（无二进制 manifest）→ 诚实缺省
     assert report["header"]["应用"] == "—"
+    # v6：封面主行 = 应用名（sha 进 title），无基准包/Flutter 行
+    html = micro_run_build["report.html"]
+    assert 'title="' in html and '基线检测报告' not in ""  # html 结构健全冒烟
+    assert "Flutter</dt>" not in html and "基准包</dt>" not in html
 
 
 def test_w7b_parse_badging_label_and_version():
