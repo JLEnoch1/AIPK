@@ -4,6 +4,8 @@ FACTS CONTRACT (design §3.3 — detectors/matrix may consume only these keys):
     min_sdk: int | None               badging sdkVersion
     target_sdk: int | None
     package: str | None
+    version_name: str | None          badging package 行 versionName（2.1.8 应用字段）
+    app_label: str | None             badging application-label 默认标签（2.1.8 应用字段）
     debuggable: bool                  xmltree android:debuggable
     test_only: bool                   xmltree android:testOnly
     allow_backup: bool | None         None = 属性未声明（平台默认 true）
@@ -44,15 +46,28 @@ __all__ = ["scan_aapt2", "parse_badging", "parse_xmltree", "extract_manifest_fac
 # ── parse: badging ───────────────────────────────────────────────────────────
 
 def parse_badging(text: str) -> dict[str, Any]:
-    """`aapt2 dump badging` → package / min_sdk / target_sdk。
+    """`aapt2 dump badging` → package / min_sdk / target_sdk / version_name / app_label。
 
     双格式兼容（真机取证教训，aapt2 版本差异）：
     旧版 `sdkVersion:'21'` / 新版（build-tools 37）`minSdkVersion:'21'`。
+
+    version_name / app_label（2.1.8 报告「应用」字段数据源）：取默认
+    `application-label:'…'`，本地化变体（-zh 等）不取——报告显示名用默认
+    标签即够；缺行 → None（不臆造，面 failed 时报告侧诚实落 "—"）。
     """
-    out: dict[str, Any] = {"package": None, "min_sdk": None, "target_sdk": None}
+    out: dict[str, Any] = {
+        "package": None, "min_sdk": None, "target_sdk": None,
+        "version_name": None, "app_label": None,
+    }
     m = re.search(r"^package:\s+name='([^']+)'", text, re.M)
     if m:
         out["package"] = m.group(1)
+    m = re.search(r"^package:.*?versionName='([^']*)'", text, re.M)
+    if m:
+        out["version_name"] = m.group(1)
+    m = re.search(r"^application-label:'([^']*)'", text, re.M)
+    if m:
+        out["app_label"] = m.group(1)
     m = re.search(r"^(?:sdkVersion|minSdkVersion):'(\d+)'", text, re.M)
     if m:
         out["min_sdk"] = int(m.group(1))

@@ -1,16 +1,24 @@
-"""Presentation layer — two chapters × four formats (design §3.6).
+"""Presentation layer — 2.1.8 简化模板（呈现轮）× 四格式。
 
 The ReportModel is assembled ONCE; the four renderers (markdown/html/json/
 sarif) only change format, never content — that is the structural guarantee
 behind UT-14c ("内容一致"). `report.py` makes no judgments: every verdict,
 witness, degradation and count arrives decided inside `MatrixResult`.
 
-Chapter rules (§8.3):
-  ① 37-item compliance matrix — ALL rows rendered, exempt from
-    report_admission severity/ownership gates (§6.6: 标注而非过滤, otherwise
-    "3.3.2 判安全因为 DES 命中全被归属门吃掉" — the silent error the
-    requirement forbids).
-  ② vulnerability list — admission-gated (severity + ownership).
+2.1.8 章节规则（用户拍板，docs/test-plan-2.1.8-report-simplify.md §0）：
+
+  报告总览   三卡（检测项总数/安全/不安全）+ z 注记 + 检测对象面板。
+             x/y = 行级 result 聚合（恒等式 x+y+z=37，无独立数据源）。
+             ✂ 七个检测域 / 逐面三态 / 退化计数 / 章节②计数（W2）。
+  检测项清单 四列：序号｜检测项｜检测结果｜依据（依据=_basis_line 机械合成）。
+  检测详情   卡 = 危险等级 + 证据 + 修复建议；✂ 描述与影响/meta 行/取证面三态。
+  报告信息   traceability 四行（AD-10 版本自证锚点）。
+
+**数据不裁剪红线（W6）**：呈现裁剪 ≠ 数据裁剪——report.json 仍带 21 契约
+字段 + vulnerabilities + degradations + witness_appendix（机器消费契约
+不动）；章节② 与附录A/B/C 只是 MD/HTML 不再渲染。never-silent 落点迁移：
+退化 → 逐项证据节「命中退化」行；witness → 逐项证据节内联（§6.3/验收门 2
+的机器侧载体仍在 matrix.json/report.json）。
 
 Reproducibility (验收门 4 / AD-10): no timestamps, no scan ids, no absolute
 paths inside any of the four artifacts; volatile fields live in summary.json
@@ -87,17 +95,17 @@ _CHAPTER2_SEVERITY = {
 class ReportModel:
     header: dict[str, Any]
     tier_counts: dict[str, Any]
-    matrix_rows: list[dict[str, Any]]        # 章节①：37 行 × 21 契约字段
-    vulnerabilities: list[dict[str, Any]]    # 章节②：admission-gated
+    matrix_rows: list[dict[str, Any]]        # 37 行 × 契约字段 + 呈现字段
+    vulnerabilities: list[dict[str, Any]]    # 章节② 数据（report.json 保留；MD/HTML 不渲染）
     surface_states: dict[str, str]
     degradations: list[dict[str, Any]]
-    witness_rows: list[dict[str, Any]]       # 附录C：负面结论搜索范围
+    witness_rows: list[dict[str, Any]]       # 负面结论搜索范围（report.json 保留）
 
     def to_dict(self) -> dict[str, Any]:
         return {
-            # 2.1.7：逐行新增呈现字段「危险等级」（_DANGER_BY_RESULT 映射）且
-            # 工具输出摘要 toolchain 改版本-only（AD-10）——行字段形状变化如实申报
-            "schema_version": "baseline-report/v1.1",
+            # 2.1.8：row +「依据」呈现字段、header +「应用」；MD/HTML 章节裁剪
+            # （数据不裁剪红线见模块 docstring）——行字段形状变化如实申报
+            "schema_version": "baseline-report/v1.2",
             "header": self.header,
             "tier_counts": self.tier_counts,
             "matrix": self.matrix_rows,
@@ -106,6 +114,30 @@ class ReportModel:
             "degradations": self.degradations,
             "witness_appendix": self.witness_rows,
         }
+
+
+def _basis_line(item: "ItemVerdict") -> str:
+    """依据列的机械合成（2.1.8，零 pack 变化——呈现字段非契约字段）。
+
+    优先级：hits → clues → reason → uncovered_note → 判据枚举 → "—"。
+    hits 取首条 `{kind} @ {location}`（多命中加计数）；无命中行落
+    未检测/无法确定原因（缺口声明口径）。语义化的作者句不在本车——
+    人工核验轨（D-A2-1）的依据句走 report-baseline-style.json 手写侧。
+    """
+    if item.hits:
+        first = item.hits[0]
+        base = f"{first.kind} @ {first.location}"
+        if len(item.hits) > 1:
+            base += f"（等 {len(item.hits)} 处命中）"
+        return base
+    if item.clues:
+        first = item.clues[0]
+        return f"线索：{first.kind} @ {first.location}"
+    if item.reason:
+        return item.reason
+    if item.uncovered_note:
+        return item.uncovered_note
+    return item.judgment_basis or "—"
 
 
 def _row(item: "ItemVerdict", record: "BaselineRecord", matrix: "MatrixResult") -> dict[str, Any]:
@@ -156,6 +188,7 @@ def _row(item: "ItemVerdict", record: "BaselineRecord", matrix: "MatrixResult") 
         "method_variant": item.method_variant,
         # 契约外的补充呈现字段
         "危险等级": _DANGER_BY_RESULT[item.result],   # 呈现别名（2.1.7，非新裁决）
+        "依据": _basis_line(item),                    # 清单四列之一（2.1.8 机械合成）
         "uncovered_note": item.uncovered_note,
         "search_list_version": item.search_list_version,
         "mandatory_disclaimer": rep.get("mandatory_disclaimer", ""),
@@ -206,12 +239,26 @@ def build_model(matrix: "MatrixResult", pack: "BaselinePack", ctx: "SampleContex
             # 09-22「时光机报告」误读事故的取证闭环：报告头两轴自证
             # （pack rev = 数据版本，code = 裁决代码版本），历史产物可独立断代
             "code_version": matrix.code_version,
+            # 2.1.8：应用显示身份（aapt2 badging；面 failed → "—" 诚实缺省）
+            "应用": (f"{matrix.app_label} {matrix.app_version_name}".strip() or "—"),
             # 版本-only（同 _row 工具输出摘要；路径留在 matrix.json）
             "toolchain": {
                 name: info.get("version", "unavailable")
                 for name, info in matrix.toolchain.items()
             },
             "is_flutter": ctx.flutter.is_flutter,
+            # 2.1.8：封面导语（纯呈现文案；人工核验轨复用渲染器时可覆写为
+            # 判定口径句——内容来自 model，AD-9 不变量保持）
+            "cover_summary": "未检测是缺口声明，不代表安全。",
+            # 2.1.8：总览三卡数据（行级 result 聚合，W1 恒等式锚）
+            "danger_counts": {
+                "安全": sum(1 for r in rows if r["检测结果"] == RESULT_SAFE),
+                "不安全": sum(1 for r in rows if r["检测结果"] == RESULT_RISK),
+                "未判定": sum(
+                    1 for r in rows
+                    if r["检测结果"] in (RESULT_UNDETERMINED, RESULT_UNTESTED, RESULT_NA)
+                ),
+            },
         },
         tier_counts=tier_counts,
         matrix_rows=rows,
@@ -248,14 +295,15 @@ def render_report(
 
 
 def _counts_line(model: ReportModel) -> str:
+    """总览摘要句（2.1.8 三卡口径）：x/y 来自 header.danger_counts
+    （行级 result 聚合——与 tier_counts 平行的派生视图，非独立数据源）。"""
+    d = model.header["danger_counts"]
     c = model.tier_counts
-    proxy_str = "、".join(
-        f"{p['编号']}({p['proxy_strength']})" for p in c["proxy_detail"]
-    ) or "无"
     return (
-        f"covered {c['covered']}｜未检测 {c['未检测']}｜proxy {c['proxy']}（{proxy_str}）"
-        f"｜not_applicable {c['not_applicable']}｜floor {c['floor']}"
-        f"（分母恒 {c['分母']}；仍需人工 {c['仍需人工']}）"
+        f"本次核验 37 项基准（分母恒 {c['分母']}）形成 "
+        f"安全 {d['安全']} 项，不安全 {d['不安全']} 项。"
+        f"其余 {d['未判定']} 项未判定——未检测是缺口声明，不代表安全"
+        f"（仍需人工 {c['仍需人工']} 项，§8.4；五档计数见 report.json）。"
     )
 
 
@@ -268,64 +316,43 @@ def _to_markdown(model: ReportModel) -> str:
     lines.append(f"- pack: {h['pack_id']} revision {h['pack_revision']} · code {h.get('code_version', '?')} · Flutter: {h['is_flutter']}")
     lines.append(f"- 工具链: {json.dumps(h['toolchain'], ensure_ascii=False)}（版本；解析路径见 matrix.json）")
     lines.append("")
-    lines.append("> 五档结论只覆盖本 pack 声明的判据与取证面；「未检测」是缺口声明不是安全结论，"
-                 "未判定项不代表无风险。")
+    lines.append(f"> {h.get('cover_summary', '未检测是缺口声明，不代表安全。')}")
     lines.append("")
-    lines.append("## 五档计数（A8/A9：只计数，不出 % KPI）")
+    # ── 报告总览：三卡口径（2.1.8）──
+    lines.append("## 报告总览")
     lines.append("")
     lines.append(_counts_line(model))
     lines.append("")
-    lines.append("## ① 37 项合规矩阵（豁免 severity/ownership 门，§8.3）")
+    lines.append("检测对象：")
+    lines.append(f"- APK: `{h['apk_sha256']}`")
+    lines.append(f"- 应用: {h.get('应用', '—')}")
+    lines.append(f"- 基准包: {h['pack_id']} revision {h['pack_revision']}")
+    lines.append(f"- 工具链: {json.dumps(h['toolchain'], ensure_ascii=False)}")
     lines.append("")
-    lines.append("| 编号 | 名称 | 档位 | 检测结果 | 依据 | polarity | 原因/缺口 |")
-    lines.append("|---|---|---|---|---|---|---|")
-    for row in model.matrix_rows:
-        reason = (row["未检测或无法确定原因"] or row["uncovered_note"] or "").replace("|", "\\|")
+    # ── 检测项清单：四列（2.1.8）──
+    lines.append("## 检测项清单")
+    lines.append("")
+    lines.append("| 序号 | 检测项 | 检测结果 | 依据 |")
+    lines.append("|---|---|---|---|")
+    for i, row in enumerate(model.matrix_rows, start=1):
+        basis = (row["依据"] or "—").replace("|", "\\|")
         lines.append(
-            f"| {row['编号']} | {row['名称']} | {row['档位']} | {row['检测结果']} "
-            f"| {row['判定依据']} | {row['polarity'] or '—'} | {reason[:120]} |"
+            f"| {i:02d} | {row['编号']} {row['名称']} | {row['检测结果']} | {basis[:80]} |"
         )
     lines.append("")
-    lines.append("### 逐项明细（§8.1 11 字段 + §8.2 10 字段；模板形态＝漏洞轨 finding 块）")
+    # ── 检测详情：逐项 finding 块（2.1.8 瘦身卡）──
+    lines.append("## 检测详情")
+    lines.append("")
     for row in model.matrix_rows:
         lines.extend(_render_item_block(row))
     lines.append("")
-    lines.append("## ② 漏洞清单（受 severity/ownership 门约束，§8.3）")
+    # ── 报告信息：traceability（AD-10 版本自证锚点）──
+    lines.append("## 报告信息")
     lines.append("")
-    if model.vulnerabilities:
-        for vuln in model.vulnerabilities:
-            lines.append(f"- [{vuln['severity']}] {vuln['kind']} @ `{vuln['location']}`"
-                         f" — {vuln['evidence_ref']}（surface: {vuln['surface']}）")
-    else:
-        lines.append("（本次扫描无章节②条目）")
-    lines.append("")
-    lines.append("## 附录A 逐面三态（§6.8）")
-    lines.append("")
-    for sid, state in model.surface_states.items():
-        lines.append(f"- {sid} = {state}")
-    lines.append("")
-    lines.append("## 附录B 退化声明（§6.3，禁止静默降级）")
-    lines.append("")
-    if model.degradations:
-        for deg in model.degradations:
-            lines.append(f"- **{deg['id']}**: detect=`{deg['detect']}` → {deg['action']}")
-            if deg.get("failed_surfaces"):
-                lines.append(f"  - failed 面: {', '.join(deg['failed_surfaces'])}")
-            if deg.get("not_applicable_surfaces"):
-                lines.append(f"  - not_applicable 面: {', '.join(deg['not_applicable_surfaces'])}")
-            if deg.get("degraded_records"):
-                lines.append(f"  - 受影响记录: {', '.join(deg['degraded_records'])}")
-    else:
-        lines.append("（未命中退化条件）")
-    lines.append("")
-    lines.append("## 附录C 负面结论搜索范围（absence-witness，验收门 2）")
-    lines.append("")
-    for witness in model.witness_rows:
-        lines.append(f"- {witness['编号']}（{witness['result']}）:")
-        lines.append("  ```json")
-        lines.append("  " + json.dumps(witness["absence_witness"], ensure_ascii=False,
-                                       sort_keys=True)[:2000])
-        lines.append("  ```")
+    lines.append(f"- APK SHA-256: `{h['apk_sha256']}`")
+    lines.append(f"- 基准包: {h['pack_id']} revision {h['pack_revision']}")
+    lines.append(f"- 代码版本: {h.get('code_version', '?')}")
+    lines.append(f"- 工具链（版本）: {json.dumps(h['toolchain'], ensure_ascii=False)}")
     lines.append("")
     return "\n".join(lines)
 
@@ -335,33 +362,17 @@ def _is_todo(value: str) -> bool:
 
 
 def _render_item_block(row: dict[str, Any]) -> list[str]:
-    """单个检测项的 finding 块（漏洞轨 `_render_finding_block` 的模板形态移植）。
+    """单个检测项的 finding 块（2.1.8 瘦身卡）。
 
-    结构序（W6）：`### 编号 · 名称` 头部 bullets → 描述与影响 → 证据 → 修复建议。
-    证据小节只含静态取证面事实（W3：无 代码片段/Source→Sink/API 追踪/运行时截图）。
+    卡 = 头部（编号·名称 + 危险等级）→ 证据 → 修复建议。结构序（W4）固定；
+    ✂ 描述与影响 / 档位 / 判定依据 / polarity / 结论方向 / 风险等级（pack）/
+    method_variant（用户拍板「其余去除」）。证据节内联 witness（附录C 已裁剪，
+    负面结论搜索范围不得静默）；退化逐项申报（附录B 已裁剪，§6.3 迁移落点）。
     """
     lines: list[str] = ["", f"### {row['编号']} · {row['名称']}", ""]
-    lines.append(f"- **危险等级**：`{row['危险等级']}`")
-    lines.append(f"- **检测结果**：`{row['检测结果']}`（档位 {row['档位']}）")
-    lines.append(f"- 判定依据：`{row['判定依据']}` · polarity：`{row['polarity'] or '—'}`"
-                 f" · 结论方向：{row['conclusion_direction']}")
-    if row["mandatory_disclaimer"]:
-        lines.append(f"- ⚠️ {row['mandatory_disclaimer']}")
-    if row["method_variant"]:
-        lines.append(f"- method_variant: {row['method_variant']}")
-    if row["not_applicable_reason"]:
-        lines.append(f"- 不适用原因: {row['not_applicable_reason']}")
-    # ── 描述与影响 ──
-    lines.extend(["", "#### 描述与影响", ""])
-    lines.append(f"- **描述**：{row['检测描述']}")
-    impact = row["影响说明"]
-    lines.append(f"- **影响**：{impact if not _is_todo(impact) else '待补（pack ' + row['风险等级'] + '）'}"
-                 if _is_todo(impact) or row["风险等级"].startswith("TODO")
-                 else f"- **影响**：{impact}")
+    lines.append(f"- **危险等级**：`{row['危险等级']}`（检测结果：`{row['检测结果']}`）")
     # ── 证据 ──
     lines.extend(["", "#### 证据", ""])
-    surfaces = "、".join(f"{k}={v}" for k, v in row["evidence_surfaces_used"].items())
-    lines.append(f"- 取证面（三态）: {surfaces or '—'}")
     if row["evidence_refs"]:
         lines.append("- 证据引用:")
         for ref in row["evidence_refs"]:
@@ -375,8 +386,9 @@ def _render_item_block(row: dict[str, Any]) -> list[str]:
     if row["uncovered_note"]:
         lines.append(f"- {row['uncovered_note']}")
     if row["absence_witness"]:
-        lines.append(f"- absence_witness: 搜索范围见附录C（pack revision "
-                     f"{row['absence_witness'].get('pack_revision')}）")
+        # 2.1.8：附录C 已裁剪 → witness 内联（截断呈现；完整 JSON 在
+        # report.json / matrix.json——验收门 2 机器载体不变）
+        lines.append(f"- absence_witness: {json.dumps(row['absence_witness'], ensure_ascii=False, sort_keys=True)[:500]}")
     if row["search_list_version"]:
         counts = row["search_list_version"].get("detector_literal_counts", {})
         lines.append(f"- 已搜清单: pack revision {row['search_list_version'].get('pack_revision')}"

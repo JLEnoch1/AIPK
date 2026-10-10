@@ -156,6 +156,11 @@ class MatrixResult:
     #: 自证版本 —— 2026-09-22 I5 事故的取证痛点是 matrix.json 只有 pack rev、
     #: 没有代码版本，嵌合体无法从产物直接读出。确定性值，不违反 AD-10。
     code_version: str = ""
+    #: 应用显示身份（2.1.8 报告「应用」字段）：aapt2 badging 的默认标签 +
+    #: versionName。面 failed / 缺行 → 空串（报告侧诚实落 "—"）。additive 键，
+    #: 不参与裁决——纯呈现数据走 MatrixResult 只为让 report 无须再接 surfaces。
+    app_label: str = ""
+    app_version_name: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         """matrix.json 的内容 —— 验收结果载体（E2E-02 diff 的直接输入）。
@@ -165,6 +170,11 @@ class MatrixResult:
             "apk_sha256": self.apk_sha256,
             "pack_revision": self.pack_revision,
             "code_version": self.code_version,
+            # 2.1.8：应用显示身份（additive，不参与裁决；报告「应用」字段源）
+            "app_identity": {
+                "app_label": self.app_label or None,
+                "version_name": self.app_version_name or None,
+            },
             "toolchain": self.toolchain,
             "counts": dict(self.counts),
             "manual_followup_count": self.manual_followup_count,
@@ -196,9 +206,14 @@ def evaluate_all(
     counts = {tier: 0 for tier in (TIER_COVERED, TIER_UNTESTED, TIER_PROXY, TIER_NA, TIER_FLOOR)}
     for item in items:
         counts[item.tier] += 1
+    # 应用显示身份（2.1.8）：只从 aapt2 面 facts 取——面 failed/缺行即空串，
+    # 报告侧落 "—"（错误即数据，不臆造）。不参与任何裁决路径。
+    aapt2_facts = (surfaces.get("aapt2").facts or {}) if surfaces.get("aapt2") is not None else {}
     result = MatrixResult(
         apk_sha256=ctx.apk_sha256,
         pack_revision=pack.revision,
+        app_label=str(aapt2_facts.get("app_label") or ""),
+        app_version_name=str(aapt2_facts.get("version_name") or ""),
         toolchain={
             name: {
                 "path": (str(path) if path else "unavailable"),
