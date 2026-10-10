@@ -50,13 +50,13 @@ def test_run_baseline_produces_all_artifacts(apk: Path, tmp_path: Path):
     assert sum(matrix["counts"].values()) == 37          # 五档计数分母 37
     assert matrix["schema_version"] == "baseline-matrix/v1"
     assert summary["counts"] == matrix["counts"]
-    # §8.4：不出 % KPI（禁的是百分比数值，不是「%」字符本身——标题文案自述规则）；仍需人工计数在
-    # 2.1.8：五档计数进 report.json，md 总览为三卡口径（见 _counts_line 注释）
+    # §8.4：不出 % KPI（禁的是百分比数值）；2.1.8 v6：总览句 = 覆盖 N + 安全 x/不安全 y
     md = (out / "report.md").read_text(encoding="utf-8")
-    assert "仍需人工" in md
-    counts_section = md.split("## 检测项清单")[0]       # 总览节（含「五档计数见 report.json」句）
-    assert not re.search(r"\d+(?:\.\d+)?\s*%", counts_section)
-    assert "covered 率" not in counts_section
+    assert "仍需人工" not in md or "报告信息" not in md  # v6 总览无仍需人工句
+    overview = md.split("## 检测项清单")[0]
+    assert "本次核验检测覆盖" in overview
+    assert not re.search(r"\d+(?:\.\d+)?\s*%", overview)
+    assert "covered 率" not in overview
 
 
 def test_matrix_json_has_no_volatile_fields(apk: Path, tmp_path: Path):

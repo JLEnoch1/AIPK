@@ -294,63 +294,64 @@ def render_report(
     return paths
 
 
+def _covered_rows(model: ReportModel) -> list[dict[str, Any]]:
+    """清单/详情呈现行集（2.1.8 v6 呈现口径）：只列 covered 档行（判定成立，
+    含安全向与风险向）——未检测是缺口声明，不入清单；呈现序号按 covered 重编。
+
+    ⚠️ 数据不裁剪红线不变：model.matrix_rows 仍 37 行全量（report.json 契约），
+    这里只是 MD/HTML 渲染的行子集（AD-9 呈现侧运用的同一纪律）。"""
+    return [row for row in model.matrix_rows if row["档位"] == TIER_COVERED]
+
+
 def _counts_line(model: ReportModel) -> str:
-    """总览摘要句（2.1.8 三卡口径）：x/y 来自 header.danger_counts
-    （行级 result 聚合——与 tier_counts 平行的派生视图，非独立数据源）。"""
+    """总览摘要句（2.1.8 v6）：覆盖 N 项 + 安全 x / 不安全 y。
+    N = covered 计数（呈现口径），x/y = 行级 result 聚合（W1 恒等式锚）。"""
     d = model.header["danger_counts"]
-    c = model.tier_counts
+    covered = model.tier_counts[TIER_COVERED]
     return (
-        f"本次核验 37 项基准（分母恒 {c['分母']}）形成 "
-        f"安全 {d['安全']} 项，不安全 {d['不安全']} 项。"
-        f"其余 {d['未判定']} 项未判定——未检测是缺口声明，不代表安全"
-        f"（仍需人工 {c['仍需人工']} 项，§8.4；五档计数见 report.json）。"
+        f"本次核验检测覆盖 {covered} 项检测项，"
+        f"形成 安全 {d['安全']} 项，不安全 {d['不安全']} 项。"
     )
 
 
 def _to_markdown(model: ReportModel) -> str:
     lines: list[str] = []
+    h = model.header
     lines.append("# 合规基线检测报告（37 项客户端安全测试基准）")
     lines.append("")
-    h = model.header
     lines.append(f"- APK sha256: `{h['apk_sha256']}`")
-    lines.append(f"- pack: {h['pack_id']} revision {h['pack_revision']} · code {h.get('code_version', '?')} · Flutter: {h['is_flutter']}")
+    lines.append(f"- 应用: {h.get('应用', '—')}")
+    lines.append(f"- 代码版本: {h.get('code_version', '?')}")
     lines.append(f"- 工具链: {json.dumps(h['toolchain'], ensure_ascii=False)}（版本；解析路径见 matrix.json）")
     lines.append("")
-    lines.append(f"> {h.get('cover_summary', '未检测是缺口声明，不代表安全。')}")
-    lines.append("")
-    # ── 报告总览：三卡口径（2.1.8）──
+    # ── 报告总览（2.1.8 v6：覆盖 N + 安全 x / 不安全 y，无 z 注记）──
     lines.append("## 报告总览")
     lines.append("")
     lines.append(_counts_line(model))
     lines.append("")
-    lines.append("检测对象：")
-    lines.append(f"- APK: `{h['apk_sha256']}`")
-    lines.append(f"- 应用: {h.get('应用', '—')}")
-    lines.append(f"- 基准包: {h['pack_id']} revision {h['pack_revision']}")
-    lines.append(f"- 工具链: {json.dumps(h['toolchain'], ensure_ascii=False)}")
-    lines.append("")
-    # ── 检测项清单：四列（2.1.8）──
+    # ── 检测项清单：四列 = 序号|检测项|检测结果|判定（v6：判定替换依据，
+    #    依据合成文本即判定内容；只列 covered 行）──
     lines.append("## 检测项清单")
     lines.append("")
-    lines.append("| 序号 | 检测项 | 检测结果 | 依据 |")
+    lines.append("| 序号 | 检测项 | 检测结果 | 判定 |")
     lines.append("|---|---|---|---|")
-    for i, row in enumerate(model.matrix_rows, start=1):
-        basis = (row["依据"] or "—").replace("|", "\\|")
+    for i, row in enumerate(_covered_rows(model), start=1):
+        judgment = (row["依据"] or "—").replace("|", "\\|")
         lines.append(
-            f"| {i:02d} | {row['编号']} {row['名称']} | {row['检测结果']} | {basis[:80]} |"
+            f"| {i:02d} | {row['编号']} {row['名称']} | {row['检测结果']} | {judgment[:80]} |"
         )
     lines.append("")
-    # ── 检测详情：逐项 finding 块（2.1.8 瘦身卡）──
+    # ── 检测详情：covered 行的 finding 块（2.1.8 v6）──
     lines.append("## 检测详情")
     lines.append("")
-    for row in model.matrix_rows:
+    for row in _covered_rows(model):
         lines.extend(_render_item_block(row))
     lines.append("")
-    # ── 报告信息：traceability（AD-10 版本自证锚点）──
+    # ── 报告信息：traceability（AD-10 版本自证锚点；v6 无基准包行）──
     lines.append("## 报告信息")
     lines.append("")
     lines.append(f"- APK SHA-256: `{h['apk_sha256']}`")
-    lines.append(f"- 基准包: {h['pack_id']} revision {h['pack_revision']}")
+    lines.append(f"- 应用: {h.get('应用', '—')}")
     lines.append(f"- 代码版本: {h.get('code_version', '?')}")
     lines.append(f"- 工具链（版本）: {json.dumps(h['toolchain'], ensure_ascii=False)}")
     lines.append("")

@@ -2,7 +2,7 @@
 
 **文档身份**：测试计划（写码前冻结；红则调试-修复循环；放宽=需求变更需重拍板）
 **依据**：2026-10-10 用户拍板（报告模板修改四决策：两轨都改 / 依据机械合成 / 三卡+注记 / 只留「报告信息」）· 2.1.7 模板轮先例（`docs/test-plan-2.1.7-report-template.md`，本车是其续篇）
-**状态**：已冻结（2026-10-10）
+**状态**：已冻结（2026-10-10）；**v6 增量写回**（同日，GREY 人工核验报告迭代结论回写机械轨，见 §6）
 
 > **范围铁律**：本车 = **纯呈现轮**。ReportModel/report.json/matrix.json/sarif 的数据不裁剪（21 契约字段、vulnerabilities、degradations、witness 全保留在机器格式）；只有 MD/HTML 渲染裁剪。verdict / pack / 账本 / 真值零变化（W2R 判词层零漂移）。pack 零触碰。
 
@@ -86,3 +86,27 @@ x = count(result=安全)，y = count(result=风险)，z = 37−x−y（未检测
 - pack 零变化；账本/A/A2 红线零影响（matrix items verdict 不动，app_identity 为 additive 键）。
 - 修复建议 36 项 TODO(期N) 的作者化（pack rev+1）是后续独立车。
 - 依据的语义化作者句（人工轨质量）不在本车——机械合成先上，后续如需提质量走 pack 作者化。
+
+---
+
+## 6. v6 增量写回（2026-10-10 同日，GREY 人工核验报告迭代结论 → 机械轨）
+
+GREY 报告在用户手上经 6 轮微调收敛为最终形态，本节把该形态写回产品代码
+（`report.py`/`report_html.py`），两轨同构。6 项呈现变更（数据不裁剪红线不变：
+
+| # | v6 形态 | 落点 |
+|---|---|---|
+| 1 | 封面侧栏：应用名为主行（sha 进 title）、工具链、代码版本——无 基准包/Flutter | `_cover` |
+| 2 | 总览句「本次核验检测覆盖 N 项检测项，形成 安全 x 项，不安全 y 项。」——无 z 注记、无 仍需人工 | `_counts_line`/`_overview` |
+| 3 | 清单/详情只列 covered 档行（N 重编号）；未检测是缺口声明不入呈现 | `_covered_rows`/`_item_list`/`_details` |
+| 4 | 清单列 = 序号\|检测项\|检测结果\|**判定**（判定替换依据列，内容=依据机械合成） | `_item_list`/`_to_markdown` |
+| 5 | 报告信息：APK SHA/应用/代码版本/工具链 四行，无基准包、无副句 | `_traceability` |
+| 6 | md 头：APK sha/应用/代码版本/工具链 四行（无 pack/Flutter 行） | `_to_markdown` |
+
+**守护测试同步**（W1~W5 改 v6 断言；受扰 4 文件）：
+W1 覆盖句恒等式 N=covered 聚合 + z 注记/仍需人工**零残留**；W2 +「检测对象：」
+面板残留；W3 表头恰`序号|检测项|检测结果|判定`+ 行数=covered；W4 卡数=covered
+且卡 id ∈ covered 集；W5 报告信息无基准包+无副句；UT-14c 块数=covered；
+UT-14e covered 行内「命中退化」数据驱动断言；BT-UT-06「代码版本: {ver}」形态；
+integration counts 段改 v6 总览句。**全量 863 passed + pr_gate 5/5 + E2E-09
+字节一致**；sarif 37 results 恒全量（机器格式不随呈现收窄）。

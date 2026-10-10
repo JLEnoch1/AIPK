@@ -63,25 +63,19 @@ def _fmt_toolchain(model: "ReportModel") -> str:
 def _cover(model: "ReportModel") -> str:
     h = model.header
     sha = h["apk_sha256"]
-    short_sha = sha[:16] + "…" + sha[-16:] if len(sha) > 32 else sha
-    summary = h.get("cover_summary", "未检测是缺口声明，不代表安全。")
     return f"""
   <header class="cover">
     <div class="shell cover-grid">
       <div>
         <p class="kicker">CLIENT SECURITY COMPLIANCE BASELINE</p>
         <h1>合规基线<br>检测报告</h1>
-        <p class="cover-summary">{esc(summary)}</p>
       </div>
       <aside class="artifact">
         <span>检测对象</span>
-        <h2>APK <code title="{esc(sha)}">{esc(short_sha)}</code></h2>
+        <h2 title="{esc(sha)}">{esc(str(h.get('应用', '—')))}</h2>
         <dl>
-          <dt>应用</dt><dd>{esc(str(h.get('应用', '—')))}</dd>
-          <dt>基准包</dt><dd>{esc(h['pack_id'])} rev {h['pack_revision']}</dd>
-          <dt>代码版本</dt><dd>code {esc(str(h.get('code_version', '?')))}</dd>
-          <dt>Flutter</dt><dd>{h['is_flutter']}</dd>
           <dt>工具链</dt><dd>{esc(_fmt_toolchain(model))}</dd>
+          <dt>代码版本</dt><dd>{esc(str(h.get('code_version', '?')))}</dd>
         </dl>
       </aside>
     </div>
@@ -91,43 +85,21 @@ def _cover(model: "ReportModel") -> str:
 
 def _overview(model: "ReportModel") -> str:
     d = _danger_counts(model)
-    total = len(model.matrix_rows)
-    safe, risk, undet = d.get("安全", 0), d.get("不安全", 0), d.get("未判定", 0)
-    followup = model.tier_counts.get("仍需人工", 0)
-    h = model.header
-    summary_text = (
-        f"本次核验 37 项基准（分母恒 {total}）形成 "
-        f"<strong>安全 {safe} 项，不安全 {risk} 项</strong>。"
-        f"其余 {undet} 项未判定——未检测是缺口声明，不代表安全"
-        f"（仍需人工 {followup} 项）。"
-    )
+    covered = model.tier_counts.get("covered", 0)
     return f"""
     <section class="section" id="overview">
       <div class="section-title">
         <h2>报告总览</h2>
-        <p>三卡只计数不出 % KPI（A8/A9）；「未检测」是缺口声明不是安全结论。</p>
+        <p>只计数不出 % KPI（A8/A9）。</p>
       </div>
-      <div class="summary-copy">
-        <p>{summary_text}</p>
-      </div>
+      <div class="summary-copy"><p>本次核验检测覆盖 <strong>{covered} 项检测项</strong>，形成 <strong>安全 {d.get('安全', 0)} 项，不安全 {d.get('不安全', 0)} 项</strong>。</p></div>
       <div class="metrics">
-        <article class="metric"><span>检测项总数</span><strong>{total}</strong><small>分母恒 37</small></article>
-        <article class="metric safe"><span>安全</span><strong>{safe}</strong><small>防护在位 / 无命中风险</small></article>
-        <article class="metric risk"><span>不安全</span><strong>{risk}</strong><small>风险命中，需整改</small></article>
+        <article class="metric"><span>检测项总数</span><strong>{covered}</strong><small>已覆盖项数（全量基准 37）</small></article>
+        <article class="metric safe"><span>安全</span><strong>{d.get('安全', 0)}</strong><small>判定通过，防护在位或无命中风险</small></article>
+        <article class="metric risk"><span>不安全</span><strong>{d.get('不安全', 0)}</strong><small>风险命中——需按修复建议整改</small></article>
       </div>
       <div class="tier-bar" aria-label="三态分布">
-        <span class="safe" style="flex:{safe}"></span><span class="risk" style="flex:{risk}"></span><span class="undet" style="flex:{undet}"></span>
-      </div>
-      <div class="scope-grid">
-        <article class="info-panel">
-          <h3>检测对象</h3>
-          <div class="info-list">
-            <div><span>APK</span><strong><code>{esc(h['apk_sha256'])}</code></strong></div>
-            <div><span>应用</span><strong>{esc(str(h.get('应用', '—')))}</strong></div>
-            <div><span>基准包</span><strong>{esc(h['pack_id'])} rev {h['pack_revision']}</strong></div>
-            <div><span>工具链</span><strong>{esc(_fmt_toolchain(model))}</strong></div>
-          </div>
-        </article>
+        <span class="safe" style="flex:{d.get('安全', 0)}"></span><span class="risk" style="flex:{d.get('不安全', 0)}"></span><span class="undet" style="flex:{d.get('未判定', 0)}"></span>
       </div>
     </section>
 """
@@ -140,41 +112,42 @@ def _row_search_text(row: dict) -> str:
 
 
 def _item_list(model: "ReportModel") -> str:
+    covered_rows = [row for row in model.matrix_rows if row["档位"] == "covered"]
     result_counts: dict[str, int] = {}
-    for row in model.matrix_rows:
+    for row in covered_rows:
         result_counts[row["检测结果"]] = result_counts.get(row["检测结果"], 0) + 1
     filter_options = "".join(
         f'<option value="{result}">{result}（{result_counts[result]}）</option>'
         for result in _RESULT_FILTERS if result_counts.get(result, 0) > 0
     )
     rows = ""
-    for i, row in enumerate(model.matrix_rows):
+    for i, row in enumerate(covered_rows, start=1):
         result_cls = _RESULT_CLASS.get(row["检测结果"], "undet")
-        basis = (row.get("依据") or "—")[:80]
+        judgment = (row.get("依据") or "—")[:80]
         rows += (
             f'<tr data-result="{esc(row["检测结果"])}" data-search="{esc(_row_search_text(row))}">'
             f'<td><a href="#item-{i + 1:02d}">{i + 1:02d}</a></td>'
             f'<td><a class="item-link" href="#item-{i + 1:02d}">{esc(row["编号"])} {esc(row["名称"])}</a></td>'
             f'<td><span class="result-badge {result_cls}">{esc(row["检测结果"])}</span></td>'
-            f'<td class="basis-cell">{esc(basis)}</td></tr>'
+            f'<td class="basis-cell">{esc(judgment)}</td></tr>'
         )
     return f"""
     <section class="section" id="item-list">
       <div class="section-title">
         <h2>检测项清单</h2>
-        <p>先看检测结果与依据；点击检测项名称可直接跳转至该项的详细证据与修复建议。</p>
+        <p>先看检测结果与判定；点击检测项名称可直接跳转至该项的详细证据与修复建议。</p>
       </div>
       <div class="toolbar">
-        <input id="item-search" type="search" placeholder="搜索检测项编号、名称、依据…" aria-label="搜索检测项">
+        <input id="item-search" type="search" placeholder="搜索检测项编号、名称、判定…" aria-label="搜索检测项">
         <select id="result-filter" aria-label="按检测结果筛选">
           <option value="">全部结果</option>
           {filter_options}
         </select>
       </div>
-      <p class="result-count" id="list-count">显示 {len(model.matrix_rows)} / {len(model.matrix_rows)} 项</p>
+      <p class="result-count" id="list-count">显示 {len(covered_rows)} / {len(covered_rows)} 项</p>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>序号</th><th>检测项</th><th>检测结果</th><th>依据</th></tr></thead>
+          <thead><tr><th>序号</th><th>检测项</th><th>检测结果</th><th>判定</th></tr></thead>
           <tbody>{rows}</tbody>
         </table>
       </div>
@@ -266,14 +239,15 @@ def _item_card(row: dict, index: int) -> str:
 
 
 def _details(model: "ReportModel") -> str:
-    cards = "\n".join(_item_card(row, i + 1) for i, row in enumerate(model.matrix_rows))
+    covered_rows = [row for row in model.matrix_rows if row["档位"] == "covered"]
+    cards = "\n".join(_item_card(row, i + 1) for i, row in enumerate(covered_rows))
     return f"""
     <section class="section" id="details">
       <div class="section-title">
         <h2>检测详情</h2>
-        <p>37 项逐项给出危险等级、证据与修复建议；无命中项给出未检测原因（never-silent）。</p>
+        <p>逐项给出危险等级、证据与修复建议；无命中项给出未检测原因（never-silent）。</p>
       </div>
-      <p class="result-count" id="detail-count">显示 {len(model.matrix_rows)} / {len(model.matrix_rows)} 项</p>
+      <p class="result-count" id="detail-count">显示 {len(covered_rows)} / {len(covered_rows)} 项</p>
       <div class="item-list">{cards}</div>
     </section>
 """
@@ -285,11 +259,10 @@ def _traceability(model: "ReportModel") -> str:
     <section class="section" id="traceability">
       <div class="section-title">
         <h2>报告信息</h2>
-        <p>报告为离线自包含 HTML；同一 APK 两次扫描产物字节级一致（AD-10：无时间戳/绝对路径）。</p>
       </div>
       <div class="trace">
         <div><span>APK SHA-256</span><code>{esc(h['apk_sha256'])}</code></div>
-        <div><span>基准包</span><code>{esc(h['pack_id'])} rev {h['pack_revision']}</code></div>
+        <div><span>应用</span><code>{esc(str(h.get('应用', '—')))}</code></div>
         <div><span>代码版本</span><code>{esc(str(h.get('code_version', '?')))}</code></div>
         <div><span>工具链（版本）</span><code>{esc(_fmt_toolchain(model))}</code></div>
       </div>
