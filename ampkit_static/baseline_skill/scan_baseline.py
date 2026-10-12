@@ -967,6 +967,10 @@ _STYLES = """
     .artifact dd { margin: 0; font-size: 13px; }
     .nav { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.94); border-bottom: 1px solid var(--line); backdrop-filter: blur(6px); }
     .nav-inner { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .nav-home { text-decoration: none; font-size: 13px; color: var(--muted);
+      border: 1px solid var(--line); border-radius: 8px; padding: 7px 14px; }
+    .nav-home:hover { color: var(--ink); border-color: var(--ink); }
     .nav-links a { text-decoration: none; font-size: 14px; color: var(--muted); margin-right: 22px; }
     .nav button { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 14px; font-size: 13px; cursor: pointer; }
     main { padding: 28px 0 60px; }
@@ -1155,7 +1159,10 @@ def render_report(items: list[dict], meta: dict) -> str:
       <a href="#overview">报告总览</a><a href="#item-list">检测项清单</a>
       <a href="#details">检测详情</a>
     </div>
-    <button type="button" onclick="window.print()">打印 / 导出 PDF</button>
+    <div class="nav-actions">
+      <a class="nav-home" href="/">返回平台首页</a>
+      <button type="button" onclick="window.print()">打印 / 导出 PDF</button>
+    </div>
   </div></div>
   <main class="shell">
     <section class="section" id="overview">

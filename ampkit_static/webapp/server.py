@@ -351,6 +351,51 @@ class BaselineJob(BaseJob):
         return snap
 
 
+# ── restart persistence（2026-10-12 报障：重启后历史报告 404） ──────────────
+# The manager is in-memory: after a deploy/restart every pre-restart job id
+# vanishes from the history list and /api/scan/{id}/report 404s even though the
+# artifacts are still on disk under DATA_DIR/baselines/<id>/. Recovery below
+# rebuilds a minimal done-state BaselineJob from the artifacts so the shared
+# routes (history / report / artifact / status) keep serving.
+def _disk_baseline_ids() -> list[str]:
+    """Baseline job dirs with a rendered report on disk, newest first."""
+    root = DATA_DIR / "baselines"
+    if not root.is_dir():
+        return []
+    out = []
+    for d in root.iterdir():
+        if d.is_dir() and (d / "report.html").is_file():
+            out.append(d.name)
+    return sorted(out, reverse=True)  # job ids embed a timestamp prefix
+
+
+def _disk_baseline_job(job_id: str) -> BaselineJob | None:
+    """Rebuild a finished baseline job from disk artifacts (or None)."""
+    if not job_id or "/" in job_id or job_id.startswith("."):
+        return None
+    out = DATA_DIR / "baselines" / job_id
+    if not (out / "report.html").is_file():
+        return None
+    job = BaselineJob(job_id, apk_name="", upload_path=out, output_dir=out)
+    job.status = "done"
+    counts: dict[str, int] | None = None
+    try:
+        data = json.loads((out / "findings.json").read_text(encoding="utf-8"))
+        job.apk_name = Path(str(data.get("apk", ""))).name
+        counts = data.get("counts") or None
+    except (OSError, json.JSONDecodeError):
+        pass
+    job.baseline_counts = counts
+    job.manual_followup_count = (counts or {}).get("未检测", 0)
+    try:
+        ts = datetime.fromtimestamp(out.stat().st_mtime).astimezone()
+        job.created_ts = ts.isoformat(timespec="seconds")
+        job.finished_ts = job.created_ts
+    except OSError:
+        pass
+    return job
+
+
 class ScanManager:
     """Owns all jobs and serializes execution (concurrency == 1, both tracks).
 
@@ -367,12 +412,19 @@ class ScanManager:
 
     def get(self, scan_id: str) -> BaseJob | None:
         with self._lock:
-            return self._jobs.get(scan_id)
+            job = self._jobs.get(scan_id)
+        if job is not None:
+            return job
+        # Restart persistence: pre-restart job ids are gone from memory while
+        # their artifacts live on under DATA_DIR/baselines/<id>/ — recover a
+        # done-state baseline job so history/report/artifact routes keep
+        # serving (2026-10-12 user report: report URLs dead after deploy).
+        return _disk_baseline_job(scan_id)
 
     def list(self) -> list[dict[str, Any]]:
         with self._lock:
             jobs = list(self._jobs.values())
-        return [
+        rows = [
             {
                 "scan_id": j.scan_id,
                 "mode": j.mode,
@@ -383,8 +435,27 @@ class ScanManager:
                 "created_ts": j.created_ts,
                 "finished_ts": j.finished_ts,
             }
-            for j in sorted(jobs, key=lambda x: x.created_ts, reverse=True)
+            for j in jobs
         ]
+        # 同上：重启后历史列表不丢——磁盘上有产物的 baseline job 并入列表。
+        seen = {r["scan_id"] for r in rows}
+        for name in _disk_baseline_ids():
+            if name in seen:
+                continue
+            job = _disk_baseline_job(name)
+            if job is not None:
+                rows.append({
+                    "scan_id": job.scan_id,
+                    "mode": job.mode,
+                    "status": job.status,
+                    "apk_name": job.apk_name,
+                    "llm_enabled": False,
+                    "enable_ifds": False,
+                    "created_ts": job.created_ts,
+                    "finished_ts": job.finished_ts,
+                })
+        rows.sort(key=lambda r: r["created_ts"] or "", reverse=True)
+        return rows
 
     def submit(
         self,
@@ -1011,6 +1082,10 @@ def scan_events(scan_id: str) -> StreamingResponse:
 
     def stream():
         yield _sse({"type": "snapshot", **job.snapshot()})
+        if job.status in ("done", "failed"):
+            # 终态（含磁盘恢复的 job——事件队列空，直接收流）
+            yield _sse({"type": "done", **job.snapshot()})
+            return
         while True:
             try:
                 item = job._events.get(timeout=15)
