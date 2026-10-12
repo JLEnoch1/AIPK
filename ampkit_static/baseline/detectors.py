@@ -1007,10 +1007,19 @@ def _pattern(record, surfaces, ctx, outcome) -> dict[str, list[Hit]]:
 
     3.5.5 走 RECORD_DETECTORS 特例（文件级合取，非清单匹配）。
     jadx_semgrep 贡献（semgrep facts 对照 pack existing_rule）随后补。
+
+    面声明门控（rev9 Step5 修，B1 红线 I5 实锤）：3.5.7 的 judgment_basis
+    拆出 pattern base，但其 evidence_surfaces **不含 smali**（判据键
+    network_sinks/sensitive_field_pattern 是 taint 面的场景注释词，不是
+    smali 匹配清单）——`collect_literals` 无差别吃 list 值会给 3.5.7 产出
+    smali 归因 hit，被 I5 拦（hit 只能落声明面）。修 = smali 匹配仅在
+    记录声明该面时进行；期2 疏漏（测试从未喂过 smali 面给 3.5.7，先例：
+    B1 的 OkHttpClient.newCall 字面量命中）。
     """
     hits: list[Hit] = []
     smali = surfaces.get("smali")
-    if smali is not None and smali.state == "success":
+    if (smali is not None and smali.state == "success"
+            and "smali" in record.evidence_surfaces):
         dead = set(smali.facts.get("dead_classes", []))
         matches = smali.facts.get("literal_matches", {})
         for literal in collect_literals(record.detectors):

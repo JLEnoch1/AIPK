@@ -242,3 +242,35 @@ def test_phase2_lifted_but_later_phases_still_gated(pack, apk, tmp_path):
     for rid, phase in (("3.5.2", "期3"), ("3.5.3", "期3"), ("3.2.2", "期3"),
                        ("3.2.1", "期4")):
         assert phase in item(result, rid).reason
+
+
+# ── 4. pattern 面声明门控（rev9 Step5 修，B1 红线 I5 实锤）─────────────────────
+
+def test_357_pattern_base_never_emits_smali_hits(pack, apk, tmp_path):
+    """3.5.7 的 judgment_basis 拆出 pattern base，但其 evidence_surfaces 不含
+    smali——`_pattern` 的 smali 匹配对未声明面记录必须跳过（I5：hit 只能落
+    声明面）。活体：B1 兜底红线跑，OkHttpClient.newCall 字面量命中 →
+    smali 归因 hit 挂 3.5.7 → MatrixInvariantError。期2 疏漏——测试从未
+    喂过 smali 面给 3.5.7。"""
+    record = pack.record("3.5.7")
+    assert "smali" not in record.evidence_surfaces, (
+        "前提自检：3.5.7 不声明 smali（若已声明，本守护失效需重审）")
+    surfaces = {
+        "smali": SurfaceResult(
+            surface_id="smali", state=SUCCESS,
+            facts={"literal_matches": {
+                "OkHttpClient.newCall": [
+                    {"loc": "smali/okhttp3/OkHttpClient.smali:88",
+                     "ownership": "third_party:okhttp", "domain": "ref"}],
+                "token": [
+                    {"loc": "smali/com/x/Api.smali:12",
+                     "ownership": "unknown", "domain": "string"}],
+            }, "dead_classes": []},
+            scope={}),
+    }
+    ctx = make_ctx(apk, tmp_path)
+    outcomes = {r.item_id: detect(r, surfaces, ctx) for r in pack.records}
+    # I5 等价断言（不跑全矩阵，直查 outcomes——3.5.7 不得有 smali 面 hit）
+    hits_357 = [h for hits in outcomes["3.5.7"].hits_by_detector.values()
+                for h in hits if h.surface_id == "smali"]
+    assert hits_357 == [], f"3.5.7 产出 smali 归因 hit = I5 必炸：{hits_357[:2]}"
