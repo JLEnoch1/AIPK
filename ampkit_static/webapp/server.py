@@ -381,7 +381,10 @@ def _disk_baseline_job(job_id: str) -> BaselineJob | None:
     counts: dict[str, int] | None = None
     try:
         data = json.loads((out / "findings.json").read_text(encoding="utf-8"))
-        job.apk_name = Path(str(data.get("apk", ""))).name
+        job.apk_name = (
+            str(data.get("app_label") or "").strip()
+            or Path(str(data.get("apk", ""))).name
+        )
         counts = data.get("counts") or None
     except (OSError, json.JSONDecodeError):
         pass
@@ -566,6 +569,9 @@ class ScanManager:
                 for item in findings.get("items", []):
                     counts[item["result"]] = counts.get(item["result"], 0) + 1
                 with job._lock:
+                    # 历史行显示应用名（findings app_label），回退上传文件名
+                    if findings.get("app_label"):
+                        job.apk_name = str(findings["app_label"])
                     job.baseline_counts = counts
                     job.manual_followup_count = counts.get("未检测", 0)
                     job.surface_states = None

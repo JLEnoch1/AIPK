@@ -362,7 +362,7 @@
   </section>
 
   <section class="card section-anchor" id="history-section">
-    <div class="card-title"><h2>历史扫描</h2><span class="hint">本次服务进程内记录</span></div>
+    <div class="card-title"><h2>历史扫描</h2><span class="hint">含重启前记录（磁盘恢复） · <a href="#history-section" id="refresh-history" style="color:inherit">刷新</a></span></div>
     <div id="history"><div class="muted">暂无扫描记录</div></div>
   </section>
   <footer class="footer">AIPK Static · Evidence-driven Android security analysis</footer>
@@ -1124,6 +1124,10 @@
     loadConfig();
     ensureAuth(loadHistory);
     loadHistory();
+    // 刷新入口 + 窗口聚焦时自动重拉（部署重启后旧标签页不会自动看到磁盘恢复的历史）
+    var refreshBtn = qs("#refresh-history");
+    if (refreshBtn) refreshBtn.addEventListener("click", function (e) { e.preventDefault(); loadHistory(); });
+    window.addEventListener("focus", function () { loadHistory(); });
   }
 })();
 </script>
