@@ -270,7 +270,7 @@ test "$(ls -d .tools/apktool-* | wc -l)" = "1" && echo PASS || echo "FAIL: 多�
 
 **A2 为什么关键**：`16c89389` 之前 openapi 版本是硬编码字面量 `"2.1.0"`，脏包与干净包在 openapi 上**不可区分**——本次事故取证正是踩了这个陷阱。现在它从 `__version__` 派生，才真正成为「进程是否重启」的鉴别器。**若 A1 PASS 而 A2 FAIL，就是 M2 触发（文件新、进程旧）。**
 
-`<VER>` / `<REV>` 替换为本次目标值（当前：`2.1.11` / `9`）。⚠️ 本脚本**不在 part1 包内**（`tar tzf dist/aipk-<VER>-part1-code.tar.gz | grep -c deploy-verify` = 0，包内 `scripts/` 只有 `render_html_report.py`）——容器上 `/tmp/deploy-verify.sh` 是上一轮传的副本，**每轮必须重传**，否则踩「期望值过期」。
+`<VER>` / `<REV>` 替换为本次目标值（当前：`2.1.12` / `9`）。⚠️ 本脚本**不在 part1 包内**（`tar tzf dist/aipk-<VER>-part1-code.tar.gz | grep -c deploy-verify` = 0，包内 `scripts/` 只有 `render_html_report.py`）——容器上 `/tmp/deploy-verify.sh` 是上一轮传的副本，**每轮必须重传**，否则踩「期望值过期」。
 
 > **2.1.9 换水管轮注意**：web 合规轨已切 baseline-compliance-detect skill scanner（25 项三态 风险/安全/未检测），**双样本对账不再跑老 truth-check**——用 `work/accept-219.sh` 模板（web 提交→findings.json 断言：25 项/三态值域/身份字段/LLM 复核 meta/报告四锚点）。**容器 LLM 复核前提**：`/data/aipk-web.env` 必须带 `AMPKIT_LLM_API_KEY` + `ANTHROPIC_BASE_URL=https://ai-gateway.prod.cai-inc.com/api/biz-ai/ai-llm/anthropic` + `AMPKIT_LLM_MODEL=Bailian-Qwen3.7-Max`（容器默认登录态网关 `ai-platform` 无资源分配会 biz_error 400；复核 never-silent 兜机器轨，判定不受扰但 review 阶段会 failed）。
 
