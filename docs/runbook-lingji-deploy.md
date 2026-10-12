@@ -270,7 +270,9 @@ test "$(ls -d .tools/apktool-* | wc -l)" = "1" && echo PASS || echo "FAIL: 多�
 
 **A2 为什么关键**：`16c89389` 之前 openapi 版本是硬编码字面量 `"2.1.0"`，脏包与干净包在 openapi 上**不可区分**——本次事故取证正是踩了这个陷阱。现在它从 `__version__` 派生，才真正成为「进程是否重启」的鉴别器。**若 A1 PASS 而 A2 FAIL，就是 M2 触发（文件新、进程旧）。**
 
-`<VER>` / `<REV>` 替换为本次目标值（当前：`2.1.7` / `8`）。⚠️ 本脚本**不在 part1 包内**（`tar tzf dist/aipk-<VER>-part1-code.tar.gz | grep -c deploy-verify` = 0，包内 `scripts/` 只有 `render_html_report.py`）——容器上 `/tmp/deploy-verify.sh` 是上一轮传的副本，**每轮必须重传**，否则踩「期望值过期」。
+`<VER>` / `<REV>` 替换为本次目标值（当前：`2.1.9` / `9`）。⚠️ 本脚本**不在 part1 包内**（`tar tzf dist/aipk-<VER>-part1-code.tar.gz | grep -c deploy-verify` = 0，包内 `scripts/` 只有 `render_html_report.py`）——容器上 `/tmp/deploy-verify.sh` 是上一轮传的副本，**每轮必须重传**，否则踩「期望值过期」。
+
+> **2.1.9 换水管轮注意**：web 合规轨已切 baseline-compliance-detect skill scanner（25 项三态 风险/安全/未检测），**双样本对账不再跑老 truth-check**——用 `work/accept-219.sh` 模板（web 提交→findings.json 断言：25 项/三态值域/身份字段/LLM 复核 meta/报告四锚点）。**容器 LLM 复核前提**：`/data/aipk-web.env` 必须带 `AMPKIT_LLM_API_KEY` + `ANTHROPIC_BASE_URL=https://ai-gateway.prod.cai-inc.com/api/biz-ai/ai-llm/anthropic` + `AMPKIT_LLM_MODEL=Bailian-Qwen3.7-Max`（容器默认登录态网关 `ai-platform` 无资源分配会 biz_error 400；复核 never-silent 兜机器轨，判定不受扰但 review 阶段会 failed）。
 
 ---
 
@@ -284,6 +286,7 @@ test "$(ls -d .tools/apktool-* | wc -l)" = "1" && echo PASS || echo "FAIL: 多�
 | B1 夹具真样本 | covered 17｜未检测 12｜proxy 1｜NA 1｜floor 6 | 2.1.0 上线时已逐项一致；对混合包零鉴别力，只作回归基线。 |
 
 ⚠️ **期望值随 pack revision 变，别抄旧数**：
+- **2.1.9（当前在线，web 合规轨换水管）**：**双样本 25 项三态 安全6｜风险19｜未检测0**（新 skill 引擎，与 GREY 人工核验 25/25 对齐；gpc 政采云 4.80.1 + zlb 浙里报 3.0.3 实证 ACCEPT_RC=OK，job `dc7a90`/`bd458b`；LLM 复核 on〔Bailian-Qwen3.7-Max〕收紧 0 项拒绝 0 项——机器轨已对齐 GREY，复核无可收紧属正常）。web 报告断言：四列清单第 4 列=判定、详情卡 19 risk+6 safe 左侧色条、无「报告信息」段。**老 CLI 轨（ampkit baseline）期望值仍是 rev9 五档 19/10/1/1/6**（CLI 未换管）。
 - **rev8（当前，2.1.6）**：gpcclient covered **19**｜未检测 **10**（档位不变，verdict 变：3.1.1/3.1.2 安全→风险、3.1.6 风险→安全〔GAP-9 补跑前置〕、3.2.3 安全→风险——W-1 重拍板 2026-09-24，白名单 {3.1.1,3.1.2,3.1.6,3.2.3}）。**浙里报 3.0.3**（A2，sha256 `cc3733ecc1afb6a4d01e33cb7f596a8a9ddf4f0dbffb529c7b24076adbc6432a`）：covered **19**｜未检测 **10**（3.2.3 未检测→covered/风险，正面命中单面即定案不再依赖 scan 缓存；期望明细 = 夹具 A2 v1.1）。**2.1.7（呈现轮，当前在线）**：pack/判据/真值/账本**零变化** → 期望值与 rev8 完全相同（双样本 19/10/1/1/6），已实证 **vs 2.1.6 基线 diff=∅ 且 hits 总数逐项相等（gpc 367→367 / zlb 355→355）**；新增的只是报告呈现断言（37 个 `### 3.x` finding 块 / 37 危险等级行 / HTML 五锚点 / 无 CVSS / 无 `/workspace`·`/opt/homebrew`·`/usr/local/` 绝对路径）。⚠️ 双样本对账若用 `truth-check-<VER>.sh`：它的 110×15s 轮询窗口会被**其他 web 提交 job 抢占信号量**（两轨共用单信号量串行）而耗尽，打出 `TRUTH_RC=FAIL(<tag>_RC=JOB_queued/running)` —— 那是 harness 超时不是 verdict 漂移；改跑 `work/w217-diff-only.sh`（不提交不轮询，直接吃容器上已有 job 的 matrix.json 做判定）。
 - rev6/rev7：covered **19**｜未检测 **10**（gpcclient）—— 3.7.1 撤出 pub 判据后由 `verdict` 改 `open`，一项从 covered 移到未检测。
 - rev4/rev5（09-18 祝圣值）：covered 20｜未检测 9。**拿 20 去判 rev6+ 会把正确部署误判为失败。**
