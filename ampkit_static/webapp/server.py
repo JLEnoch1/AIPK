@@ -1108,6 +1108,16 @@ def scan_events(scan_id: str) -> StreamingResponse:
     )
 
 
+# 服务时注入的返回平台角标——2.1.10 之前的磁盘历史报告模板里没有 nav-home，
+# 读取注入让全部历史报告（含换水管前产物）都带返回入口（2026-10-12 报障②）。
+_RETURN_HOME_BANNER = (
+    '<div style="position:fixed;top:14px;right:16px;z-index:99;background:#fff;">'
+    '<a href="/" style="display:inline-block;padding:8px 14px;font-size:13px;'
+    'text-decoration:none;border:1px solid #ccc;border-radius:8px;color:#4a5560;"'
+    '>返回平台首页</a></div>'
+)
+
+
 @app.get("/api/scan/{scan_id}/report")
 def scan_report(scan_id: str) -> Response:
     job = manager.get(scan_id)
@@ -1116,7 +1126,13 @@ def scan_report(scan_id: str) -> Response:
     report = job.output_dir / "report.html"
     if not report.is_file():
         raise HTTPException(status_code=404, detail="report not ready")
-    return FileResponse(report, media_type="text/html")
+    try:
+        text = report.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return FileResponse(report, media_type="text/html")
+    if "返回平台首页" not in text:
+        text = text.replace("</body>", _RETURN_HOME_BANNER + "</body>", 1)
+    return Response(text, media_type="text/html")
 
 
 # Baseline artifacts are downloadable alongside the shared report route.
