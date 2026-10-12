@@ -84,6 +84,30 @@ def test_disk_recovery_rejects_unknown_and_unfinished(client, monkeypatch):
         shutil.rmtree(out, ignore_errors=True)
 
 
+def test_old_report_served_with_injected_home_link(client):
+    """2.1.10 之前的历史报告（模板无 nav-home）服务时注入返回平台角标。"""
+    job_id = "baseline-20261012133934-d30c55"
+    out = server.DATA_DIR / "baselines" / job_id
+    out.mkdir(parents=True, exist_ok=True)
+    # 模拟旧模板：无「返回平台首页」字样
+    (out / "report.html").write_text(
+        "<html><body><h1>old report</h1></body></html>", encoding="utf-8")
+    try:
+        r = client.get(f"/api/scan/{job_id}/report")
+        assert r.status_code == 200
+        assert "返回平台首页" in r.text
+        assert 'href="/"' in r.text
+        # 新模板（已含字样）不重复注入
+        (out / "report.html").write_text(
+            '<html><body><a class="nav-home" href="/">返回平台首页</a></body></html>',
+            encoding="utf-8")
+        r2 = client.get(f"/api/scan/{job_id}/report")
+        assert r2.text.count("返回平台首页") == 1
+    finally:
+        import shutil
+        shutil.rmtree(out, ignore_errors=True)
+
+
 def test_report_template_has_platform_home_link():
     """报告模板带「返回平台首页」按钮（href=/ 相对路径——本地/云端通用）。"""
     from ampkit_static.baseline_skill import scan_baseline
