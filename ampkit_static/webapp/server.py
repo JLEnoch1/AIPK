@@ -109,15 +109,16 @@ STAGE_DEFS: list[tuple[str, str, str]] = [
 
 _STAGE_RE = re.compile(r"^stage:\s*([a-z0-9-]+)\s*—\s*(.*)$")
 
-# ── baseline stage skeleton (DEC-034 web integration) ────────────────────
-# The baseline track has no _log_progress choke point; run_baseline() drives
-# these five synthetic stages through an explicit progress callback instead.
-# Keys/order mirror the emission points inside baseline/runner.py.
+# ── baseline stage skeleton (baseline-compliance-detect skill) ────────────
+# 2026-10-12 换水管：合规轨从 ampkit_static.baseline.run_baseline（pack/context/
+# surfaces/matrix/report 五阶段）整体切到 reverse-skill 的 baseline-compliance-detect
+# 扫描器（25 项基线检测）。阶段键与 scan_baseline.run() 的 progress 发射点对齐。
 BASELINE_STAGE_DEFS: list[tuple[str, str]] = [
-    ("pack", "合规包加载"),
-    ("context", "样本上下文构建"),
-    ("surfaces", "取证面采集"),
-    ("matrix", "37 项矩阵裁决"),
+    ("decode", "解包（apktool）"),
+    ("decompile", "反编译（jadx）"),
+    ("faces", "取证面采集"),
+    ("detect", "25 项判定"),
+    ("review", "LLM 形态复核"),
     ("report", "报告生成"),
 ]
 
@@ -303,12 +304,14 @@ class ScanJob(BaseJob):
 
 
 class BaselineJob(BaseJob):
-    """One submitted compliance baseline run (DEC-034 track, `ampkit baseline`).
+    """One submitted compliance baseline run (baseline-compliance-detect skill).
 
-    Stages are synthetic (BASELINE_STAGE_DEFS): run_baseline() has no
-    _log_progress choke point, so progress arrives via its `progress` callback
-    and per-surface observer instead. Results are five-tier counts — never
-    verdict_counts (the two value domains are non-interchangeable, AD-6).
+    2026-10-12 换水管：分析引擎从 ampkit_static.baseline.run_baseline 整体切到
+    reverse-skill `baseline-compliance-detect/scripts/scan_baseline.py`（25 项
+    基线检测，三态判定 风险/安全/未检测）。Stages follow the skill scanner's
+    progress emission (decode/decompile/faces/detect/report). Counts are
+    three-state — never verdict_counts (the two value domains are
+    non-interchangeable, AD-6).
     """
 
     mode = "baseline"
@@ -468,29 +471,33 @@ class ScanManager:
                 job.status = "running"
             job._push({"type": "status", "status": "running"})
             try:
-                # Local import: keep app startup light; the baseline track must
-                # not drag FlowDroid/pipeline imports into the web worker.
-                from ampkit_static.baseline import BaselineError, run_baseline
-
+                scanner = _load_baseline_skill_scanner()
                 try:
-                    summary = run_baseline(
+                    findings = scanner.run(
                         job.upload_path,
                         job.output_dir,
-                        # E1 hint: reuse prior web-scan artifacts (jadx_semgrep
-                        # surface probes run.json by sha256) when the same APK
-                        # was scanned before.
-                        cache_dir=DATA_DIR / "scans",
-                        fetch_deps=True,
+                        skip_jadx=False,
                         progress=job.progress,
+                        keep_decode=_baseline_keep_decode(),
+                        # None = 自动：LLM 配置在（.env/AMPKIT_LLM_*）即复核，
+                        # 未配置则 review 阶段如实 skipped（机器轨判定为准）。
+                        llm_review=None,
                     )
-                except BaselineError as exc:
+                except Exception as exc:  # noqa: BLE001 — scanner fatal → job failed
                     job._set_all_done()
-                    job.finish("failed", error=f"BaselineError: {exc}")
+                    job.finish("failed", error=f"BaselineSkillError: {exc}")
                     return
+                # report-baseline.html → report.html：/report 路由与前端零改动
+                src = job.output_dir / "report-baseline.html"
+                if src.is_file():
+                    shutil.copyfile(src, job.output_dir / "report.html")
+                counts = {"安全": 0, "风险": 0, "未检测": 0}
+                for item in findings.get("items", []):
+                    counts[item["result"]] = counts.get(item["result"], 0) + 1
                 with job._lock:
-                    job.baseline_counts = summary.get("counts")
-                    job.manual_followup_count = summary.get("manual_followup_count")
-                    job.surface_states = summary.get("surface_states")
+                    job.baseline_counts = counts
+                    job.manual_followup_count = counts.get("未检测", 0)
+                    job.surface_states = None
             except Exception as exc:  # noqa: BLE001 — surface any baseline failure
                 job._set_all_done()
                 job.finish("failed", error=f"{type(exc).__name__}: {exc}")
@@ -503,6 +510,54 @@ class ScanManager:
 
 
 manager = ScanManager()
+
+
+# ── baseline-compliance-detect skill loader（2026-10-12 换水管） ──────────
+def _baseline_skill_script() -> Path:
+    """Resolve the skill scanner script. Precedence:
+    1. AMPKIT_BASELINE_SKILL_SCRIPT env（部署树显式指认）
+    2. repo 内 reverse-skill checkout（本地/开发——作者源）
+    3. **包内 vendor 副本**（ampkit_static/baseline_skill/scan_baseline.py——
+       容器没有 reverse-skill，运行源靠它；同步由 tests/test_baseline_skill_sync.py 守护）
+    """
+    override = os.environ.get("AMPKIT_BASELINE_SKILL_SCRIPT")
+    if override:
+        return Path(override)
+    skill = (
+        ROOT / "reverse-skill" / "skills" / "baseline-compliance-detect"
+        / "scripts" / "scan_baseline.py"
+    )
+    if skill.is_file():
+        return skill
+    from ampkit_static.baseline_skill import scan_baseline as _sb
+    return Path(_sb.__file__)
+
+
+def _load_baseline_skill_scanner():
+    """importlib-load the skill scanner module (no package structure).
+
+    The script only defines functions/constants at import time (main() is
+    __main__-guarded), so exec_module is side-effect free.
+    """
+    import importlib.util
+
+    script = _baseline_skill_script()
+    if not script.is_file():
+        raise RuntimeError(
+            f"baseline-compliance-detect scanner not found: {script} "
+            "(set AMPKIT_BASELINE_SKILL_SCRIPT or checkout reverse-skill)"
+        )
+    spec = importlib.util.spec_from_file_location("baseline_skill_scan", script)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)  # type: ignore[union-attr]
+    return mod
+
+
+def _baseline_keep_decode() -> bool:
+    """Web jobs default to cleaning apktool_out/jadx_out after the report is
+    rendered (a 100MB APK decodes to ~650MB; job history would fill the disk).
+    Set AMPKIT_BASELINE_KEEP_DECODE=1 to retain trees for debugging."""
+    return os.environ.get("AMPKIT_BASELINE_KEEP_DECODE", "") == "1"
 # 版本号单一来源 = ampkit_static.__version__。此处曾是硬编码字面量 "2.1.0"，
 # 2026-09-22 混合包事故取证时发现的漂移陷阱：openapi 版本无法作为部署鉴别器。
 app = FastAPI(title="AIPK Static Web", version=AMPKIT_VERSION)
@@ -991,12 +1046,11 @@ def scan_report(scan_id: str) -> Response:
 
 # Baseline artifacts are downloadable alongside the shared report route.
 # Strict allowlist — never build a path from user input beyond these names.
+# 2026-10-12 换水管：新 skill 产物 = findings.json（结构化证据）+
+# report-baseline.html（与 /report 路由的 report.html 同内容）。
 _BASELINE_ARTIFACTS: dict[str, str] = {
-    "matrix.json": "application/json",
-    "summary.json": "application/json",
-    "report.md": "text/markdown; charset=utf-8",
-    "report.json": "application/json",
-    "report.sarif": "application/json",
+    "findings.json": "application/json",
+    "report-baseline.html": "text/html; charset=utf-8",
 }
 
 

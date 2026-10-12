@@ -1045,11 +1045,10 @@
     box.classList.remove("hidden");
   }
 
-  // 合规基线五档计数（DEC-034 / AD-6：与漏洞轨 verdict 值域平行，绝不混用）
+  // 合规基线三态计数（baseline-compliance-detect skill；AD-6：与漏洞轨 verdict 值域平行，绝不混用）
   function renderBaselineCounts(snap, box) {
     var c = snap.baseline_counts || {};
-    var tiers = [["covered", "已覆盖"], ["未检测", "未检测"], ["proxy", "代理提示"],
-                 ["not_applicable", "不适用"], ["floor", "底线项"]];
+    var tiers = [["风险", "不安全"], ["安全", "安全"], ["未检测", "未检测"]];
     var any = false;
     tiers.forEach(function (t) {
       if (c[t[0]] != null) { any = true; box.appendChild(el("div", "vbadge")).innerHTML = "<b>" + c[t[0]] + "</b>" + t[1]; }
@@ -1073,7 +1072,7 @@
     links.innerHTML = "";
     if (snap.mode === "baseline") {
       links.classList.remove("hidden");
-      [["matrix.json", "matrix.json"], ["report.md", "report.md"], ["report.sarif", "report.sarif"]].forEach(function (a) {
+      [["findings.json", "findings.json"], ["report-baseline.html", "report-baseline.html"]].forEach(function (a) {
         var link = el("a", null, a[1]);
         link.href = tokenUrl("/api/scan/" + snap.scan_id + "/artifact/" + a[0]);
         link.target = "_blank";

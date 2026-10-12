@@ -645,41 +645,39 @@ def test_frontend_chunked_upload_contract():
 
 
 # ────────────────────────────────────────────────────────────
-# baseline track (DEC-034) — additive web integration
+# baseline track — baseline-compliance-detect skill（2026-10-12 换水管）
 # ────────────────────────────────────────────────────────────
 
 def test_baseline_stage_defs():
     keys = [k for k, _ in server.BASELINE_STAGE_DEFS]
-    assert keys == ["pack", "context", "surfaces", "matrix", "report"]
+    assert keys == ["decode", "decompile", "faces", "detect", "review", "report"]
 
 
-def _fake_run_baseline(monkeypatch, *, fail=False):
-    """Patch run_baseline at its source module — the worker imports it at call time."""
-    import ampkit_static.baseline as baseline_pkg
+def _fake_skill_scanner(monkeypatch, *, fail=False):
+    """Patch the scanner loader — the worker resolves the skill script at call time."""
 
-    def fake(apk, output, **kwargs):
-        from pathlib import Path
+    class FakeScanner:
+        def run(self, apk, output, *, skip_jadx=False, progress=None, keep_decode=True,
+                llm_review=None):
+            from pathlib import Path
 
-        if fail:
-            raise baseline_pkg.BaselineError("apk not readable")
-        out = Path(output)
-        out.mkdir(parents=True, exist_ok=True)
-        (out / "report.html").write_text("<html>baseline</html>")
-        (out / "matrix.json").write_text("{}")
-        (out / "summary.json").write_text("{}")
-        progress = kwargs.get("progress")
-        if progress:
-            for stage, _label in server.BASELINE_STAGE_DEFS:
-                progress(stage, "running — x")
-                progress(stage, "done — x")
-        return {
-            "counts": {"covered": 20, "未检测": 9, "proxy": 1, "not_applicable": 1, "floor": 6},
-            "manual_followup_count": 7,
-            "surface_states": {"apk_zip": "success"},
-        }
+            if fail:
+                raise RuntimeError("apk not readable")
+            out = Path(output)
+            out.mkdir(parents=True, exist_ok=True)
+            (out / "report-baseline.html").write_text("<html>baseline-skill</html>")
+            (out / "findings.json").write_text("{}")
+            if progress:
+                for stage, _label in server.BASELINE_STAGE_DEFS:
+                    progress(stage, "running — x")
+                    progress(stage, "done — x")
+            return {
+                "counts": {"安全": 9, "风险": 16, "未检测": 0},
+                "items": [{"result": r} for r in ["安全"] * 9 + ["风险"] * 16],
+            }
 
-    monkeypatch.setattr(baseline_pkg, "run_baseline", fake)
-    return fake
+    monkeypatch.setattr(server, "_load_baseline_skill_scanner", lambda: FakeScanner())
+    return FakeScanner
 
 
 def _wait_done(client, job_id, timeout=5.0):
@@ -695,7 +693,7 @@ def _wait_done(client, job_id, timeout=5.0):
 
 
 def test_baseline_submit_happy_path(client, monkeypatch):
-    _fake_run_baseline(monkeypatch)
+    _fake_skill_scanner(monkeypatch)
 
     r = client.post(
         "/api/baseline",
@@ -709,21 +707,24 @@ def test_baseline_submit_happy_path(client, monkeypatch):
     snap = _wait_done(client, job_id)
     assert snap["status"] == "done"
     assert snap["mode"] == "baseline"
-    assert snap["baseline_counts"]["covered"] == 20
-    assert snap["baseline_counts"]["未检测"] == 9
-    assert snap["manual_followup_count"] == 7
+    assert snap["baseline_counts"]["安全"] == 9
+    assert snap["baseline_counts"]["风险"] == 16
+    assert snap["manual_followup_count"] == 0  # 未检测计数
     assert snap["verdict_counts"] is None  # 值域不混用（AD-6）
     assert snap["report_url"] == f"/api/scan/{job_id}/report"
-    assert [s["key"] for s in snap["stages"]] == ["pack", "context", "surfaces", "matrix", "report"]
+    assert [s["key"] for s in snap["stages"]] == [
+        "decode", "decompile", "faces", "detect", "review", "report",
+    ]
     assert all(s["status"] == "done" for s in snap["stages"])
 
     # output lives under baselines/, not scans/ (scans dir stays pure for the E1 cache probe)
     assert (server.DATA_DIR / "baselines" / job_id / "report.html").is_file()
+    assert (server.DATA_DIR / "baselines" / job_id / "findings.json").is_file()
     assert client.get(f"/api/scan/{job_id}/report").status_code == 200
 
 
 def test_baseline_error_marks_job_failed(client, monkeypatch):
-    _fake_run_baseline(monkeypatch, fail=True)
+    _fake_skill_scanner(monkeypatch, fail=True)
 
     r = client.post(
         "/api/baseline",
@@ -732,7 +733,7 @@ def test_baseline_error_marks_job_failed(client, monkeypatch):
     job_id = r.json()["scan_id"]
     snap = _wait_done(client, job_id)
     assert snap["status"] == "failed"
-    assert "BaselineError" in snap["error"]
+    assert "BaselineSkillError" in snap["error"]
     assert "apk not readable" in snap["error"]
 
 
@@ -746,7 +747,7 @@ def test_baseline_rejects_non_apk(client):
 
 def test_baseline_oversize_returns_413(client, monkeypatch):
     monkeypatch.setattr(server, "AMPKIT_MAX_APK_MIB", 1)
-    _fake_run_baseline(monkeypatch)
+    _fake_skill_scanner(monkeypatch)
     r = client.post(
         "/api/baseline",
         files={"file": ("big.apk", b"x" * (1024 * 1024 + 1), "application/octet-stream")},
@@ -757,7 +758,7 @@ def test_baseline_oversize_returns_413(client, monkeypatch):
 
 
 def test_chunked_complete_mode_baseline(chunk_client, monkeypatch):
-    _fake_run_baseline(monkeypatch)
+    _fake_skill_scanner(monkeypatch)
     upload_id = _init_upload(chunk_client, size=10)
     payload = b"abcdefghij"
     for i, start in enumerate(range(0, 10, 4)):
@@ -788,7 +789,7 @@ def test_chunked_complete_rejects_unknown_mode(chunk_client):
 
 def test_scans_list_includes_mode(client, monkeypatch):
     _finish_without_pipeline(monkeypatch)
-    _fake_run_baseline(monkeypatch)
+    _fake_skill_scanner(monkeypatch)
 
     scan_id = client.post(
         "/api/scan",
@@ -806,21 +807,21 @@ def test_scans_list_includes_mode(client, monkeypatch):
 
 
 def test_artifact_route(client, monkeypatch):
-    _fake_run_baseline(monkeypatch)
+    _fake_skill_scanner(monkeypatch)
     job_id = client.post(
         "/api/baseline",
         files={"file": ("c.apk", b"PK\x03\x04 fake", "application/octet-stream")},
     ).json()["scan_id"]
     _wait_done(client, job_id)
 
-    assert client.get(f"/api/scan/{job_id}/artifact/matrix.json").status_code == 200
-    assert client.get(f"/api/scan/{job_id}/artifact/summary.json").status_code == 200
+    assert client.get(f"/api/scan/{job_id}/artifact/findings.json").status_code == 200
+    assert client.get(f"/api/scan/{job_id}/artifact/report-baseline.html").status_code == 200
     # not generated by the fake → 404, not 500
-    assert client.get(f"/api/scan/{job_id}/artifact/report.sarif").status_code == 404
+    assert client.get(f"/api/scan/{job_id}/artifact/matrix.json").status_code == 404
     # outside the allowlist / traversal → 404
     assert client.get(f"/api/scan/{job_id}/artifact/report.html").status_code == 404
-    assert client.get(f"/api/scan/{job_id}/artifact/..%2Fsummary.json").status_code == 404
-    assert client.get("/api/scan/nope/artifact/matrix.json").status_code == 404
+    assert client.get(f"/api/scan/{job_id}/artifact/..%2Ffindings.json").status_code == 404
+    assert client.get("/api/scan/nope/artifact/findings.json").status_code == 404
 
 
 def test_run_baseline_progress_callback(tmp_path, monkeypatch):
@@ -889,7 +890,7 @@ def test_frontend_baseline_contract():
     assert "function setSelectedFileB(" in html
     assert "selectedFileB" in html
 
-    # additive UI: second button, mode-aware submit, five-tier badges, artifact links
+    # additive UI: second button, mode-aware submit, three-state badges, artifact links
     assert 'id="go-baseline"' in html
     assert "合规基线检测 →" in html
     assert 'id="go">开始安全扫描 →</button>' in html  # 原按钮原样保留
@@ -899,10 +900,11 @@ def test_frontend_baseline_contract():
     assert '"/api/baseline"' in html
     assert 'completeBody.mode = "baseline"' in html
     assert "function renderBaselineCounts(" in html
-    assert '"covered", "已覆盖"' in html
+    assert '["风险", "不安全"], ["安全", "安全"], ["未检测", "未检测"]' in html  # 三态（skill 换水管）
     assert "需人工跟进" in html
     assert 'id="artifact-links"' in html
     assert "/artifact/" in html
+    assert '"findings.json", "findings.json"' in html
     assert ".log.baseline::before" in html
     assert '"$ aipk baseline"' in html
     assert 's.mode === "baseline"' in html
