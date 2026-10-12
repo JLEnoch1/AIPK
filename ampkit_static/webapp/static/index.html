@@ -362,7 +362,7 @@
   </section>
 
   <section class="card section-anchor" id="history-section">
-    <div class="card-title"><h2>历史扫描</h2><span class="hint">含重启前记录（磁盘恢复） · <a href="#history-section" id="refresh-history" style="color:inherit">刷新</a></span></div>
+    <div class="card-title"><h2>历史扫描</h2><span class="hint">最近 5 份报告 · <a href="#history-section" id="refresh-history" style="color:inherit">刷新</a></span></div>
     <div id="history"><div class="muted">暂无扫描记录</div></div>
   </section>
   <footer class="footer">AIPK Static · Evidence-driven Android security analysis</footer>
@@ -1102,7 +1102,8 @@
       if (!data || !data.scans) return;
       var box = qs("#history"); box.innerHTML = "";
       if (!data.scans.length) { box.appendChild(el("div", "muted", "暂无扫描记录")); return; }
-      data.scans.forEach(function (s) {
+      // 历史只呈现最近 5 份报告（服务端全量返回；截断只做展示层）
+      data.scans.slice(0, 5).forEach(function (s) {
         var row = el("div", "hist-item");
         var name = el("span", null, s.apk_name);
         var meta = el("span", "muted", s.scan_id + " · " + (s.mode === "baseline" ? "基线" : (s.llm_enabled ? "LLM " : "") + (s.enable_ifds ? "IFDS" : "CHA")));
