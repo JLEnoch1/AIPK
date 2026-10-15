@@ -39,11 +39,16 @@ from ampkit_static.baseline.pack import BaselinePack
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURE_A = ROOT / "tests/fixtures/baseline-ground-truth-A.json"
 
-#: 夹具 B1（设计稿 design-baseline-fixture-b.md §11.2）：账本 15/15 对齐实证样本。
+#: 夹具 B1（设计稿 design-baseline-fixture-b.md §11.2/§11.3）：账本 15/15 对齐实证样本。
 #: sha256 pin = 字节守护（E2E-09 golden 同款思路）；重建走
 #: tests/fixtures/build_synthetic_apk.sh --flutter（环境实证见工程 README）。
+#: 2026-10-15 重建（§11.3）：旧版（e850152d…）DesCipherHelper 种料被 R8 整类
+#: 剥除，3.3.2 的 B1「风险」全靠 DESTROYED⊃DES 子串假阳性撑起，B3 词边界出清
+#: 后 CI 红（A 路径仍绿 → 双源盲区）。新版：种料迁 com.github.synthetic.sdk.demo
+#: （前缀 ∈ THIRD_PARTY_PREFIXES，动作2归属可判）+ proguard keep 保名（防 R8
+#: 重命名致归属失明）+ MainActivity 活引用（dead_code_rule）。
 FIXTURE_B_APK = ROOT / "tests/fixtures/synthetic/B1-flutter-clean.apk"
-FIXTURE_B_SHA = "e850152dfbb2946ae413bae73b5fa7e3bd4aeb8d63c6e28c62c5a7a6aeb12365"
+FIXTURE_B_SHA = "1b0c1729bff5b44a185b1955deba3899d8f8a01e896615a02d4cfbceab063fb9"
 
 LEGAL_RESULTS = {"风险", "安全", "无法确定", "未检测", "不适用"}
 LEGAL_TIERS = {"covered", "未检测", "proxy", "not_applicable", "floor"}

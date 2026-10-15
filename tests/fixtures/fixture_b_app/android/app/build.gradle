@@ -49,6 +49,10 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.debug
+            // 夹具种料 keep（proguard-rules.pro 有 WHY）：R8 不得剥除/重命名
+            // com.github.synthetic.sdk.demo.**——3.3.2 命中存在性 + 动作2归属
+            // 判定都依赖种料类以真名实姓留在 smali 树里。
+            proguardFiles "proguard-rules.pro"
         }
     }
 }
