@@ -216,3 +216,38 @@ baseline 源码硬编码 mac SDK 路径，find_tools 走 env-declared SDK root�
   （_resolve_truth_apk 夹具 B 分支 + regenerable 守护 + pr_gate/ci.yml gate）；
   ③ B1/B2 双变体经 build_synthetic_apk.sh 全脚本重放一次（脚本已更新为
   split-per-abi + 种入 + guarded 独立变体）。
+
+### 11.3 B1 重建（2026-10-15）：R8 剥除种料的幻影对齐修复 ✅
+
+- **缺陷（B3 双源盲区，CI 2026-09-23..10-13 连续 24 run 红实证）**：§11.2 版
+  B1（sha256 `e850152d…`）的 `DesCipherHelper` 种料类**无任何代码引用**，
+  Flutter release 构建的 R8 收缩将其整类剥除——入库 APK 内不存在真 DES 字面量。
+  3.3.2 的 B1「风险」判果全靠 androidx 常量 `DESTROYED`⊃`DES` 等 A 域**子串
+  假阳性**撑起（§11.2 的 15/15 含此幻影对齐，当时未识破）。B3/2.1.5 词边界
+  改造（`057c1151`）出清子串噪音后 → B1 路径 3.3.2 翻「安全」≠ 账本「风险」；
+  A 路径（gpcclient 真 DES 整值/cipher-spec 命中 24 处）不受影响仍绿 →
+  本地 pr_gate（A 路径优先）全绿掩盖 CI（B1 兜底）红。教训与 N3 同款：
+  **双源设计的验证结论必须两源各自独立复核**，单源绿不代表另一源绿。
+- **修法（三件套，缺一不可）**：① 种料类迁包 `com.thirdparty.sdk.demo` →
+  `com.github.synthetic.sdk.demo`——归属判定（动作2）= 类包路径 ×
+  `report_admission.THIRD_PARTY_PREFIXES`（只读复用），旧包名不在清单内且
+  R8 重命名（首版重建 `j/a` 形态实证：E2E-02 15/15 过但 E2E-03 归属标注
+  断言空——09-20 版该标注同样靠 androidx 子串假阳性提供，第二重幻影）；
+  ② `proguard-rules.pro` keep 种料类名/包名（重命名即归属失明）；
+  ③ MainActivity 补活引用——`new-instance` 进动作3引用图（dead_code 标注
+  不触发）+ 实调 `encryptData`（防 R8 剥未用方法带走 `DES/ECB/PKCS5Padding`
+  const-string），与 `SdkWebViewClient` 既有模式同款。
+  SdkConfig（V1 凭据种料）仍无引用被剥——章节② feed 实际由
+  `assets/appBuildConfig_android.json` 经 apk_zip 面供给（detectors.py:741），
+  账本不依赖该 Java 类；SdkWebViewClient 保持 09-20 已验证形态（最小扰动）。
+- **新版实证（sha256 `1b0c1729bff5b44a185b1955deba3899d8f8a01e896615a02d4cfbceab063fb9`，
+  6,539,046 bytes）**：smali 树 `com/github/synthetic/sdk/demo/DesCipherHelper.smali`
+  （keep 后真名保留）含 `const-string "DES/ECB/PKCS5Padding"` 与整值 `"DES"`；
+  `MainActivity.smali` 含 `new-instance Lcom/github/synthetic/sdk/demo/DesCipherHelper;`
+  + `invoke-static …;->encryptData([B[B)[B`；libapp.so pub-cache 种入串在位；
+  种入+重签**字节级可重现**（重跑同 sha256）；apksigner V1+V2+V3 verify 通过。
+  构建环境同 §11.2（JDK 11 + Flutter 3.22.0 + 代理）。
+- **同车修复（CI 密封性）**：`tests/test_baseline_phase3_semantic.py` 两个
+  scan_semantic 测试（期3 `2d72330e` 引入）漏打 `LLMConfig.from_env` 桩——
+  干净环境（CI 无 LLM key）走 not_applicable 早退 → 断言假红；开发机有
+  ANTHROPIC_* 环境变量 → 假绿。按同文件 §6 既有 `_EnabledConfig` 模式补桩。

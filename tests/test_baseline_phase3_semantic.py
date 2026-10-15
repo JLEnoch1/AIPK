@@ -279,6 +279,11 @@ def test_semantic_target_class_is_relative(tmp_path, monkeypatch):
     monkeypatch.setattr(sem, "_ask_llm",
                         lambda q, c, ctx: {"finding": "branch_complete",
                                            "branches_summary": "L2 return true"})
+    # CI 密封性（2026-10-13 CI 红教训）：from_env 的 LLM 门控必须打桩——
+    # 干净环境（无 key）下 scan_semantic 走 not_applicable 早退，断言随宿主机
+    # 环境翻转（本机有 ANTHROPIC_* 环境变量时假绿）。同文件 §6 既有模式。
+    monkeypatch.setattr("ampkit_static.llm_adapter.LLMConfig.from_env",
+                        classmethod(lambda cls: _EnabledConfig()))
     result = sem.scan_semantic(_Ctx2())
     assert result.state == SUCCESS
     assert result.facts["review_items"], "应至少审到一个文件"
@@ -314,6 +319,9 @@ def test_scan_semantic_survives_unreadable_entry(tmp_path, monkeypatch):
     monkeypatch.setattr(sem, "_ask_llm",
                         lambda q, c, ctx: {"finding": "branch_complete",
                                            "branches_summary": "ok"})
+    # CI 密封性：同上（from_env 门控打桩，防 not_applicable 早退假红/假绿）
+    monkeypatch.setattr("ampkit_static.llm_adapter.LLMConfig.from_env",
+                        classmethod(lambda cls: _EnabledConfig()))
     result = sem.scan_semantic(_Ctx2())
     assert result.state == SUCCESS  # 坏条目跳过，好文件照常审
     assert result.facts["review_items"]

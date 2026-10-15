@@ -1,12 +1,38 @@
 # fixture_b_app — 合规轨夹具 B 合成 Flutter 工程
 
-> 本工程是 `docs/design-baseline-fixture-b.md`（§2 原料映射 / §11 recipe / §11.1 实测）的**可重现构建源**。
+> 本工程是 `docs/design-baseline-fixture-b.md`（§2 原料映射 / §11 recipe / §11.1 实测 / §11.3 重建）的**可重现构建源**。
 > 产物 = `tests/fixtures/synthetic/B1-flutter-clean.apk`（normal 变体，**账本 15/15 对齐夹具 A，
-> 2026-09-20 实证**，sha256 `e850152dfbb2946ae413bae73b5fa7e3bd4aeb8d63c6e28c62c5a7a6aeb12365`，
+> 2026-10-15 重建实证**，sha256 `1b0c1729bff5b44a185b1955deba3899d8f8a01e896615a02d4cfbceab063fb9`，
 > 6.5MB arm64-only）+ AndResGuard guarded 变体（W5/R2 反例覆盖，jar 获取待定）。
 > 构建：`FLUTTER_PROJECT=<本目录> tests/fixtures/build_synthetic_apk.sh --flutter`
 
-## ✅ 验证结果（2026-09-20，B1 arm64 终版）
+## ✅ 验证结果（2026-10-15，B1 重建版——R8 剥除种料修复）
+
+- **重建原因（B3 双源盲区，CI 2026-09-23..10-13 连续 24 run 红实证）**：09-20 版
+  `DesCipherHelper` 无任何代码引用 → R8 release 收缩整类剥除，入库 APK 内**不存在**
+  真 DES 字面量；3.3.2 的 B1「风险」全靠 androidx `DESTROYED`⊃`DES` 等 A 域子串
+  假阳性撑起（09-20 的 15/15 含此幻影对齐）。B3 词边界改造出清假阳性 → B1 路径
+  3.3.2 翻「安全」≠ 账本「风险」；A 路径（gpcclient 真 DES 整值命中）仍绿 →
+  本地 pr_gate 全绿掩盖 CI 红，教训与 N3（全局结论须全量 diff）同款。
+- **修法（三件套，缺一不可）**：① 种料类迁包 `com.thirdparty.sdk.demo` →
+  `com.github.synthetic.sdk.demo`——归属判定（动作2）按包路径 ×
+  `report_admission.THIRD_PARTY_PREFIXES`（只读复用），旧包名不在清单内，
+  命中归属只能 unknown、E2E-03 归属标注断言落空（09-20 版该标注同样靠
+  androidx 子串假阳性提供——第二重幻影）；② `proguard-rules.pro` keep
+  类名/包名（R8 重命名 → `j/a` 形态实证归属失明）；③ MainActivity 补活引用
+  （`new-instance` 进动作3引用图 + 实调 `encryptData` 防 R8 剥未用方法带走
+  const-string），与 `SdkWebViewClient` 种料同款模式。SdkWebViewClient/
+  SdkConfig 保持 09-20 已验证形态不动（最小扰动：3.5.5 判果不依赖归属标注，
+  V1 feed 由 `assets/appBuildConfig_android.json` 经 apk_zip 面供给）。
+- **新版实证（sha256 `1b0c1729…`，6,539,046 bytes）**：smali 树
+  `com/github/synthetic/sdk/demo/DesCipherHelper.smali`（keep 后真名保留）含
+  `const-string "DES/ECB/PKCS5Padding"` 与整值 `"DES"`；`MainActivity.smali`
+  含 `new-instance Lcom/github/synthetic/sdk/demo/DesCipherHelper;` +
+  `invoke-static …;->encryptData([B[B)[B`（活代码，dead_code 标注不触发）；
+  libapp.so pub-cache 种入串在位；种入+重签**字节级可重现**（重跑同
+  sha256）；apksigner V1+V2+V3 verify 通过。
+
+## ✅ 验证结果（2026-09-20，B1 arm64 终版——⚠️ 3.3.2 对齐系子串假阳性幻影，见上节）
 
 - 账本 diff（`tests/test_baseline_e2e.py::diff_ledger` 生产逻辑）：**15/15 全部一致**
 - E2E-03 同型断言 14/14：3.7.1=风险（hit=`dio-5.4.0#L2473`，print×token±窗口，UT-14d 脱敏）、

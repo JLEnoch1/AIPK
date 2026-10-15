@@ -85,9 +85,13 @@ CI（`.github/workflows/ci.yml` + `scripts/pr_gate.sh`）能守的都不在此�
 ## E. 已知局限（发布说明必须如实携带）
 
 - 真值仅 12/37 项、1 样本、跨 4 年版本（R6）——夹具是**下限不是验收全集**
-- **夹具 B1/B2（2026-09-19 降级为可选增强；2026-09-20 B1 已建成并验证）**：
+- **夹具 B1/B2（2026-09-19 降级为可选增强；2026-09-20 B1 已建成并验证；2026-10-15 B1 重建）**：
   **B1 normal 变体已入库**（`tests/fixtures/synthetic/B1-flutter-clean.apk`，
-  arm64-only 6.5MB，sha256 `e850152d…`）——账本 diff **15/15**、E2E-03 同型断言
+  arm64-only 6.5MB，sha256 `1b0c1729…`；旧版 `e850152d…` 的 DesCipherHelper
+  种料被 R8 整类剥除、3.3.2 对齐系 DESTROYED⊃DES 子串幻影，B3 词边界出清后
+  CI 红 3 周——重建三件套：迁包 com.github.synthetic.sdk.demo（归属可判）+
+  proguard keep（防重命名）+ MainActivity 活引用（dead_code_rule），详见
+  fixture_b_app/README 与设计稿 §11.3）——账本 diff **15/15**、E2E-03 同型断言
   14/14、五档与 gpcclient A 路径一致、种入+重签字节级可重现；构建源
   `tests/fixtures/fixture_b_app/`（README 含环境实证与跑法）。**2c CI 接线已
   完成**（`7fda7a57`）：E2E-02/03 双源解析（A 路径人工红线优先 / B1 兜底），
