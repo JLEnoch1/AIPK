@@ -15,7 +15,7 @@ Developer submits APK → pipeline runs static analysis → produces a vulnerabi
 ## Current Version
 
 - **Code version**: `2.1.14`（已上线容器 2026-10-13 09:26，PID 14130/PPID=1；A1~A6 6/6 PASS；公网 openapi=2.1.14；云端浙里报复验 安全9/风险16/未检测0 = 首轮口径）。**2.1.14 = GREY 判据硬化回退（用户拍板）**：五处恢复首轮机器轨口径——3.1.4 API 命中即安全（撤 Stetho 反向证据）/3.2.3 SP 使用即安全（撤敏感键合取）/3.4.6 带旗标即安全（撤同文件合取）/3.7.5 canary 占比即安全（撤核心 so 判据）/3.1.6 frida 命中即安全（撤扫描上下文强证据）；skill 源+vendor 同步，浙里报机器轨 安全10/风险15（首轮 9/16 中 3.4.6 差异系当时人工复核收紧非机器轨）。
-- **Web 合规轨引擎（2.1.9 起换管）**：`/api/baseline` 从老 37 项 `ampkit_static.baseline.run_baseline` 整体切到 **baseline-compliance-detect skill scanner**（25 项用户指定清单；vendor 运行源 `ampkit_static/baseline_skill/`，reverse-skill checkout 是作者源不进包，同步守护 `test_baseline_skill_sync`）；六阶段 decode/decompile/faces/detect/review/report；产物 findings.json + report-baseline.html→report.html（`/report` 路由零改动）；三态值域 风险/安全/未检测；review = LLM 形态复核（单向棘轮：LLM 只能收紧，放松一律拒绝留痕）。容器 LLM 通路坑（已修）：容器默认网关无资源分配（biz_error 400），`/data/aipk-web.env` 钉 `AMPKIT_LLM_API_KEY`+`ANTHROPIC_BASE_URL`+`AMPKIT_LLM_MODEL` 修复。**注意**：CLI `ampkit baseline`（老 37 项轨）未动，仅 web 接口换管。
+- **Web 合规轨引擎（2.1.9 起换管）**：`/api/baseline` 从老 37 项 `ampkit_static.baseline.run_baseline` 整体切到 **baseline-compliance-detect skill scanner**（25 项用户指定清单；vendor 运行源 `ampkit_static/baseline_skill/` **整目录三份入库** = 引擎 `scan_baseline.py` + `SKILL.md`（工作流/判据口径）+ `references/criteria-notes.md`（防坑笔记）；`reverse-skill/` checkout 只是作者源——独立仓库、上游对该 skill 目录长期 untracked、不进 AIPK 包，所以 vendor 副本是唯一入库/进容器的来源；同步守护 `test_baseline_skill_sync` = 整目录结构比对（映射表 + 孤儿门 + 未 vendor 门 + 内容锚）+ 逐文件字节一致）；六阶段 decode/decompile/faces/detect/review/report；产物 findings.json + report-baseline.html→report.html（`/report` 路由零改动）；三态值域 风险/安全/未检测；review = LLM 形态复核（单向棘轮：LLM 只能收紧，放松一律拒绝留痕）。容器 LLM 通路坑（已修）：容器默认网关无资源分配（biz_error 400），`/data/aipk-web.env` 钉 `AMPKIT_LLM_API_KEY`+`ANTHROPIC_BASE_URL`+`AMPKIT_LLM_MODEL` 修复。**注意**：CLI `ampkit baseline`（老 37 项轨）未动，仅 web 接口换管。
 - **Scenario pack**: `static-m2@2.0.0`（28 scenarios，漏洞轨）
 - **Baseline pack**: `baseline-37` rev 8（CLI 老轨在线口径；rev8 = 2.1.6 判据改造车：3.1.6 frida 族入判据 + TracerPid B-lite 共现 + 3.1.1/3.1.2 窄读形态过滤 + sensitive_keys 26→71；W2R 白名单 {3.1.1,3.1.2,3.1.6,3.2.3}）
 - **Active branch**: `004-baseline-phase1`（合规轨期1；fork 点 `c178b8c8`；与 origin 同步）
@@ -178,7 +178,7 @@ pytest tests/ -v
 2. `decision_log.md` — for the full reasoning behind any DEC
 3. `scenario-pack.json` / `baseline-pack.json` — scenario & baseline definitions
 4. `ampkit_static/pipeline.py` — actual pipeline flow
-5. `reverse-skill/skills/baseline-compliance-detect/SKILL.md` — web 合规轨引擎（25 项判据与人工轨道工作流）
+5. `ampkit_static/baseline_skill/SKILL.md` — web 合规轨引擎（25 项判据与人工轨道工作流）。**包内 vendor 副本是唯一入库来源**；作者源 `reverse-skill/skills/baseline-compliance-detect/`（本机 checkout，独立仓库且上游 untracked）与之逐字节一致，由 `test_baseline_skill_sync` 整目录守护。判据防坑笔记见同目录 `references/criteria-notes.md`。
 
 ### Before making changes
 - Check `decision_log.md` for relevant DECs
@@ -251,6 +251,6 @@ docs/                       ← architecture docs, findings, runbooks
 
 ⚠️ **命名**：`compliance` 一词已被占用（`scenario_pack.py:115`、`domain: "compliance"`、`union_aggregator.py:32`），合规轨一律用 **`baseline`**。禁止出现 `ampkit_static/compliance/`。
 
-⚠️ **极性**：合规轨 9 项 `polarity: hit_is_safe`（3.1.1~3.1.6、3.1.8、3.1.9、3.2.2）——命中防护代码 = 安全，缺失 = 风险。3.2.3 = hit_is_risk（默安缺陷口径，A13）。polarity 记录级（A14）。
+⚠️ **极性**：合规轨有 **9 项是 `polarity: hit_is_safe`**（3.1.1~3.1.6、3.1.8、3.1.9、3.2.2）——命中防护代码 = 安全，缺失 = 风险。3.2.3 = hit_is_risk（默安缺陷口径，A13）。polarity 记录级（A14）。**「9 项是 `polarity: hit_is_safe`」这个字面量被 `test_baseline_pack_doc_sync.py::test_claude_md_no_stale_counts` 钉死**——精简/改写本文件措辞前先看该守护（2.1.14 后的精简轮曾改丢它，pr_gate 红）。
 
 ⚠️ **归属规则相反**：漏洞轨 `report_admission.py` ownership 门把第三方 SDK 命中**排除出报告**；合规矩阵必须**标注而非过滤**（否则 3.3.2「DES 命中全在三方 SDK」被吃成「安全」= 默安假阳性成因）。合规矩阵豁免 severity 门与 ownership 门。
