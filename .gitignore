@@ -26,4 +26,30 @@ Thumbs.db
 .tools/
 evidence/
 work/
+out/
+data/
+tmp/
+output/
+prototype/scn-001/
+validation/aioobe-route/
 .pytest_cache/
+
+# Deployment shards (rebuilt by pack.sh, never committed)
+aipk-*.tar.gz
+aipk-*.tar.gz.bak
+aipk-web-*.tar.gz
+
+# Claude Code runtime
+.agents/
+.claude/skills/
+.claude/scheduled_tasks.lock
+
+# Generated analysis logs
+/tmp/flowdroid-targeted-beautybox-classified-20260731/stderr.txt
+
+# 夹具 B3/B4/B5 合成产物（zip 含构建时间戳，不可字节重现——由 build_synthetic_apk.sh 现场生成，测试用 tmp 内合成）。
+# B1-flutter-clean.apk 例外白名单：Flutter AOT 构建需 SDK+JDK11+代理链，CI 不可现场再生 →
+# 入库供 E2E-02/03 CI 常绿（design-baseline-fixture-b.md §7-2c）；构建源
+# tests/fixtures/fixture_b_app/ + 种入脚本入库可重现，字节守护 = test_fixture_b sha256 pin。
+tests/fixtures/synthetic/*
+!tests/fixtures/synthetic/B1-flutter-clean.apk

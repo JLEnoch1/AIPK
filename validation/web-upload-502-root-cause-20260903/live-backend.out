@@ -1,0 +1,22 @@
+spawn ssh -tt -o ConnectTimeout=12 -o StrictHostKeyChecking=accept-new -p 2222 snow@lingji.cai-inc.com
+
+Select a container:
+  [1] snow-creative-lab
+Enter number: ]0;root@f0bcb03e88e5:/workspace[?2004h[root@f0bcb03e88e5 workspace]# echo c2V0IC1lCnByaW50ZiAnJXNcbicgJy0tIGJhY2tlbmQgcHJvY2VzcyAtLScKcHMgLW8gcGlkLHBwaWQsbHN0YXJ0LGV0aW1lLHJzcyx2c3osY21kIC1wIDcwMTkKcHJpbnRmICclc1xuJyAnLS0gY29tcGxldGVkIFBPU1QgY291bnQgLS0nCmdyZXAgLWFjICdQT1NUIC9hcGkvc2NhbicgL2RhdGEvYWlway13ZWIubG9nCnByaW50ZiAnJXNcbicgJy0tIHVwbG9hZCBpbnZlbnRvcnkgc3VtbWFyeSAtLScKZmluZCAvZGF0YS91cGxvYWRzIC1tYXhkZXB0aCAxIC10eXBlIGYgLXByaW50ZiAnJXMgJWZcbicgfCBzb3J0IC1uIHwgdGFpbCAtMwpwcmludGYgJ3BhcnRfZmlsZXM9JwpmaW5kIC9kYXRhL3VwbG9hZHMgLW1heGRlcHRoIDEgLXR5cGUgZiAtbmFtZSAnKi5wYXJ0JyB8IHdjIC1sCnByaW50ZiAnJXNcbicgJy0tIGNhcGFjaXR5IC0tJwpkZiAtaCAvZGF0YSB8IHRhaWwgLTEK | base64 -d | bash; printf '__REMOTE_EXIT=%s__
+[?2004l[?2004h> ' $?
+[?2004l-- backend process --
+    PID    PPID                  STARTED     ELAPSED   RSS    VSZ CMD
+   7019       1 Wed Sep  2 17:43:55 2026    15:48:34 98924 349580 python3 -m uvi
+-- completed POST count --
+1
+-- upload inventory summary --
+4710980 scan-20260902172229-56b080.apk
+4710980 scan-20260902173042-2842a2.apk
+4710980 scan-20260902174514-a98708.apk
+part_files=0
+-- capacity --
+/dev/sdb        1.8T  185G  1.6T  11% /data
+__REMOTE_EXIT=0__
+]0;root@f0bcb03e88e5:/workspace[?2004h[root@f0bcb03e88e5 workspace]# exit
+[?2004llogout
+Connection to lingji.cai-inc.com closed.

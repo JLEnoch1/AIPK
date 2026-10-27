@@ -1,0 +1,108 @@
+name: CI
+
+# PR 门禁（Step4 抽查制度化）。权威序列 = scripts/pr_gate.sh（本地同源）；
+# 本 workflow 是其 CI 展开。E2E-02/03 双源（2026-09-20 起 CI 常绿）：CI 用
+# 入库夹具 B1（tests/fixtures/synthetic/B1-flutter-clean.apk，账本 15/15 对齐
+# 实证）；A 路径（gpcclient 真 APK）保持人工红线——见
+# docs/RELEASE_CHECKLIST_baseline.md（测试计划红线 2：allowed-skip 不算绿）。
+# E2E-09 golden 已通电：本 CI 装 jadx+semgrep+aapt2（钉死与 golden 同版本）
+# 并硬 fail 比对，C4 主功能零变化在 CI 结构性守门。
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pr-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # IT-11 需要 fork..HEAD 完整历史
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest -r requirements-web.txt
+
+      # ── E2E-09 工具链：版本钉死到 golden bless 时所用（tests/fixtures/
+      # scan-golden-normalized.json 的 producer.version 参与字节比对，版本
+      # 漂移 = C4 破坏，须在此同步或重 bless）。jadx=1.5.5 / semgrep=1.171.0 /
+      # aapt2=2.20-15087165（build-tools 37.0.0）。find_jadx() 经 .tools/jadx-*/
+      # bin/jadx glob 命中；find_semgrep() 经 PATH 命中；find_aapt2() 经
+      # ANDROID_HOME → build-tools 命中。 ──
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: 安装 jadx 1.5.5（解压到 .tools/jadx-1.5.5）
+        run: |
+          curl -sL https://github.com/skylot/jadx/releases/download/v1.5.5/jadx-1.5.5.zip -o /tmp/jadx.zip
+          mkdir -p .tools && unzip -q /tmp/jadx.zip -d .tools/jadx-1.5.5
+          chmod +x .tools/jadx-1.5.5/bin/jadx   # zip 解包不保证执行位（CI 首跑实证 exit 126）
+          .tools/jadx-1.5.5/bin/jadx --version
+
+      - name: 安装 semgrep 1.171.0（PATH）
+        run: |
+          pip install semgrep==1.171.0
+          semgrep --version
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'build-tools;37.0.0 platforms;android-36'
+
+      - name: 安装 apktool 3.0.2（baseline smali 面依赖；与部署 part5 工具片同源同版本）
+        run: |
+          # ⚠️ 版本钉死 3.0.2，勿盲改：2.9.3 会解码归档内**任意** *.dex，撞上三方 SDK
+          # 塞在 assets/ 下的非 DEX 魔数加密 blob（MSA OAID 形态，国内企业 App 近乎
+          # 标配）即 rc=1 整体 abort → smali 面 failed → 12/37 项失去负面结论能力。
+          # 3.0.2 只解 root classes*.dex。详见 pack.sh:49-58 与 CLAUDE.md Known Issue 0b。
+          # 改动须三处同步：本文件、pack.sh、重跑 A 路径账本。
+          curl -sL https://github.com/iBotPeaches/Apktool/releases/download/v3.0.2/apktool_3.0.2.jar -o /tmp/apktool_3.0.2.jar
+          printf '#!/bin/sh\nexec java -jar /tmp/apktool_3.0.2.jar "$@"\n' | sudo tee /usr/local/bin/apktool >/dev/null
+          sudo chmod +x /usr/local/bin/apktool
+          apktool --version
+
+      - name: 全量测试（IT-16 + 夹具A/B 守护 + E2E-02/03 经夹具 B1 CI 常绿 + 三条核心语义回归）
+        run: |
+          # find_aapt2/find_apksigner 经 ANDROID_HOME 解析（setup-android 注入
+          # ANDROID_SDK_ROOT）；E2E-02/03 B1 路径需要 aapt2/apksigner/apktool 齐。
+          export ANDROID_HOME="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          python -m pytest tests/ -q
+
+      - name: IT-11 只读库 diff 断言（baseline commit range 相对 fork point）
+        env:
+          BASELINE_FORK_REF: c178b8c8
+        run: |
+          FORK="${BASELINE_FORK_REF}"
+          if ! git rev-parse --verify "$FORK" >/dev/null 2>&1; then
+            echo "❌ fork ref $FORK 不可见（fetch-depth 配置错误）"; exit 1
+          fi
+          # 限定豁免（与 pr_gate.sh 同步）：orchestrate.py = commit 07fe0556 主功能轨
+          # 缺陷修复（T4 冒烟抓出，golden 字节级复证），非 baseline 服役性改动。
+          TOUCHED="$(git diff --name-only "$FORK"..HEAD -- \
+            ampkit_static/flowdroid_adapter.py ampkit_static/flutter \
+            ampkit_static/pipeline.py scenario-pack.json \
+            ampkit_static/full_validation.py \
+            ':(exclude)ampkit_static/flutter/orchestrate.py' || true)"
+          if [ -n "$TOUCHED" ]; then
+            echo "❌ baseline commits 触碰只读文件（§2.1 只读复用契约）:"
+            echo "$TOUCHED"; exit 1
+          fi
+          echo "ok: 只读文件零触碰"
+
+      - name: R1 裸工具链路径 grep（DEC-032，范围含测试与脚本）
+        run: |
+          ! grep -rEn 'Library/Android/sdk|/usr/local/(bin|opt)/' \
+            ampkit_static/baseline/ tests/test_baseline*.py scripts/gen_baseline_fixture_a.py
+
+      - name: E2E-09 golden 字节比对（C4 主功能零变化，硬 fail）
+        run: |
+          export ANDROID_HOME=$ANDROID_SDK_ROOT
+          python scripts/e2e09_golden.py --compare

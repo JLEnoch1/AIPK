@@ -1,0 +1,32 @@
+--- /Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/ORIGINAL_FILE	2026-08-14 11:28:20
++++ /Users/zcy/Documents/AIPK/validation/deeplink-webview-repro/MODIFIED_FILE	2026-08-14 11:28:20
+@@ -5,8 +5,9 @@
+ APK="/Users/zcy/Downloads/1__prod__ONLINE__testing_main_20260421__20260422174319.apk"
+ JAVA="/opt/homebrew/opt/openjdk@17/bin/java"
+ JAR="$ROOT/.tools/flowdroid/soot-infoflow-cmd-jar-with-dependencies.jar"
++PATCH_JAR="$ROOT/tools/soot-patches.jar"
+ PLATFORMS="$ROOT/.tools/appshark/config/tools/platforms"
+-OUT_ROOT="$ROOT/validation/deeplink-webview-repro/baseline"
++OUT_ROOT="$ROOT/validation/deeplink-webview-repro/modified"
+ 
+ PAIR="${1:?pair name required}"
+ case "$PAIR" in
+@@ -42,13 +43,17 @@
+   print "$SINK -> _SINK_"
+ } > "$SS"
+ 
++# Modified branch: prepend the synchronized AbstractHost override and invoke
++# FlowDroid's main class directly. Java's -jar mode ignores an external -cp.
+ CMD=(
+   "$JAVA"
+   -Xmx10g
++  -Xlog:class+load=info
+   -XX:+HeapDumpOnOutOfMemoryError
+   "-XX:HeapDumpPath=$OUT/heapdump.hprof"
+   "-Xlog:gc*:file=$OUT/gc.log:time,level,tags"
+-  -jar "$JAR"
++  -cp "$PATCH_JAR:$JAR"
++  soot.jimple.infoflow.cmd.MainClass
+   -a "$APK"
+   -p "$PLATFORMS"
+   -s "$SS"

@@ -1,0 +1,68 @@
+AIPK Web 100 MiB upload-limit verification
+Date: 2026-09-01 Asia/Shanghai
+
+变更分支/字段：Git 003-taintBFS / 外层网关 client_max_body_size：100m → 256m（仅验证副本）
+
+FOUR ARTIFACT PATHS
+MODIFIED_FILE: /Users/zcy/Documents/AIPK/validation/web-upload-limit-20260901/MODIFIED_FILE
+DIFF_FILE: /Users/zcy/Documents/AIPK/validation/web-upload-limit-20260901/DIFF_FILE
+VERIFICATION.txt: /Users/zcy/Documents/AIPK/validation/web-upload-limit-20260901/VERIFICATION.txt
+ROLLBACK.sh: /Users/zcy/Documents/AIPK/validation/web-upload-limit-20260901/ROLLBACK.sh
+
+HASHES
+ORIGINAL_FILE sha256: 0581164bf400f06bdb2a6967ea1d438b048552091f431220963667286213e62f
+MODIFIED_FILE sha256: 6980d2f82c2dfd96a2fa90b95533223932e9e49c3bf6a21ce4e39edf89ed0847
+
+DIRECT APPLICATION CHECK
+Command:
+python3 validation/web-upload-limit-20260901/direct_app_probe.py --file-size 104857600
+Input: one 104857600-byte APK multipart upload sent directly to the project ASGI app; scan worker replaced by a no-op so only upload persistence is tested.
+Literal output:
+input_bytes=104857600 http_status=200 stored_bytes=104857600 stored_files=1
+exit_status=0
+Result: the FastAPI/Starlette/Uvicorn application path accepts and persists an exact 100 MiB file.
+
+OBSERVED PUBLIC-GATEWAY BOUNDARY
+Input: header-only Expect: 100-continue probes; no body was sent and no scan job was created.
+Literal output:
+104857600 HTTP/1.1 100 Continue
+104857601 HTTP/1.1 413 Request Entity Too Large
+exit=0
+Result: the public gateway request-body cap is exactly 104857600 bytes. A 104857600-byte file cannot fit after multipart metadata is added.
+
+BASELINE
+Exact command:
+python3 validation/web-upload-limit-20260901/proxy_limit_probe.py --config validation/web-upload-limit-20260901/ORIGINAL_FILE --file-size 104857600 --expect-http 413
+Input: client_max_body_size=100m; file_bytes=104857600; curl multipart fields file, llm, enable_ifds, use_cache.
+Literal output/result:
+limit_bytes=104857600 file_bytes=104857600 request_bytes=104858159 http_status=413 backend_received=0 result=BLOCKED body={"detail":"request body too large"}
+Exit status: 0
+
+MODIFIED
+Exact command:
+python3 validation/web-upload-limit-20260901/proxy_limit_probe.py --config validation/web-upload-limit-20260901/MODIFIED_FILE --file-size 104857600 --expect-http 200
+Input: client_max_body_size=256m; file_bytes=104857600; the same curl multipart fields.
+Literal output/result:
+limit_bytes=268435456 file_bytes=104857600 request_bytes=104858159 http_status=200 backend_received=104858159 result=ACCEPTED body={"result":"accepted"}
+Exit status: 0
+
+ROLLBACK
+Exact commands:
+cp validation/web-upload-limit-20260901/MODIFIED_FILE validation/web-upload-limit-20260901/rollback-copy
+validation/web-upload-limit-20260901/ROLLBACK.sh validation/web-upload-limit-20260901/rollback-copy && python3 validation/web-upload-limit-20260901/proxy_limit_probe.py --config validation/web-upload-limit-20260901/rollback-copy --file-size 104857600 --expect-http 413
+Input: a separate copy of MODIFIED_FILE; rollback target behavior is client_max_body_size=100m and HTTP 413 for the same multipart request.
+Literal output/result:
+restored_file=validation/web-upload-limit-20260901/rollback-copy expected_sha256=0581164bf400f06bdb2a6967ea1d438b048552091f431220963667286213e62f actual_sha256=0581164bf400f06bdb2a6967ea1d438b048552091f431220963667286213e62f result=RESTORED
+limit_bytes=104857600 file_bytes=104857600 request_bytes=104858159 http_status=413 backend_received=0 result=BLOCKED body={"detail":"request body too large"}
+Exit status: 0
+Restored behavior/status: rollback SHA-256 matches ORIGINAL_FILE; the restored 100m branch again returns HTTP 413 before the application receives any bytes.
+
+PROJECT TEST BASELINE
+Exact command:
+python3 -m pytest -q tests/test_webapp.py
+Literal result:
+21 passed, 1 warning in 0.14s
+Exit status: 0
+
+DIAGNOSIS
+The application has no 100 MiB upload cap. The public managed Nginx gateway rejects request bodies above exactly 104857600 bytes. Multipart encoding adds 559 bytes in the local reproduction, so the exact 100 MiB file becomes a 104858159-byte request and is rejected before FastAPI. The frontend then masks the 413 because it parses every non-401 response as JSON and has no catch/finally path.

@@ -1,0 +1,55 @@
+--- validation/overreport-root-cause/ORIGINAL_FILE	2026-08-31 15:36:35
++++ validation/overreport-root-cause/MODIFIED_FILE	2026-08-31 15:36:52
+@@ -181,7 +181,41 @@
+ # suppressed（安全，guard 已证）不进入报告。needs_review / heuristic_only /
+ # not_seen / inconclusive / info / fact 均不进入报告（保留在 findings-raw.json）。
+ ADMITTED_VERDICTS: frozenset[str] = frozenset({"proven", "actionable_static"})
++
++# ``actionable_static`` is produced by single-site structural/pattern rules.  A
++# pattern hit is a candidate, not yet a disclosure-quality vulnerability: the
++# caller must attach the three proof gates and a reproducible artifact before it
++# can enter the confirmed report.  ``proven`` keeps its existing IFDS evidence
++# contract; this narrow gate is deliberately the lowest-cost fix for the
++# observed over-reporting branch.
++REQUIRED_VALIDATION_GATES: tuple[str, ...] = (
++    "reachable",
++    "controllable",
++    "impactful",
++)
++
++
++def actionable_static_validation_decision(
++    finding: dict[str, Any],
++) -> tuple[bool, str]:
++    """Require explicit reachability/control/impact proof for pattern findings."""
++    if str(finding.get("verdict") or "") != "actionable_static":
++        return True, "非 actionable_static"
+ 
++    validation = finding.get("validation")
++    if not isinstance(validation, dict):
++        validation = {}
++    missing = [
++        gate for gate in REQUIRED_VALIDATION_GATES
++        if validation.get(gate) is not True
++    ]
++    artifacts = validation.get("artifacts") or []
++    if not isinstance(artifacts, list) or not any(str(item).strip() for item in artifacts):
++        missing.append("artifact")
++    if missing:
++        return False, "validation_missing=" + ",".join(missing)
++    return True, "验证闭环"
++
+ # Known third-party SDK package prefixes. Ownership is matched against the
+ # finding's code location (file path / method signature), normalizing "/" to ".".
+ # Extend this list when a new bundled SDK shows up in a scan.
+@@ -369,6 +403,10 @@
+     if is_third_party(finding):
+         return False, "第三方 SDK"
+ 
++    validation_ready, validation_reason = actionable_static_validation_decision(finding)
++    if not validation_ready:
++        return False, validation_reason
++
+     return True, "准入"
+ 
+ 

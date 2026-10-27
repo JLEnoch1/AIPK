@@ -1,0 +1,4 @@
+run.sh=absent
+auto_redirect=false
+terminal_ui=false
+gradient_progress=false

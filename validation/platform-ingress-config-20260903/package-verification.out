@@ -1,0 +1,2 @@
+package=dist/aipk-2.0.0-part1-code.tar.gz member=platform-nginx.conf package_sha256=27df1977f06e787322a388c8994a12f6a62071c7ab1af458daffe6a9c2101da6 live_sha256=27df1977f06e787322a388c8994a12f6a62071c7ab1af458daffe6a9c2101da6 result=PASS
+exit_status=0

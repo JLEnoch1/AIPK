@@ -1,0 +1,16 @@
+# AIPK Web UI runtime dependencies (single-container deployment).
+# The scan engines themselves (JADX, Semgrep, Soot/FlowDroid, AppShark, aapt2)
+# are external binaries under .tools/ and are mounted at runtime, not pip-installed.
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+pyyaml>=6.0
+androguard>=4.1
+# ── CI 漂移护栏（2026-10-15 实证）─────────────────────────────────────────────
+# starlette 1.8.0（2026-10-13..15 间发布）移除 TestClient 的 httpx 支持（改
+# httpx2 硬依赖）→ tests/test_webapp* collection 阶段直接 RuntimeError。
+# 钉回 2026-10-13 CI 实证绿组合：fastapi 0.143.x + starlette 1.7.x + httpx 0.28.x。
+# httpx 此前仅经 semgrep==1.171.0→mcp==1.23.3 传递供给（隐式耦合——semgrep 换版
+# 即静默断链），此处显式声明。httpx2 迁移另立车：需与 webapp 部署树联动验证。
+starlette<1.8
+httpx>=0.27

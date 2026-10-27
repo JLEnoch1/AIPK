@@ -1,8 +1,0 @@
-package anetwork.channel.stat;
-
-/* JADX INFO: loaded from: classes.dex */
-public class NetworkStat {
-    public static INetworkStat getNetworkStat() {
-        return NetworkStatCache.getInstance();
-    }
-}

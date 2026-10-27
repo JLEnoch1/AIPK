@@ -1,1 +1,0 @@
-  mResumedActivity=ActivityRecord{c6319cb u0 cn.gov.zcy.gpcclient/.ui.activity.ZcyMainActivity t231}

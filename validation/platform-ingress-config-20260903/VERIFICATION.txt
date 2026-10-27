@@ -1,0 +1,116 @@
+AIPK platform ingress configuration change verification
+Date: 2026-09-03 Asia/Shanghai
+
+CHANGED BRANCH/FIELD
+Git branch: 003-taintBFS
+Field: platform ingress large-upload policy
+- client_max_body_size: absent/documented only -> 256m
+- client_body_timeout: absent -> 600s
+- proxy_send_timeout: absent -> 600s
+- proxy_read_timeout: absent -> 600s
+- send_timeout: absent -> 600s
+
+LIVE CHANGED FILES
+/Users/zcy/Documents/AIPK/platform-nginx.conf
+/Users/zcy/Documents/AIPK/deploy.sh
+/Users/zcy/Documents/AIPK/merge-deploy.sh
+/Users/zcy/Documents/AIPK/docker-compose.yml
+/Users/zcy/Documents/AIPK/.env.example
+/Users/zcy/Documents/AIPK/pack.sh
+/Users/zcy/Documents/AIPK/tests/test_platform_ingress_config.py
+/Users/zcy/Documents/AIPK/decision_log.md
+
+FOUR ARTIFACT PATHS
+MODIFIED_FILE: /Users/zcy/Documents/AIPK/validation/platform-ingress-config-20260903/MODIFIED_FILE
+DIFF_FILE: /Users/zcy/Documents/AIPK/validation/platform-ingress-config-20260903/DIFF_FILE
+VERIFICATION.txt: /Users/zcy/Documents/AIPK/validation/platform-ingress-config-20260903/VERIFICATION.txt
+ROLLBACK.sh: /Users/zcy/Documents/AIPK/validation/platform-ingress-config-20260903/ROLLBACK.sh
+
+MODIFIED_FILE SHA-256
+27df1977f06e787322a388c8994a12f6a62071c7ab1af458daffe6a9c2101da6
+
+BASELINE
+Exact command:
+python3 validation/platform-ingress-config-20260903/verify_config.py validation/platform-ingress-config-20260903/original-tree --expect absent
+Input: preserved pre-change tree; platform-nginx.conf is absent.
+Literal output/result:
+root=validation/platform-ingress-config-20260903/original-tree config_exists=False expected=absent result=PASS
+exit_status=0
+
+MODIFIED
+Exact command:
+python3 validation/platform-ingress-config-20260903/verify_config.py . --expect target
+Input: live changed workspace and platform-nginx.conf SHA-256 27df1977f06e787322a388c8994a12f6a62071c7ab1af458daffe6a9c2101da6.
+Literal output/result:
+root=. client_max_body_size=256m client_body_timeout=600s proxy_send_timeout=600s proxy_read_timeout=600s send_timeout=600s ref_pack.sh=true ref_deploy.sh=true ref_merge-deploy.sh=true ref_docker-compose.yml=true ref_.env.example=true expected=target result=PASS
+exit_status=0
+
+ROLLBACK
+Exact commands:
+validation/platform-ingress-config-20260903/ROLLBACK.sh validation/platform-ingress-config-20260903/rollback-copy
+python3 validation/platform-ingress-config-20260903/verify_config.py validation/platform-ingress-config-20260903/rollback-copy --expect absent
+Input: a separate copy of the modified deployment/configuration tree.
+Literal output/result:
+restored_tree=validation/platform-ingress-config-20260903/rollback-copy config_status=ABSENT test_status=ABSENT result=RESTORED
+root=validation/platform-ingress-config-20260903/rollback-copy config_exists=False expected=absent result=PASS
+exit_status=0
+Restored behavior/status: the separate rollback tree matches the pre-change state
+for the six original files, and the newly added platform-nginx.conf and ingress
+contract test are absent. The live workspace and MODIFIED_FILE remain changed.
+
+PROJECT TEST BASELINE
+Exact command:
+python3 -m pytest -q tests/test_webapp.py
+Input: project before this configuration change.
+Literal output/result:
+................................                                         [100%]
+32 passed, 1 warning in 0.45s
+exit_status=0
+
+PROJECT TEST MODIFIED
+Exact command:
+python3 -m pytest -q tests/test_webapp.py tests/test_platform_ingress_config.py
+Input: live changed project, including the ingress contract test.
+Literal output/result:
+..................................                                       [100%]
+34 passed, 1 warning in 0.44s
+exit_status=0
+
+SHELL SYNTAX
+Exact command:
+bash -n deploy.sh merge-deploy.sh pack.sh
+Literal output/result: (empty; syntax accepted)
+exit_status=0
+
+PACKAGE VERIFICATION
+Exact command:
+bash pack.sh; tar xOf dist/aipk-2.0.0-part1-code.tar.gz platform-nginx.conf | shasum -a 256; shasum -a 256 platform-nginx.conf
+Input: rebuilt AIPK 2.0.0 part1 deployment package.
+Literal output/result:
+package=dist/aipk-2.0.0-part1-code.tar.gz member=platform-nginx.conf package_sha256=27df1977f06e787322a388c8994a12f6a62071c7ab1af458daffe6a9c2101da6 live_sha256=27df1977f06e787322a388c8994a12f6a62071c7ab1af458daffe6a9c2101da6 result=PASS
+exit_status=0
+
+REMOTE STAGING
+Exact commands:
+work/pty-upload-test.exp platform-nginx.conf /data/platform-nginx.conf
+cp /data/platform-nginx.conf /workspace/platform-nginx.conf
+Input: the verified live platform-nginx.conf.
+Literal output/result:
+27df1977f06e787322a388c8994a12f6a62071c7ab1af458daffe6a9c2101da6  /data/platform-nginx.conf
+27df1977f06e787322a388c8994a12f6a62071c7ab1af458daffe6a9c2101da6  /workspace/platform-nginx.conf
+REMOTE_CONFIG_STATUS=STAGED
+exit_status=0
+
+POST-STAGE PUBLIC BOUNDARY
+Exact command:
+python3 validation/web-upload-502-root-cause-20260903/live_boundary_probe.py --host snow.lingji.cai-inc.com
+Input: header-only Expect probes against the public platform ingress.
+Literal output/result:
+content_length=93323264 first_response=HTTP/1.1 100 Continue
+content_length=104857600 first_response=HTTP/1.1 100 Continue
+content_length=104857601 first_response=HTTP/1.1 413 Request Entity Too Large
+boundary_bytes=104857600 result=PASS
+exit_status=0
+Status: the configuration is changed in source, deployment package, /data, and
+/workspace. The public host Nginx still reports its previous 100 MiB boundary;
+the platform-owned active server/location has not yet included/reloaded this file.

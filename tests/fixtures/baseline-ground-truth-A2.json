@@ -1,0 +1,199 @@
+{
+  "schema": "baseline-fixture-a2/v1",
+  "generated_from": null,
+  "provenance": {
+    "author": "zcy（用户副署，2026-09-23 会话内逐项裁决）",
+    "contamination": "full",
+    "countersigned": [
+      "3.1.1",
+      "3.1.2",
+      "3.1.3",
+      "3.1.4",
+      "3.1.5",
+      "3.1.6",
+      "3.1.8",
+      "3.1.9",
+      "3.2.2-exemption"
+    ],
+    "evidence_pack": "docs/findings/2026-09-23-a2-evidence-zhelibao.md",
+    "worksheet": "docs/findings/2026-09-22-a2-authoring-worksheet-zhelibao.md",
+    "countersign_record": "docs/test-plan-a2-authoring.md 附录 A（v1.0 冻结；v1.1 = 3.2.3 副署重开，见 countersign_reopens）",
+    "countersign_reopens": [
+      {
+        "item": "3.2.3",
+        "date": "2026-09-24",
+        "change": "expected 安全 → 风险",
+        "ruling": "rev8 R5 复合键清单（45 条，JR/T 0171-2020 C2/C3 引用+作者裁决）落地触发 W-1（双样本 3.2.3 命中数变化申报）：device 族键双样本各 15 文件级合取命中（11 为三方 SDK 真 const-string 写入——umeng/小米 push/agoo/网易云信/cntrust/hisign 明文 SP 写设备标识，§6.6 归属标注）。用户重拍板=接受翻档：W2R 白名单扩为 {3.1.1,3.1.2,3.1.6,3.2.3}；清单不裁剪（按样本命中反向裁剪=单样本过拟合方向，与治理目标相悖；device 族=子项1 拍板明示入）。原「安全」为 rev7 26 键判据下的正确后果（2.1.5 W2R 拍板在案），rev8 判据演进后按新判据重判。",
+        "evidence": "docs/findings/2026-09-24-r5-sensitive-keys-authoring.md §5（W-1 双样本实测明细 + 重拍板记录）",
+        "countersigned_by": "zcy（2026-09-24 会话内裁决，W-1 重拍板）"
+      }
+    ],
+    "policy_rulings": {
+      "P1": "D-A2-1 学说 + D-A2-6 窄读：3.1.x 静态真值 = 找「检测标识」（反 frida/反调试器/反注入类检测代码）。有一个就是有，都没有就是都没有（非对称）。归属不是判据维度。裸 API 触碰（崩溃库 ptrace）与平台鉴权 verify 形态（检测「对方是否可信」而非「自己是否被魔改」）不是检测标识。",
+      "P2": "D-A2-2 + D-A2-7：NIM SDK `TracerPid:`（带冒号）= aws-c-common 崩溃报告输出标签，非检测标识（2.1.4 意图信号判据被字节证伪）；libtiny_magic.so（百度 mshield）`strstr(栈缓冲,\"frida\")` 扫描例程 = 检测实锤（N26 指令级 xref）→ 3.1.6 = 安全。",
+      "P3": "风险（按生产包标准）：测试渠道包亦按生产包标准执行判据，渠道自称不豁免；后续所有非生产渠道样本同此口径（2026-09-23 选定裁决）。"
+    },
+    "moan_report_consulted": "《政采云APP Android 客户端安全测试报告 V1.0》（2022-08-18，对象 gpcclient 3.19.1）——按 D-A2-3 分层处置：判定值不入 expected（动态项不入账/实错不翻案/正确项仅 note 对照），方法论原则抽取入账"
+  },
+  "primary_sample": {
+    "package": "cn.gov.zcy.reimburse.client",
+    "versionName": "3.0.3",
+    "label": "浙里报测试",
+    "sha256": "cc3733ecc1afb6a4d01e33cb7f596a8a9ddf4f0dbffb529c7b24076adbc6432a",
+    "size_bytes": 99571088,
+    "classification": "同库家族不同 App（与 gpcclient 共享 cn.gov.zcy.gpcclient 代码库；跨系列缺口按方案 B 显式保留）"
+  },
+  "ledger_counts": {
+    "records_with_ground_truth": 15,
+    "total_entries": 16,
+    "verdict_entries": 14,
+    "open_entries": 1,
+    "negative_assertion_entries": 1
+  },
+  "entries": [
+    {
+      "item": "3.1.6",
+      "name": "Native 层动态调试检测",
+      "kind": "verdict",
+      "expected": "安全",
+      "evidence_ref": "N26/N17：libtiny_magic.so（百度 mshield，JNI 串归属实锤）内小写 frida 串唯一代码 xref @0xac48 = adrp+add 装载 → bl strstr（栈行缓冲, \"frida\"）扫描形态；同一例程簇（39 xref）装载 --daemon/daemonsu（SuperSU 守护检测）/%s/%s（/proc 路径拼接）/odex-dalvik-cache（篡改校验），邻簇装载 -1:jdwp:*java（/proc/net/tcp JDWP 检测 sscanf 格式串）；导入面 opendir/readdir/fgets/sscanf/stat 齐备。按 D-A2-6 🔴1 预设定语义：被扫描例程引用 = 检测实锤",
+      "note": "⚡冲突项：scanner 现值=风险/hits=0（TracerPid 被 _strings(limit=20000) 截断于位次 39,957 + frida 族不在判据）。守则 §2：真值独立确认 → 修 scanner 不修夹具（rev8：frida 族入判据带词边界 + 截断诚实化 + 串命中→代码路径判定同车，D-A2-5）。TracerPid: 标签形态不计（D-A2-2）。分析覆盖浙里报副本；gpcclient 副本同名库不同 sha（N21），rev8 验证时补跑",
+      "apk_sha256": "cc3733ecc1afb6a4d01e33cb7f596a8a9ddf4f0dbffb529c7b24076adbc6432a"
+    },
+    {
+      "item": "3.1.1",
+      "name": "应用完整性检测",
+      "kind": "verdict",
+      "expected": "风险",
+      "evidence_ref": "ITEM 2：一方 cn/gov/zcy MessageDigest 引用 = 0；getPackageInfo 仅 GPCClientApp×2 文件（无摘要比对形态）。N16 窄读（D-A2-6）：mshield sourceDir 读取用途未判读、baidu/sharesdk 签名形态=平台鉴权非自校验 → 无完整性自校验检测标识",
+      "note": "默安判「安全」= ①类确认证据伪影（D-A2-3：「重打包安装失败」是系统签名校验，与其 3.1.2「重签名正常运行」自相矛盾）——不得翻案",
+      "apk_sha256": "cc3733ecc1afb6a4d01e33cb7f596a8a9ddf4f0dbffb529c7b24076adbc6432a"
+    },
+    {
+      "item": "3.1.2",
+      "name": "应用签名校验检测（App 自校验）",
+      "kind": "verdict",
+      "expected": "风险",
+      "evidence_ref": "N8：signatures 直读命中 = sharesdk（平台转发）+ fq2/gq2/iq2/kq2（.class synthetic，R8 包装 androidx PackageInfoCompat$Api28Impl，非手写代码）+ baidu SignUtils（AK 鉴权：读 com.baidu.BaiduMap + Signature.hashCode）。N16 窄读（D-A2-6）：全部为「对方是否可信」鉴权形态，无「自己是否被魔改」自校验比对形态；一方 cn/gov/zcy 直读 = 0",
+      "note": "注记（never silent）：nq2（Flutter MethodChannel 插件，签名 toByteArray 传 Dart 侧）之 Dart 侧用途未定、r65（hihonor push）签名 MessageDigest=推送鉴权形态——均不得作为翻「安全」依据",
+      "apk_sha256": "cc3733ecc1afb6a4d01e33cb7f596a8a9ddf4f0dbffb529c7b24076adbc6432a"
+    },
+    {
+      "item": "3.1.3",
+      "name": "DEX 代码加密程度检测",
+      "kind": "verdict",
+      "expected": "风险",
+      "evidence_ref": "N6/ITEM 4：root classes1~6.dex 魔数全部合法（dex\\n035）；assets 唯一非 root dex = A3AEECD8.dex（MSA OAID，A 样本 R3 负断言已固化非壳）；lib 名单无壳厂商特征（secneo/bangcle/ijiami 等）→ 未加固 = 本项风险",
+      "note": "与 A 样本真值同型（gpcclient 3.1.3 = 风险）；默安对 3.19.1 判「不安全(高)」= ③类确认正确（note 对照）",
+      "apk_sha256": "cc3733ecc1afb6a4d01e33cb7f596a8a9ddf4f0dbffb529c7b24076adbc6432a"
+    },
+    {
+      "item": "3.1.4",
+      "name": "DEX 动态调试检测",
+      "kind": "verdict",
+      "expected": "安全",
+      "evidence_ref": "GAP-4/N10：Debug.isDebuggerConnected 检测标识存在——com/baidu/mshield/x0/g/a.smali:643,652（带 \"Debug.isDebuggerConnected()=\" 日志形态）、com/beizi/fusion（EnvInfo/tool.v）、io/sentry/android/core/c.smali。D-A2-1：归属非判据维度，检测 API 调用形态成立即计（有一个就是有）",
+      "note": "一方 cn/gov/zcy 命中 = 0（如实申报）；判据为存在性口径（pack judgment_basis=presence）",
+      "apk_sha256": "cc3733ecc1afb6a4d01e33cb7f596a8a9ddf4f0dbffb529c7b24076adbc6432a"
+    },
+    {
+      "item": "3.1.5",
+      "name": "Native 层代码加固检测",
+      "kind": "verdict",
+      "expected": "风险",
+      "evidence_ref": "ITEM 6：libapp.so（41,272,216 B）ELF 符号总数 = 9，其中 _kDart* = 5（VmSnapshot/IsolateSnapshot Instructions+Data+BuildId）→ Dart AOT 快照容器，未混淆 = 本项风险",
+      "note": "与 A 样本真值同型；默安对 3.19.1 判「不安全(高)」（ghidra 反编译成功）= ③类确认正确（note 对照）",
+      "apk_sha256": "cc3733ecc1afb6a4d01e33cb7f596a8a9ddf4f0dbffb529c7b24076adbc6432a"
+    },
+    {
+      "item": "3.1.8",
+      "name": "模拟器检测",
+      "kind": "verdict",
+      "expected": "安全",
+      "evidence_ref": "GAP-4/N8：模拟器检测标识存在——com/beizi/fusion/tool/q.smali、com/umeng/commonsdk/internal/utils/k.smali、fq.smali（N8 实锤 = io.sentry 内部类：Lio/sentry/SentryLevel 引用 + goldfish/ranchu/Genymotion/Build.FINGERPRINT 检测串）。D-A2-1：归属非判据维度",
+      "note": "一方 cn/gov/zcy 命中 = 0（如实申报）",
+      "apk_sha256": "cc3733ecc1afb6a4d01e33cb7f596a8a9ddf4f0dbffb529c7b24076adbc6432a"
+    },
+    {
+      "item": "3.1.9",
+      "name": "Root 环境检测",
+      "kind": "verdict",
+      "expected": "安全",
+      "evidence_ref": "GAP-4/N20/N23：多层 root 检测标识存在——①native：libtiny_magic.so（mshield）检测表含 su 路径×9（/system/xbin/mciu、we-need-root/su-backup 等）+ daemonsu + --daemon（N23 串表原文）②DEX：s35.smali 2,021 行完整检测类（su 枚举+checkRootFile+/proc/*/maps 扫描+Substrate/Xposed 检测含日志文案）③cntrust securecore / icinfo hxcertcore（证书安全组件）/ umeng / beizi / bytedance。D-A2-1：归属非判据维度，多层命中",
+      "note": "注记（never silent）：s35 引用者 = ry4.smali（一跳可达已证），深层调用链与归属未定（U5 同型）——不影响「有一个就是有」计数，但账本如实申报",
+      "apk_sha256": "cc3733ecc1afb6a4d01e33cb7f596a8a9ddf4f0dbffb529c7b24076adbc6432a"
+    },
+    {
+      "item": "3.2.3",
+      "name": "Shared Preference 文件明文存储敏感信息",
+      "kind": "verdict",
+      "expected": "风险",
+      "evidence_ref": "N2【已核实，rev7 26 键判据下】：GPCClientApp.smali 敏感键实为 const-string \"phoneModel\"（设备型号，非手机号）；anet/channel cookie 命中实为 network_cookie_monitor/network_cookie_header_redundant_fix 复合词——2.1.5 词边界后均不命中。rev8 W-1 实测（副署重开 2026-09-24）：复合键 45 条（JR/T 0171 C2/C3 引用+作者裁决，device 族=子项1 拍板入）在本样本产生 15 个文件级合取命中——11 文件为三方 SDK 真 const-string 写入（umeng×6：oaid/device_id/serial；小米 push：device_id；agoo：deviceId；网易云信：device_id；cntrust：device_id；hisign：deviceId/device_id），另 4 文件 B 域标识符 ref（文件级合取=判据明言精度下限）；safe_apis 全树 0 命中（无加密 SP 保护）→ 风险。§6.6 归属标注不过滤（三方命中指向 SDK 治理）。详见 docs/findings/2026-09-24-r5-sensitive-keys-authoring.md §5",
+      "note": "rev8 起本项为正面命中关闭（§6.7 一面即可：smali success 即定案），不再依赖 jadx_semgrep scan 缓存前置；原「负面结论关闭依赖 scan 缓存」口径仅适用于无命中场景（B6/E1 挂账文案保留给该场景）。expected 安全→风险 = 副署重开（provenance.countersign_reopens + test-plan-a2-authoring.md 附录 A v1.1）：rev7「安全」是 26 键判据下的正确后果（2.1.5 W2R 拍板），rev8 判据演进后按新判据重判",
+      "apk_sha256": "cc3733ecc1afb6a4d01e33cb7f596a8a9ddf4f0dbffb529c7b24076adbc6432a"
+    },
+    {
+      "item": "3.3.2",
+      "name": "未合理配置加密算法",
+      "kind": "verdict",
+      "expected": "风险",
+      "evidence_ref": "N4/ITEM 14：真 DES 整值 const-string ×4 处三方活代码——com/baidu/bdhttpdns/e.smali:454、aw4.smali:10,62、com/huawei/secure/android/common/ssl/SSLUtil.smali:153、com/icinfo/bouncycastle BouncyCastleProvider.smali:77；MediaMetadataCompat 的 DES 全为 DISPLAY_DESCRIPTION 子串（2.1.5 词边界已出清，B3 验证）。§6.6 口径：三方活命中照计风险，归属标注不过滤",
+      "note": "与 A 样本真值同型（gpcclient 3.3.2 = 风险）；默安对 3.19.1 判「不安全(中)」= ③类方向成立（过度纠正已撤回，note 对照）",
+      "apk_sha256": "cc3733ecc1afb6a4d01e33cb7f596a8a9ddf4f0dbffb529c7b24076adbc6432a"
+    },
+    {
+      "item": "3.3.2",
+      "name": "未合理配置加密算法",
+      "kind": "negative_assertion",
+      "expected": "未验项",
+      "evidence_ref": "aw4.smali（根级混淆类，真 DES 整值 ×2）归属未定；a74$a.smali 的 MD5 MessageDigest 用途未读（完整性 vs 加密）——U5 同型未闭合项",
+      "note": "负向断言：不得因归属/用途未定默认判安全；不阻塞记录级风险判定（baidu/huawei/BouncyCastle 三方活命中已成立）",
+      "apk_sha256": "cc3733ecc1afb6a4d01e33cb7f596a8a9ddf4f0dbffb529c7b24076adbc6432a"
+    },
+    {
+      "item": "3.5.4",
+      "name": "使用不安全的 HTTP 协议进行通信",
+      "kind": "verdict",
+      "expected": "风险",
+      "evidence_ref": "N7/ITEM 10：manifest usesCleartextTraffic=true + networkSecurityConfig=@0x7f150008 → res/4u.xml（资源 ID 精确定位，qv.xml 系操作员启发式错误产物已废弃）：base-config cleartextTrafficPermitted=true，trust-anchors 仅 system，debug-overrides user（debuggable 未声明 = inert）",
+      "note": "默安判「安全」（只抓包 2 天）= ①类确认实错，双样本字节双重证伪（gpcclient 同 4u.xml 同结构）——永不得翻案；与 A 样本真值同型",
+      "apk_sha256": "cc3733ecc1afb6a4d01e33cb7f596a8a9ddf4f0dbffb529c7b24076adbc6432a"
+    },
+    {
+      "item": "3.5.5",
+      "name": "WebClient 忽略 SSL 证书校验异常",
+      "kind": "verdict",
+      "expected": "风险",
+      "evidence_ref": "N11/ITEM 11：ZcyWebView$a.smali:95 onReceivedSslError + :100 SslErrorHandler.proceed() 同文件合取，且 ZcyWebView 被一方 ui/fragments/ZcyWebViewFragment.smali 与 uj4.smali 引用 = 活代码（gpcclient 先例中同款为孤立环死代码，本样本形态不同——GAP-5 活性核查实锤）；另 com/icinfo/hxcertcore HXWebViewClient 三方活命中（A 样本同款）",
+      "note": "漏洞级候选（一方活命中）；与 A 样本真值同向（A 由三方 HXWebViewClient 承担）",
+      "apk_sha256": "cc3733ecc1afb6a4d01e33cb7f596a8a9ddf4f0dbffb529c7b24076adbc6432a"
+    },
+    {
+      "item": "3.7.1",
+      "name": "调试标记未关闭 + 敏感日志泄露",
+      "kind": "open",
+      "expected": "未定",
+      "evidence_ref": "ITEM 13：manifest debuggable/testOnly 均未声明 → release 默认 false（config_debuggable 层无调试标记）；但 artifact_sensitive_log 三层判据（assets JS / smali Log.x / libapp.so 字符串池）期1 均未实现 → 敏感日志面未闭环，记录整体不判 safe/risk（§1.1、完成标准4）",
+      "note": "rev6 口径与 A 样本一致（恒 open，失败方向保守=未检测+缺口声明，绝不判安全）；默安判「安全」（logcat）= ②类动态判定不入账",
+      "apk_sha256": "cc3733ecc1afb6a4d01e33cb7f596a8a9ddf4f0dbffb529c7b24076adbc6432a"
+    },
+    {
+      "item": "3.7.2",
+      "name": "备份开关未关闭",
+      "kind": "verdict",
+      "expected": "安全",
+      "evidence_ref": "ITEM 12：android:allowBackup=false（aapt2 xmltree 直读）",
+      "note": "与 A 样本真值同型；默安判「安全」= ③类确认正确",
+      "apk_sha256": "cc3733ecc1afb6a4d01e33cb7f596a8a9ddf4f0dbffb529c7b24076adbc6432a"
+    },
+    {
+      "item": "3.7.4",
+      "name": "测试信息泄露",
+      "kind": "verdict",
+      "expected": "风险",
+      "evidence_ref": "ITEM 15：assets/vconsole.min.js + vconsole.plugin.js 及 flutter_assets/packages/flutter_official_webview/assets/ 下同名 ×2（调试面板资产入包）+ runtimeConfig.json + application-label「浙里报测试」。P3 裁决：按生产包标准执行判据，渠道自称不豁免",
+      "note": "P3 口径先例：后续所有非生产渠道样本同此裁决。A 样本 3.7.4 = U3 负断言（未验项）仍独立有效，两样本条目互不影响",
+      "apk_sha256": "cc3733ecc1afb6a4d01e33cb7f596a8a9ddf4f0dbffb529c7b24076adbc6432a"
+    }
+  ]
+}

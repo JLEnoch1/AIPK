@@ -1,0 +1,130 @@
+OVER-REPORT ROOT-CAUSE VALIDATION
+=================================
+
+OBJECT
+------
+Project: /Users/zcy/Documents/AIPK
+Observed scan input: /Users/zcy/Documents/AIPK/out/scan-beautybox-final/findings.json
+Observed report: /Users/zcy/Documents/AIPK/out/scan-beautybox-final/report.md
+Finding under test: fnd_51f425bff84c8a97a04c
+
+CHANGED BRANCH / FIELD
+----------------------
+Changed copy only; production source was not edited.
+Function branch: report_admission.admission_decision() when verdict == "actionable_static".
+Added contract fields under finding.validation:
+  reachable == true
+  controllable == true
+  impactful == true
+  artifacts contains at least one non-empty reproduction artifact reference
+Resulting transition: an unvalidated actionable_static item stays outside the confirmed report; a synthetic positive-control item carrying all four fields is admitted.
+
+FOUR REQUIRED PATHS
+-------------------
+MODIFIED_FILE: /Users/zcy/Documents/AIPK/validation/overreport-root-cause/MODIFIED_FILE
+DIFF_FILE: /Users/zcy/Documents/AIPK/validation/overreport-root-cause/DIFF_FILE
+VERIFICATION.txt: /Users/zcy/Documents/AIPK/validation/overreport-root-cause/VERIFICATION.txt
+ROLLBACK.sh: /Users/zcy/Documents/AIPK/validation/overreport-root-cause/ROLLBACK.sh
+
+HASH PRESERVATION
+-----------------
+Original source SHA-256: 9b9388e8edb49a7dc33a77fcdb2dc0eb1dce7c67c84be25d08c45a944639a1f6
+ORIGINAL_FILE SHA-256:    9b9388e8edb49a7dc33a77fcdb2dc0eb1dce7c67c84be25d08c45a944639a1f6
+MODIFIED_FILE SHA-256:    5dcee4e73b4ae16fa012958b5f43612a2a1183149db5ca7228c9801d12d2d12f
+The production file /Users/zcy/Documents/AIPK/ampkit_static/report_admission.py was not changed by this validation.
+
+OBSERVED SYMPTOM
+----------------
+Exact command:
+  cd /Users/zcy/Documents/AIPK && python3 - <<'PY'
+  import json, re, sys
+  from collections import Counter
+  sys.path.insert(0, '.')
+  from ampkit_static.report_admission import admitted_findings, conclusion_tier_zh
+  findings = json.load(open('out/scan-beautybox-final/findings.json'))
+  report = open('out/scan-beautybox-final/report.md').read()
+  admitted = admitted_findings(findings)
+  print('input_findings=', len(findings), sep='')
+  print('confirmed_before_admission=', sum(conclusion_tier_zh(f.get('verdict')) == '确认' for f in findings), sep='')
+  print('admitted_detail_findings=', len(admitted), sep='')
+  print('report_confirmed_header=', re.search(r'确认=(\d+)', report).group(1), sep='')
+  print('report_detail_blocks=', len(re.findall(r'^### fnd_', report, re.M)), sep='')
+  print('admitted_without_taint=', sum(not (f.get('taint_path') or []) for f in admitted), sep='')
+  print('admitted_low_confidence=', sum(f.get('confidence') == 'low' for f in admitted), sep='')
+  PY
+Input: out/scan-beautybox-final/findings.json and report.md
+Literal output/result:
+  input_findings=22
+  confirmed_before_admission=2
+  admitted_detail_findings=1
+  report_confirmed_header=2
+  report_detail_blocks=1
+  admitted_without_taint=1
+  admitted_low_confidence=1
+Exit status: 0
+
+BASELINE TEST
+-------------
+Exact command:
+  cd /Users/zcy/Documents/AIPK && python3 -m pytest -q tests/test_report_admission.py tests/test_report_structure.py
+Input: current production source and the two report test modules
+Literal output/result:
+  ........................................................................ [ 90%]
+  ........                                                                 [100%]
+  80 passed in 0.07s
+Exit status: 0
+Interpretation: the current suite passes while explicitly permitting actionable_static admission without reachability/control/impact proof; this is a missing acceptance invariant, not a failing implementation test.
+
+BASELINE REPRODUCTION
+---------------------
+Exact command:
+  cd /Users/zcy/Documents/AIPK && python3 validation/overreport-root-cause/verify_gate.py --module validation/overreport-root-cause/ORIGINAL_FILE --findings out/scan-beautybox-final/findings.json --finding-id fnd_51f425bff84c8a97a04c
+Input: real saved finding fnd_51f425bff84c8a97a04c; static_pattern; low confidence; zero taint nodes; zero API-trace nodes; no validation block
+Literal output/result:
+  {"admitted": true, "api_trace_nodes": 0, "confidence": "low", "evidence_level": "static_pattern", "finding_id": "fnd_51f425bff84c8a97a04c", "reason": "准入", "taint_path_nodes": 0, "validation_injected": false, "verdict": "actionable_static"}
+Exit status: 0
+Behavior/status: the candidate enters the confirmed report solely because actionable_static is in ADMITTED_VERDICTS.
+
+MODIFIED TEST
+-------------
+Exact command:
+  cd /Users/zcy/Documents/AIPK && python3 validation/overreport-root-cause/verify_gate.py --module validation/overreport-root-cause/MODIFIED_FILE --findings out/scan-beautybox-final/findings.json --finding-id fnd_51f425bff84c8a97a04c
+Input: the same real saved finding, with no proof fields injected
+Literal output/result:
+  {"admitted": false, "api_trace_nodes": 0, "confidence": "low", "evidence_level": "static_pattern", "finding_id": "fnd_51f425bff84c8a97a04c", "reason": "validation_missing=reachable,controllable,impactful,artifact", "taint_path_nodes": 0, "validation_injected": false, "verdict": "actionable_static"}
+Exit status: 0
+Behavior/status: the unvalidated candidate no longer enters the confirmed report.
+
+MODIFIED POSITIVE CONTROL
+-------------------------
+Exact command:
+  cd /Users/zcy/Documents/AIPK && python3 validation/overreport-root-cause/verify_gate.py --module validation/overreport-root-cause/MODIFIED_FILE --findings out/scan-beautybox-final/findings.json --finding-id fnd_51f425bff84c8a97a04c --inject-validation
+Input: the same finding plus a synthetic contract block with reachable=true, controllable=true, impactful=true, artifacts=["repro/trust-all-certs.txt"]
+Literal output/result:
+  {"admitted": true, "api_trace_nodes": 0, "confidence": "low", "evidence_level": "static_pattern", "finding_id": "fnd_51f425bff84c8a97a04c", "reason": "准入", "taint_path_nodes": 0, "validation_injected": true, "verdict": "actionable_static"}
+Exit status: 0
+Behavior/status: a contract-complete positive control remains admissible. This validates gate behavior only; it does not claim the saved finding is actually exploitable.
+
+ROLLBACK TEST ON ANOTHER COPY
+-----------------------------
+Exact command:
+  cd /Users/zcy/Documents/AIPK && cp validation/overreport-root-cause/MODIFIED_FILE validation/overreport-root-cause/rollback-copy && validation/overreport-root-cause/ROLLBACK.sh validation/overreport-root-cause/rollback-copy validation/overreport-root-cause/ORIGINAL_FILE && python3 validation/overreport-root-cause/verify_gate.py --module validation/overreport-root-cause/rollback-copy --findings out/scan-beautybox-final/findings.json --finding-id fnd_51f425bff84c8a97a04c && cmp -s validation/overreport-root-cause/rollback-copy validation/overreport-root-cause/ORIGINAL_FILE
+Input: a second copy of MODIFIED_FILE, ORIGINAL_FILE, and the same real finding
+Literal output/result:
+  ROLLBACK_OK
+  {"admitted": true, "api_trace_nodes": 0, "confidence": "low", "evidence_level": "static_pattern", "finding_id": "fnd_51f425bff84c8a97a04c", "reason": "准入", "taint_path_nodes": 0, "validation_injected": false, "verdict": "actionable_static"}
+  ROLLBACK_SCRIPT_EXIT=0 RESTORED_VERIFY_EXIT=0 CMP_EXIT=0
+Exit status: 0 for rollback script, restored verification, and byte comparison
+Restored behavior/status: rollback-copy SHA-256 is 9b9388e8edb49a7dc33a77fcdb2dc0eb1dce7c67c84be25d08c45a944639a1f6 and again admits the unvalidated actionable_static finding. MODIFIED_FILE remains changed at SHA-256 5dcee4e73b4ae16fa012958b5f43612a2a1183149db5ca7228c9801d12d2d12f.
+
+ROOT-CAUSE CONCLUSION
+---------------------
+1. Primary confirmed root cause: verdict label is used as proof. report_admission.ADMITTED_VERDICTS includes actionable_static, and admission_decision checks only verdict, severity, and ownership. It never checks reachability, attacker control, impact, reproduction artifact, confidence, or evidence completeness.
+2. Producer coupling: evidence_chain.grade_verdict deliberately preserves actionable_static for static_pattern/static_heuristic findings even when the evidence score is low. The real admitted example has total evidence score 3/8, confidence=low, and no taint/API path.
+3. Test blind spot: tests/test_report_admission.py asserts that a synthetic actionable_static finding is admitted without any validation proof. Therefore the 80 green tests preserve rather than detect this behavior.
+4. Independent summary inflation: stages/report.py computes conclusion_counts from all findings instead of admitted findings. The observed header says 确认=2 while the report has one finding detail; one excluded third-party finding is still counted as confirmed.
+5. Remaining design risk, not reproduced as a duplicate in the latest admitted set: union_aggregator deduplicates path instances by scenario/location/source/sink. It has no root_cause_id or occurrence grouping, so one underlying issue can remain as several report entries when it has several call sites.
+
+MINIMUM-COST DECISION
+---------------------
+Use the narrow actionable_static proof gate first. Missing proof moves the item to the candidate ledger/人工审查; it does not delete evidence. Also compute report confirmation counts from admitted_findings. This needs no APK re-scan, no LLM call, and no dynamic device: the saved 22-finding artifact plus the targeted gate test reproduces both defects deterministically.

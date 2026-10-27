@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIPK — Force Graph</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #1e1e2e; overflow: hidden; height: 100vh; }
+  #canvas { display: block; cursor: grab; }
+  #canvas.dragging { cursor: grabbing; }
+  #legend { position: fixed; top: 14px; left: 14px; background: rgba(30,30,46,0.85); border: 1px solid #3a3a4a; border-radius: 8px; padding: 10px 14px; color: #ccc; font-size: 12px; backdrop-filter: blur(6px); }
+  #legend .title { font-weight: 600; margin-bottom: 6px; color: #eee; }
+  #legend .row { display: flex; align-items: center; gap: 7px; margin: 3px 0; }
+  #legend .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  #legend .sq { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex-shrink: 0; }
+  #panel { position: fixed; top: 14px; right: 14px; width: 300px; max-height: 80vh; overflow: auto; background: rgba(30,30,46,0.92); border: 1px solid #3a3a4a; border-radius: 8px; padding: 14px; color: #ccc; font-size: 13px; display: none; backdrop-filter: blur(6px); }
+  #panel h2 { font-size: 14px; color: #eee; margin-bottom: 6px; }
+  #panel .status { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  #panel .field { margin: 6px 0; }
+  #panel .field b { color: #aaa; font-weight: 500; }
+  #panel .ev { font-size: 12px; color: #aaa; margin: 2px 0; padding-left: 8px; border-left: 2px solid #3a3a4a; }
+  #hint { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); color: #666; font-size: 11px; }
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+
+<div id="legend">
+  <div class="title">AIPK Knowledge Graph</div>
+  <div class="row"><span class="dot" style="background:#2d9a3e"></span> verified / achieved</div>
+  <div class="row"><span class="dot" style="background:#2596be"></span> active</div>
+  <div class="row"><span class="dot" style="background:#e67e22"></span> open / uncertain</div>
+  <div class="row"><span class="dot" style="background:#8e44ad"></span> proposed</div>
+  <div class="row"><span class="dot" style="background:#c0392b"></span> refuted / dead-end</div>
+  <div class="row"><span class="dot" style="background:#7f8c8d"></span> superseded / experiment</div>
+  <div class="row" style="margin-top:6px"><span class="sq" style="background:#888"></span> decision (square)</div>
+</div>
+
+<div id="panel"></div>
+<div id="hint">拖拽节点 · 滚轮缩放 · 拖背景平移 · 悬停高亮邻居 · 点击查看详情</div>
+
+<script>
+const DATA = {"nodes": [{"id": "G1", "label": "IFDS大APK污点分析", "title": "IFDS taint analysis works on large APKs (50MB+)", "group": "goal", "status": "abandoned", "color": "#c0392b", "radius": 11, "progress": 0.15}, {"id": "G2", "label": "Callgraph-only管线", "title": "Callgraph-only pipeline (Plan B / DEC-028)", "group": "goal", "status": "active", "color": "#2596be", "radius": 11, "progress": 0.55}, {"id": "G2a", "label": "CHA导出+可达性", "title": "CHA callgraph export + scenario reachability", "group": "goal", "status": "achieved", "color": "#2d9a3e", "radius": 11, "progress": 1.0}, {"id": "G2b", "label": "DEC-028端到端", "title": "DEC-028 callgraph_verified_llm end-to-end", "group": "goal", "status": "active", "color": "#2596be", "radius": 11, "progress": 0.4}, {"id": "G2c", "label": "默认关闭IFDS", "title": "IFDS disabled by default, legacy preserved", "group": "goal", "status": "achieved", "color": "#2d9a3e", "radius": 11, "progress": 1.0}, {"id": "G3", "label": "生产级DEC管线", "title": "Production-ready DEC pipeline", "group": "goal", "status": "active", "color": "#2596be", "radius": 11, "progress": 0.7}, {"id": "G4", "label": "多层组合式污点", "title": "Multi-layer compositional taint (Sahti + AppCallGraph)", "group": "goal", "status": "open", "color": "#e67e22", "radius": 11, "progress": 0.0}, {"id": "H1", "label": "场景级收窄S/S找漏报", "title": "Per-scenario narrowed S/S finds leaks monolithic misses", "group": "hypothesis", "status": "verified", "color": "#2d9a3e", "radius": 8, "impact": "", "evidence": ["P0-deeplink: 4 loadUrl vs monolithic 0", "P0-intent: 39 startActivity vs monolithic 7"]}, {"id": "H2", "label": "AliasProblem空指针根因", "title": "AliasProblem null injection is root cause of duplicate-args NPE", "group": "hypothesis", "status": "verified", "color": "#2d9a3e", "radius": 8, "impact": "", "evidence": ["bytecode verification: ifnull guards at offsets 463/676", "21 unit tests pass", "NPE=0 after fix"]}, {"id": "H3", "label": "AbstractHost并发丢流", "title": "AbstractHost AIOOBE causes parallel IFDS to miss flows (shutdownNow cascade)", "group": "hypothesis", "status": "verified", "color": "#2d9a3e", "radius": 8, "impact": "", "evidence": ["unpatched: 0 leaks + AIOOBE", "patched: 20 results", "sequential: no AIOOBE"]}, {"id": "H4", "label": "两处补丁都必需", "title": "Both AliasProblem AND AbstractHost fixes required for parallel correctness", "group": "hypothesis", "status": "verified", "color": "#2d9a3e", "radius": 8, "impact": "", "evidence": ["two independent root causes → same shutdownNow cascade"]}, {"id": "H5", "label": "CHA callgraph导出可行", "title": "CHA callgraph export via CallGraphExporter.java works for reachable APKs", "group": "hypothesis", "status": "verified", "color": "#2d9a3e", "radius": 8, "impact": "", "evidence": ["286K edges on 4.5MB APK", "scenario reachability in 3.3s", "287 tests"]}, {"id": "H6", "label": "callgraph_only绕过IFDS", "title": "callgraph_only mode bypasses IFDS solver successfully", "group": "hypothesis", "status": "verified", "color": "#2d9a3e", "radius": 8, "impact": "", "evidence": ["16 FlowDroid tests pass", "pipeline.py integrated", "downstream LLM-only path"]}, {"id": "H7", "label": "LLM方法级推理≥70%", "title": "LLM per-method taint reasoning ≥70% accuracy", "group": "hypothesis", "status": "verified", "color": "#2d9a3e", "radius": 8, "impact": "", "evidence": ["80% any-correct on 10 methods (Plan D v1)"]}, {"id": "H8", "label": "管线崩溃韧性", "title": "Pipeline crash resilience (error containment + checkpoint) prevents total loss", "group": "hypothesis", "status": "verified", "color": "#2d9a3e", "radius": 8, "impact": "", "evidence": ["business-m2-full 2.5h crash → would produce degraded report now"]}, {"id": "R1", "label": "组件隔离省内存", "title": "onecomponentatatime reduces peak memory for IFDS solver", "group": "hypothesis", "status": "refuted", "color": "#c0392b", "radius": 8, "impact": "", "evidence": ["3921 vs 3901 MB on ThreadRunnable (11MB APK)", "91% results lost", "IFDS O(n²) state space is per-component-peak"]}, {"id": "R2", "label": "AIOOBE=内存不足", "title": "AIOOBE is caused by OOM / large solver state space", "group": "hypothesis", "status": "refuted", "color": "#c0392b", "radius": 8, "impact": "", "evidence": ["AbstractHost race condition (concurrent tag list mod)", "SimpleLocalDefs code defect (single-threaded AIOOBE)", "RSS stable ~3.3GB during crash"]}, {"id": "R3", "label": "内存∝source×sink", "title": "memory ∝ source×sink Cartesian product", "group": "hypothesis", "status": "refuted", "color": "#c0392b", "radius": 8, "impact": "", "evidence": ["1×1 pair still OOM on 8.76M-edge CHA graph", "0/9 TerminationState=Success", "solver state driven by callgraph topology"]}, {"id": "R4", "label": "逐步推理优于一次", "title": "Step-by-step LLM reasoning is more accurate than one-shot", "group": "hypothesis", "status": "refuted", "color": "#c0392b", "radius": 8, "impact": "", "evidence": ["50% vs 100% accuracy, -50% delta", "error accumulation per step", "near-exit bias"]}, {"id": "R5", "label": "Java验证抓LLM错", "title": "Java statement verification can catch LLM taint errors", "group": "hypothesis", "status": "refuted", "color": "#c0392b", "radius": 8, "impact": "", "evidence": ["0% catch rate on 2 LLM errors", "only checks standard API names, misses obfuscated"]}, {"id": "R6", "label": "SootUp迁移解内存", "title": "SootUp migration can solve IFDS memory problem", "group": "hypothesis", "status": "refuted", "color": "#c0392b", "radius": 8, "impact": "", "evidence": ["same O(n²) IFDS architecture inherited", "11MB toy APK needs 3.9GB → 50-100MB APK needs >>4GB"]}, {"id": "R7", "label": "nocallbacks避开AIOOBE", "title": "nocallbacks fallback avoids SimpleLocalDefs AIOOBE", "group": "hypothesis", "status": "refuted", "color": "#c0392b", "radius": 8, "impact": "", "evidence": ["SimpleLocalDefs triggers via LocalSplitter during constructCallgraph (path 2)", "nocallbacks skips path 1 only"]}, {"id": "R8", "label": "VirtualEdgeMapper被用", "title": "VirtualEdgeTargetCallerCalleeMapper is used in production", "group": "hypothesis", "status": "refuted", "color": "#c0392b", "radius": 8, "impact": "", "evidence": ["16928 diagnostic entries ALL IdentityMapper for BeautyBox", "0 primitive paramLocals"]}, {"id": "R9", "label": "方案D可行", "title": "Plan D (BFS + step-by-step LLM reasoning) is viable", "group": "hypothesis", "status": "refuted", "color": "#c0392b", "radius": 8, "impact": "", "evidence": ["2/3 verification NO-GO (v2 -50%, v3 0%)"]}, {"id": "U1", "label": "CHA+LLM替代IFDS", "title": "CHA callgraph + LLM semantic analysis can replace IFDS for taint detection", "group": "hypothesis", "status": "open", "color": "#e67e22", "radius": 8, "impact": "critical", "evidence": []}, {"id": "U2", "label": "补丁生产可靠性", "title": "Alias-null + AbstractHost patches survive production APK scale reliably", "group": "hypothesis", "status": "open", "color": "#e67e22", "radius": 8, "impact": "medium", "evidence": []}, {"id": "U3", "label": "callgraph_verifier验证", "title": "callgraph_verifier correctly validates LLM taint traces end-to-end", "group": "hypothesis", "status": "open", "color": "#e67e22", "radius": 8, "impact": "critical", "evidence": []}, {"id": "U4", "label": "JADX双源补Jimple缺口", "title": "JADX dual-source extraction covers Jimple gaps for obfuscated APKs", "group": "hypothesis", "status": "open", "color": "#e67e22", "radius": 8, "impact": "high", "evidence": []}, {"id": "U5", "label": "Sahti组合式污点", "title": "Sahti compositional per-method taint works at production scale", "group": "hypothesis", "status": "open", "color": "#e67e22", "radius": 8, "impact": "high", "evidence": []}, {"id": "U6", "label": "AppCallGraph提升", "title": "AppCallGraph improves callgraph quality over FlowDroid CHA", "group": "hypothesis", "status": "open", "color": "#e67e22", "radius": 8, "impact": "medium", "evidence": []}, {"id": "U7", "label": "LLM guard边界", "title": "LLM guard evaluator covers edge cases adequately", "group": "hypothesis", "status": "open", "color": "#e67e22", "radius": 8, "impact": "medium", "evidence": []}, {"id": "U8", "label": "LLM结构化签名", "title": "LLM produces reliable structured method signatures for DEC-028", "group": "hypothesis", "status": "open", "color": "#e67e22", "radius": 8, "impact": "high", "evidence": []}, {"id": "DEC-013", "label": "纯静态M0", "title": "Static-only M0 (no real device)", "group": "decision", "status": "committed", "color": "#2d9a3e", "radius": 9, "note": ""}, {"id": "DEC-020", "label": "FlowDroid强制", "title": "FlowDroid mandatory, verdict max=proven", "group": "decision", "status": "superseded", "color": "#7f8c8d", "radius": 9, "note": "IFDS disabled by default in PLAN-008. Still available via --enable-ifds."}, {"id": "DEC-021", "label": "LLM≠正式污点", "title": "LLM ≠ formal taint path; DEC-020's '90%+' revoked", "group": "decision", "status": "committed", "color": "#2d9a3e", "radius": 9, "note": ""}, {"id": "DEC-026", "label": "4维评分", "title": "4-dim scoring replaces engine-count", "group": "decision", "status": "committed", "color": "#2d9a3e", "radius": 9, "note": ""}, {"id": "DEC-027", "label": "LLM=语义评审", "title": "LLM = semantic reviewer; 14 taint-required items", "group": "decision", "status": "committed", "color": "#2d9a3e", "radius": 9, "note": ""}, {"id": "DEC-028", "label": "callgraph验证LLM", "title": "callgraph_verified_llm", "group": "decision", "status": "proposed", "color": "#8e44ad", "radius": 9, "note": "LLM → structured signatures → Callgraph verifies reachability → dataflow=1"}, {"id": "DEC-029", "label": "AIOOBE失败分类", "title": "AIOOBE/OOM/timeout → PARTIAL/ERROR; completeness=0 for solver_exception", "group": "decision", "status": "committed", "color": "#2d9a3e", "radius": 9, "note": ""}, {"id": "DEC-030", "label": "运行时验证", "title": "Runtime validation fixes (classifier, callgraph-only, AIOOBE parser, class-load gate)", "group": "decision", "status": "committed", "color": "#2d9a3e", "radius": 9, "note": ""}, {"id": "EXP-01", "label": "组件隔离内存测试", "title": "onecomponentatatime memory test (ConditionalFlowTest 5.1MB, ThreadRunnable 11MB)", "group": "experiment", "status": "experiment", "color": "#7f8c8d", "radius": 5, "date": "2026-08-13", "result": "REFUTED R1 — 3921 vs 3901 MB, 91% result loss"}, {"id": "EXP-02", "label": "AIOOBE根因定位", "title": "AbstractHost AIOOBE root cause on 89MB APK (3 configs: onecomp+cb, onecomp+nocb, standard nocb)", "group": "experiment", "status": "experiment", "color": "#7f8c8d", "radius": 5, "date": "2026-08-13", "result": "VERIFIED H3 — AIOOBE from concurrent tag list, not OOM; REFUTED R2"}, {"id": "EXP-03", "label": "1×1签名对测试", "title": "1×1 signature pair on 89MB APK (9 pairs, CHA+cb+implicit+FlowSensitive, Xmx10g)", "group": "experiment", "status": "experiment", "color": "#7f8c8d", "radius": 5, "date": "2026-08-13", "result": "REFUTED R3 — 0/9 Success, memory ∝ callgraph topology not S×S"}, {"id": "EXP-04", "label": "方案D三验证", "title": "Plan D v1/v2/v3 verification (per-method accuracy, step-by-step vs one-shot, Java verification)", "group": "experiment", "status": "experiment", "color": "#7f8c8d", "radius": 5, "date": "2026-08-11", "result": "VERIFIED H7 (80%), REFUTED R4 (-50%), REFUTED R5 (0% catch)"}, {"id": "EXP-05", "label": "AliasProblem补丁", "title": "AliasProblem null injection fix (bytecode verify + 21 unit tests + BeautyBox diagnostic)", "group": "experiment", "status": "experiment", "color": "#7f8c8d", "radius": 5, "date": "2026-08-14", "result": "VERIFIED H2 — null guards confirmed, NPE=0 after fix"}, {"id": "EXP-06", "label": "并行IFDS根因", "title": "Parallel IFDS root cause (BeautyBox, 3 runs: unpatched/patched/sequential)", "group": "experiment", "status": "experiment", "color": "#7f8c8d", "radius": 5, "date": "2026-08-14", "result": "VERIFIED H4 — both fixes required, independent root causes"}, {"id": "EXP-07", "label": "场景级收窄S/S", "title": "Per-scenario narrowed S/S on 89MB APK (P0-deeplink 2×2, P0-intent 1×5, P2 71×193)", "group": "experiment", "status": "experiment", "color": "#7f8c8d", "radius": 5, "date": "2026-08-12", "result": "VERIFIED H1 — scenario leaks found that monolithic misses"}, {"id": "EXP-08", "label": "CHA导出+可达性", "title": "CHA callgraph export + scenario reachability on fixture + BeautyBox", "group": "experiment", "status": "experiment", "color": "#7f8c8d", "radius": 5, "date": "2026-08-13", "result": "VERIFIED H5 + H6 — 286K edges, 3.3s reachability, callgraph_only works"}, {"id": "EXP-09", "label": "AbstractHost补丁验证", "title": "89MB APK AbstractHost patch verification (before/after with soot-patches.jar)", "group": "experiment", "status": "experiment", "color": "#7f8c8d", "radius": 5, "date": "2026-08-13", "result": "INCONCLUSIVE — AIOOBE=0 both runs (nondeterministic race)"}], "edges": [{"source": "G1", "target": "G2", "type": "superseded"}, {"source": "G2", "target": "G2a", "type": "sub"}, {"source": "G2", "target": "G2b", "type": "sub"}, {"source": "G2", "target": "G2c", "type": "sub"}, {"source": "H1", "target": "G2b", "type": "enables"}, {"source": "R1", "target": "G1", "type": "blocks"}, {"source": "R3", "target": "G1", "type": "blocks"}, {"source": "R6", "target": "G1", "type": "blocks"}, {"source": "U3", "target": "U1", "type": "needs"}, {"source": "U8", "target": "U1", "type": "needs"}, {"source": "U4", "target": "U3", "type": "needs"}, {"source": "U3", "target": "DEC-028", "type": "blocks"}, {"source": "U8", "target": "DEC-028", "type": "blocks"}, {"source": "EXP-01", "target": "R1", "type": "tests"}, {"source": "EXP-02", "target": "R2", "type": "tests"}, {"source": "EXP-02", "target": "H3", "type": "tests"}, {"source": "EXP-03", "target": "R3", "type": "tests"}, {"source": "EXP-04", "target": "H7", "type": "tests"}, {"source": "EXP-04", "target": "R4", "type": "tests"}, {"source": "EXP-04", "target": "R5", "type": "tests"}, {"source": "EXP-05", "target": "H2", "type": "tests"}, {"source": "EXP-06", "target": "H4", "type": "tests"}, {"source": "EXP-07", "target": "H1", "type": "tests"}, {"source": "EXP-08", "target": "H5", "type": "tests"}, {"source": "EXP-08", "target": "H6", "type": "tests"}, {"source": "EXP-09", "target": "H3", "type": "tests"}]};
+
+// ── physics ────────────────────────────────────────────────
+const nodes = DATA.nodes.map(n => ({
+  ...n,
+  x: Math.random() * 800 - 400,
+  y: Math.random() * 800 - 400,
+  vx: 0, vy: 0,
+}));
+const edges = DATA.edges;
+const nodeById = Object.fromEntries(nodes.map(n => [n.id, n]));
+
+// prune edges whose endpoints don't exist
+const validEdges = edges.filter(e => nodeById[e.source] && nodeById[e.target]);
+
+const REPULSION = 4000;
+const SPRING_LEN = 90;
+const SPRING_K = 0.04;
+const CENTER_G = 0.008;
+const DAMPING = 0.82;
+
+function physicsTick() {
+  // repulsion (O(n²))
+  for (let i = 0; i < nodes.length; i++) {
+    const a = nodes[i];
+    for (let j = i + 1; j < nodes.length; j++) {
+      const b = nodes[j];
+      let dx = a.x - b.x, dy = a.y - b.y;
+      let d2 = dx*dx + dy*dy;
+      if (d2 < 1) d2 = 1;
+      const d = Math.sqrt(d2);
+      const f = REPULSION / d2;
+      const fx = dx / d * f, fy = dy / d * f;
+      a.vx += fx; a.vy += fy;
+      b.vx -= fx; b.vy -= fy;
+    }
+  }
+
+  // spring (edges)
+  for (const e of validEdges) {
+    const a = nodeById[e.source], b = nodeById[e.target];
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const d = Math.sqrt(dx*dx + dy*dy) || 1;
+    const f = (d - SPRING_LEN) * SPRING_K;
+    const fx = dx / d * f, fy = dy / d * f;
+    a.vx += fx; a.vy += fy;
+    b.vx -= fx; b.vy -= fy;
+  }
+
+  // center gravity + integrate + damp
+  for (const n of nodes) {
+    n.vx -= n.x * CENTER_G;
+    n.vy -= n.y * CENTER_G;
+    n.vx *= DAMPING;
+    n.vy *= DAMPING;
+    n.x += n.vx;
+    n.y += n.vy;
+  }
+}
+
+// ── render ─────────────────────────────────────────────────
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let W, H, DPR;
+
+function resize() {
+  DPR = window.devicePixelRatio || 1;
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = W * DPR; canvas.height = H * DPR;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+resize();
+window.addEventListener('resize', resize);
+
+// camera
+let scale = 0.9, panX = 0, panY = 0;
+let hoverId = null, selectedId = null;
+
+function toWorld(sx, sy) {
+  return { x: (sx - panX) / scale, y: (sy - panY) / scale };
+}
+function toScreen(wx, wy) {
+  return { x: wx * scale + panX, y: wy * scale + panY };
+}
+
+function neighborsOf(id) {
+  const set = new Set([id]);
+  for (const e of validEdges) {
+    if (e.source === id) set.add(e.target);
+    if (e.target === id) set.add(e.source);
+  }
+  return set;
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#1e1e2e';
+  ctx.fillRect(0, 0, W, H);
+
+  const activeSet = hoverId ? neighborsOf(hoverId) : null;
+  const hoverSet = hoverId ? neighborsOf(hoverId) : new Set();
+
+  // edges
+  for (const e of validEdges) {
+    const a = nodeById[e.source], b = nodeById[e.target];
+    const pa = toScreen(a.x, a.y), pb = toScreen(b.x, b.y);
+    let alpha = 0.35, color = '#666';
+    if (e.type === 'enables') color = '#2d9a3e';
+    else if (e.type === 'blocks') color = '#c0392b';
+    else if (e.type === 'needs') color = '#e67e22';
+    else if (e.type === 'tests') color = '#7f8c8d';
+    else if (e.type === 'sub') color = '#888';
+
+    if (activeSet) {
+      const on = (e.source === hoverId || e.target === hoverId);
+      if (!on) { alpha = 0.05; }
+      else alpha = 0.9;
+    }
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.2;
+    if (e.type === 'blocks' || e.type === 'superseded') ctx.setLineDash([4,3]);
+    else ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(pa.x, pa.y);
+    ctx.lineTo(pb.x, pb.y);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.globalAlpha = 1;
+
+  // nodes
+  for (const n of nodes) {
+    const p = toScreen(n.x, n.y);
+    const r = n.radius * scale;
+
+    let alpha = 1;
+    if (activeSet) {
+      if (n.id !== hoverId && !activeSet.has(n.id)) alpha = 0.12;
+      else alpha = 1;
+    }
+
+    ctx.globalAlpha = alpha;
+
+    // node body
+    ctx.fillStyle = n.color;
+    ctx.strokeStyle = '#1e1e2e';
+    ctx.lineWidth = 1.5;
+    if (n.group === 'decision') {
+      // square
+      ctx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
+      ctx.strokeRect(p.x - r, p.y - r, r * 2, r * 2);
+    } else {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // label
+    ctx.fillStyle = (n.group === 'experiment') ? '#999' : '#ddd';
+    ctx.font = (n.group === 'goal' ? '11px' : '10px') + ' -apple-system, Menlo, sans-serif';
+    ctx.textAlign = 'center';
+    const ly = p.y + r + 13;
+    if (n.group === 'experiment') {
+      // experiment: show Chinese label + date below
+      ctx.fillText(n.label, p.x, ly);
+      ctx.fillStyle = '#777';
+      ctx.font = '9px -apple-system, Menlo, sans-serif';
+      ctx.fillText(n.date || '', p.x, ly + 11);
+    } else {
+      // primary: Chinese short label
+      ctx.fillText(n.label, p.x, ly);
+      // secondary: tiny gray ID for cross-reference
+      ctx.fillStyle = '#777';
+      ctx.font = '8px -apple-system, Menlo, sans-serif';
+      ctx.fillText(n.id, p.x, ly + 11);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+// ── interaction ────────────────────────────────────────────
+let dragging = null, panning = false, lastX = 0, lastY = 0;
+
+function hitTest(sx, sy) {
+  for (let i = nodes.length - 1; i >= 0; i--) {
+    const n = nodes[i];
+    const p = toScreen(n.x, n.y);
+    const r = Math.max(n.radius * scale, 6);
+    const dx = sx - p.x, dy = sy - p.y;
+    if (dx*dx + dy*dy <= r*r) return n;
+  }
+  return null;
+}
+
+canvas.addEventListener('mousedown', (e) => {
+  const node = hitTest(e.offsetX, e.offsetY);
+  if (node) {
+    dragging = node;
+    canvas.classList.add('dragging');
+  } else {
+    panning = true;
+  }
+  lastX = e.offsetX; lastY = e.offsetY;
+});
+
+window.addEventListener('mousemove', (e) => {
+  const mx = e.offsetX ?? e.clientX, my = e.offsetY ?? e.clientY;
+  if (dragging) {
+    const w = toWorld(mx, my);
+    dragging.x = w.x; dragging.y = w.y;
+    dragging.vx = 0; dragging.vy = 0;
+  } else if (panning) {
+    panX += mx - lastX; panY += my - lastY;
+  }
+  lastX = mx; lastY = my;
+
+  if (!dragging && !panning) {
+    const h = hitTest(mx, my);
+    const newHover = h ? h.id : null;
+    if (newHover !== hoverId) {
+      hoverId = newHover;
+      if (!hoverId) hidePanel();
+    }
+  }
+});
+
+window.addEventListener('mouseup', () => {
+  dragging = null; panning = false;
+  canvas.classList.remove('dragging');
+});
+
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 1.1 : 0.9;
+  const mx = e.offsetX, my = e.offsetY;
+  const before = toWorld(mx, my);
+  scale *= factor;
+  scale = Math.max(0.2, Math.min(3, scale));
+  const after = toWorld(mx, my);
+  panX += (after.x - before.x) * scale;
+  panY += (after.y - before.y) * scale;
+}, { passive: false });
+
+canvas.addEventListener('click', (e) => {
+  const node = hitTest(e.offsetX, e.offsetY);
+  if (node) showPanel(node); else hidePanel();
+});
+
+// ── detail panel ───────────────────────────────────────────
+function showPanel(n) {
+  const p = document.getElementById('panel');
+  const statusColor = n.color;
+  let html = `<h2>${n.id}</h2>
+    <div class="status" style="color:${statusColor}">${n.group} · ${n.status}</div>`;
+  if (n.title) html += `<div class="field"><b>标题</b>: ${n.title}</div>`;
+  if (n.group === 'goal' && n.progress !== undefined)
+    html += `<div class="field"><b>进度</b>: ${Math.round(n.progress*100)}%</div>`;
+  if (n.impact) html += `<div class="field"><b>影响</b>: ${n.impact}</div>`;
+  if (n.date) html += `<div class="field"><b>日期</b>: ${n.date}</div>`;
+  if (n.result) html += `<div class="field"><b>结果</b>: ${n.result}</div>`;
+  if (n.note) html += `<div class="field"><b>说明</b>: ${n.note}</div>`;
+  if (n.evidence && n.evidence.length) {
+    html += `<div class="field"><b>证据</b>:</div>`;
+    for (const ev of n.evidence) html += `<div class="ev">${ev}</div>`;
+  }
+  // connections
+  const conns = validEdges.filter(e => e.source === n.id || e.target === n.id);
+  if (conns.length) {
+    html += `<div class="field"><b>关系 ((${conns.length}))</b>:</div>`;
+    for (const e of conns) {
+      const other = e.source === n.id ? e.target : e.source;
+      const dir = e.source === n.id ? '→' : '←';
+      html += `<div class="ev">${dir} ${other} <span style="color:#777">(${e.type})</span></div>`;
+    }
+  }
+  p.innerHTML = html;
+  p.style.display = 'block';
+}
+function hidePanel() {
+  document.getElementById('panel').style.display = 'none';
+}
+
+// ── main loop ──────────────────────────────────────────────
+let settled = 0;
+function loop() {
+  if (!dragging) {
+    for (let k = 0; k < 3; k++) physicsTick();
+  }
+  draw();
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>

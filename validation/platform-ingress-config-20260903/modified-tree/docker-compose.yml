@@ -1,0 +1,29 @@
+# AIPK Static Web — development/team deployment compose file.
+#
+# Mounts the host toolchain (engines + caches) into the container so the scan
+# engine binaries, which are not in the image, are available at the expected
+# repo-relative paths (.tools/ and soot/).
+services:
+  ampkit-web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # Shared access token for the web UI (empty = no auth, network-isolated only).
+      AMPKIT_WEB_TOKEN: ${AMPKIT_WEB_TOKEN:-}
+      # Application APK upload cap in MiB. Apply platform-nginx.conf to the
+      # hosted public ingress (256 MiB body; 600 s client/upstream timeouts).
+      AMPKIT_MAX_APK_MIB: ${AMPKIT_MAX_APK_MIB:-200}
+      # LLM engine config (see .env.example). Only used when a scan is submitted
+      # with "启用 LLM" checked.
+      AMPKIT_LLM_API: ${AMPKIT_LLM_API:-}
+      AMPKIT_LLM_API_KEY: ${AMPKIT_LLM_API_KEY:-}
+      AMPKIT_LLM_MODEL: ${AMPKIT_LLM_MODEL:-}
+      # Optional: point JADX at a non-PATH binary.
+      JADX_BIN: ${JADX_BIN:-}
+    volumes:
+      - ./.tools:/app/.tools
+      - ./soot:/app/soot
+      - ./.ampkit-cache:/app/.ampkit-cache
+      - ./data:/app/data
+    restart: unless-stopped

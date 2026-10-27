@@ -1,0 +1,182 @@
+diff -ruN validation/platform-ingress-config-20260903/original-tree/.env.example validation/platform-ingress-config-20260903/modified-tree/.env.example
+--- validation/platform-ingress-config-20260903/original-tree/.env.example	2026-09-03 09:42:39
++++ validation/platform-ingress-config-20260903/modified-tree/.env.example	2026-09-03 09:45:01
+@@ -45,6 +45,5 @@
+ # ─── Web upload ───
+ # Maximum APK file size accepted by the application (MiB).
+ AMPKIT_MAX_APK_MIB=200
+-# The hosted public ingress body-size must be configured separately to 256 MiB;
+-# this repository cannot control the platform Nginx. Nginx equivalent:
+-# client_max_body_size 256m;
++# Apply platform-nginx.conf to the hosted public ingress:
++# client_max_body_size=256 MiB; client/proxy/response timeouts=600 seconds.
+diff -ruN validation/platform-ingress-config-20260903/original-tree/ABSENT_FILES.txt validation/platform-ingress-config-20260903/modified-tree/ABSENT_FILES.txt
+--- validation/platform-ingress-config-20260903/original-tree/ABSENT_FILES.txt	2026-09-03 09:42:39
++++ validation/platform-ingress-config-20260903/modified-tree/ABSENT_FILES.txt	1970-01-01 08:00:00
+@@ -1 +0,0 @@
+-platform-nginx.conf=ABSENT
+diff -ruN validation/platform-ingress-config-20260903/original-tree/decision_log.md validation/platform-ingress-config-20260903/modified-tree/decision_log.md
+--- validation/platform-ingress-config-20260903/original-tree/decision_log.md	2026-09-03 09:42:39
++++ validation/platform-ingress-config-20260903/modified-tree/decision_log.md	2026-09-03 09:45:01
+@@ -1290,3 +1290,32 @@
+ ### Documents affected
+ 
+ `ampkit_static/webapp/server.py`、`ampkit_static/stages/jadx.py`、`decision_log.md`
++
++## DEC-033 — 2026-09-03
++
++### Status
++
++accepted
++
++### Decision
++
++将公网入口的大文件上传策略固化为根目录 `platform-nginx.conf`：请求体上限
++`256m`，`client_body_timeout`、`proxy_send_timeout`、`proxy_read_timeout` 和
++`send_timeout` 均为 `600s`。`pack.sh` 将该文件纳入 part1；`deploy.sh` 和
++`merge-deploy.sh` 输出完整配置，避免只调整应用层 `AMPKIT_MAX_APK_MIB`
++却遗漏托管入口。
++
++### Evidence
++
++- 公网入口对 `104857600` 字节返回 `100 Continue`，对 `104857601` 字节
++  返回 `413`，证明原入口硬限制为 100 MiB。
++- 89 MiB 请求已通过大小门禁，但完整发送后由 `nginx/1.14.1` 返回 502；
++  同一文件直连 ASGI 应用返回 200，故失败边界位于平台入口到上游链路。
++- `tests/test_platform_ingress_config.py` 固定校验 256 MiB、四个 600 秒指令
++  及部署分片包含关系。
++
++### Documents affected
++
++`platform-nginx.conf`、`deploy.sh`、`merge-deploy.sh`、`docker-compose.yml`、
++`.env.example`、`pack.sh`、`tests/test_platform_ingress_config.py`、
++`decision_log.md`
+diff -ruN validation/platform-ingress-config-20260903/original-tree/deploy.sh validation/platform-ingress-config-20260903/modified-tree/deploy.sh
+--- validation/platform-ingress-config-20260903/original-tree/deploy.sh	2026-09-03 09:42:39
++++ validation/platform-ingress-config-20260903/modified-tree/deploy.sh	2026-09-03 09:47:08
+@@ -4,6 +4,7 @@
+ set -euo pipefail
+ 
+ WORKDIR="$(cd "$(dirname "$0")" && pwd)"
++INGRESS_CONFIG="$WORKDIR/platform-nginx.conf"
+ echo "==> 部署目录: $WORKDIR"
+ 
+ echo "==> [1/7] 安装 Python 依赖 (fastapi/uvicorn/multipart)"
+@@ -100,6 +101,7 @@
+ # 启动 AIPK Web 服务(前台)
+ set -euo pipefail
+ WORKDIR="$(cd "$(dirname "$0")" && pwd)"
++INGRESS_CONFIG="$WORKDIR/platform-nginx.conf"
+ cd "$WORKDIR"
+ export JADX_BIN="${JADX_BIN:-}"
+ export SEMGREP_BIN="${SEMGREP_BIN:-}"
+@@ -108,8 +110,8 @@
+ export AMPKIT_WEB_TOKEN="${AMPKIT_WEB_TOKEN:-}"
+ export AMPKIT_MAX_APK_MIB="${AMPKIT_MAX_APK_MIB:-200}"
+ echo "==> AIPK Web 应用层 APK 上传上限: ${AMPKIT_MAX_APK_MIB} MiB"
+-echo "==> 托管公网入口 body-size 必须单独配置为 256 MiB（本仓库无法控制平台 Nginx）。"
+-echo "==> Nginx 等效配置: client_max_body_size 256m;"
++echo "==> 托管公网入口必须应用: $INGRESS_CONFIG"
++sed 's/^/    /' "$INGRESS_CONFIG"
+ exec bash "$WORKDIR/run.sh" --serve
+ EOF
+ chmod +x "$WORKDIR/start.sh"
+@@ -118,5 +120,5 @@
+ echo "==> 完成。启动方式:"
+ echo "    AMPKIT_MAX_APK_MIB=${AMPKIT_MAX_APK_MIB:-200} AMPKIT_WEB_TOKEN=你的口令 bash start.sh"
+ echo "    然后浏览器访问 http://<容器IP>:8000"
+-echo "    托管公网入口 body-size 必须单独配置为 256 MiB（本仓库无法控制平台 Nginx）。"
+-echo "    Nginx 等效配置: client_max_body_size 256m;"
++echo "    托管公网入口必须应用: $INGRESS_CONFIG"
++sed 's/^/    /' "$INGRESS_CONFIG"
+diff -ruN validation/platform-ingress-config-20260903/original-tree/docker-compose.yml validation/platform-ingress-config-20260903/modified-tree/docker-compose.yml
+--- validation/platform-ingress-config-20260903/original-tree/docker-compose.yml	2026-09-03 09:42:39
++++ validation/platform-ingress-config-20260903/modified-tree/docker-compose.yml	2026-09-03 09:45:01
+@@ -11,9 +11,8 @@
+     environment:
+       # Shared access token for the web UI (empty = no auth, network-isolated only).
+       AMPKIT_WEB_TOKEN: ${AMPKIT_WEB_TOKEN:-}
+-      # Application APK upload cap in MiB. The hosted public ingress is outside
+-      # this repository and must separately allow 256 MiB
+-      # (Nginx equivalent: client_max_body_size 256m;).
++      # Application APK upload cap in MiB. Apply platform-nginx.conf to the
++      # hosted public ingress (256 MiB body; 600 s client/upstream timeouts).
+       AMPKIT_MAX_APK_MIB: ${AMPKIT_MAX_APK_MIB:-200}
+       # LLM engine config (see .env.example). Only used when a scan is submitted
+       # with "启用 LLM" checked.
+diff -ruN validation/platform-ingress-config-20260903/original-tree/merge-deploy.sh validation/platform-ingress-config-20260903/modified-tree/merge-deploy.sh
+--- validation/platform-ingress-config-20260903/original-tree/merge-deploy.sh	2026-09-03 09:42:39
++++ validation/platform-ingress-config-20260903/modified-tree/merge-deploy.sh	2026-09-03 09:45:01
+@@ -14,6 +14,7 @@
+ DATA_DIR="${AMPKIT_DATA_DIR:-/data}"
+ WEB_TOKEN="${AMPKIT_WEB_TOKEN:-}"
+ MAX_APK_MIB="${AMPKIT_MAX_APK_MIB:-200}"
++INGRESS_CONFIG="$WORKDIR/platform-nginx.conf"
+ 
+ # 分片命名 aipk-<VERSION>-partN-*（由 pack.sh 产出到 dist/）。
+ shard() { ls aipk-*-part"$1"-*.tar.gz 2>/dev/null | head -1; }
+@@ -93,5 +94,5 @@
+ fi
+ echo "    容器「连接方式」页请把 HTTP 端口设为 8000(服务监听 0.0.0.0:8000)。"
+ echo "    应用层 APK 上传上限: $MAX_APK_MIB MiB (AMPKIT_MAX_APK_MIB)。"
+-echo "    托管公网入口 body-size 必须单独配置为 256 MiB（本仓库无法控制平台 Nginx）。"
+-echo "    Nginx 等效配置: client_max_body_size 256m;"
++echo "    托管公网入口必须应用: $INGRESS_CONFIG"
++sed 's/^/    /' "$INGRESS_CONFIG"
+diff -ruN validation/platform-ingress-config-20260903/original-tree/pack.sh validation/platform-ingress-config-20260903/modified-tree/pack.sh
+--- validation/platform-ingress-config-20260903/original-tree/pack.sh	2026-09-03 09:42:39
++++ validation/platform-ingress-config-20260903/modified-tree/pack.sh	2026-09-03 09:45:01
+@@ -46,7 +46,7 @@
+ # 注意 VERSION 不在此列——它是 pack_part1 里由 __version__ 生成后写入包内的。
+ PART1_ROOT_FILES=(
+   .dockerignore .env.example Dockerfile docker-compose.yml deploy.sh run.sh
+-  requirements-web.txt scenario-pack.json 09_coverage_taxonomy.md
++  platform-nginx.conf requirements-web.txt scenario-pack.json 09_coverage_taxonomy.md
+ )
+ 
+ MODE="${1:-pack}"
+diff -ruN validation/platform-ingress-config-20260903/original-tree/platform-nginx.conf validation/platform-ingress-config-20260903/modified-tree/platform-nginx.conf
+--- validation/platform-ingress-config-20260903/original-tree/platform-nginx.conf	1970-01-01 08:00:00
++++ validation/platform-ingress-config-20260903/modified-tree/platform-nginx.conf	2026-09-03 09:45:01
+@@ -0,0 +1,8 @@
++# AIPK public-ingress upload policy.
++# Include these directives in the active server/location block that proxies
++# snow.lingji.cai-inc.com to the container's port 8000, then validate and reload.
++client_max_body_size 256m;
++client_body_timeout 600s;
++proxy_send_timeout 600s;
++proxy_read_timeout 600s;
++send_timeout 600s;
+diff -ruN validation/platform-ingress-config-20260903/original-tree/tests/test_platform_ingress_config.py validation/platform-ingress-config-20260903/modified-tree/tests/test_platform_ingress_config.py
+--- validation/platform-ingress-config-20260903/original-tree/tests/test_platform_ingress_config.py	1970-01-01 08:00:00
++++ validation/platform-ingress-config-20260903/modified-tree/tests/test_platform_ingress_config.py	2026-09-03 09:45:01
+@@ -0,0 +1,29 @@
++from pathlib import Path
++import re
++
++
++ROOT = Path(__file__).resolve().parent.parent
++
++
++def _directive(text: str, name: str) -> str:
++    match = re.search(rf"^\s*{re.escape(name)}\s+([^;]+);", text, re.MULTILINE)
++    assert match, f"missing Nginx directive: {name}"
++    return match.group(1).strip()
++
++
++def test_platform_ingress_large_upload_contract() -> None:
++    text = (ROOT / "platform-nginx.conf").read_text(encoding="utf-8")
++    assert _directive(text, "client_max_body_size") == "256m"
++    for name in (
++        "client_body_timeout",
++        "proxy_send_timeout",
++        "proxy_read_timeout",
++        "send_timeout",
++    ):
++        assert _directive(text, name) == "600s"
++
++
++def test_platform_ingress_config_is_packaged() -> None:
++    pack = (ROOT / "pack.sh").read_text(encoding="utf-8")
++    assert "platform-nginx.conf" in pack
++
