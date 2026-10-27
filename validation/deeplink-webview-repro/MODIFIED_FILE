@@ -1,0 +1,84 @@
+#!/bin/zsh
+set -uo pipefail
+
+ROOT="/Users/zcy/Documents/AIPK"
+APK="/Users/zcy/Downloads/1__prod__ONLINE__testing_main_20260421__20260422174319.apk"
+JAVA="/opt/homebrew/opt/openjdk@17/bin/java"
+JAR="$ROOT/.tools/flowdroid/soot-infoflow-cmd-jar-with-dependencies.jar"
+PATCH_JAR="$ROOT/tools/soot-patches.jar"
+PLATFORMS="$ROOT/.tools/appshark/config/tools/platforms"
+OUT_ROOT="$ROOT/validation/deeplink-webview-repro/modified"
+
+PAIR="${1:?pair name required}"
+case "$PAIR" in
+  deeplink_qp_loadurl_string)
+    SOURCE='<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)>'
+    SINK='<android.webkit.WebView: void loadUrl(java.lang.String)>'
+    ;;
+  deeplink_qp_loadurl_map)
+    SOURCE='<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)>'
+    SINK='<android.webkit.WebView: void loadUrl(java.lang.String,java.util.Map)>'
+    ;;
+  deeplink_data_loadurl_string)
+    SOURCE='<android.content.Intent: android.net.Uri getData()>'
+    SINK='<android.webkit.WebView: void loadUrl(java.lang.String)>'
+    ;;
+  deeplink_data_loadurl_map)
+    SOURCE='<android.content.Intent: android.net.Uri getData()>'
+    SINK='<android.webkit.WebView: void loadUrl(java.lang.String,java.util.Map)>'
+    ;;
+  *)
+    print -u2 "unknown pair: $PAIR"
+    exit 64
+    ;;
+esac
+
+OUT="$OUT_ROOT/$PAIR"
+rm -rf "$OUT"
+mkdir -p "$OUT"
+SS="$OUT/SourcesAndSinks.txt"
+{
+  print '% android.deeplink-webview: one source-signature x one sink-signature'
+  print "$SOURCE -> _SOURCE_"
+  print "$SINK -> _SINK_"
+} > "$SS"
+
+# Modified branch: prepend the synchronized AbstractHost override and invoke
+# FlowDroid's main class directly. Java's -jar mode ignores an external -cp.
+CMD=(
+  "$JAVA"
+  -Xmx10g
+  -Xlog:class+load=info
+  -XX:+HeapDumpOnOutOfMemoryError
+  "-XX:HeapDumpPath=$OUT/heapdump.hprof"
+  "-Xlog:gc*:file=$OUT/gc.log:time,level,tags"
+  -cp "$PATCH_JAR:$JAR"
+  soot.jimple.infoflow.cmd.MainClass
+  -a "$APK"
+  -p "$PLATFORMS"
+  -s "$SS"
+  -o "$OUT/FlowDroid-results.xml"
+  -cp
+  --implicit ALL
+  -r
+  -ne
+  -dt 600
+  --cgalgo CHA
+)
+
+python3 - "$OUT/command.json" "${CMD[@]}" <<'PY'
+import json,sys
+open(sys.argv[1], 'w').write(json.dumps(sys.argv[2:], indent=2) + '\n')
+PY
+
+START=$(date +%s)
+"${CMD[@]}" >"$OUT/stdout.txt" 2>"$OUT/stderr.txt"
+RC=$?
+END=$(date +%s)
+python3 - "$OUT/run.json" "$PAIR" "$SOURCE" "$SINK" "$RC" "$((END-START))" <<'PY'
+import json,sys
+keys=('pair','source','sink','exit_status','elapsed_seconds')
+vals=[sys.argv[2],sys.argv[3],sys.argv[4],int(sys.argv[5]),int(sys.argv[6])]
+open(sys.argv[1], 'w').write(json.dumps(dict(zip(keys,vals)), indent=2) + '\n')
+PY
+exit "$RC"

@@ -1,0 +1,301 @@
+--- validation/web-upload-progress-20260902/ORIGINAL_FILE	2026-09-02 14:37:29
++++ validation/web-upload-progress-20260902/MODIFIED_FILE	2026-09-02 15:07:43
+@@ -79,6 +79,27 @@
+   .hist-item:last-child { border-bottom: none; }
+   .hist-item .status { color: var(--muted); margin-left: auto; }
+   .muted { color: var(--muted); } .hidden { display: none !important; }
++  .upload-limit { width: 100%; margin-top: 2px; font-size: 12px; color: var(--muted); }
++  .upload-progress {
++    margin-top: 14px; padding: 12px 14px; background: var(--panel-2);
++    border: 1px solid var(--border); border-radius: 8px;
++  }
++  .upload-progress.uploading { border-color: rgba(79,140,255,.65); }
++  .upload-progress.success { border-color: rgba(46,204,113,.65); }
++  .upload-progress.failed { border-color: rgba(255,92,92,.65); }
++  .upload-head { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
++  .upload-head .phase { flex: 1; font-size: 13px; font-weight: 600; }
++  .upload-head .percent { font-size: 16px; font-variant-numeric: tabular-nums; }
++  .upload-track { height: 9px; overflow: hidden; background: var(--bg); border-radius: 6px; }
++  .upload-fill { height: 100%; width: 0; background: var(--blue); border-radius: 6px; transition: width .15s linear; }
++  .upload-progress.success .upload-fill { background: var(--green); }
++  .upload-progress.failed .upload-fill { background: var(--red); }
++  .upload-meta { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 8px; margin-top: 8px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
++  .upload-meta span:not(:first-child) { text-align: right; }
++  @media (max-width: 640px) {
++    .upload-meta { grid-template-columns: 1fr 1fr; }
++    .upload-meta span:not(:first-child) { text-align: left; }
++  }
+   .submit-msg { margin-top: 10px; font-size: 13px; color: var(--blue); }
+   .submit-msg.error { color: var(--red); }
+   .submit-msg.success { color: var(--green); }
+@@ -104,7 +125,24 @@
+       <label class="chk"><input type="checkbox" id="llm"> 启用 LLM</label>
+       <label class="chk"><input type="checkbox" id="ifds"> 启用 IFDS</label>
+       <button id="go">开始扫描</button>
++      <div class="upload-limit" id="upload-limit">应用限制：仅支持 APK，最大 200 MiB（平台网关限制可能更低）</div>
+     </div>
++    <div class="upload-progress hidden" id="upload-progress" aria-live="polite">
++      <div class="upload-head">
++        <span class="phase" id="upload-phase">准备上传</span>
++        <strong class="percent" id="upload-percent">0%</strong>
++        <button class="ghost" id="upload-cancel" type="button">取消</button>
++      </div>
++      <div class="upload-track" id="upload-track" role="progressbar" aria-label="APK 上传进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
++        <div class="upload-fill" id="upload-fill"></div>
++      </div>
++      <div class="upload-meta">
++        <span id="upload-bytes">0 B / 0 B</span>
++        <span id="upload-speed">速度 --</span>
++        <span id="upload-eta">剩余 --</span>
++        <span id="upload-elapsed">已用 0 秒</span>
++      </div>
++    </div>
+     <div class="submit-msg hidden" id="submit-msg" role="status" aria-live="polite"></div>
+     <div class="token-msg hidden" id="token-msg">
+       需要访问口令：<input type="password" id="token-in" placeholder="粘贴 token">
+@@ -143,8 +181,9 @@
+   var DEFAULT_MAX_APK_BYTES = 200 * 1024 * 1024;
+   var maxApkBytes = DEFAULT_MAX_APK_BYTES;
+   var selectedFile = null;
++  var activeUpload = null;
+   // 客户端上传超时：网关读取超时建议 600s，这里留余量到 15 分钟兜底。
+-  // 超时会主动中断请求并显化「上传超时」，避免 fetch 无限挂起、按钮永久禁用。
++  // XHR 超时会主动中断请求并显化「上传超时」，避免请求无限挂起、按钮永久禁用。
+   var UPLOAD_TIMEOUT_MS = 15 * 60 * 1000;
+ 
+   function tokenUrl(url) { return TOKEN ? (url + (url.indexOf("?") >= 0 ? "&" : "?") + "token=" + encodeURIComponent(TOKEN)) : url; }
+@@ -166,6 +205,14 @@
+     return (unit === 0 || value >= 10 ? value.toFixed(0) : value.toFixed(1)) + " " + units[unit];
+   }
+ 
++  function formatDuration(seconds) {
++    seconds = Math.max(0, Math.round(Number(seconds) || 0));
++    if (seconds < 60) return seconds + " 秒";
++    var minutes = Math.floor(seconds / 60);
++    var remain = seconds % 60;
++    return minutes + " 分 " + remain + " 秒";
++  }
++
+   function showSubmitMessage(message, kind) {
+     var box = qs("#submit-msg");
+     box.textContent = message;
+@@ -207,10 +254,12 @@
+       var configured = Number(data.max_apk_bytes);
+       if (isFinite(configured) && configured > 0) maxApkBytes = configured;
+       qs("#drop").title = "最大文件大小：" + formatBytes(maxApkBytes);
++      qs("#upload-limit").textContent = "应用限制：仅支持 APK，最大 " + formatBytes(maxApkBytes) + "（平台网关限制可能更低）";
+       if (selectedFile) setSelectedFile(selectedFile);
+     }).catch(function () {
+       // Keep the safe client-side fallback when configuration is unavailable.
+       qs("#drop").title = "最大文件大小：" + formatBytes(maxApkBytes);
++      qs("#upload-limit").textContent = "应用限制：仅支持 APK，最大 " + formatBytes(maxApkBytes) + "（平台网关限制可能更低）";
+     });
+   }
+ 
+@@ -274,17 +323,157 @@
+     if (error && error.status === 401) return "访问口令无效或已失效，请输入口令后重试。";
+     if (error && error.status === 413) {
+       var serverMax = data && Number(data.max_bytes);
+-      return "文件过大，服务端最大允许 " + formatBytes(serverMax > 0 ? serverMax : maxApkBytes) + "。";
++      if (serverMax > 0) return "APK 超出应用上限，最大允许 " + formatBytes(serverMax) + "。";
++      return "上传被平台网关拒绝（HTTP 413）；网关请求体上限可能低于当前文件大小，请提高平台上传限制或换用较小 APK。";
+     }
+     if (error && error.status === 429) return "上传请求过于频繁，请稍后重试。";
+     if (error && error.status === 502) return "上传网关暂时无法连接扫描服务（502），请稍后重试。";
+     if (error && error.status === 504) return "上传超时（504），请检查网络后重试。";
++    if (error && error.kind === "timeout") return "上传超时，已中断，请检查网络后重试。";
++    if (error && error.kind === "aborted") return "上传已取消，可重新选择文件后重试。";
+     if (error && error.kind === "non_json") return "服务器返回了无法识别的非 JSON 响应，请稍后重试。";
+     if (error && error.kind === "invalid_response") return "服务器未返回扫描任务编号，请稍后重试。";
+     if (error && error.kind === "http") return "上传失败（HTTP " + error.status + "）" + (detail ? "：" + detail : "，请稍后重试。");
+     return "网络连接异常，上传未完成，请检查网络后重试。";
++  }
++
++  function parseUploadResponse(xhr) {
++    var body = xhr.responseText || "";
++    var data = null;
++    var parsed = false;
++    if (body) {
++      try { data = JSON.parse(body); parsed = true; } catch (ignore) { /* classified below */ }
++    }
++    if (xhr.status < 200 || xhr.status >= 300) {
++      var httpError = new Error("HTTP " + xhr.status);
++      httpError.kind = "http";
++      httpError.status = xhr.status;
++      httpError.data = parsed ? data : null;
++      throw httpError;
++    }
++    if (!parsed || !data || typeof data !== "object") {
++      var formatError = new Error("non-JSON response");
++      formatError.kind = "non_json";
++      formatError.status = xhr.status;
++      throw formatError;
++    }
++    return data;
+   }
+ 
++  function beginUploadProgress(file) {
++    var panel = qs("#upload-progress");
++    panel.className = "upload-progress uploading";
++    qs("#upload-phase").textContent = "正在上传 APK";
++    qs("#upload-percent").textContent = "0%";
++    qs("#upload-fill").style.width = "0%";
++    qs("#upload-track").setAttribute("aria-valuenow", "0");
++    qs("#upload-bytes").textContent = "0 B / " + formatBytes(file.size);
++    qs("#upload-speed").textContent = "速度 --";
++    qs("#upload-eta").textContent = "剩余 --";
++    qs("#upload-elapsed").textContent = "已用 0 秒";
++    qs("#upload-cancel").classList.remove("hidden");
++    return {
++      startedAt: Date.now(), loaded: 0, total: file.size || 0,
++      ticker: null, complete: false
++    };
++  }
++
++  function renderUploadProgress(state, phase) {
++    var elapsedSeconds = Math.max((Date.now() - state.startedAt) / 1000, 0.001);
++    var speed = state.loaded / elapsedSeconds;
++    var pct = state.total > 0 ? Math.min(100, Math.round(state.loaded / state.total * 100)) : 0;
++    var eta = speed > 0 && state.total > state.loaded ? (state.total - state.loaded) / speed : null;
++    if (phase) qs("#upload-phase").textContent = phase;
++    qs("#upload-percent").textContent = pct + "%";
++    qs("#upload-fill").style.width = pct + "%";
++    qs("#upload-track").setAttribute("aria-valuenow", String(pct));
++    qs("#upload-bytes").textContent = formatBytes(state.loaded) + " / " + formatBytes(state.total);
++    qs("#upload-speed").textContent = state.loaded > 0 ? "速度 " + formatBytes(speed) + "/s" : "速度 --";
++    qs("#upload-eta").textContent = eta == null ? "剩余 --" : "剩余 " + formatDuration(eta);
++    qs("#upload-elapsed").textContent = "已用 " + formatDuration(elapsedSeconds);
++  }
++
++  function endUploadProgress(state, outcome, phase) {
++    state.complete = true;
++    if (state.ticker) clearInterval(state.ticker);
++    var panel = qs("#upload-progress");
++    panel.className = "upload-progress " + outcome;
++    qs("#upload-phase").textContent = phase;
++    qs("#upload-cancel").classList.add("hidden");
++    if (outcome === "success") {
++      state.loaded = state.total;
++      renderUploadProgress(state, phase);
++      qs("#upload-speed").textContent = "传输完成";
++      qs("#upload-eta").textContent = "服务端已确认";
++    }
++  }
++
++  function uploadScan(formData, file, onSuccess, onFailure, onComplete) {
++    var xhr = new XMLHttpRequest();
++    var state = beginUploadProgress(file);
++    activeUpload = xhr;
++    state.ticker = setInterval(function () { renderUploadProgress(state); }, 1000);
++    xhr.open("POST", tokenUrl("/api/scan"), true);
++    xhr.timeout = UPLOAD_TIMEOUT_MS;
++    xhr.upload.addEventListener("progress", function (event) {
++      state.loaded = event.loaded;
++      if (event.lengthComputable && event.total > 0) state.total = event.total;
++      renderUploadProgress(state, state.loaded >= state.total ? "上传已发送，等待服务端确认" : "正在上传 APK");
++    });
++    xhr.upload.addEventListener("load", function () {
++      state.loaded = state.total;
++      renderUploadProgress(state, "上传已发送，服务端正在校验并创建任务");
++      qs("#upload-eta").textContent = "等待服务端响应";
++    });
++    xhr.onload = function () {
++      try {
++        var data = parseUploadResponse(xhr);
++        if (typeof data.scan_id !== "string" || !data.scan_id) {
++          var invalidResponse = new Error("missing scan_id");
++          invalidResponse.kind = "invalid_response";
++          throw invalidResponse;
++        }
++        endUploadProgress(state, "success", "上传完成，扫描任务已创建");
++        onSuccess(data);
++      } catch (error) {
++        endUploadProgress(state, "failed", "上传失败 · HTTP " + xhr.status);
++        onFailure(error);
++      } finally {
++        activeUpload = null;
++        onComplete();
++      }
++    };
++    xhr.onerror = function () {
++      var error = new Error("network error");
++      error.kind = "network";
++      endUploadProgress(state, "failed", "上传失败 · 网络连接异常");
++      activeUpload = null;
++      onFailure(error);
++      onComplete();
++    };
++    xhr.ontimeout = function () {
++      var error = new Error("upload timeout");
++      error.kind = "timeout";
++      endUploadProgress(state, "failed", "上传失败 · 超时");
++      activeUpload = null;
++      onFailure(error);
++      onComplete();
++    };
++    xhr.onabort = function () {
++      var error = new Error("upload aborted");
++      error.kind = "aborted";
++      endUploadProgress(state, "failed", "上传已取消");
++      activeUpload = null;
++      onFailure(error);
++      onComplete();
++    };
++    xhr.send(formData);
++  }
++
++  qs("#upload-cancel").addEventListener("click", function () {
++    if (activeUpload) activeUpload.abort();
++  });
++
+   // ── submit ──
+   qs("#go").addEventListener("click", function () {
+     var validationError = validateFile(selectedFile);
+@@ -298,23 +487,7 @@
+     go.textContent = "上传中…";
+     showSubmitMessage("正在上传 " + selectedFile.name + " · " + formatBytes(selectedFile.size) + "…", "");
+ 
+-    // 上传阶段状态显化：实时显示已用秒数，让用户能区分「慢」与「卡死」。
+-    var uploadStartedAt = Date.now();
+-    var uploadTicker = setInterval(function () {
+-      var secs = Math.round((Date.now() - uploadStartedAt) / 1000);
+-      showSubmitMessage("正在上传 " + selectedFile.name + " · " + formatBytes(selectedFile.size) + "（已 " + secs + " 秒）…", "");
+-    }, 1000);
+-
+-    // 超时兜底：超过 UPLOAD_TIMEOUT_MS 仍无响应则主动中断，显化「上传超时」。
+-    var controller = new AbortController();
+-    var timeoutId = setTimeout(function () { controller.abort(); }, UPLOAD_TIMEOUT_MS);
+-
+-    fetch(tokenUrl("/api/scan"), { method: "POST", body: fd, signal: controller.signal }).then(responseJson).then(function (data) {
+-      if (typeof data.scan_id !== "string" || !data.scan_id) {
+-        var invalidResponse = new Error("missing scan_id");
+-        invalidResponse.kind = "invalid_response";
+-        throw invalidResponse;
+-      }
++    uploadScan(fd, selectedFile, function (data) {
+       currentScanId = data.scan_id;
+       qs("#active-card").classList.remove("hidden");
+       qs("#verdicts").classList.add("hidden");
+@@ -325,18 +498,12 @@
+       setChip("queued", "排队中");
+       showSubmitMessage("上传完成，扫描任务已创建。", "success");
+       openEvents(data.scan_id);
+-    }).catch(function (error) {
+-      if (error && error.name === "AbortError") {
+-        showSubmitMessage("上传超时（超过 " + Math.round(UPLOAD_TIMEOUT_MS / 60000) + " 分钟），已中断，请检查网络后重试。", "error");
+-      } else if (error && error.status === 401) {
++    }, function (error) {
++      if (error && error.status === 401) {
+         qs("#token-msg").classList.remove("hidden");
+-        showSubmitMessage(uploadErrorMessage(error), "error");
+-      } else {
+-        showSubmitMessage(uploadErrorMessage(error), "error");
+       }
+-    }).finally(function () {
+-      clearInterval(uploadTicker);
+-      clearTimeout(timeoutId);
++      showSubmitMessage(uploadErrorMessage(error), "error");
++    }, function () {
+       go.disabled = false;
+       go.textContent = "开始扫描";
+     });

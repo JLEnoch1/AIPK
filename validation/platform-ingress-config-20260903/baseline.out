@@ -1,0 +1,2 @@
+root=validation/platform-ingress-config-20260903/original-tree config_exists=False expected=absent result=PASS
+exit_status=0

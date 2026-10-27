@@ -1,2 +1,0 @@
-priority=0 preferredOrder=0 match=0x508000 specificIndex=-1 isDefault=true
-cn.gov.zcy.gpcclient/.ui.activity.SchemaActivity

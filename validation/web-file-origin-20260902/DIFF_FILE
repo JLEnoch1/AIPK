@@ -1,0 +1,51 @@
+--- validation/web-file-origin-20260902/ORIGINAL_FILE	2026-09-02 15:18:11
++++ validation/web-file-origin-20260902/MODIFIED_FILE	2026-09-02 15:19:13
+@@ -223,6 +223,16 @@
+     var box = qs("#submit-msg");
+     box.textContent = "";
+     box.className = "submit-msg hidden";
++  }
++
++  function blockFileOrigin() {
++    if (window.location.protocol !== "file:") return false;
++    qs("#go").disabled = true;
++    showSubmitMessage(
++      "当前页面通过本地文件打开，无法连接 AIPK 扫描 API。请打开 lingji 平台生成的 HTTP 域名；本机调试请访问 http://127.0.0.1:8000/。",
++      "error"
++    );
++    return true;
+   }
+ 
+   function responseJson(response) {
+@@ -313,7 +323,7 @@
+       showSubmitMessage(error, "error");
+       if (fileInput.files.length) fileInput.value = "";
+     } else {
+-      clearSubmitMessage();
++      if (!blockFileOrigin()) clearSubmitMessage();
+     }
+   }
+ 
+@@ -476,6 +486,7 @@
+ 
+   // ── submit ──
+   qs("#go").addEventListener("click", function () {
++    if (blockFileOrigin()) return;
+     var validationError = validateFile(selectedFile);
+     if (validationError) { showSubmitMessage(validationError, "error"); return; }
+     var fd = new FormData();
+@@ -621,9 +632,11 @@
+     });
+   }
+ 
+-  loadConfig();
+-  ensureAuth(loadHistory);
+-  loadHistory();
++  if (!blockFileOrigin()) {
++    loadConfig();
++    ensureAuth(loadHistory);
++    loadHistory();
++  }
+ })();
+ </script>
+ </body>

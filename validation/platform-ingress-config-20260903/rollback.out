@@ -1,0 +1,3 @@
+restored_tree=validation/platform-ingress-config-20260903/rollback-copy config_status=ABSENT test_status=ABSENT result=RESTORED
+root=validation/platform-ingress-config-20260903/rollback-copy config_exists=False expected=absent result=PASS
+exit_status=0

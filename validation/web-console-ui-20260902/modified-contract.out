@@ -1,0 +1,2 @@
+root=. mode=modern-console bash_launcher=true gradient_progress=true terminal_panel=true live_stage_progress=true report_redirect=true responsive_console=true packaged_launcher=true deploy_uses_launcher=true expected=modern-console result=PASS
+exit_status=0

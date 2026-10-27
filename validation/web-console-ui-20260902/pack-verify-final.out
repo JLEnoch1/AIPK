@@ -1,0 +1,4 @@
+==> 检测 dist/aipk-2.0.0-part1-code.tar.gz 是否落后于工作区 (version=2.0.0)
+tar: Failed to set default locale
+   ✅ 无漂移：dist/aipk-2.0.0-part1-code.tar.gz 已是最新
+exit_status=0

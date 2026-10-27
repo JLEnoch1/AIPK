@@ -1,0 +1,3 @@
+# Gateway upload-limit reproduction fixture.
+# Field under test: maximum accepted multipart request-body size.
+client_max_body_size 100m;

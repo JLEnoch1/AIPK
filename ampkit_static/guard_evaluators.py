@@ -173,7 +173,15 @@ def allow_predicate(
         return token.strip('"') if token.startswith('"') else constants.get(token)
     scheme = value(scheme_match)
     host = value(host_match)
-    has_and = "&&" in expression
+    # "requires both scheme AND host" holds under two shapes JADX emits:
+    #   (A && B)          — the positive conjunction
+    #   !A || !B          — its De Morgan equivalent (a negative guard: reject
+    #                       unless both hold). JADX inverts `if (!(A && B))`
+    #                       into `if (!A || !B)` for handlers in anonymous
+    #                       inner classes, which the raw `&&` check misses.
+    has_and = "&&" in expression or (
+        negative and "||" in expression and scheme and host
+    )
     return (
         scheme == "https" and bool(host) and has_and,
         {
@@ -251,11 +259,22 @@ class DeeplinkWebViewGuardEvaluator(GuardEvaluator):
                 sink_in_rejected = sink_in_then if negative else sink_in_else
                 sink_after = sink.start() >= block["end"]
                 explicit_reject = "return;" in rejected_body or "throw " in rejected_body
+                # "Fail-closed" means: when the guard rejects, the sink is
+                # unreachable. Two shapes satisfy this:
+                #   explicit_reject       — reject branch returns/throws.
+                #   implicit_end_reject   — sink sits only in the allowed branch
+                #     and no sink appears *after* the if (so a rejected value
+                #     never falls through to a later sink). We check "no later
+                #     sink" by position rather than "nothing after the block"
+                #     because JADX wraps the guard in an anonymous-inner-class
+                #     handler, leaving closing braces/parens (`});`) after the
+                #     if — which the old `not re.sub(r"[\s}]", ...)` mistook
+                #     for a real statement.
                 implicit_end_reject = (
                     block["else"] is not None
                     and sink_in_allowed
                     and not sink_in_rejected
-                    and not re.sub(r"[\s}]", "", text[block["end"] :])
+                    and not any(s.start() >= block["end"] for s in sink_matches)
                 )
                 early_return_shape = (
                     block["else"] is None
@@ -565,3 +584,240 @@ class IntentRedirectGuardEvaluator(GuardEvaluator):
 
 GuardEvaluator.register("android.deeplink-webview", DeeplinkWebViewGuardEvaluator)
 GuardEvaluator.register("android.intent-redirect", IntentRedirectGuardEvaluator)
+
+
+# ─── LLM semantic guard evaluation (advisory layer) ───
+
+
+def llm_guard_assessment(
+    source_file: Path | None,
+    scenario_id: str,
+    guard_config: dict[str, Any],
+    *,
+    llm_config: Any | None = None,
+    timeout_seconds: int = 30,
+) -> dict[str, Any]:
+    """Run LLM semantic guard assessment as an advisory layer.
+
+    This is NOT a replacement for the formal regex-based guard evaluators.
+    It provides semantic understanding of guard effectiveness that regex
+    cannot capture:
+    - contains() bypass (e.g., url.contains("example.com") matches "evil.example.com")
+    - Custom validator effectiveness (e.g., isTargetAllowed() logic)
+    - setPackage() with attacker-controlled arguments
+    - Complex guard chains that regex can't trace
+
+    The LLM assessment is advisory_only and never overrides tool-level
+    guard proofs. It is stored in finding.extensions.llm_guard_assessment.
+
+    Returns dict with:
+      - assessment_method: "llm_semantic"
+      - advisory_only: True
+      - guard_effective: bool | None  (None = inconclusive)
+      - reasoning: str
+      - bypass_scenarios: list[str]  (if guard appears bypassable)
+      - confidence: "high" | "medium" | "low"
+    """
+    if not source_file or not source_file.is_file():
+        return {
+            "assessment_method": "llm_semantic",
+            "advisory_only": True,
+            "guard_effective": None,
+            "reasoning": "Source file unavailable for LLM guard assessment",
+            "bypass_scenarios": [],
+            "confidence": "low",
+        }
+
+    try:
+        text = source_file.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return {
+            "assessment_method": "llm_semantic",
+            "advisory_only": True,
+            "guard_effective": None,
+            "reasoning": "Could not read source file for LLM guard assessment",
+            "bypass_scenarios": [],
+            "confidence": "low",
+        }
+
+    # Build scenario-specific guard assessment prompt
+    sink_method = guard_config.get("sink_method_signature", "")
+    policy = guard_config.get("policy", scenario_id)
+
+    if scenario_id == "android.deeplink-webview":
+        prompt = _build_deeplink_webview_guard_prompt(text, sink_method)
+    elif scenario_id == "android.intent-redirect":
+        prompt = _build_intent_redirect_guard_prompt(text, sink_method)
+    else:
+        prompt = _build_generic_guard_prompt(text, scenario_id, sink_method)
+
+    # Call LLM
+    from ampkit_static.llm_adapter import LLMConfig, call_llm
+    if llm_config is None:
+        llm_config = LLMConfig.from_env()
+
+    result = call_llm(
+        prompt,
+        llm_config,
+        system_prompt=(
+            "You are an expert Android security reviewer evaluating guard/sanitizer effectiveness. "
+            "You assess whether a guard check is fail-closed (always blocks malicious input) or "
+            "bypassable (can be circumvented by an attacker). Respond with valid JSON only."
+        ),
+        timeout_seconds=timeout_seconds,
+    )
+
+    if result["status"] != "complete":
+        return {
+            "assessment_method": "llm_semantic",
+            "advisory_only": True,
+            "guard_effective": None,
+            "reasoning": f"LLM call failed: {result.get('error', 'unknown')}",
+            "bypass_scenarios": [],
+            "confidence": "low",
+        }
+
+    return _parse_llm_guard_assessment(result.get("response") or "")
+
+
+def _build_deeplink_webview_guard_prompt(source_text: str, sink_method: str) -> str:
+    """Build prompt for LLM guard assessment of deeplink-webview scenario."""
+    # Truncate to focus on guard-relevant code
+    truncated = source_text[:30_000] if len(source_text) > 30_000 else source_text
+    return f"""Evaluate the guard/sanitizer effectiveness for a WebView deeplink vulnerability.
+
+**Sink**: loadUrl() is called with a URL from external Intent data.
+**Guard**: The app checks URI scheme and host before loading.
+
+**Source code**:
+```java
+{truncated}
+```
+
+Assess:
+1. Is getScheme()/getHost() used to check the URL?
+2. Does the check use contains() (bypassable: "evil.example.com" matches contains("example.com"))?
+3. Does the check use equals() (more secure but still needs exact match)?
+4. Is the guard fail-closed (if check fails, loadUrl is NOT reached)?
+5. Can the guard be bypassed by an attacker?
+
+Respond with JSON:
+```json
+{{
+  "guard_effective": true/false/null,
+  "reasoning": "brief explanation",
+  "bypass_scenarios": ["scenario1", "scenario2"],
+  "confidence": "high/medium/low"
+}}
+```"""
+
+
+def _build_intent_redirect_guard_prompt(source_text: str, sink_method: str) -> str:
+    """Build prompt for LLM guard assessment of intent-redirect scenario."""
+    truncated = source_text[:30_000] if len(source_text) > 30_000 else source_text
+    return f"""Evaluate the guard/sanitizer effectiveness for an Intent redirect vulnerability.
+
+**Sink**: startActivity() is called with a tainted Intent from getIntent().
+**Guard**: The app checks the target package/component before forwarding.
+
+**Source code**:
+```java
+{truncated}
+```
+
+Assess:
+1. Is setPackage()/setComponent() used to constrain the target?
+2. Is the argument to setPackage() a compile-time constant (safe) or attacker-controlled (bypassable)?
+3. Does equals()/contains() check the target package name?
+4. Is the guard fail-closed (if check fails, startActivity is NOT reached)?
+5. Can the guard be bypassed by an attacker providing a crafted Intent?
+
+Respond with JSON:
+```json
+{{
+  "guard_effective": true/false/null,
+  "reasoning": "brief explanation",
+  "bypass_scenarios": ["scenario1", "scenario2"],
+  "confidence": "high/medium/low"
+}}
+```"""
+
+
+def _build_generic_guard_prompt(source_text: str, scenario_id: str, sink_method: str) -> str:
+    """Build prompt for LLM guard assessment of a generic scenario."""
+    truncated = source_text[:30_000] if len(source_text) > 30_000 else source_text
+    return f"""Evaluate the guard/sanitizer effectiveness for vulnerability: {scenario_id}.
+
+**Sink method**: {sink_method or 'N/A'}
+
+**Source code**:
+```java
+{truncated}
+```
+
+Assess:
+1. Is there a guard check before the sink?
+2. Is the guard fail-closed (if check fails, sink is NOT reached)?
+3. Can the guard be bypassed by an attacker?
+
+Respond with JSON:
+```json
+{{
+  "guard_effective": true/false/null,
+  "reasoning": "brief explanation",
+  "bypass_scenarios": ["scenario1", "scenario2"],
+  "confidence": "high/medium/low"
+}}
+```"""
+
+
+def _parse_llm_guard_assessment(raw_response: str) -> dict[str, Any]:
+    """Parse LLM guard assessment response."""
+    import json
+
+    # Strip markdown fences
+    json_text = raw_response
+    fence_match = re.search(r"```(?:json)?\s*\n(.*?)\n```", raw_response, re.S)
+    if fence_match:
+        json_text = fence_match.group(1)
+
+    try:
+        data = json.loads(json_text)
+    except json.JSONDecodeError:
+        brace_match = re.search(r"\{[\s\S]*\}", raw_response)
+        if brace_match:
+            try:
+                data = json.loads(brace_match.group())
+            except json.JSONDecodeError:
+                return {
+                    "assessment_method": "llm_semantic",
+                    "advisory_only": True,
+                    "guard_effective": None,
+                    "reasoning": "Could not parse LLM response",
+                    "bypass_scenarios": [],
+                    "confidence": "low",
+                }
+        else:
+            return {
+                "assessment_method": "llm_semantic",
+                "advisory_only": True,
+                "guard_effective": None,
+                "reasoning": "Could not parse LLM response",
+                "bypass_scenarios": [],
+                "confidence": "low",
+            }
+
+    guard_effective = data.get("guard_effective")
+    if guard_effective is not None and not isinstance(guard_effective, bool):
+        guard_effective = None
+
+    return {
+        "assessment_method": "llm_semantic",
+        "advisory_only": True,
+        "guard_effective": guard_effective,
+        "reasoning": str(data.get("reasoning", "")),
+        "bypass_scenarios": [
+            str(s) for s in (data.get("bypass_scenarios") or []) if isinstance(s, str)
+        ],
+        "confidence": str(data.get("confidence", "medium")).lower(),
+    }

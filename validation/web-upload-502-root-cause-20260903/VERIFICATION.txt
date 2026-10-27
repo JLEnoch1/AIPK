@@ -1,0 +1,151 @@
+AIPK 89 MiB upload 502 root-cause verification
+Date: 2026-09-03 Asia/Shanghai
+
+ROOT CAUSE
+The APK application is not the failing boundary. The container runs only Uvicorn
+on port 8000 and has no Nginx process/config. The repository's 200 MiB application
+limit and deployment comments therefore do not change the managed platform
+ingress. The live platform Nginx still exposes a 100 MiB request boundary and a
+large 89 MiB request is accepted at the size gate (HTTP 100 Continue) but ends as
+an Nginx-generated HTTP 502 after all bytes are sent. The backend remains alive,
+has capacity, records no completed matching POST, and the same 89 MiB body is
+accepted directly by the ASGI app. The failed branch is consequently the managed
+ingress-to-upstream request lifecycle, not FastAPI file validation, disk, OOM, or
+the scan worker. The platform-facing server/location must own the 256 MiB and
+600 s settings. `send_timeout` is retained for the client response path, while
+`proxy_send_timeout` is also required for the ingress-to-upstream request path.
+
+CHANGED BRANCH/FIELD
+Git branch: 003-taintBFS
+Field: platform ingress upload policy fixture — client_max_body_size 100m -> 256m;
+client_body_timeout/proxy_send_timeout/proxy_read_timeout/send_timeout 60s -> 600s.
+MODIFIED_FILE is a verified target configuration fixture, not a claim that the
+managed platform's live Nginx file was exported into this repo.
+
+FOUR ARTIFACT PATHS
+MODIFIED_FILE: /Users/zcy/Documents/AIPK/validation/web-upload-502-root-cause-20260903/MODIFIED_FILE
+DIFF_FILE: /Users/zcy/Documents/AIPK/validation/web-upload-502-root-cause-20260903/DIFF_FILE
+VERIFICATION.txt: /Users/zcy/Documents/AIPK/validation/web-upload-502-root-cause-20260903/VERIFICATION.txt
+ROLLBACK.sh: /Users/zcy/Documents/AIPK/validation/web-upload-502-root-cause-20260903/ROLLBACK.sh
+
+HASHES
+ORIGINAL_FILE sha256: d947081997a867df43bad8443867f6ad5e9b891a0de40b11051465e0b1ef406b
+MODIFIED_FILE sha256: 9bdf5d645d18e9baa078d3349d623f5d50704d62fb155fa726be9a9465f78cae
+
+LIVE PLATFORM SIZE BOUNDARY
+Exact command:
+python3 validation/web-upload-502-root-cause-20260903/live_boundary_probe.py
+Input: header-only TLS requests to lingji.cai-inc.com/api/scan; declared Content-Length
+values 93323264, 104857600, and 104857601 bytes; Expect: 100-continue; no body sent.
+Literal output/result:
+content_length=93323264 first_response=HTTP/1.1 100 Continue
+content_length=104857600 first_response=HTTP/1.1 100 Continue
+content_length=104857601 first_response=HTTP/1.1 413 Request Entity Too Large
+boundary_bytes=104857600 result=PASS
+exit_status=0
+Result: the platform Nginx accepts an 89 MiB Content-Length at its size gate and
+rejects only above exactly 100 MiB. The reported 89 MiB HTTP 502 is therefore not
+a client_max_body_size rejection; that branch returns 413 before upload.
+
+LIVE 89 MiB PLATFORM REPRODUCTION
+Exact command:
+truncate -s 93323264 /tmp/aipk-89MiB-zero.apk && curl -skS --http1.1 --limit-rate 1M --connect-timeout 5 --max-time 120 -X POST --data-binary @/tmp/aipk-89MiB-zero.apk -D /tmp/aipk-slow-89.headers -o /tmp/aipk-slow-89.body -w 'curl_http=%{http_code} upload_bytes=%{size_upload} upload_speed=%{speed_upload} time_starttransfer=%{time_starttransfer} time_total=%{time_total} exit=%{exitcode}\n' https://lingji.cai-inc.com/api/scan
+Input: one 93323264-byte zero-filled diagnostic body, rate-limited to 1 MiB/s.
+Literal output/result:
+file_bytes=93323264
+start=2026-09-03T01:23:51Z
+curl_http=502 upload_bytes=93323264 upload_speed=1049225 time_starttransfer=0.052954 time_total=88.944947 exit=0
+end=2026-09-03T01:25:20Z
+shell_exit=0
+HTTP/1.1 100 Continue
+HTTP/1.1 502 Bad Gateway
+Server: nginx/1.14.1
+Content-Length: 173
+Exit status: 0
+Result: the gateway receives all 89 MiB and Nginx, rather than the application,
+generates the final 502.
+
+DIRECT APPLICATION CHECK
+Exact command:
+python3 validation/web-upload-limit-20260901/direct_app_probe.py --file-size 93323264
+Input: one 93323264-byte APK multipart upload sent directly to the project ASGI
+app; the scan worker is replaced by a no-op so only upload persistence is tested.
+Literal output/result:
+input_bytes=93323264 http_status=200 stored_bytes=93323264 stored_files=1
+exit_status=0
+Result: the application accepts and persists the same 89 MiB APK body.
+
+LIVE BACKEND STATE
+Exact command:
+/tmp/aipk-remote-evidence.exp
+Input: read-only SSH inspection of the running container process, completed POST
+count, upload directory, partial-file count, and /data capacity.
+Literal output/result:
+PID 7019, PPID 1, STARTED Wed Sep 2 17:43:55 2026, RSS 98924 KiB,
+CMD python3 -m uvicorn ampkit_static.webapp:app --host 0.0.0.0 --port 8000
+completed_POST_count=1
+last_uploads=4710980,4710980,4710980 bytes
+part_files=0
+/dev/sdb 1.8T 185G 1.6T 11% /data
+__REMOTE_EXIT=0__
+Exit status: 0
+Result: Uvicorn stayed alive without restart/OOM, storage had 1.6 TiB free, and
+the failed large request did not become an application upload or scan.
+
+BASELINE
+Exact command:
+python3 validation/web-upload-502-root-cause-20260903/ingress_contract_probe.py validation/web-upload-502-root-cause-20260903/ORIGINAL_FILE --expect baseline
+Input: ORIGINAL_FILE, sha256 d947081997a867df43bad8443867f6ad5e9b891a0de40b11051465e0b1ef406b;
+89 MiB file, 559-byte multipart overhead, 75-second client idle gap, and 75-second
+upstream wait.
+Literal output/result:
+mode=baseline file_bytes=93323264 request_bytes=93323823 limit_bytes=104857600 size_gate=PASS idle_gap_seconds=75 client_body_timeout=60 client_idle_gate=FAIL upstream_wait_seconds=75 proxy_read_timeout=60 upstream_gate=FAIL proxy_send_timeout=60 send_timeout=60 expected=baseline result=PASS
+exit_status=0
+
+MODIFIED
+Exact command:
+python3 validation/web-upload-502-root-cause-20260903/ingress_contract_probe.py validation/web-upload-502-root-cause-20260903/MODIFIED_FILE --expect target
+Input: MODIFIED_FILE, sha256 9bdf5d645d18e9baa078d3349d623f5d50704d62fb155fa726be9a9465f78cae;
+the same 89 MiB file, multipart overhead, 75-second client idle gap, and 75-second
+upstream wait.
+Literal output/result:
+mode=target file_bytes=93323264 request_bytes=93323823 limit_bytes=268435456 size_gate=PASS idle_gap_seconds=75 client_body_timeout=600 client_idle_gate=PASS upstream_wait_seconds=75 proxy_read_timeout=600 upstream_gate=PASS proxy_send_timeout=600 send_timeout=600 expected=target result=PASS
+exit_status=0
+
+ROLLBACK
+Exact commands:
+cp validation/web-upload-502-root-cause-20260903/MODIFIED_FILE validation/web-upload-502-root-cause-20260903/rollback-copy
+validation/web-upload-502-root-cause-20260903/ROLLBACK.sh validation/web-upload-502-root-cause-20260903/rollback-copy
+python3 validation/web-upload-502-root-cause-20260903/ingress_contract_probe.py validation/web-upload-502-root-cause-20260903/rollback-copy --expect baseline
+Input: a separate copy of MODIFIED_FILE.
+Literal output/result:
+restored_file=validation/web-upload-502-root-cause-20260903/rollback-copy expected_sha256=d947081997a867df43bad8443867f6ad5e9b891a0de40b11051465e0b1ef406b actual_sha256=d947081997a867df43bad8443867f6ad5e9b891a0de40b11051465e0b1ef406b result=RESTORED
+mode=baseline file_bytes=93323264 request_bytes=93323823 limit_bytes=104857600 size_gate=PASS idle_gap_seconds=75 client_body_timeout=60 client_idle_gate=FAIL upstream_wait_seconds=75 proxy_read_timeout=60 upstream_gate=FAIL proxy_send_timeout=60 send_timeout=60 expected=baseline result=PASS
+exit_status=0
+Restored behavior/status: rollback SHA-256 matches ORIGINAL_FILE; the separate
+copy again represents the 100 MiB/60-second baseline. MODIFIED_FILE remains on
+the 256 MiB/600-second target branch.
+
+PROJECT TEST BASELINE
+Exact command:
+python3 -m pytest -q tests/test_webapp.py
+Input: current project before adding the standalone ingress diagnosis artifacts.
+Literal output/result:
+................................                                         [100%]
+32 passed, 1 warning in 0.45s
+exit_status=0
+
+PROJECT TEST MODIFIED
+Exact command:
+python3 -m pytest -q tests/test_webapp.py
+Input: current project with standalone ingress diagnosis artifacts; application
+source is unchanged.
+Literal output/result:
+................................                                         [100%]
+32 passed, 1 warning in 0.43s
+exit_status=0
+
+FINAL STATUS
+MODIFIED_FILE remains configured for 256 MiB and 600-second client/upstream
+timeouts. All four artifacts were reopened after generation. Rollback was tested
+only against rollback-copy.

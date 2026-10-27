@@ -1,6 +1,0 @@
-package com.icinfo.fastjson.serializer;
-
-/* JADX INFO: loaded from: classes4.dex */
-public interface PropertyFilter extends SerializeFilter {
-    boolean apply(Object obj, String str, Object obj2);
-}

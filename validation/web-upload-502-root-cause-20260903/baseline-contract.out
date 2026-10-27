@@ -1,0 +1,2 @@
+mode=baseline file_bytes=93323264 request_bytes=93323823 limit_bytes=104857600 size_gate=PASS idle_gap_seconds=75 client_body_timeout=60 client_idle_gate=FAIL upstream_wait_seconds=75 proxy_read_timeout=60 upstream_gate=FAIL proxy_send_timeout=60 send_timeout=60 expected=baseline result=PASS
+exit_status=0

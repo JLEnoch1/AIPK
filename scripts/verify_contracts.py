@@ -37,13 +37,24 @@ def check_bundle(bundle: Path) -> list[str]:
         errors.append(f"{bundle}: scan identity missing")
     if coverage.get("schema_version") != "coverage/v1":
         errors.append(f"{bundle}: invalid coverage schema")
-    allowed = {"actionable_static", "needs_review", "suppressed", "inconclusive"}
+    allowed = {
+        "proven",
+        "actionable_static",
+        "needs_review",
+        "heuristic_only",
+        "not_seen",
+        "suppressed",
+        "inconclusive",
+    }
     for finding in findings:
-        if finding.get("schema_version") != "finding/v1":
+        if finding.get("schema_version") not in {"finding/v1", "finding/v2"}:
             errors.append(f"{bundle}: invalid finding schema")
         if finding.get("verdict") not in allowed:
             errors.append(f"{bundle}: forbidden verdict {finding.get('verdict')}")
-        if "confirmed" in json.dumps(finding):
+        # Only the runtime verdict value is forbidden. Structured static fields
+        # such as analysis_state.reachability="path_confirmed" and
+        # machine_path_confirmed=true describe a replayable static witness.
+        if finding.get("verdict") == "confirmed":
             errors.append(f"{bundle}: runtime confirmed leaked into static M0")
         # Verify scenario_id field presence
         if not finding.get("scenario_id"):

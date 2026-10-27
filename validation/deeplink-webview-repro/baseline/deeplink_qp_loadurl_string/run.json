@@ -1,0 +1,7 @@
+{
+  "pair": "deeplink_qp_loadurl_string",
+  "source": "<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)>",
+  "sink": "<android.webkit.WebView: void loadUrl(java.lang.String)>",
+  "exit_status": 0,
+  "elapsed_seconds": 693
+}

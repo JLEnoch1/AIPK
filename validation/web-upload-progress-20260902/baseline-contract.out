@@ -1,0 +1,2 @@
+file=validation/web-upload-progress-20260902/ORIGINAL_FILE mode=elapsed-only xhr=false progress_event=false visible_meter=false metrics=false cancel=false failure_state=false visible_limit=false expected=elapsed-only result=PASS
+exit_status=0

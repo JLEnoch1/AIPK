@@ -1,0 +1,15 @@
+# Runtime artifact directories — single source of truth.
+#
+# These are the directories a scan run writes into the repo. They are:
+#   * consumed by scripts/clean.sh (deleted, never source)
+#   * kept in sync with .gitignore and .dockerignore (git/docker can't `include`
+#     another file, so those two duplicate this list — keep them aligned)
+#
+# One entry per line, trailing slash optional, '#' starts a comment.
+out/
+evidence/
+tmp/
+output/
+data/
+work/
+sootOutput/

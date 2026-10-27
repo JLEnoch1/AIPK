@@ -1,0 +1,2 @@
+file=validation/web-upload-progress-20260902/MODIFIED_FILE mode=xhr-progress xhr=true progress_event=true visible_meter=true metrics=true cancel=true failure_state=true visible_limit=true expected=xhr-progress result=PASS
+exit_status=0

@@ -1,0 +1,522 @@
+{
+  "_meta": {
+    "apk": "safe.apk",
+    "artifacts": [
+      "run.json",
+      "findings.json",
+      "detection-matrix.json",
+      "coverage.json"
+    ],
+    "profile": "static-m0",
+    "volatile_keys": [
+      "duration_ms",
+      "elapsed_ms",
+      "finished_at",
+      "generated_at",
+      "host",
+      "peak_rss_kb",
+      "process_events",
+      "scan_id",
+      "started_at",
+      "timing"
+    ]
+  },
+  "coverage.json": {
+    "gaps": [],
+    "scenario_ids": [
+      "android.deeplink-webview",
+      "android.intent-redirect",
+      "android.code-security",
+      "android.config-risk",
+      "android.provider-risk",
+      "android.permission-risk",
+      "android.manifest-attack",
+      "android.implicit-intent",
+      "android.pending-intent",
+      "android.intent-parse-uri",
+      "android.sticky-broadcast",
+      "android.provider-sql",
+      "android.provider-path-traversal",
+      "android.provider-call-abuse",
+      "android.provider-grant-uri",
+      "android.webview-risk",
+      "android.crypto-risk",
+      "android.network-risk",
+      "android.storage-risk",
+      "android.injection-command",
+      "android.injection-reflection",
+      "android.injection-deserialization",
+      "android.injection-xxe",
+      "android.injection-zipslip",
+      "android.injection-sql",
+      "android.runtime-protection",
+      "android.sdk-risk",
+      "android.privacy-risk"
+    ],
+    "schema_version": "coverage/v1",
+    "scope": "android.deeplink-webview: 外部 DeepLink 数据到达 WebView.loadUrl; android.intent-redirect: 外部 Intent 对象通过 startActivity 传递到非预期组件; android.code-security: 代码级安全风险：硬编码密钥、明文凭证、SQL拼接、敏感日志; android.config-risk: 配置级安全风险：allowBackup、debuggable、HTTP、SSL绕过、JS注入; android.provider-risk: 导出 Content Provider SQL 注入与数据泄露; android.permission-risk: 导出组件无签名级权限保护; android.manifest-attack: Manifest 攻击面：networkSecurityConfig、taskHijacking、自定义权限保护等级; android.implicit-intent: 隐式 Intent 数据泄露 — 敏感数据通过隐式 Intent 传递，可被其他应用截获; android.pending-intent: PendingIntent 伪造 — 空/隐式 Intent 的 PendingIntent 可被恶意应用利用; android.intent-parse-uri: Intent.parseUri() 注入 — 从不可信字符串构造 Intent 可加载任意组件; android.sticky-broadcast: Sticky broadcast 滥用 — 广播数据持久化，任何应用可读取; android.provider-sql: Content Provider SQL 注入 — projection/sortOrder 参数注入; android.provider-path-traversal: Content Provider 路径穿越 — openFile() 未验证路径; android.provider-call-abuse: Content Provider call() 方法滥用 — 可调用任意方法; android.provider-grant-uri: grantUriPermission 滥用 — URI 权限过度授予; android.webview-risk: WebView 安全风险：file access、universal access、URL 校验绕过、mixed content; android.crypto-risk: 加密安全风险：弱算法、ECB模式、硬编码IV、不安全随机数、弱密钥派生; android.network-risk: 网络安全风险：自定义 TrustManager、宽松 HostnameVerifier、硬编码 HTTP 端点; android.storage-risk: 数据存储安全风险：MODE_WORLD_READABLE、外部存储敏感数据、外部数据库; android.injection-command: 命令注入 — Runtime.exec / ProcessBuilder 使用不可信输入; android.injection-reflection: 反射注入 — Class.forName / Method.invoke 使用不可信输入; android.injection-deserialization: 反序列化漏洞 — ObjectInputStream.readObject 处理不可信数据; android.injection-xxe: XXE 漏洞 — XML 解析未禁用外部实体; android.injection-zipslip: Zip Slip 漏洞 — ZIP 解压路径穿越; android.injection-sql: SQL 注入 — 非 Provider 业务输入到达 SQL 执行 API; android.runtime-protection: 运行时保护缺失：root 检测、debug 检测、截图防护、生物识别绕过; android.sdk-risk: 第三方 SDK 风险：已知漏洞版本、数据采集、硬编码密钥; android.privacy-risk: 隐私合规风险：设备指纹采集、过度数据采集、敏感 API 访问",
+    "stages": {
+      "android.deeplink-webview/appshark": "degraded",
+      "android.deeplink-webview/flowdroid": "not_applicable",
+      "android.deeplink-webview/llm": "not_applicable",
+      "android.deeplink-webview/llm_gap": "not_applicable",
+      "cross_validation": "complete",
+      "jadx": "complete",
+      "manifest": "complete",
+      "semgrep": "complete"
+    }
+  },
+  "detection-matrix.json": "<missing>",
+  "findings.json": [
+    {
+      "artifact_sha256": "62366a671ee820644012faf72582d76bf9edfe6a45b449ed99a8000f67ec6b59",
+      "confidence": "low",
+      "coverage_gaps": [
+        "No taint engine completed this scenario model"
+      ],
+      "cross_validation": {
+        "advisory_only": true,
+        "engines_agreeing": [
+          "heuristic"
+        ],
+        "judgment": "single_engine",
+        "model_used": "n/a",
+        "reasoning": "Only one engine (heuristic) reports this finding — no cross-validation possible"
+      },
+      "engines": [
+        "heuristic"
+      ],
+      "entry": {
+        "exported_browsable": false,
+        "package": "dev.ampkit.fixture.fluttersafe"
+      },
+      "evidence_chain": [
+        {
+          "description": "Discovered by ['heuristic'] engine(s)",
+          "engines": [
+            "heuristic"
+          ],
+          "evidence_level": "static_heuristic_no_taint_path_sink_only",
+          "step": "discovery",
+          "timestamp_note": "See run.json for timing"
+        },
+        {
+          "description": "Attacker-controlled data enters at this point",
+          "engine_anchor": null,
+          "location": {},
+          "step": "source"
+        },
+        {
+          "description": "No automated taint path available",
+          "path": [],
+          "path_available": false,
+          "step": "taint_propagation"
+        },
+        {
+          "description": "Data reaches sink location",
+          "engine_anchor": null,
+          "location": {
+            "column": 25,
+            "engine": "semgrep",
+            "line": 37,
+            "path": "dev/ampkit/fixture/fluttersafe/MainActivity.java",
+            "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+          },
+          "method_signature": "",
+          "step": "sink"
+        },
+        {
+          "description": "Guard status: proven (policy: deeplink-webview-allowlist/v1)",
+          "llm_description": "",
+          "policy": "deeplink-webview-allowlist/v1",
+          "proof_obligations": {
+            "dominates_sink": true,
+            "fail_closed": true,
+            "host_allowlist": true,
+            "https_allowlist": true,
+            "not_reassigned": true,
+            "same_tainted_value": true
+          },
+          "proven": true,
+          "status": "proven",
+          "step": "guard"
+        },
+        {
+          "confidence": "",
+          "description": "Cross-validation judgment: single_engine",
+          "judgment": "single_engine",
+          "reasoning": "Only one engine (heuristic) reports this finding — no cross-validation possible",
+          "step": "cross_validation"
+        }
+      ],
+      "evidence_level": "static_heuristic_no_taint_path_sink_only",
+      "evidence_refs": [
+        "stage/semgrep/results.json",
+        "stage/appshark/completion.json"
+      ],
+      "evidence_type": "static_heuristic_no_taint_path_sink_only",
+      "finding_id": "fnd_b468d2faa9e5f84cd315",
+      "guard": {
+        "assessment_method": "formal_evaluator",
+        "policy": "deeplink-webview-allowlist/v1",
+        "proof_obligations": {
+          "dominates_sink": true,
+          "fail_closed": true,
+          "host_allowlist": true,
+          "https_allowlist": true,
+          "not_reassigned": true,
+          "same_tainted_value": true
+        },
+        "proven": true,
+        "source_file": "<ROOT>/.ampkit-cache/jadx/2f19aad186619a037284/sources/dev/ampkit/fixture/fluttersafe/MainActivity.java",
+        "status": "proven",
+        "trace": [
+          {
+            "allowed_branch": "else",
+            "condition": "!MainActivity.ALLOWED_SCHEME.equals(uri.getScheme()) || !MainActivity.ALLOWED_HOST.equals(uri.getHost())",
+            "explicit_reject": false,
+            "host": "<volatile>",
+            "implicit_method_end_reject": true,
+            "parsed_uri": "uri",
+            "reassigned_before_sink": false,
+            "scheme": "https",
+            "sink_in_allowed_branch": true,
+            "sink_in_rejected_branch": false,
+            "tainted_value": "str"
+          }
+        ]
+      },
+      "kind": "heuristic-fallback",
+      "location": {
+        "file": null,
+        "line": null,
+        "method_signature": null,
+        "precision": "approximate"
+      },
+      "remediation": "仅允许业务需要的 https host；校验失败立即返回，并复测本场景。",
+      "report": {
+        "cvss": {
+          "base_score": 0.0,
+          "rating": "Info",
+          "rationale": "合规事实/信息项，CVSS Base Score 不适用。",
+          "vector": null,
+          "version": "3.1"
+        },
+        "description": "外部 DeepLink 数据可能进入 WebView 加载流程，且未能证明存在完整的 scheme、host 与路径白名单约束。攻击者可构造链接诱导应用加载非预期页面。",
+        "evidence": {
+          "api_trace": [],
+          "code_locations": [
+            {
+              "file": "dev/ampkit/fixture/fluttersafe/MainActivity.java",
+              "label": "Sink",
+              "line": 37,
+              "method_signature": null
+            }
+          ],
+          "runtime_screenshots": []
+        },
+        "finding_id": "fnd_b468d2faa9e5f84cd315",
+        "impact": "加载非预期 URL，导致钓鱼、脚本执行或敏感数据暴露。",
+        "owasp_mobile_top_10": [
+          {
+            "id": "M4",
+            "name": "Insufficient Input/Output Validation",
+            "version": "2024"
+          },
+          {
+            "id": "M8",
+            "name": "Security Misconfiguration",
+            "version": "2024"
+          }
+        ],
+        "remediation_steps": [
+          "确认 Semgrep 检测到的源/汇锚点是否构成真实风险路径。",
+          "防护状态：已证明存在有效防护（Guard 已验证），该路径已被抑制。",
+          "仅允许业务需要的 https host。",
+          "校验失败立即返回，并复测本场景。"
+        ],
+        "severity": "Info",
+        "title": "DeepLink 到 WebView 路径分析需人工审查"
+      },
+      "scenario_id": "android.deeplink-webview",
+      "schema_version": "finding/v2",
+      "sink": {
+        "display": {
+          "column": 25,
+          "engine": "semgrep",
+          "line": 37,
+          "path": "dev/ampkit/fixture/fluttersafe/MainActivity.java",
+          "rule_id": "rules.semgrep.ampkit.android.deeplink-webview.sink"
+        },
+        "engine_anchor": null,
+        "method_signature": ""
+      },
+      "source": null,
+      "taint_path": null,
+      "title": "DeepLink 到 WebView 路径分析需人工审查",
+      "verdict": "info",
+      "verdict_demotion": {
+        "original_verdict": "needs_review",
+        "reason": "taint_required scenario without real taint path (evidence_level='static_heuristic_no_taint_path_sink_only') — not a confirmed vulnerability"
+      },
+      "verdict_grading": {
+        "evidence_dimensions": {
+          "completeness": {
+            "max": 2,
+            "rationale": "degraded: 1 coverage gap(s)",
+            "score": 1
+          },
+          "dataflow": {
+            "max": 2,
+            "rationale": "heuristic: only only",
+            "score": 0
+          },
+          "exposure": {
+            "max": 2,
+            "rationale": "no exposure evidence",
+            "score": 0
+          },
+          "guard": {
+            "max": 2,
+            "rationale": "guard proven effective (fail-closed)",
+            "score": 0
+          }
+        },
+        "graded_verdict": "info",
+        "grading_rules_applied": [],
+        "max_score": 8,
+        "original_verdict": "info",
+        "total_score": 1
+      }
+    }
+  ],
+  "run.json": {
+    "artifact": {
+      "bytes": 41690,
+      "dex": [
+        {
+          "bytes": 3860,
+          "method_ids": 26,
+          "name": "classes.dex"
+        }
+      ],
+      "dex_count": 1,
+      "method_ids_total": 26,
+      "name": "safe",
+      "native_library_count": 2,
+      "path": "<ROOT>/prototype/flutter-methodchannel/apks/safe.apk",
+      "sha256": "62366a671ee820644012faf72582d76bf9edfe6a45b449ed99a8000f67ec6b59",
+      "uncompressed_bytes": 8263,
+      "zip_entries": 9
+    },
+    "fault_injection": null,
+    "finished_at": "<volatile>",
+    "host": "<volatile>",
+    "jadx_args_override": null,
+    "process_events": "<volatile>",
+    "profile": "static-m0",
+    "scan_id": "<volatile>",
+    "scenario_pack": "static-m2@2.0.0",
+    "schema_version": "run/v1",
+    "stages": [
+      {
+        "coverage": "complete",
+        "elapsed_ms": "<volatile>",
+        "stage": "preflight",
+        "status": "complete"
+      },
+      {
+        "coverage": "complete",
+        "elapsed_ms": "<volatile>",
+        "errors": [],
+        "facts": {
+          "allow_backup_absent": false,
+          "allow_backup_risk": false,
+          "allow_backup_true": false,
+          "browsable": false,
+          "component_first_party": 1,
+          "component_name_candidates": [
+            ".MainActivity"
+          ],
+          "component_third_party": 0,
+          "component_total": 1,
+          "component_unknown": 0,
+          "debuggable": false,
+          "exported_activity": true,
+          "exported_browsable": false,
+          "exported_component_first_party": 1,
+          "exported_component_third_party": 0,
+          "exported_component_total": 1,
+          "exported_components": [
+            {
+              "exported": true,
+              "exported_explicit": true,
+              "has_intent_filter": false,
+              "name": ".MainActivity",
+              "ownership": "first_party",
+              "permission": null,
+              "type": "Activity"
+            }
+          ],
+          "exported_false_explicit": true,
+          "exported_true": true,
+          "has_exported_activity": true,
+          "has_exported_provider": false,
+          "has_exported_receiver": false,
+          "has_exported_service": false,
+          "has_intent_filter": false,
+          "has_network_security_config": false,
+          "has_normal_protection_permission": false,
+          "has_single_instance_launch_mode": false,
+          "has_single_task_launch_mode": false,
+          "has_task_affinity": false,
+          "has_task_hijacking_risk": false,
+          "normal_protection_permissions": [],
+          "nsc_allows_cleartext": false,
+          "package": "dev.ampkit.fixture.fluttersafe",
+          "uses_cleartext_traffic": false,
+          "uses_permissions": [
+            "android.permission.INTERNET"
+          ],
+          "view_action": false
+        },
+        "peak_rss_kb": "<volatile>",
+        "producer": {
+          "name": "aapt2",
+          "version": "Android Asset Packaging Tool (aapt) 2.20-15087165"
+        },
+        "stage": "manifest",
+        "status": "complete"
+      },
+      {
+        "cache": {
+          "hit": false,
+          "key": "2f19aad186619a037284"
+        },
+        "coverage": "complete",
+        "elapsed_ms": "<volatile>",
+        "errors": [],
+        "peak_rss_kb": "<volatile>",
+        "producer": {
+          "name": "jadx",
+          "version": "1.5.5"
+        },
+        "source_files": 4,
+        "stage": "jadx",
+        "status": "complete",
+        "warning_count": 0
+      },
+      {
+        "cache": {
+          "hit": false,
+          "key": "e0741bfa98ad11357607"
+        },
+        "coverage": "complete",
+        "elapsed_ms": "<volatile>",
+        "errors": [],
+        "fact_count": 7,
+        "parse_error_count": 0,
+        "peak_rss_kb": "<volatile>",
+        "producer": {
+          "name": "semgrep",
+          "version": "1.171.0"
+        },
+        "stage": "semgrep",
+        "status": "complete"
+      },
+      {
+        "coverage": "complete",
+        "coverage_complete": true,
+        "elapsed_ms": "<volatile>",
+        "fact_counts": {
+          "guard": 3,
+          "log-sensitive": 2,
+          "sink": 1,
+          "source": 1
+        },
+        "reason": "taint_model_full_scan_manifest_context_negative",
+        "rule_ids": [
+          "DeepLinkWebView"
+        ],
+        "selected": true,
+        "semgrep_candidate_present": false,
+        "skip_deep": false,
+        "stage": "selector",
+        "status": "complete"
+      },
+      {
+        "cache": null,
+        "coverage": "incomplete",
+        "diagnostics": {},
+        "elapsed_ms": "<volatile>",
+        "errors": [
+          "No taint engine completed this scenario model"
+        ],
+        "path_count": 0,
+        "peak_rss_kb": "<volatile>",
+        "process_start_count": 0,
+        "producer": {
+          "engines": [
+            "FlowDroid",
+            "AppShark"
+          ],
+          "name": "dataflow_union"
+        },
+        "rule_ids": [
+          "DeepLinkWebView"
+        ],
+        "stage": "appshark",
+        "status": "inconclusive"
+      },
+      {
+        "coverage": "incomplete",
+        "elapsed_ms": "<volatile>",
+        "errors": [],
+        "path_count": 0,
+        "stage": "flowdroid",
+        "status": "unavailable"
+      },
+      {
+        "coverage": "not_applicable",
+        "elapsed_ms": "<volatile>",
+        "errors": [],
+        "findings_count": 0,
+        "producer": {
+          "api": "n/a",
+          "model": "n/a",
+          "name": "llm"
+        },
+        "stage": "llm",
+        "status": "disabled"
+      },
+      {
+        "coverage": "complete",
+        "elapsed_ms": "<volatile>",
+        "stage": "judge/android.deeplink-webview",
+        "status": "complete"
+      },
+      {
+        "coverage": "complete",
+        "elapsed_ms": "<volatile>",
+        "errors": [],
+        "producer": {
+          "api": "n/a",
+          "model": "n/a",
+          "name": "cross_validation"
+        },
+        "reason": "tool↔tool and LLM→tool cross-validation (no LLM validating LLM)",
+        "stage": "cross_validation",
+        "status": "complete",
+        "validated_count": 0
+      }
+    ],
+    "started_at": "<volatile>",
+    "state": "COMPLETED",
+    "timing": "<volatile>",
+    "tool_lock": {
+      "ampkit": "0.1.0",
+      "appshark_commit": "60ab8911eabd6b93c0967dbcf634468d274402b0",
+      "scenario_pack": "static-m2@2.0.0"
+    }
+  }
+}

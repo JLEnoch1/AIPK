@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIPK Static · 扫描控制台</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --panel-2: #1d212b; --border: #2a2f3a;
+    --text: #e6e8ee; --muted: #8a91a3; --accent: #4f8cff;
+    --green: #2ecc71; --blue: #4f8cff; --orange: #f5a623; --red: #ff5c5c; --gray: #4a5060;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 32px 20px 64px; }
+  header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 24px; }
+  header h1 { font-size: 22px; margin: 0; letter-spacing: .5px; }
+  header .ver { color: var(--muted); font-size: 12px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 20px; margin-bottom: 18px;
+  }
+  .card h2 { font-size: 14px; margin: 0 0 14px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .8px; }
+  .row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .file-drop {
+    flex: 1; min-width: 240px; display: flex; align-items: center; gap: 10px;
+    background: var(--panel-2); border: 1px dashed var(--border); border-radius: 8px;
+    padding: 12px 14px; cursor: pointer; color: var(--muted);
+  }
+  .file-drop.has-file { color: var(--text); border-style: solid; border-color: var(--accent); }
+  .file-drop input { display: none; }
+  .chk { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text); cursor: pointer; user-select: none; }
+  .chk input { accent-color: var(--accent); }
+  button {
+    background: var(--accent); color: #fff; border: none; border-radius: 8px;
+    padding: 12px 22px; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  button:disabled { background: var(--gray); cursor: not-allowed; }
+  button.ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  /* overall progress */
+  .overall { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .overall .pct { font-size: 26px; font-weight: 700; min-width: 58px; }
+  .bar-track { flex: 1; height: 10px; background: var(--panel-2); border-radius: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; width: 0; background: var(--blue); border-radius: 6px; transition: width .3s ease; }
+  .status-chip { font-size: 13px; padding: 4px 10px; border-radius: 20px; background: var(--panel-2); }
+  .status-chip.running { color: var(--blue); } .status-chip.done { color: var(--green); }
+  .status-chip.failed { color: var(--red); } .status-chip.queued { color: var(--muted); }
+  /* stage list */
+  .stage { display: grid; grid-template-columns: 190px 1fr 90px; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .stage:last-child { border-bottom: none; }
+  .stage .name { font-size: 13px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gray); flex-shrink: 0; }
+  .stage.running .dot { background: var(--blue); box-shadow: 0 0 0 0 rgba(79,140,255,.5); animation: pulse 1.4s infinite; }
+  .stage.done .dot { background: var(--green); }
+  .stage.failed .dot { background: var(--red); }
+  .stage.warn .dot { background: var(--orange); }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(79,140,255,.5); } 70% { box-shadow: 0 0 0 8px rgba(79,140,255,0); } 100% { box-shadow: 0 0 0 0 rgba(79,140,255,0); } }
+  .stage .stbar { height: 6px; background: var(--panel-2); border-radius: 4px; overflow: hidden; }
+  .stage .stbar > div { height: 100%; width: 0; transition: width .3s ease; }
+  .stage.running .stbar > div { width: 100%; background: var(--blue); }
+  .stage.done .stbar > div { width: 100%; background: var(--green); }
+  .stage.failed .stbar > div { width: 100%; background: var(--red); }
+  .stage.warn .stbar > div { width: 100%; background: var(--orange); }
+  .stage .detail { font-size: 11px; color: var(--muted); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* log */
+  .log { background: var(--panel-2); border-radius: 8px; padding: 12px 14px; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; max-height: 220px; overflow-y: auto; color: var(--muted); }
+  .log div { white-space: pre-wrap; word-break: break-all; }
+  /* verdicts + actions */
+  .verdicts { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .vbadge { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; font-size: 13px; }
+  .vbadge b { display: block; font-size: 20px; }
+  .actions { display: flex; gap: 10px; }
+  /* history */
+  .hist-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .hist-item:last-child { border-bottom: none; }
+  .hist-item .status { color: var(--muted); margin-left: auto; }
+  .muted { color: var(--muted); } .hidden { display: none !important; }
+  .token-msg { margin-top: 10px; font-size: 13px; color: var(--orange); }
+  .token-msg input { margin-left: 8px; background: var(--panel-2); border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 6px 10px; }
+  a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>AIPK Static</h1>
+    <span class="ver">扫描控制台 · profile: static-m2</span>
+  </header>
+
+  <div class="card">
+    <h2>提交 APK 扫描</h2>
+    <div class="row">
+      <label class="file-drop" id="drop">
+        <input type="file" id="apk" accept=".apk">
+        <span id="file-label">选择或拖入 APK 文件…</span>
+      </label>
+      <label class="chk"><input type="checkbox" id="llm"> 启用 LLM</label>
+      <label class="chk"><input type="checkbox" id="ifds"> 启用 IFDS</label>
+      <button id="go">开始扫描</button>
+    </div>
+    <div class="token-msg hidden" id="token-msg">
+      需要访问口令：<input type="password" id="token-in" placeholder="粘贴 token">
+      <button class="ghost" id="token-save">保存</button>
+    </div>
+  </div>
+
+  <div class="card hidden" id="active-card">
+    <h2 id="active-title">扫描中</h2>
+    <div class="overall">
+      <div class="pct" id="pct">0%</div>
+      <div class="bar-track"><div class="bar-fill" id="pct-fill"></div></div>
+      <div class="status-chip queued" id="chip">排队中</div>
+    </div>
+    <div id="stages"></div>
+    <div class="verdicts hidden" id="verdicts"></div>
+    <div class="actions hidden" id="actions">
+      <button id="view-report">查看 HTML 报告</button>
+    </div>
+    <h2 style="margin-top:18px">实时日志</h2>
+    <div class="log" id="log"></div>
+  </div>
+
+  <div class="card">
+    <h2>历史扫描</h2>
+    <div id="history"><div class="muted">暂无扫描记录</div></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var TOKEN = localStorage.getItem("ampkit_token") || "";
+  var currentScanId = null;
+  var stages = [];
+  var logLines = [];
+
+  function tokenUrl(url) { return TOKEN ? (url + (url.indexOf("?") >= 0 ? "&" : "?") + "token=" + encodeURIComponent(TOKEN)) : url; }
+
+  function qs(sel) { return document.querySelector(sel); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  // ── token ──
+  function ensureAuth(cb) {
+    fetch(tokenUrl("/api/scans")).then(function (r) {
+      if (r.status === 401) {
+        qs("#token-msg").classList.remove("hidden");
+        return;
+      }
+      cb();
+    });
+  }
+  qs("#token-save").addEventListener("click", function () {
+    TOKEN = qs("#token-in").value.trim();
+    localStorage.setItem("ampkit_token", TOKEN);
+    qs("#token-msg").classList.add("hidden");
+    loadHistory();
+  });
+
+  // ── file drop ──
+  var drop = qs("#drop"), fileInput = qs("#apk"), fileLabel = qs("#file-label");
+  drop.addEventListener("click", function (e) { if (e.target !== fileInput) fileInput.click(); });
+  drop.addEventListener("dragover", function (e) { e.preventDefault(); drop.classList.add("has-file"); });
+  drop.addEventListener("dragleave", function () { drop.classList.remove("has-file"); });
+  drop.addEventListener("drop", function (e) {
+    e.preventDefault(); drop.classList.remove("has-file");
+    if (e.dataTransfer.files.length) { fileInput.files = e.dataTransfer.files; updateLabel(); }
+  });
+  fileInput.addEventListener("change", updateLabel);
+  function updateLabel() {
+    if (fileInput.files.length) { fileLabel.textContent = fileInput.files[0].name; drop.classList.add("has-file"); }
+    else { fileLabel.textContent = "选择或拖入 APK 文件…"; drop.classList.remove("has-file"); }
+  }
+
+  // ── submit ──
+  qs("#go").addEventListener("click", function () {
+    if (!fileInput.files.length) { alert("请先选择 APK 文件"); return; }
+    var fd = new FormData();
+    fd.append("file", fileInput.files[0]);
+    fd.append("llm", qs("#llm").checked ? "true" : "false");
+    fd.append("enable_ifds", qs("#ifds").checked ? "true" : "false");
+    qs("#go").disabled = true;
+
+    fetch(tokenUrl("/api/scan"), { method: "POST", body: fd }).then(function (r) {
+      if (r.status === 401) { qs("#token-msg").classList.remove("hidden"); qs("#go").disabled = false; return; }
+      return r.json();
+    }).then(function (data) {
+      if (!data) return;
+      currentScanId = data.scan_id;
+      qs("#active-card").classList.remove("hidden");
+      qs("#verdicts").classList.add("hidden");
+      qs("#actions").classList.add("hidden");
+      qs("#log").innerHTML = "";
+      logLines = [];
+      qs("#active-title").textContent = "扫描中 · " + data.scan_id;
+      setChip("queued", "排队中");
+      openEvents(data.scan_id);
+    });
+  });
+
+  // ── SSE ──
+  function openEvents(scanId) {
+    var es = new EventSource(tokenUrl("/api/scan/" + scanId + "/events"));
+    es.onmessage = function (ev) {
+      var msg;
+      try { msg = JSON.parse(ev.data); } catch (e) { return; }
+      if (msg.type === "snapshot") { renderSnapshot(msg); }
+      else if (msg.type === "event") { handleEvent(msg.data); }
+      else if (msg.type === "done") { renderSnapshot(msg); es.close(); }
+    };
+    es.onerror = function () { /* keep connection; EventSource auto-reconnects */ };
+  }
+
+  function handleEvent(inner) {
+    if (!inner) return;
+    if (inner.type === "log") { appendLog(inner.text); }
+    else if (inner.type === "stage") {
+      var s = findStage(inner.key);
+      if (s) { s.status = inner.status; s.detail = inner.detail; renderStages(); }
+    }
+    else if (inner.type === "status") { setChip(inner.status, statusLabel(inner.status)); }
+    else if (inner.type === "complete") { setChip("done", "完成"); }
+  }
+
+  function findStage(key) { for (var i = 0; i < stages.length; i++) if (stages[i].key === key) return stages[i]; return null; }
+
+  function renderSnapshot(snap) {
+    stages = snap.stages || [];
+    renderStages();
+    var pct = Math.round((snap.progress || 0) * 100);
+    qs("#pct").textContent = pct + "%";
+    qs("#pct-fill").style.width = pct + "%";
+    setChip(snap.status, statusLabel(snap.status));
+    if (snap.status === "done" || snap.status === "failed") {
+      qs("#go").disabled = false;
+      if (snap.status === "done") { renderVerdicts(snap); renderActions(snap); }
+      else { qs("#log").appendChild(el("div", null, "扫描失败：" + (snap.error || "未知错误"))); }
+      loadHistory();
+    }
+  }
+
+  function renderStages() {
+    var box = qs("#stages"); box.innerHTML = "";
+    stages.forEach(function (s) {
+      var row = el("div", "stage " + s.status);
+      var name = el("div", "name"); name.appendChild(el("span", "dot")); name.appendChild(el("span", null, s.label));
+      var bar = el("div", "stbar"); bar.appendChild(el("div"));
+      var detail = el("div", "detail", s.detail || "");
+      row.appendChild(name); row.appendChild(bar); row.appendChild(detail);
+      box.appendChild(row);
+    });
+  }
+
+  function setChip(status, label) {
+    var c = qs("#chip");
+    c.textContent = label;
+    c.className = "status-chip " + status;
+  }
+  function statusLabel(s) {
+    return { queued: "排队中", running: "运行中", done: "完成", failed: "失败" }[s] || s;
+  }
+
+  function appendLog(text) {
+    logLines.push(text);
+    if (logLines.length > 300) logLines.shift();
+    var box = qs("#log");
+    box.innerHTML = "";
+    logLines.forEach(function (t) { box.appendChild(el("div", null, t)); });
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function renderVerdicts(snap) {
+    var v = snap.verdict_counts || {};
+    var box = qs("#verdicts");
+    box.innerHTML = "";
+    var names = { "actionable_static": "可操作", "proven": "已证实", "suppressed": "已抑制",
+                  "needs_review": "待复核", "info": "信息", "heuristic_only": "仅启发式", "not_seen": "未发现" };
+    var any = false;
+    Object.keys(names).forEach(function (k) {
+      if (v[k] != null) { any = true; box.appendChild(el("div", "vbadge")).innerHTML = "<b>" + v[k] + "</b>" + names[k]; }
+    });
+    if (!any) box.appendChild(el("div", "muted", "无 verdict 计数"));
+    box.classList.remove("hidden");
+  }
+
+  function renderActions(snap) {
+    var box = qs("#actions");
+    if (!snap.report_url) { box.classList.add("hidden"); return; }
+    box.classList.remove("hidden");
+    qs("#view-report").onclick = function () { window.open(tokenUrl(snap.report_url), "_blank"); };
+  }
+
+  // ── history ──
+  function loadHistory() {
+    fetch(tokenUrl("/api/scans")).then(function (r) {
+      if (r.status === 401) return;
+      return r.json();
+    }).then(function (data) {
+      if (!data || !data.scans) return;
+      var box = qs("#history"); box.innerHTML = "";
+      if (!data.scans.length) { box.appendChild(el("div", "muted", "暂无扫描记录")); return; }
+      data.scans.forEach(function (s) {
+        var row = el("div", "hist-item");
+        var name = el("span", null, s.apk_name);
+        var meta = el("span", "muted", s.scan_id + " · " + (s.llm_enabled ? "LLM " : "") + (s.enable_ifds ? "IFDS" : "CHA"));
+        var st = el("span", "status", statusLabel(s.status));
+        row.appendChild(name); row.appendChild(meta); row.appendChild(st);
+        box.appendChild(row);
+      });
+    });
+  }
+
+  ensureAuth(loadHistory);
+  loadHistory();
+})();
+</script>
+</body>
+</html>

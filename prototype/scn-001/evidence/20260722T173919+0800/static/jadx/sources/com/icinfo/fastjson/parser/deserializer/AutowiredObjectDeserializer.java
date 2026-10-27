@@ -1,9 +1,0 @@
-package com.icinfo.fastjson.parser.deserializer;
-
-import java.lang.reflect.Type;
-import java.util.Set;
-
-/* JADX INFO: loaded from: classes4.dex */
-public interface AutowiredObjectDeserializer extends ObjectDeserializer {
-    Set<Type> getAutowiredFor();
-}
