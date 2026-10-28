@@ -36,11 +36,9 @@ from typing import Any
 
 FINDING_SCHEMA_VERSION = "finding/v1"
 
-
-def _stable_hash(*parts: str, length: int = 20) -> str:
-    """Stable hash — same algorithm as pipeline.py."""
-    import hashlib
-    return hashlib.sha256("\0".join(parts).encode()).hexdigest()[:length]
+# 注：原有 _stable_hash 本地副本（与 stages/infra.stable_hash 算法逐字节一致）
+# 已于 2026-10-28 去重轮删除——本模块内零调用点（死代码）；生产交叉验证在
+# pipeline.py:2726-2790 内联实现，finding_id 哈希统一走 infra.stable_hash。
 
 
 # ─── Configuration ───

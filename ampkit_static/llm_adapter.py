@@ -31,6 +31,12 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+# finding_id 的稳定哈希——单一事实源 = stages/infra.stable_hash（2026-10-28
+# 去重轮：原本地副本与 infra 算法逐字节一致，finding_id 进 findings.json 且被
+# golden 钉住，去重以算法恒等为前提，零行为变化）。infra 是纯 stdlib 叶子
+# 模块，顶层导入无环。
+from ampkit_static.stages.infra import stable_hash as _stable_hash
+
 
 def _log_llm_progress(message: str) -> None:
     """Print a progress message to stderr for LLM analysis stages."""
@@ -71,12 +77,6 @@ LLM_GUARD_OBLIGATIONS: dict[str, tuple[str, ...]] = {
         "guard_dominates_sink",
     ),
 }
-
-
-def _stable_hash(*parts: str, length: int = 20) -> str:
-    """Stable hash for finding IDs — same algorithm as pipeline.py."""
-    import hashlib
-    return hashlib.sha256("\0".join(parts).encode()).hexdigest()[:length]
 
 
 def _guard_obligation_prompt(scenario_id: str) -> str:

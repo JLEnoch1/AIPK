@@ -24,7 +24,6 @@ at runtime, so a runtime back-import would close a cycle.
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 from dataclasses import dataclass, field
@@ -33,7 +32,9 @@ from pathlib import Path
 from ampkit_static.baseline.find_tools import describe_toolchain
 from ampkit_static.baseline.surfaces.apk_zip import DEFAULT_LIMITS, Limits
 from ampkit_static.flutter.flutter_detect import FlutterTarget, detect_flutter
-from ampkit_static.stages.infra import ROOT, cache_root
+# sha256_file 别名 _sha256_of：2026-10-28 去重轮——原本地副本与 infra 实现
+# 逐字节一致（同 1MiB 分块流式 sha256），调用点（:276 apk_sha256）零变化。
+from ampkit_static.stages.infra import ROOT, cache_root, sha256_file as _sha256_of
 
 __all__ = [
     "BaselineError",
@@ -240,14 +241,6 @@ class SampleContext:
     limits: Limits = DEFAULT_LIMITS
     fetch_deps: bool = True
     scan_specs: dict[str, frozenset[str]] = field(default_factory=dict)
-
-
-def _sha256_of(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def build_context(
