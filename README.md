@@ -11,12 +11,11 @@ AMPKIT 对企业自有 Android APK 执行一次扫描，自动覆盖多个安全
 | 依赖 | 版本要求 | 用途 |
 |------|---------|------|
 | Python | 3.11+ | 主程序 |
-| JDK | 11+ | AppShark / FlowDroid |
+| JDK | 17 | FlowDroid/Soot 子进程（deploy.sh 与 CI 均装 17；AppShark 已按 DEC-031 移除） |
 | aapt2 | Android SDK Build Tools | Manifest 解析 |
 | JADX | 1.5.5 | DEX → Java 反编译 |
 | Semgrep | 1.171.0 | 模式匹配检测 |
-| AppShark | commit `60ab891` | 污点分析（secondary） |
-| FlowDroid | 2.9.0 | 污点分析（primary） |
+| FlowDroid | 2.9.0 | 污点分析（primary；IFDS 可选增强，默认走 CHA 调用图） |
 
 ### 安装
 
@@ -24,7 +23,7 @@ AMPKIT 对企业自有 Android APK 执行一次扫描，自动覆盖多个安全
 # 1. 克隆仓库
 git clone <repo-url> && cd AIPK
 
-# 2. 安装工具链（JADX, Semgrep, AppShark, Android platform JARs）
+# 2. 安装工具链（JADX, Semgrep, Android platform JARs）
 ./scripts/bootstrap_static_m0.sh
 
 # 3. （可选）配置 LLM 引擎
@@ -54,7 +53,7 @@ cp .env.example .env
 |---------|------|------|------|
 | `static-m0` | deeplink-webview | `1.0.0` | 最小可行切片，仅检测 DeepLink → WebView.loadUrl 数据流 |
 | `static-m1` | deeplink-webview + intent-redirect | `1.1.0` | 新增 Intent 重定向场景，5 个 guard 证明义务 |
-| `static-m2` | 11 层 70 项目录 | `2.0.0` | 输出逐项目录结论；14 个 taint-required 项均有 FlowDroid source/sink 模型，AppShark 仅作为已支持场景的 secondary engine |
+| `static-m2` | 11 层 70 项目录 | `2.0.0` | 输出逐项目录结论；14 个 taint-required 项均有 FlowDroid source/sink 模型（`--enable-ifds` 启用 IFDS 求解器；默认 CHA 调用图路径，PLAN-008。AppShark 已按 DEC-031 移除） |
 
 `70/70 resolved` 表示目录项都有 `hit/not_seen/inconclusive`，不表示 70 项漏洞
 均已由对应强度的证据确认，也不表示真实漏洞召回率 100%。目标、37 项用户清单
@@ -71,7 +70,7 @@ cp .env.example .env
 | `findings.json` | 所有 finding 的 JSON 数组，包含 verdict、source、sink、逐节点 taint path、guard、confidence、证据链和修复建议 |
 | `report.md` | 人类可读的 Markdown 报告，展示 source/sink 代码定位、source→sink 传播路径、guard 分析和整改建议；可用渲染脚本生成 HTML |
 | `run.json` | 运行元数据（scan_id、APK SHA-256、profile、耗时） |
-| `facts.jsonl` | 原始检测事实流（Manifest + Semgrep + AppShark + FlowDroid + LLM） |
+| `facts.jsonl` | 原始检测事实流（Manifest + Semgrep + FlowDroid + LLM；appshark stage 槽位仅为产物 schema 兼容保留，引擎已按 DEC-031 移除） |
 
 ### Finding 结构
 
@@ -131,11 +130,14 @@ ampkit_static/           # 主程序
 
 rules/                   # 检测规则
 ├── semgrep/             # Semgrep YAML 规则
-└── appshark/            # AppShark JSON 规则
+└── appshark/            # AppShark JSON 规则（引擎已按 DEC-031 移除；目录随
+                         #   ifds.py 兼容层与 golden schema 保留，运行时休眠）
 
 prototype/               # 夹具 APK
 ├── falsification-001/   # deeplink-webview 夹具 (vulnerable / safe)
-└── intent-redirect/     # intent-redirect 夹具 (5 个)
+├── flutter-methodchannel/ # Flutter MethodChannel 夹具（scan-flutter 轨）
+├── intent-redirect/     # intent-redirect 夹具 (5 个)
+└── static-scanner/      # M0 时代扫描证据存档（evidence/，非夹具；历史快照）
 
 scripts/                 # 验收/验证脚本
 ├── bootstrap_static_m0.sh    # 工具链安装
@@ -153,6 +155,7 @@ specs/                   # 规格文档
 tests/                   # 单元测试
 scenario-pack.json       # 场景包配置 (当前: static-m2@2.0.0)
 appshark-patches/        # AppShark 补丁 (ExitTrap / newFunctionSignature / AnalysisLoop)
+                         #   —— 历史遗留：引擎已按 DEC-031 移除，目录待清理轮删除
 ```
 
 ## LLM 引擎配置
@@ -218,8 +221,8 @@ APK
  ├─ aapt2 ──→ manifest/component facts
  ├─ JADX ──→ Java sources ──→ Semgrep source/sink/guard anchors
  ├─ versioned source/sink models + deterministic app-source discovery
- ├─ FlowDroid ──→ machine paths + completion diagnostics
- └─ AppShark ──→ supported secondary paths
+ ├─ FlowDroid ──→ machine paths + completion diagnostics（IFDS，--enable-ifds）
+ └─ FlowDroid CHA ──→ callgraph export（默认路径，PLAN-008）
                   │
                   └─ source/sink routing → source mapping → path canonicalization
                      └─ tool UNION → Judge → Evidence chain → Report
