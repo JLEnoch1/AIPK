@@ -4,6 +4,16 @@ dist/
 build/
 *.log
 .env*
+# ⚠️ 上面的 `.env*` 会连**模板** .env.example 一起吞掉（2026-10-28 实测）：它在 pack.sh
+# 的 PART1_ROOT_FILES 里 ⇒ 全新 clone 缺它，`bash pack.sh` 在 `cp .env.example` 处
+# exit=1、dist/ 零产出，「clone 后一条命令」直接断链。现网没暴露只因为 part1 是在
+# 本机恰好有该文件的工作树上打的（2026-10-13）。
+# 此处显式反忽略模板；真密钥（.env / .env.local / .env.*.local）仍被 `.env*` 挡住。
+# ⚠️ 必须写成**根锚定** `!/.env.example`：非锚定的 `!.env.example` 会连
+# validation/** 里 5 份冻结证据快照的同名模板一起反忽略（实测变成 ?? 噪音，
+# 谁 git add -A 就把历史快照误入库）。
+# 两侧都有守护：tests/test_part1_clone_completeness.py。
+!/.env.example
 
 # Python
 __pycache__/
