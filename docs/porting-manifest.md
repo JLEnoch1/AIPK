@@ -82,7 +82,7 @@ VERSION                 打包时由 __version__ 生成（merge-deploy 校验）
 |---|---|---|
 | fastapi/uvicorn[standard]/python-multipart/pyyaml/androguard/starlette<1.8/httpx | pip（requirements-web.txt，版本钉死防 starlette 1.8 漂移） | ~100M 安装后 |
 | semgrep（实证 1.171.0） | pip | **~250M 安装后**（最大单项依赖） |
-| jadx-1.5.0.zip | GitHub Releases | 100M 下载 → `.tools/lib/jadx-1.5.0-all.jar` 110M |
+| jadx-1.5.5.zip | GitHub Releases | 100M 下载 → 解进 `.tools/jadx-1.5.5/`，入口 `.tools/jadx-1.5.5/bin/jadx`（`find_jadx()` 的 DEC-032 第二级 glob 命中点）。**版本与 CI / golden `producer.version` / SBOM 三处互指认，守护 = `tests/test_toolchain_pin_sync.py` §6**。`945cffdc` 起；此前 deploy.sh 是 1.5.0 且平铺解到 `.tools/`，导出的 `JADX_BIN` 是死指针（实际靠 `.tools/bin/jadx` 平铺兜底偶然命中） |
 | soot-infoflow-cmd-2.15.1-jar-with-dependencies.jar | Maven Central | 27M → `.tools/flowdroid/` |
 
 已彻底移除、**不需要**携带：AppShark（DEC-031）、FlowDroid 源码树（补丁固化于 tools/soot-patches.jar）、android-14~33 其余平台 jar。
