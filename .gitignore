@@ -25,7 +25,13 @@ Thumbs.db
 .ampkit-cache/
 .tools/
 evidence/
-work/
+# work/ = 发布轮人工暂存区（CLAUDE.md 纪律：多行逻辑写脚本文件放 work/）。
+# 整体忽略但**钉住两个部署驱动器**（runbook-lingji-deploy.md §pty 工具依赖；
+# lingji-release-round Skill 的命令白名单按 ./work/pty-*.exp 原路径授权，
+# 移动路径会破坏发布通路权限面，故原地入库）：
+work/*
+!work/pty-run.exp
+!work/pty-upload-test.exp
 out/
 data/
 tmp/
@@ -33,6 +39,15 @@ output/
 prototype/scn-001/
 validation/aioobe-route/
 .pytest_cache/
+
+# Generated repo-state visualizations（scripts/graph-*.py 现场再生，不入库）。
+# project-state.yaml 是**输入 SSOT**（dashboard/graph-dag/graph-force/graph-html/
+# route-map/determined-state/state-graph 7 个脚本共读），保持跟踪：
+graph.html
+graph.svg
+graph-dag.html
+graph-dag.svg
+graph-force.html
 
 # Deployment shards (rebuilt by pack.sh, never committed)
 aipk-*.tar.gz

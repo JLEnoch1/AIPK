@@ -1,0 +1,42 @@
+#!/usr/bin/expect -f
+set timeout 600
+set host "lingji.cai-inc.com"
+set user "snow"
+set localfile [lindex $argv 0]
+set remotefile [lindex $argv 1]
+spawn ssh -tt -o ConnectTimeout=12 -o StrictHostKeyChecking=accept-new -p 2222 ${user}@${host}
+expect {
+  -re {Enter number: *$} { send -- "1\r" }
+  timeout { puts stderr "container selector timeout"; exit 124 }
+  eof { puts stderr "ssh closed before selector"; exit 125 }
+}
+expect {
+  -re {\][#\$] *$} {}
+  timeout { puts stderr "shell prompt timeout"; exit 124 }
+  eof { puts stderr "ssh closed before shell"; exit 125 }
+}
+send -- "export PS2=; bind 'set enable-bracketed-paste off' 2>/dev/null; stty -echo\r"
+expect -re {\][#\$] *$}
+set tmp "${remotefile}.part"
+log_user 0
+send -- "base64 -d > '$tmp' <<'__AIPK_B64_EOF__'\r"
+set fp [open [list | /usr/bin/base64 -b 3000 -i $localfile] r]
+fconfigure $fp -translation lf -encoding ascii
+while {![eof $fp]} {
+  set data [read $fp 8192]
+  if {[string length $data] > 0} {
+    send -- $data
+  }
+}
+close $fp
+send -- "__AIPK_B64_EOF__\r"
+expect -re {\][#\$] *$}
+log_user 1
+send -- "mv -f '$tmp' '$remotefile'; stty echo; sha256sum '$remotefile'; printf 'UPLOAD_RC=%s\\n' \$?\r"
+expect {
+  -re {UPLOAD_RC=0} {}
+  timeout { puts stderr "verification timeout"; exit 126 }
+  eof { puts stderr "ssh closed before verification"; exit 127 }
+}
+send -- "exit\r"
+expect eof

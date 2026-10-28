@@ -3,7 +3,13 @@
 # These are the directories a scan run writes into the repo. They are:
 #   * consumed by scripts/clean.sh (deleted, never source)
 #   * kept in sync with .gitignore and .dockerignore (git/docker can't `include`
-#     another file, so those two duplicate this list — keep them aligned)
+#     another file, so those two duplicate this list — keep them aligned).
+#     .gitignore 允许是**超集**：被忽略但属人工暂存/证据的目录（如 work/）
+#     不进本清单，make clean 永不删除。
+#
+# work/ 于 2026-10-28 移出本清单：它是发布轮人工暂存区（CLAUDE.md 纪律），
+# 含部署驱动器 pty-run.exp / pty-upload-test.exp（runbook 依赖、已原地入库）
+# 与历史证据脚本——曾被 make clean 整目录 rm -rf，属治理 bug。
 #
 # One entry per line, trailing slash optional, '#' starts a comment.
 out/
@@ -11,5 +17,4 @@ evidence/
 tmp/
 output/
 data/
-work/
 sootOutput/

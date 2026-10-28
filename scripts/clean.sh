@@ -32,10 +32,13 @@ while IFS= read -r d; do
   fi
 done < scripts/artifacts.txt
 
-# 3) Root-level generated graph / state artifacts.
+# 3) Root-level generated graph artifacts（由 scripts/graph-*.py 现场再生，
+#    已 untrack + .gitignore）。
+#    ⚠️ project-state.yaml 是 7 个 scripts/*.py 的**输入 SSOT**（跟踪文件），
+#    clean 永不删除——2026-10-28 前本行曾把它一并 rm -f（治理 bug，已修）。
 rm -f graph.html graph.svg graph-dag.html graph-dag.svg graph-force.html \
-      project-state.yaml 2>/dev/null || true
-say "removed graph / project-state artifacts"
+  2>/dev/null || true
+say "removed generated graph artifacts (kept project-state.yaml — tracked input)"
 
 # 4) External scan-output root — explicit opt-in only.
 if [ "${1:-}" = "--all" ]; then

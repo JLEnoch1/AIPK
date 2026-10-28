@@ -1,0 +1,28 @@
+#!/usr/bin/expect -f
+# 在 lingji 容器里执行一条命令并回显输出（复用 pty-upload-test.exp 的连接方式）。
+# 用法: work/pty-run.exp '<command>'
+set timeout 600
+set host "lingji.cai-inc.com"
+set user "snow"
+set cmd [lindex $argv 0]
+spawn ssh -tt -o ConnectTimeout=12 -o StrictHostKeyChecking=accept-new -p 2222 ${user}@${host}
+expect {
+  -re {Enter number: *$} { send -- "1\r" }
+  timeout { puts stderr "container selector timeout"; exit 124 }
+  eof { puts stderr "ssh closed before selector"; exit 125 }
+}
+expect {
+  -re {\][#\$] *$} {}
+  timeout { puts stderr "shell prompt timeout"; exit 124 }
+  eof { puts stderr "ssh closed before shell"; exit 125 }
+}
+send -- "export PS2=; bind 'set enable-bracketed-paste off' 2>/dev/null; stty -echo\r"
+expect -re {\][#\$] *$}
+send -- "$cmd; printf 'CMD_RC=%s\\n' \$?\r"
+expect {
+  -re {CMD_RC=[0-9]+} {}
+  timeout { puts stderr "command timeout"; exit 126 }
+  eof { puts stderr "ssh closed before command finished"; exit 127 }
+}
+send -- "exit\r"
+expect eof
