@@ -168,8 +168,9 @@ class BaseJob:
 
     Two concrete tracks live on top of it (DEC-034 two-track rule):
       * ScanJob     — vulnerability track, stages parsed from _log_progress
-      * BaselineJob — compliance baseline track, stages driven by run_baseline's
-                      progress callback
+      * BaselineJob — compliance baseline track, stages driven by the skill
+                      scanner's progress callback (2.1.9 换水管后引擎是
+                      baseline_skill.scan_baseline，不再是 run_baseline)
 
     Both share one ScanManager and one semaphore (concurrency == 1 container-wide).
     """
@@ -309,7 +310,8 @@ class BaselineJob(BaseJob):
     2026-10-12 换水管：分析引擎从 ampkit_static.baseline.run_baseline 整体切到
     reverse-skill `baseline-compliance-detect/scripts/scan_baseline.py`（25 项
     基线检测，三态判定 风险/安全/未检测）。Stages follow the skill scanner's
-    progress emission (decode/decompile/faces/detect/report). Counts are
+    progress emission (decode/decompile/faces/detect/review/report — 六段，
+    与 BASELINE_STAGE_DEFS 一致). Counts are
     three-state — never verdict_counts (the two value domains are
     non-interchangeable, AD-6).
     """
