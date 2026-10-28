@@ -3,7 +3,7 @@
 > **This is the single source of truth for every new Claude session.**
 > Read this first, then branch into specific files as needed.
 > 历史轮次全文归档：`docs/CLAUDE.md.archive-20261013.md`（2026-09-28 版 45k 全量）；git log 有各轮 commit 细目。
-> Last updated: 2026-10-13
+> Last updated: 2026-10-28
 
 ## What This Project Is
 
@@ -17,7 +17,7 @@ Developer submits APK → pipeline runs static analysis → produces a vulnerabi
 - **Code version**: `2.1.14`（已上线容器 2026-10-13 09:26，PID 14130/PPID=1；A1~A6 6/6 PASS；公网 openapi=2.1.14；云端浙里报复验 安全9/风险16/未检测0 = 首轮口径）。**2.1.14 = GREY 判据硬化回退（用户拍板）**：五处恢复首轮机器轨口径——3.1.4 API 命中即安全（撤 Stetho 反向证据）/3.2.3 SP 使用即安全（撤敏感键合取）/3.4.6 带旗标即安全（撤同文件合取）/3.7.5 canary 占比即安全（撤核心 so 判据）/3.1.6 frida 命中即安全（撤扫描上下文强证据）；skill 源+vendor 同步，浙里报机器轨 安全10/风险15（首轮 9/16 中 3.4.6 差异系当时人工复核收紧非机器轨）。
 - **Web 合规轨引擎（2.1.9 起换管）**：`/api/baseline` 从老 37 项 `ampkit_static.baseline.run_baseline` 整体切到 **baseline-compliance-detect skill scanner**（25 项用户指定清单；vendor 运行源 `ampkit_static/baseline_skill/` **整目录三份入库** = 引擎 `scan_baseline.py` + `SKILL.md`（工作流/判据口径）+ `references/criteria-notes.md`（防坑笔记）；`reverse-skill/` checkout 只是作者源——独立仓库、上游对该 skill 目录长期 untracked、不进 AIPK 包，所以 vendor 副本是唯一入库/进容器的来源；同步守护 `test_baseline_skill_sync` = 整目录结构比对（映射表 + 孤儿门 + 未 vendor 门 + 内容锚）+ 逐文件字节一致）；六阶段 decode/decompile/faces/detect/review/report；产物 findings.json + report-baseline.html→report.html（`/report` 路由零改动）；三态值域 风险/安全/未检测；review = LLM 形态复核（单向棘轮：LLM 只能收紧，放松一律拒绝留痕）。容器 LLM 通路坑（已修）：容器默认网关无资源分配（biz_error 400），`/data/aipk-web.env` 钉 `AMPKIT_LLM_API_KEY`+`ANTHROPIC_BASE_URL`+`AMPKIT_LLM_MODEL` 修复。**注意**：CLI `ampkit baseline`（老 37 项轨）未动，仅 web 接口换管。
 - **Scenario pack**: `static-m2@2.0.0`（28 scenarios，漏洞轨）
-- **Baseline pack**: `baseline-37` rev 8（CLI 老轨在线口径；rev8 = 2.1.6 判据改造车：3.1.6 frida 族入判据 + TracerPid B-lite 共现 + 3.1.1/3.1.2 窄读形态过滤 + sensitive_keys 26→71；W2R 白名单 {3.1.1,3.1.2,3.1.6,3.2.3}）
+- **Baseline pack**: `baseline-37` rev 9（仓内现行 CLI 老轨口径；`pack.py` `EXPECTED_PACK_REVISION=9` 加载期握手。rev9 = 10-09 双证据晋级通则车（判「安全」需 ≥2 独立证据线或 1 条强证据，详下）——web skill 轨的 GREY 硬化部分已按 2.1.14 回退（见上），CLI pack 维持 rev9；rev8 = 2.1.6 判据改造车：3.1.6 frida 族入判据 + TracerPid B-lite 共现 + 3.1.1/3.1.2 窄读形态过滤 + sensitive_keys 26→71；W2R 白名单 {3.1.1,3.1.2,3.1.6,3.2.3}）
 - **Active branch**: `004-baseline-phase1`（合规轨期1；fork 点 `c178b8c8`；与 origin 同步）
 - **Main branch**: `main`
 
@@ -38,7 +38,8 @@ Developer submits APK → pipeline runs static analysis → produces a vulnerabi
 APK → preflight → manifest → JADX → Semgrep
                                      ↓
                               ┌─ selector (per scenario)
-                              ├─ AppShark (1 process, all rules)
+                              ├─ AppShark stage slot (DEC-031 引擎已移除——恒
+                              │   unavailable/skipped；槽位留于产物 schema/golden)
                               ├─ FlowDroid (1 process, shared source/sink model)
                               ├─ LLM semantic reviewer (opt-in, --llm)
                               ├─ Judge (per scenario)
@@ -51,36 +52,41 @@ APK → preflight → manifest → JADX → Semgrep
                               └─ Report (Markdown + HTML)
 ```
 
-**Key invariant**: AppShark runs 1 process per APK. FlowDroid runs 1 process per APK. LLM is opt-in.
+**Key invariant**: FlowDroid runs 1 process per APK. LLM is opt-in.（原「AppShark runs 1 process per APK」不变式随 DEC-031 引擎移除退役——`find_appshark()` 恒 None、stage 槽位恒 unavailable，代码级兑现见 `4c0c218d` + `tests/test_ifds_dec031.py`。）
 
 ## Module Map
 
+行数 = 2026-10-28 `wc -l` 快照（结构治理轮实测刷新；此前手写数字已漂移
+数百行——**以实测为准**，改大块代码后顺手刷新本表）：
+
 | Module | Lines | Role |
 |--------|-------|------|
-| `pipeline.py` | 2857 | Orchestrator — scan_apk() entry point, judge, evidence chain |
-| `stages/infra.py` | 174 | Shared utilities — ScanError, write_json, run_process |
-| `stages/manifest.py` | 258 | aapt2 XML tree parsing, component export extraction |
+| `pipeline.py` | 3063 | Orchestrator — scan_apk() entry point, judge, evidence chain |
+| `stages/infra.py` | 224 | Shared utilities — ScanError, write_json, run_process, cache_root, stable_hash/sha256_file（哈希单一事实源） |
+| `stages/manifest.py` | 496 | aapt2 XML tree parsing, component export extraction |
 | `stages/jadx.py` | 165 | JADX decompilation, source tree caching; find_jadx resolves deploy-tree `.tools` (DEC-032) |
-| `stages/semgrep.py` | 338 | Semgrep pattern analysis, source/sink anchors |
-| `stages/ifds.py` | 474 | IFDS path — AppShark + FlowDroid (gated by --enable-ifds) |
-| `stages/report.py` | 402 | Markdown + HTML report, evidence index, checkpoints |
-| `llm_adapter.py` | 2622 | LLM integration — multi-scenario review, guard assessment, prompt construction |
-| `flowdroid_adapter.py` | 2660 | FlowDroid subprocess — taint analysis, Jimple/Callgraph export, TerminationState parsing, Soot classpath-first patches (DEC-030) |
-| `cha_exporter.py` | 280 | CHA callgraph edge export — JSONL format, caching, ChaExportResult |
+| `stages/semgrep.py` | 452 | Semgrep pattern analysis, source/sink anchors |
+| `stages/ifds.py` | 457 | IFDS path — FlowDroid（gated by --enable-ifds）。AppShark 按 DEC-031 移除：find_appshark() 恒 None、run_appshark 恒 unavailable/skipped（槽位兼容层，golden schema 保留；守护 tests/test_ifds_dec031.py） |
+| `stages/report.py` | 383 | Markdown + HTML report, evidence index, checkpoints |
+| `llm_adapter.py` | 3486 | LLM integration — multi-scenario review, guard assessment, prompt construction |
+| `flowdroid_adapter.py` | 2955 | FlowDroid subprocess — taint analysis, Jimple/Callgraph export, TerminationState parsing, Soot classpath-first patches (DEC-030) |
+| `cha_exporter.py` | 402 | CHA callgraph edge export — JSONL format, caching, ChaExportResult |
 | `graph_gate.py` | 187 | Graph integrity gate — entry coverage ≥80% blocks LLM if incomplete |
-| `callgraph_verifier.py` | 280 | Callgraph-verified LLM trace (DEC-028) |
-| `scenario_reachability.py` | 260 | Callgraph-first scenario triage — P0/P1/P2, solver budget (Plan B) |
-| `guard_evaluators.py` | 804 | Guard proof obligations — per-scenario formal evaluators + LLM semantic |
-| `evidence_chain.py` | 791 | 4-dimension scoring → verdict; solver_exception/OOM/timeout → completeness=0 (DEC-029) |
-| `report_fields.py` | 532 | Per-finding report contract — severity, OWASP, CVSS, remediation |
-| `full_validation.py` | 514 | Detection matrix — coverage taxonomy, item-level evidence status |
-| `cross_validation.py` | 481 | Tool↔Tool and LLM→Tool validation (no LLM↔LLM) |
-| `union_aggregator.py` | 327 | Multi-engine dedup by scenario+source+sink |
+| `callgraph_verifier.py` | 631 | Callgraph-verified LLM trace (DEC-028) |
+| `scenario_reachability.py` | 539 | Callgraph-first scenario triage — P0/P1/P2, solver budget (Plan B) |
+| `guard_evaluators.py` | 823 | Guard proof obligations — per-scenario formal evaluators + LLM semantic |
+| `evidence_chain.py` | 1051 | 4-dimension scoring → verdict; solver_exception/OOM/timeout → completeness=0 (DEC-029) |
+| `report_fields.py` | 832 | Per-finding report contract — severity, OWASP, CVSS, remediation |
+| `full_validation.py` | 608 | Detection matrix — coverage taxonomy, item-level evidence status |
+| `cross_validation.py` | 479 | Tool↔Tool and LLM→Tool validation (no LLM↔LLM) |
+| `union_aggregator.py` | 335 | Multi-engine dedup by scenario+source+sink |
 | `source_mapper.py` | 253 | Jimple→JADX source mapping |
-| `scenario_pack.py` | 241 | Scenario-pack.json loader |
+| `scenario_pack.py` | 273 | Scenario-pack.json loader |
 | `signature_discovery.py` | 179 | Semgrep source anchors → Soot signatures |
-| `cli.py` | 207 | CLI entry — argparse, subparsers（scan / scan-flutter / baseline） |
-| `baseline/`（9 模块 + surfaces×10） | 6632 | 合规轨老轨全部代码 — pack/context/detectors/matrix(五档+不变式)/report(四格式)/runner/find_tools/ground_truth；架构与落码守则 `docs/design-baseline-compliance.md`（§11 判定指南 + AD-1~11） |
+| `cli.py` | 260 | CLI entry — argparse, subparsers（scan / scan-flutter / baseline） |
+| `baseline/`（9 模块 + surfaces×10） | 8012 | 合规轨老轨全部代码 — pack/context/detectors/matrix(五档+不变式)/report(四格式)/runner/find_tools/ground_truth；架构与落码守则 `docs/design-baseline-compliance.md`（§11 判定指南 + AD-1~11） |
+| `baseline_skill/scan_baseline.py` | 1477 | **web 合规轨引擎**（vendor 副本，与作者源逐字节一致，`test_baseline_skill_sync` 守护；运行解析顺序 env → reverse-skill → vendor） |
+| `webapp/server.py` | 1269 | FastAPI 服务 — 双轨提交/SSE/历史/报告路由；重启持久化磁盘兜底两轨对称（_disk_baseline_job + _disk_scan_job） |
 
 ## Verdict Levels
 
@@ -120,11 +126,11 @@ Superseded DECs are struck through. Only the **effective** decision matters:
 | DEC-011 | Environment blocked (Wi-Fi on, device offline) | — |
 | DEC-012 | AI Intent produced evidence; PATH-DEV-001 = inconclusive | — |
 | DEC-013 | Scope → static scanner M0; dynamic deferred | DEC-007 |
-| DEC-014 | Module stack: Manifest + JADX + Semgrep + AppShark + Static Judge | — |
+| DEC-014 | Module stack: Manifest + JADX + Semgrep + AppShark + Static Judge（AppShark 组件已按 DEC-031 移除，余者现行） | — |
 | DEC-015 | Semantic anchors (not line numbers); guard = independent verification | — |
 | DEC-016 | M0 baseline accepted: 4 fixtures, 5-min AppShark, gated recall | — |
 | DEC-017 | Intent-redirect as next scenario on same static trunk | — |
-| DEC-018 | AppShark → secondary; 3-layer degradation (AppShark + heuristic + FlowDroid/LLM) | — |
+| ~~DEC-018~~ | — | → DEC-031 |
 | DEC-019 | 3-layer doc governance: frozen (00-05) / living (DEC, scenario-pack) / milestone (06+) | — |
 | DEC-020 | No real device; FlowDroid mandatory; verdict max=proven (no confirmed) | — |
 | DEC-021 | LLM output ≠ formal taint path; guard = structured proof obligations; LLM "90%+" claim revoked | DEC-020 |
@@ -137,7 +143,7 @@ Superseded DECs are struck through. Only the **effective** decision matters:
 | DEC-028 | `callgraph_verified_llm` evidence level — implemented | — |
 | DEC-029 | AIOOBE/OOM/timeout/TerminationState≠Success → PARTIAL/ERROR; completeness=0 | DEC-022 |
 | DEC-030 | Classpath-first patch loading; unified _classify_flowdroid_result(); two-pass AIOOBE parser; callgraph-only classification | DEC-029 |
-| DEC-031 | AppShark 彻底删除; FlowDroid 改 Maven 在线拉取; android.jar 打包 part4 只留 android-30 | — |
+| DEC-031 | AppShark 彻底删除; FlowDroid 改 Maven 在线拉取; android.jar 打包 part4 只留 android-30。**代码级已兑现**（2026-10-28 `4c0c218d`）：find_appshark() 恒 None、run_appshark 恒 unavailable/skipped、守护 tests/test_ifds_dec031.py；stage/appshark/* 槽位与 rules/appshark/ 保留（golden schema + ifds 兼容层），**完全切除属 Stage C**（需 golden re-bless + 用户签核） | DEC-018 |
 | DEC-032 | scan_id 单一来源(修复 submit 重复生成); find_jadx() 补部署树 .tools 路径(与 find_semgrep 对齐) | — |
 | DEC-033 | 公网入口大文件上传策略固化 `platform-nginx.conf`：`client_max_body_size 256m` + 四个 600s 超时；`pack.sh` 纳入 part1 | — |
 | DEC-034 | **通用合规基准层（新功能轨）**：37 项基线自动化；双轨（漏洞轨 `is_security` 过滤不动 / `ampkit baseline` 独立入口+pack+值域+报告）；3.1.x 按「防护代码存在性」判定；取证面**非对称规则**（负面结论需全面成功/正面命中只需一面）+ 三态 `success\|failed\|not_applicable`；pack 37 记录 = 对外 37 项（A12）；polarity 记录级（A14），9 项 `hit_is_safe`（3.2.3 = hit_is_risk，A13）；五档 `covered/未检测/proxy/not_applicable/floor`（A10）；**A17 真值合成函数**（真值 = findings 裸观察 × A1 scope × §6.6 归属 × §6.7 合成；账本 14 记录 15 条 = 唯一机器可消费真值；验收门 = 账本口径，D22）；**A18** 3.7.5 polarity=hit_is_risk（D21）。需求 `12_baseline_compliance_requirements.md` | 10_goal_scope §2.1 |
@@ -148,7 +154,7 @@ Superseded DECs are struck through. Only the **effective** decision matters:
 
 0b. **部署漂移三轴，`pack.sh --verify` 只覆盖轴1（2026-09-21 实证）** — 轴1 = 代码漂移（旧包→502）；轴2 = **工具版本漂移**（apktool 2.9.3 vs 3.0.2 对 `assets/*.dex` 行为差——2.9.3 枚举归档内任意 `*.dex`，3.0.2 只解 root `classes*.dex`；加密 blob `assets/A3AEECD8.dex` 令 2.9.3 整体 abort → smali 面 failed → 12/37 项失负面结论能力）；轴3 = **进程/文件嵌合体**（part1 解包未重启：pack 是数据每 job 重读，代码在进程启动时冻结，**重启是唯一同步点**——I5 嵌合体事故实证）。✅ 轴2 已修（pack.sh/ci.yml/账本三处互指认同步钉 3.0.2；部署侧需重出 part5 才生效）。**纪律**：① 产物必须落 resolved 工具版本（matrix `toolchain {path, version}`）② 祝圣真值写明工具版本 ③ 守护测试写成与版本无关的结构断言 ④ 外部工具失败能归因到主体。详见 memory `deploy-drift-guardrail`。
 
-1. **pipeline.py is 2857 lines** — decomposed into 7 stage modules (PLAN-011); further reduction possible
+1. **pipeline.py is 3063 lines** — decomposed into 7 stage modules (PLAN-011); further reduction possible
 5. **FlowDroid solver AIOOBE on large APKs** — DEC-029/030 fixes applied; CHA-only default path (PLAN-008) bypasses IFDS solver entirely
 
 ### PLAN-001~011 Progress
@@ -216,7 +222,7 @@ docs/                       ← architecture docs, findings, runbooks
 | 轨 | 入口 | 配置 | 值域 | 产物 |
 |---|---|---|---|---|
 | **漏洞轨**（主功能） | `ampkit scan` | `scenario-pack.json`（28 scenarios，跑 `domain: security` 的 25 个） | 6 级 verdict | 漏洞报告 |
-| **合规轨 CLI**（老） | `ampkit baseline` | `baseline-pack.json` rev8（37 记录；A17 账本 14 记录 15 条） | 5 档（covered/未检测/proxy/not_applicable/floor） | matrix.json + md/html/json/sarif |
+| **合规轨 CLI**（老） | `ampkit baseline` | `baseline-pack.json` rev9（37 记录；A17 账本 14 记录 15 条） | 5 档（covered/未检测/proxy/not_applicable/floor） | matrix.json + md/html/json/sarif |
 | **合规轨 web**（2.1.9 起） | `POST /api/baseline` | baseline-compliance-detect skill scanner（25 项清单） | 三态（风险/安全/未检测） | findings.json + report-baseline.html |
 
 **合规轨老轨（CLI/`ampkit_static/baseline/`）关键口径**：
@@ -228,7 +234,7 @@ docs/                       ← architecture docs, findings, runbooks
 - **判据演进史（rev6→rev8）**：rev6=3.7.1 撤 pub；rev7=G4 文本卫生（零变化）；**rev8=判据改造车（2.1.6）**——3.1.6 frida 族三落点 + TracerPid B-lite 库级共现 + 3.1.1/3.1.2 窄读合取（认证键 `self_check_verbs` × A 域 string × 真 api 桶同文件，SDK 类名豁免）+ sensitive_keys 26→71（R5 复合键，作者化记录 `docs/findings/2026-09-24-r5-sensitive-keys-authoring.md`）；elf `_strings` count-cap 机制性消除（ANTI_DEBUG_STRINGS 直接正则，TracerPid@39,957 活体恢复）。W2R 白名单 {3.1.1,3.1.2,3.1.6,3.2.3}，双样本 19/10/1/1/6。
 - **B3 子串坑与词边界**：`blackfriday`⊃frida、`DESCRIPTION`⊃DES、`phoneModel`⊃phone——字符串命中必须 `\b` 词边界（2.1.5 落码，A 域纯标识符 token）；教训=全局结论只能由改造前后全量 diff 产生。
 - **I5 嵌合体三道防线**：① `pack.py` EXPECTED_PACK_REVISION 加载期握手（与 rev 同 commit 递增）② I5 分病灶文案 ③ 产物落 code_version 自证。
-- **期2 taint 面（2026-10-08 落码未发布）**：`surfaces/taint.py` 只读消费 `ampkit scan` 产物（三源：taint_path > appshark results > semgrep 锚点仅观测）；3.4.1/3.4.2/3.5.7 负面恒「未检测」（静态 0 路径=模型内未见，「安全」属动态轨）；`matrix.CURRENT_PHASE=2`；未发布（需 lingji-release-round 流程 + B6 补扫联动）。
+- **期2 taint 面 + 期3 semantic 面（2026-10-08 落码未发布）**：`surfaces/taint.py` 只读消费 `ampkit scan` 产物（三源：taint_path > appshark results > semgrep 锚点仅观测）；3.4.1/3.4.2/3.5.7 负面恒「未检测」（静态 0 路径=模型内未见，「安全」属动态轨）；期3 `surfaces/semantic.py` LLM 窄口（3.5.2/3.5.3 branch 合取 + 3.2.2 classify 转 detector 求值）；`matrix.CURRENT_PHASE=3`；未发布（需 lingji-release-round 流程 + B6 补扫联动）。
 - **2.1.8 模板简化轮（未独立发布，经验被 2.1.9 承接）**：总览三卡+四列清单「依据」机械合成+瘦身卡；数据不裁剪红线（W6：report.json 21 契约字段全保留，schema v1.2）。
 
 **合规轨判据学说（A2 副署拍板，2026-09-23，详录 `docs/test-plan-a2-authoring.md` §6b）**：
