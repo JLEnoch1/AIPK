@@ -1,6 +1,18 @@
 # AIPK Web UI runtime dependencies (single-container deployment).
-# The scan engines themselves (JADX, Semgrep, Soot/FlowDroid, AppShark, aapt2)
-# are external binaries under .tools/ and are mounted at runtime, not pip-installed.
+# ⚠️ 头注修正（2026-10-28「只提交账单不提交商品」审计轮）：原文声称扫描引擎一律
+#   「只在运行时挂载、不经 pip 安装」，这与本文件末尾「CI 漂移护栏」段（:25 明写
+#   semgrep==1.171.0→mcp==1.23.3 的传递耦合）以及 deploy.sh:22 的 pip 安装自相矛盾。
+#   实际供给方式：
+#   * Semgrep —— 确实经 pip 安装，但**刻意不在本文件声明**：由 deploy.sh:22 /
+#     .github/workflows/ci.yml:53 / scripts/bootstrap_static_m0.sh:17 三处以
+#     `semgrep==<钉版>` 直装，并与 golden 的 producer.version、scripts/verify_sbom.py:83
+#     互指认（守护 tests/test_toolchain_pin_sync.py）。不进本文件是为了保持 `==` 钉死
+#     形态——本文件其余条目都是 `>=`，正是「CI 漂移护栏」段那次事故的温床。
+#     另注：semgrep 换版还会改传递依赖树（mcp→httpx 的隐式耦合即为一例）。
+#   * JADX / Soot-FlowDroid / aapt2+apksigner / apktool —— 外部二进制，落 .tools/，
+#     由 deploy.sh 在线拉取或 part4/part5 携带（政采云内网不可达；见
+#     docs/porting-manifest.md Layer 2/3）。
+#   * AppShark —— 已彻底移除（DEC-031），不再携带。
 fastapi>=0.110
 uvicorn[standard]>=0.29
 python-multipart>=0.0.9

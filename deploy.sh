@@ -10,8 +10,16 @@ echo "==> 部署目录: $WORKDIR"
 echo "==> [1/7] 安装 Python 依赖 (fastapi/uvicorn/multipart)"
 python3 -m pip install --no-cache-dir -r requirements-web.txt
 
-echo "==> [2/7] 安装 Semgrep (Linux 版,替换 macOS venv)"
-python3 -m pip install --no-cache-dir semgrep
+# ⚠️ 版本钉死，与另外三处互指认：ci.yml:53 / scripts/bootstrap_static_m0.sh:17 /
+#    scripts/verify_sbom.py:83（+ golden fixture 的 producer.version）。
+#    守护 = tests/test_toolchain_pin_sync.py（结构断言，不写死版本号）。
+#    为什么不能裸装：semgrep 是**扫描器本身**，换版即改检测语义；E2E-09 golden 按
+#    1.171.0 bless（ci.yml:35「漂移 = C4 破坏，须在此同步或重 bless」），裸装会让容器
+#    跑在与 golden 不同的版本上。同类事故已发生两次：apktool 2.9.3 令 12/37 项失去
+#    负面结论能力（轴2）、starlette 1.8 令 pr-gate 红 3 周（详见 requirements-web.txt）。
+#    改版本必须同时改那四处并重 bless golden。
+echo "==> [2/7] 安装 Semgrep 1.171.0 (Linux 版,替换 macOS venv)"
+python3 -m pip install --no-cache-dir semgrep==1.171.0
 SEMGREP_PATH="$(command -v semgrep || echo '')"
 if [ -z "$SEMGREP_PATH" ]; then
   # pip 用户级安装可能不在 PATH;再找一下
