@@ -399,6 +399,87 @@ def _disk_baseline_job(job_id: str) -> BaselineJob | None:
     return job
 
 
+def _disk_scan_ids() -> list[str]:
+    """Scan job dirs with a rendered report on disk, newest first.
+
+    _disk_baseline_ids() 的漏洞轨对偶（2026-10-28 结构治理轮：2.1.1 修复只给
+    合规轨做了磁盘兜底，重启后漏洞轨的历史行与报告 URL 同样丢失——两轨共用
+    history/report/artifact/status 路由集，恢复能力必须对称）。
+    """
+    root = DATA_DIR / "scans"
+    if not root.is_dir():
+        return []
+    out = []
+    for d in root.iterdir():
+        if d.is_dir() and (d / "report.html").is_file():
+            out.append(d.name)
+    return sorted(out, reverse=True)  # job ids embed a timestamp prefix
+
+
+def _disk_scan_job(job_id: str) -> ScanJob | None:
+    """Rebuild a finished scan job from disk artifacts (or None).
+
+    数据来源全部是既有扫描产物，**不新增任何持久化字段**——run.json 与
+    findings.json 被 E2E-09 golden 字节钉死，不可加键：
+      - apk_name / state / 时间戳 ← run.json（artifact.name / state / started_at）
+      - verdict_counts ← findings.json 重算 Counter(finding.verdict)——与
+        pipeline.py:3051 的内存计算同源同式（findings.json 即 merged_findings，
+        pipeline.py:2925），重算值与重启前内存值恒等
+      - llm_enabled / enable_ifds 无法从产物恢复（run.json 不记录提交参数），
+        置 False——沿用 _disk_baseline_job 统一渲染字段的先例；只影响历史
+        徽标展示，报告/artifact 内容本体不受影响。
+    """
+    if not job_id or "/" in job_id or job_id.startswith("."):
+        return None
+    out = DATA_DIR / "scans" / job_id
+    if not (out / "report.html").is_file():
+        return None
+    job = ScanJob(
+        job_id, apk_name="", upload_path=out, output_dir=out,
+        llm_enabled=False, enable_ifds=False, use_cache=True,
+    )
+    job.status = "done"
+    started: Any = None
+    finished: Any = None
+    try:
+        run = json.loads((out / "run.json").read_text(encoding="utf-8"))
+        job.apk_name = str((run.get("artifact") or {}).get("name") or "")
+        job.state = run.get("state")
+        started, finished = run.get("started_at"), run.get("finished_at")
+    except (OSError, json.JSONDecodeError, AttributeError):
+        pass
+    try:
+        findings = json.loads((out / "findings.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        findings = None
+    if isinstance(findings, list):
+        counts: dict[str, int] = {}
+        for finding in findings:
+            if isinstance(finding, dict):
+                verdict = str(finding.get("verdict") or "")
+                if verdict:
+                    counts[verdict] = counts.get(verdict, 0) + 1
+        job.verdict_counts = counts or None
+
+    def _iso(value: Any) -> str | None:
+        try:
+            return datetime.fromisoformat(str(value)).isoformat(timespec="seconds")
+        except (TypeError, ValueError):
+            return None
+
+    job.created_ts = _iso(started) or job.created_ts
+    job.finished_ts = _iso(finished) or job.created_ts
+    if _iso(started) is None:
+        # run.json 缺失/不可解析 → 目录 mtime 兜底（与 baseline 侧同款形态）。
+        try:
+            ts = datetime.fromtimestamp(out.stat().st_mtime).astimezone()
+            job.created_ts = ts.isoformat(timespec="seconds")
+            job.finished_ts = job.created_ts
+        except OSError:
+            pass
+    return job
+
+
 class ScanManager:
     """Owns all jobs and serializes execution (concurrency == 1, both tracks).
 
@@ -419,9 +500,13 @@ class ScanManager:
         if job is not None:
             return job
         # Restart persistence: pre-restart job ids are gone from memory while
-        # their artifacts live on under DATA_DIR/baselines/<id>/ — recover a
-        # done-state baseline job so history/report/artifact routes keep
-        # serving (2026-10-12 user report: report URLs dead after deploy).
+        # their artifacts live on under DATA_DIR/{scans,baselines}/<id>/ —
+        # recover a done-state job so history/report/artifact routes keep
+        # serving (2026-10-12 user report: report URLs dead after deploy;
+        # 2026-10-28 补齐漏洞轨对称侧)。按磁盘目录路由：id 带 scan-/baseline-
+        # 前缀，但目录存在性才是真相（兼容前缀时代之前的历史 id）。
+        if (DATA_DIR / "scans" / scan_id).is_dir():
+            return _disk_scan_job(scan_id)
         return _disk_baseline_job(scan_id)
 
     def list(self) -> list[dict[str, Any]]:
@@ -446,6 +531,23 @@ class ScanManager:
             if name in seen:
                 continue
             job = _disk_baseline_job(name)
+            if job is not None:
+                rows.append({
+                    "scan_id": job.scan_id,
+                    "mode": job.mode,
+                    "status": job.status,
+                    "apk_name": job.apk_name,
+                    "llm_enabled": False,
+                    "enable_ifds": False,
+                    "created_ts": job.created_ts,
+                    "finished_ts": job.finished_ts,
+                })
+        # 同上：漏洞轨对称侧（2026-10-28）——磁盘 scan job 并入历史列表。
+        # 两轨 id 前缀不同（scan-/baseline-），rows 内不会互撞。
+        for name in _disk_scan_ids():
+            if name in seen:
+                continue
+            job = _disk_scan_job(name)
             if job is not None:
                 rows.append({
                     "scan_id": job.scan_id,
