@@ -16,6 +16,12 @@
 fastapi>=0.110
 uvicorn[standard]>=0.29
 python-multipart>=0.0.9
+# pydantic 被 webapp/server.py:27 直接 import（BaseModel）——此前仅经 fastapi
+# 传递供给（与下方 httpx 同款的隐式耦合病），显式声明（2026-10-28 结构治理轮）。
+pydantic>=2
+# pyyaml 供仓库态工具 scripts/*.py 七支（dashboard/graph-*/route-map/
+# determined-state/state-graph 读 project-state.yaml）——web 运行时不需要，
+# 但本文件是仓内唯一 pip 清单，删除会让按此清单建环境的开发脚本断链。保留。
 pyyaml>=6.0
 androguard>=4.1
 # ── CI 漂移护栏（2026-10-15 实证）─────────────────────────────────────────────
