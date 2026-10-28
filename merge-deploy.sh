@@ -17,7 +17,25 @@ MAX_APK_MIB="${AMPKIT_MAX_APK_MIB:-200}"
 INGRESS_CONFIG="$WORKDIR/platform-nginx.conf"
 
 # 分片命名 aipk-<VERSION>-partN-*（由 pack.sh 产出到 dist/）。
-shard() { ls aipk-*-part"$1"-*.tar.gz 2>/dev/null | head -1; }
+# M1 修复（2026-10-28 结构治理轮）：旧实现 `ls | head -1` 按字典序取**最旧**
+# 版本（aipk-2.1.13-* 排在 aipk-2.1.14-* 前；2.1.9 类还会因逐字符比较乱序）
+# ——/workspace 残留旧分片时静默部署旧代码，正是轴1「代码漂移→502」的温床。
+# 改为按版本号数值排序取最高（awk 逐段零填充成定长键，POSIX sort 即可，
+# 不依赖 GNU sort -V）；多候选时 stderr 告警提醒清理。
+shard() {
+  local n="$1" all count
+  all="$(ls aipk-*-part"$n"-*.tar.gz 2>/dev/null | awk -F'-' '{
+      split($2, p, "."); key = "";
+      for (i = 1; i <= 3; i++) key = key sprintf("%06d", p[i] + 0) ".";
+      print key "\t" $0
+    }' | sort | cut -f2-)"
+  if [ -z "$all" ]; then return 0; fi
+  count="$(printf '%s\n' "$all" | wc -l | tr -d ' ')"
+  if [ "$count" -gt 1 ]; then
+    echo "    ⚠️ part$n 检测到 ${count} 个版本候选，取最高版本；请清理旧分片。全部候选: $(printf '%s\n' "$all" | tr '\n' ' ')" >&2
+  fi
+  printf '%s\n' "$all" | tail -1
+}
 
 echo "==> [0/6] 安装系统依赖 (JDK 17 + unzip) — 仅当缺失时"
 if ! command -v java >/dev/null 2>&1; then
@@ -45,19 +63,22 @@ for i in 1 4; do
 done
 
 echo "==> [2/6] 依次解压(相对路径会自动合并到正确位置)"
+# 解包失败必须**指名道姓**地失败（M4：半截下载/损坏分片曾在 set -e 下无上下文
+# 中止，排障只能靠猜是哪一片坏了）。
 for i in 1 4; do
   f=$(shard "$i")
-  [ -z "$f" ] && continue
+  if [ -z "$f" ]; then continue; fi
   echo "    解压 $f ..."
-  tar xzf "$f"
+  tar xzf "$f" || { echo "!! 解压失败: $f（分片损坏或下载不完整——重新传输后重试）"; exit 1; }
 done
 # part5 = 合规轨工具片(aapt2/apksigner/apktool, DEC-034)。可选:缺失只影响
 # ampkit baseline(相关面按三态降级 failed),主功能 ampkit scan 不受影响。
 f5=$(shard 5)
 if [ -n "$f5" ]; then
   echo "    解压 $f5 (合规轨工具片) ..."
-  tar xzf "$f5"
-  chmod +x .tools/android-build-tools-*/aapt2 .tools/android-build-tools-*/apksigner .tools/apktool-*/apktool 2>/dev/null || true
+  tar xzf "$f5" || { echo "!! 解压失败: $f5（分片损坏或下载不完整——重新传输后重试）"; exit 1; }
+  chmod +x .tools/android-build-tools-*/aapt2 .tools/android-build-tools-*/apksigner .tools/apktool-*/apktool 2>/dev/null || \
+    echo "    ⚠️ part5 工具 chmod 未命中预期布局(.tools/android-build-tools-*/ 或 .tools/apktool-*/)——请人工核对"
 else
   echo "    ⚠️ 无 part5 分片 — ampkit baseline 的 aapt2/apksigner/apktool 面将降级(主功能不受影响)"
 fi
