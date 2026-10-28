@@ -1,8 +1,15 @@
-"""IFDS taint analysis stage — AppShark + FlowDroid orchestration.
+"""IFDS taint analysis stage — FlowDroid orchestration (AppShark 已按 DEC-031 移除).
 
 This module encapsulates the IFDS (Interprocedural Finite Distributive Subset)
-taint analysis path, which runs AppShark and FlowDroid to produce proven/
-suppressed verdicts. It is activated via `--enable-ifds`.
+taint analysis path, activated via `--enable-ifds`.
+
+**DEC-031 现状（2026-10-28 结构治理轮对齐）**：AppShark 已彻底删除（部署不
+携带、不打包、不拉取）。`find_appshark()` 恒返回 None ⇒ `run_appshark()` 走
+既有 "unavailable" 降级分支（与生产容器行为逐项一致），IFDS 路径实际只跑
+FlowDroid。run_appshark 的执行体与 appshark_paths/appshark_rule_processed
+保留为**休眠兼容层**：pipeline.py（IT-11 只读保护）仍按名导入这四个符号，
+且 stage/appshark/* 产物 schema 被 E2E-09 golden 与 baseline taint 面消费。
+整体摘除属 Stage C，须 golden 重 bless + pipeline.py 豁免审查后另行执行。
 
 The default CHA-only path does NOT use this module.
 
@@ -11,23 +18,18 @@ Extracted from pipeline.py (PLAN-011).
 from __future__ import annotations
 
 import json
-import os
-import re
 import shutil
-import time
+import tempfile
 from pathlib import Path
 from typing import Any
 
 from ampkit_static.stages.infra import (
     ROOT,
-    ScanError,
-    executable,
     run_process,
     sha256_file,
     stable_hash,
     tool_version,
     write_json,
-    _log_progress,
 )
 
 APPSHARK_COMMIT = "60ab8911eabd6b93c0967dbcf634468d274402b0"
@@ -40,36 +42,17 @@ def load_scenario_pack() -> Any:
 
 
 def find_appshark() -> tuple[Path | None, Path | None, Path | None, Path | None]:
-    """Returns (home, jar, java, exit_trap_jar).
-    exit_trap_jar is the SecurityManager patch that intercepts AppShark's
-    System.exit(-7/-8/-9/-10) calls during malformed Jimple signature parsing,
-    converting them to exceptions so AppShark can continue processing."""
-    homes = [
-        Path(os.environ["APPSHARK_HOME"]).expanduser()
-        if os.environ.get("APPSHARK_HOME")
-        else None,
-        ROOT / ".tools/appshark",
-        Path("/tmp/aipk-appshark"),
-    ]
-    home = next((path.resolve() for path in homes if path and path.is_dir()), None)
-    if not home:
-        return None, None, None, None
-    jars = sorted((home / "build/libs").glob("AppShark-*-all.jar"))
-    jar = jars[-1].resolve() if jars else None
-    java = executable(
-        [
-            os.environ.get("APPSHARK_JAVA", ""),
-            "/opt/homebrew/opt/openjdk@11/bin/java",
-            "java",
-        ]
-    )
-    # Exit trap SecurityManager patch: intercepts System.exit(-7/-8/-9/-10)
-    # in HelperKt.newFunctionSignature() to prevent AppShark crash on
-    # malformed Jimple method signatures (exit code 249 = System.exit(-7))
-    exit_trap_jar = (ROOT / ".tools/appshark-patch/appshark-exit-trap.jar").resolve()
-    if not exit_trap_jar.is_file():
-        exit_trap_jar = None
-    return home, jar, java, exit_trap_jar
+    """DEC-031：AppShark 引擎已彻底删除，恒返回 (None, None, None, None)。
+
+    调用方 run_appshark() 据此走 "unavailable" 降级分支（生产容器自 DEC-031
+    部署以来的既有行为）。原解析逻辑（APPSHARK_HOME env → .tools/appshark →
+    /tmp/aipk-appshark + jar glob + JDK-11 + ExitTrap 补丁）保留在 git 历史
+    2026-10-28 结构治理轮之前；APPSHARK_HOME 环境变量随之失效——引擎本体已
+    不在任何交付物中（part1~part5 均不携带）。
+
+    守护：tests/test_ifds_dec031.py。Stage C 整体摘除前**不得**恢复解析。
+    """
+    return None, None, None, None
 
 
 def appshark_paths(raw: dict[str, Any], scenario: Any | None = None) -> list[dict[str, Any]]:
