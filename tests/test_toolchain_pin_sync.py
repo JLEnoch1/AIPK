@@ -23,6 +23,7 @@
 """
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 import sys
@@ -214,3 +215,67 @@ def test_requirements_header_no_longer_contradicts_deploy():
     text = _read("requirements-web.txt")
     assert "not pip-installed" not in text
     assert "semgrep==" in text, "头注应指明 semgrep 的钉版供给方式在别处"
+
+
+# ─────────── 6) jadx 钉版同款互指认（2026-10-28 结构治理轮扩展） ───────────
+#
+# 背景：deploy.sh 曾下载 jadx **1.5.0**，而 CI/golden 钉 **1.5.5**——apktool
+# 2.9.3 同款的轴2 漂移（jadx 是反编译器，换版即改 semgrep 锚点看到的内容）。
+# 已修；本节按 §1-3 同款「多处互指认」结构防复发（不硬编码版本号）。
+# 只匹配真实路径/URL 形态（jadx-<ver> / jadx/<ver>），不匹配散文注释——
+# 注释落后不构成漂移，可执行串落后才构成。
+
+JADX_INSTALL_SITES = [
+    "deploy.sh",                           # 生产容器部署（在线下载路径）
+    ".github/workflows/ci.yml",            # CI（golden 的 bless 环境）
+]
+
+_JADX_VER_RE = re.compile(r"jadx[-/](\d+\.\d+\.\d+)")
+
+
+def _jadx_pins(rel: str) -> list[str]:
+    """抽取**可执行串**里的 jadx 版本；跳过 # 注释行——散文落后不构成漂移，
+    且历史说明注释会合法引用旧版本号（deploy.sh 的修复注释即引用了 1.5.0）。"""
+    versions = set()
+    for line in _read(rel).splitlines():
+        if line.lstrip().startswith("#"):
+            continue
+        versions.update(_JADX_VER_RE.findall(line))
+    return sorted(versions)
+
+
+@pytest.mark.parametrize("rel", JADX_INSTALL_SITES)
+def test_jadx_site_pins_single_version(rel: str):
+    """每个站点只允许出现一个 jadx 版本（URL 与解包路径不许各说各话）。"""
+    pins = _jadx_pins(rel)
+    assert len(pins) == 1, f"{rel} 出现多个/零个 jadx 版本形态：{pins}"
+
+
+def test_jadx_install_sites_agree():
+    per_site = {rel: _jadx_pins(rel) for rel in JADX_INSTALL_SITES}
+    distinct = {tuple(v) for v in per_site.values()}
+    assert len(distinct) == 1, (
+        f"jadx 钉版在各站点不一致（容器与 golden bless 环境跑不同反编译器）：\n  "
+        + "\n  ".join(f"{k} = {v}" for k, v in per_site.items())
+    )
+
+
+def _golden_jadx_version() -> str:
+    g = json.loads(_read("tests/fixtures/scan-golden-normalized.json"))
+    versions = {
+        str((s.get("producer") or {}).get("version"))
+        for s in g["run.json"]["stages"]
+        if s.get("stage") == "jadx"
+    }
+    assert len(versions) == 1, f"golden 无法唯一指认 jadx 版本：{sorted(versions)}"
+    return versions.pop()
+
+
+def test_jadx_pin_attested_by_golden():
+    """钉版必须与 golden 的 jadx producer.version 一致——否则「装了 A、祝圣的是 B」。"""
+    consensus = _jadx_pins(JADX_INSTALL_SITES[0])[0]
+    golden = _golden_jadx_version()
+    assert consensus == golden, (
+        f"jadx 钉版 {consensus} 未被 golden 指认（golden = {golden}）；"
+        f"换版必须同步所有安装点并重 bless golden（C4 纪律）"
+    )

@@ -27,16 +27,27 @@ if [ -z "$SEMGREP_PATH" ]; then
 fi
 echo "    semgrep -> ${SEMGREP_PATH:-NOT-FOUND}"
 
-echo "==> [3/7] 下载 JADX (Linux) — 若环境可访问 github 或已有 JADX_BIN 则跳过"
+echo "==> [3/7] 下载 JADX 1.5.5 (Linux) — 若环境可访问 github 或已有 JADX_BIN 则跳过"
+# ⚠️ 版本钉死，与 ci.yml:44-58 / golden fixture（run.json stages[jadx]
+#    producer.version）互指认；守护 = tests/test_toolchain_pin_sync.py §6。
+#    此前这里是 1.5.0 而 CI/golden 是 1.5.5 —— apktool 2.9.3 同款的轴2 漂移：
+#    jadx 是反编译器，换版即改 semgrep 锚点看到的内容。改版本必须三处同步
+#    并重 bless golden（C4 纪律）。
 if [ -n "${JADX_BIN:-}" ]; then
   echo "    已提供 JADX_BIN=$JADX_BIN,跳过下载"
 else
-  JADX_URL="https://github.com/skylot/jadx/releases/download/v1.5.0/jadx-1.5.0.zip"
+  JADX_URL="https://github.com/skylot/jadx/releases/download/v1.5.5/jadx-1.5.5.zip"
   echo "    尝试下载 $JADX_URL ..."
+  # 解包布局对齐 ci.yml（release zip 是平铺 bin/lib，须解进带版本号的目录；
+  # chmod +x = CI 首跑实证 exit 126 的教训）。此前 `unzip -d .tools/` + 期望
+  # .tools/jadx-1.5.0/bin/jadx 的组合导出的是**死指针** JADX_BIN，实际靠
+  # find_jadx() 的 .tools/bin/jadx 平铺兜底偶然命中——现在按设计命中
+  # .tools/jadx-*/bin/jadx glob（DEC-032 链第二级）。
   if command -v curl >/dev/null 2>&1; then
     curl -L -o /tmp/jadx.zip "$JADX_URL" \
-      && unzip -oq /tmp/jadx.zip -d "$WORKDIR/.tools/" \
-      && export JADX_BIN="$WORKDIR/.tools/jadx-1.5.0/bin/jadx" \
+      && unzip -oq /tmp/jadx.zip -d "$WORKDIR/.tools/jadx-1.5.5" \
+      && chmod +x "$WORKDIR/.tools/jadx-1.5.5/bin/jadx" \
+      && export JADX_BIN="$WORKDIR/.tools/jadx-1.5.5/bin/jadx" \
       && echo "    JADX_BIN=$JADX_BIN"
   else
     echo "    !! 无 curl,跳过 JADX 下载。请手动放置并设置 JADX_BIN"
