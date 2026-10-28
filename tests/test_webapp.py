@@ -915,3 +915,25 @@ def test_frontend_baseline_contract():
     assert "uploadChunked(selectedFile" in html
     assert "selectedFile.size > chunkSizeBytes" in html
     assert "openEvents(data.scan_id)" in html
+
+
+def test_frontend_baseline_copy_matches_skill_engine():
+    """文案契约（2026-10-28 结构治理轮）：卡2 文案必须描述现役引擎。
+
+    2.1.9 换水管后 web 合规轨 = baseline-compliance-detect skill scanner
+    （25 项用户指定清单、三态 风险/安全/未检测、findings.json +
+    report-baseline.html）。此前营销文案仍宣传老 CLI 引擎的「37 项矩阵
+    五档裁决 + matrix.json/md/html/json/sarif 四格式」——JS 侧早已迁移，
+    纯文案漂移（Track-2 审计 F3）。本测试钉住修正后的口径防回退。
+    """
+    html = (server.STATIC_DIR / "index.html").read_text(encoding="utf-8")
+    # 新口径在位
+    assert "合规基线检测（合规轨，25 项基线三态裁决）" in html
+    assert '<span class="hint">25 项基线 · 独立于安全扫描</span>' in html
+    assert "<small>取证面采集 · 三态裁决 · HTML 报告</small>" in html
+    assert 'title="25 项合规基线检测（DEC-034），与安全扫描互不影响"' in html
+    assert "无附加选项 · 产物：findings.json + HTML 基线报告" in html
+    # 老引擎文案不得回流（37 项/五档/四格式产物属 CLI 老轨，web 卡不再宣传）
+    assert "37 项矩阵" not in html
+    assert "五档裁决" not in html
+    assert "matrix.json + md/html/json/sarif" not in html

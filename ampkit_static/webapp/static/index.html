@@ -252,7 +252,7 @@
   <section class="hero-copy">
     <p class="eyebrow">Static application security testing</p>
     <h1>上传 APK，获得<span>可追溯的安全结论</span></h1>
-    <p>两条独立产线：安全扫描（漏洞轨，28 场景证据链定级）与合规基线检测（合规轨，37 项矩阵五档裁决）。互不干扰，可分别提交。</p>
+    <p>两条独立产线：安全扫描（漏洞轨，28 场景证据链定级）与合规基线检测（合规轨，25 项基线三态裁决）。互不干扰，可分别提交。</p>
   </section>
 
   <div class="duo section-anchor" id="upload-section">
@@ -302,17 +302,17 @@
     <section class="card upload-card" id="baseline-card">
       <div class="upload-glow glow-b"></div>
       <div class="upload-inner">
-        <div class="card-title"><h2>合规基线检测<span class="track-tag">合规轨</span></h2><span class="hint">37 项矩阵 · 独立于安全扫描</span></div>
+        <div class="card-title"><h2>合规基线检测<span class="track-tag">合规轨</span></h2><span class="hint">25 项基线 · 独立于安全扫描</span></div>
         <div class="row">
           <label class="file-drop" id="drop-b">
             <input type="file" id="apk-b" accept=".apk">
             <span class="upload-icon">⇧</span>
-            <span class="file-copy"><strong id="file-label-b">选择或拖入 APK 文件</strong><small>取证面采集 · 五档裁决 · 双章节报告</small></span>
+            <span class="file-copy"><strong id="file-label-b">选择或拖入 APK 文件</strong><small>取证面采集 · 三态裁决 · HTML 报告</small></span>
           </label>
-          <button id="go-baseline" title="37 项合规基线矩阵（DEC-034），与安全扫描互不影响">合规基线检测 →</button>
+          <button id="go-baseline" title="25 项合规基线检测（DEC-034），与安全扫描互不影响">合规基线检测 →</button>
         </div>
         <div class="option-row">
-          <span class="muted" style="font-size:12px">无附加选项 · 产物：matrix.json + md/html/json/sarif 四格式报告</span>
+          <span class="muted" style="font-size:12px">无附加选项 · 产物：findings.json + HTML 基线报告</span>
           <div class="upload-limit" id="upload-limit-b">应用限制：仅支持 APK，最大 200 MiB（平台网关限制可能更低）</div>
         </div>
         <div class="upload-progress hidden" id="upload-progress-b" aria-live="polite">
