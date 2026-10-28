@@ -198,8 +198,8 @@ cat output/verify-plan-d/verify_plan_d_results.json | python3 -m json.tool | hea
 ### 验证脚本在哪
 
 - `scripts/verify_plan_d_v3.py` — 最终版本（使用 JADX Java 源码）
-- `scripts/verify_plan_d_v2.py` — 中间版本（使用 Jimple，有混淆映射问题）
-- `scripts/verify_plan_d.py` — 初版（尝试重新跑 FlowDroid，不成功）
+- ~~`scripts/verify_plan_d_v2.py`~~ — 中间版本（使用 Jimple，有混淆映射问题）；**已于 2026-10-28 结构治理轮删除**（被 v3 取代，git 历史可恢复）
+- ~~`scripts/verify_plan_d.py`~~ — 初版（尝试重新跑 FlowDroid，不成功）；**同上已删除**
 
 ---
 
