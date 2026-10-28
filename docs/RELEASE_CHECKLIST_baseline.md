@@ -30,7 +30,9 @@ CI（`.github/workflows/ci.yml` + `scripts/pr_gate.sh`）能守的都不在此�
 - [x] **E2E-09 golden 已入库并 CI-gated**（`3e3c2487`）
   - golden：`tests/fixtures/scan-golden-normalized.json`（从 `prototype/flutter-methodchannel/apks/safe.apk` + static-m0 bless）
   - CI 已通电：`.github/workflows/ci.yml` 装 jadx 1.5.5 + semgrep 1.171.0 + build-tools 37.0.0（aapt2 2.20-15087165，与 golden producer.version 钉死同版本），末步 `scripts/e2e09_golden.py --compare` **硬 fail**（不再 warn-skip）
-  - 本地：`scripts/pr_gate.sh` 第 4 步同源硬 fail
+  - 本地：`scripts/pr_gate.sh` 的「E2E-09 golden 字节比对」那一步同源硬 fail
+    （⚠️ 此处改用**步骤名**而非序号指代：2026-10-28 大 blob 体积门插入为 `[1/6]`
+    后序号整体后移，原「第 4 步」已变第 5 步。序号引用会随「加一步」而腐烂。）
   - 重 bless 仅在主功能有意变更时：`python3 scripts/e2e09_golden.py --bless`（fork 点或确认干净的主功能上跑），并同步更新本 checklist 的工具版本钉死
   - ⚠️ 工具版本漂移 = C4 破坏：CI 装的 jadx/semgrep/build-tools 版本必须与 golden 的 `producer.version` 一致；升级任一工具须重 bless + 改 ci.yml 钉死版本
 - [x] `ampkit scan` / `scan-flutter` 在真实样本上冒烟一次（golden 样本只有 41KB
