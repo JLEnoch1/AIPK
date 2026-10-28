@@ -417,9 +417,11 @@ def test_mechanism_literals_injected_for_355(pack: BaselinePack):
 # smali 面 failed → 12/37 项失去负面结论能力（同一样本 covered 20 → 8，
 # 账本 15 条里 5 条回归）。
 #
-# 为什么此前没被测到：CI 钉 apktool 2.9.3（ci.yml:60，与部署 part5 同源同版本）
+# 为什么此前没被测到（**当时**状态）：CI 那时钉 apktool 2.9.3（会解码任意 `*.dex`）
 # 但只跑夹具；09-18 的 A 路径账本跑真样本却用 dev 机的 3.0.2。11 个夹具 APK
 # 全部 assets_dex=0 —— 两条门禁各覆盖一个轴，唯一会炸的交集无人测。
+# ⚠️ 轴2 修复后 ci.yml:60 与 pack.sh:62 均已钉 **3.0.2**（与 dev 同行为，不解码
+# 非 root `*.dex`）——本段是历史归因，不代表当前 CI/部署版本。
 
 #: 与真样本逐字节一致（`unzip -p <apk> assets/A3AEECD8.dex | head -c 8 | xxd`）
 OAID_BLOB_MAGIC = bytes.fromhex("cf774cc79b2101cd")
@@ -492,10 +494,12 @@ def test_apktool_is_never_handed_the_original_apk(blob_apk: Path, tmp_path: Path
                                                   monkeypatch: pytest.MonkeyPatch):
     """版本无关的行为守护：apktool 收到的是重建后的 dex-only APK，**不是原包**。
 
-    为什么需要这一条：本机 apktool 3.0.2 对含异形 blob 的整包实测 rc=0（它不解码
-    非 root 的 `*.dex`），所以下面那条端到端测试在 dev 机上**不具鉴别力** ——
-    旧代码也会通过。它只在 CI/部署的 2.9.3 下才咬人。本条断言 argv，任何
-    apktool 版本下都能挡住「又把原包直接喂回去」的回归。
+    为什么需要这一条：apktool 3.0.2 对含异形 blob 的整包实测 rc=0（它不解码
+    非 root 的 `*.dex`），所以下面那条端到端测试**不具鉴别力** —— 旧代码也会通过。
+    轴2 修复后 ci.yml:60 / pack.sh:62 也已钉 3.0.2，dev 与 CI 同行为，即端到端那条
+    在哪儿都恒过；只有会解码任意 `*.dex` 的旧版（如 2.9.3）才咬人。本条断言 argv，
+    任何 apktool 版本下都能挡住「又把原包直接喂回去」的回归 —— 它是这组里唯一
+    有鉴别力的守护。
     """
     seen: list[list[str]] = []
 
@@ -516,16 +520,18 @@ def test_apktool_is_never_handed_the_original_apk(blob_apk: Path, tmp_path: Path
 def test_scan_smali_survives_assets_blob(blob_apk: Path, tmp_path: Path):
     """端到端（**真 apktool**）：assets 下的良性 blob 不得让面 failed。
 
-    ⚠️ 鉴别力取决于 apktool 版本：3.0.2（dev）对整包 rc=0，本条在 dev 上恒过；
-    2.9.3（CI ci.yml:60 / 部署 part5）才会 abort，故本条的真实守护作用在 CI。
-    版本无关的守护见 `test_apktool_is_never_handed_the_original_apk` 与
+    ⚠️ 鉴别力取决于 apktool 版本：3.0.2 对整包 rc=0，本条恒过（挡不住回归）。
+    钉版现状 = dev 与 CI/部署 part5 **都是 3.0.2**（ci.yml:60 / pack.sh:62，轴2 已修），
+    故本条现在是「防 abort 的冒烟」而非鉴别性守护；只有降级到会解码任意 `*.dex`
+    的旧版（如 2.9.3）它才咬人。版本无关的真守护见
+    `test_apktool_is_never_handed_the_original_apk` 与
     `test_dex_only_rebuild_carries_no_blob`。
     """
     from ampkit_static.baseline.find_tools import find_apktool
 
     apktool = find_apktool()
     if apktool is None:
-        pytest.skip("apktool unavailable — CI installs 2.9.3 (ci.yml:60)")
+        pytest.skip("apktool unavailable — CI installs 3.0.2 (ci.yml:60)")
     ctx = make_ctx(blob_apk, tmp_path, tools={"apktool": apktool},
                    specs={"smali": frozenset(LITERALS)})
     result = smali_ownership.scan_smali(ctx)

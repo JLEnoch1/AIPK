@@ -217,11 +217,13 @@ def evaluate_all(
         toolchain={
             name: {
                 "path": (str(path) if path else "unavailable"),
-                # resolved 版本必须落盘。dev=apktool 3.0.2 / CI+部署 part5=2.9.3，
+                # resolved 版本必须落盘。**当时** dev=apktool 3.0.2 / CI+部署 part5=2.9.3，
                 # 而 2.9.3 会枚举归档内任意 *.dex 去解码（撞上 MSA OAID 的
                 # assets/A3AEECD8.dex 加密 blob 即整面 abort）—— 09-18 的 A 路径
-                # 账本用 3.0.2 祝圣，CI 用 2.9.3 跑夹具，唯一会炸的组合无人覆盖，
-                # 且报告里没有任何版本号可比。数据本来就有：context.py
+                # 账本用 3.0.2 祝圣，CI 那时用 2.9.3 跑夹具，唯一会炸的组合无人覆盖，
+                # 且报告里没有任何版本号可比。轴2 修复后 ci.yml:60 / pack.sh:62 均已钉
+                # 3.0.2（dev 与 CI/部署同版本），但**版本落盘的纪律不变**：下次谁再动
+                # 钉版，产物自己能证明当时跑的是哪个 apktool。数据本来就有：context.py
                 # resolve_toolchain() 早已填好 versions，此前只序列化了 paths。
                 "version": ctx.tools.versions.get(name, "unavailable"),
             }
