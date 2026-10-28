@@ -21,6 +21,15 @@ jobs:
         with:
           fetch-depth: 0        # IT-11 需要 fork..HEAD 完整历史
 
+      # 排最前 = 最便宜且最快失败：只需 bash + git，不必等 Python/JDK/工具链装完
+      # 才发现有人把 500MB 的 jar 塞进了索引（.git 现 1.4GB 里 ~960MB 就是这么来的）。
+      - name: 大 blob 体积门（>10MiB 拒入；依赖实体是「商品」，只提交「账单」）
+        run: |
+          # 单一事实源 = scripts/gate_blob_size.sh（与 pr_gate.sh 共用，杜绝两份拷贝
+          # 漂移）。阈值零误伤依据（最大被跟踪文件 = B1 apk 6.24MiB）、白名单为何
+          # 刻意留空、历史债成因见该脚本头注。
+          bash scripts/gate_blob_size.sh
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
