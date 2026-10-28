@@ -213,6 +213,8 @@ decision_log.md             ← append-only, each DEC has status
 scenario-pack.json          ← version-incremented (漏洞轨, 28 scenarios)
 baseline-pack.json          ← version-incremented (合规轨, 37 记录)
 docs/CLAUDE.md.archive-20261013.md ← 2026-09-28 版全文归档（45k，历史轮次细节）
+docs/cache-policy.md      ← 缓存读/写/失效/清理单一事实源（A1-A7 登记表）
+docs/structure-map.md     ← 目录分区/调用链/保护矩阵/清理台账单一事实源
 specs/00-master-pipeline.md ← 19 spec execution plan
 docs/                       ← architecture docs, findings, runbooks
 ```
