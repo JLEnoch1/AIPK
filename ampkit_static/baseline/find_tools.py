@@ -83,13 +83,31 @@ def _build_tools_candidates(binary: str) -> list[Path]:
 
 
 def _deploy_tree(binary: str, versioned_prefix: str | None = None) -> list[Path]:
-    """Deploy-tree candidates: ``.tools/bin/<b>`` then ``.tools/<prefix>-*/…``."""
+    """Deploy-tree candidates: ``.tools/bin/<b>`` then ``.tools/<prefix>-*/…``.
+
+    M3 修复（2026-10-28 结构治理轮）：版本目录按**数值降序**（最高版优先）。
+    旧实现 sorted() 字典序升序 → ``executable()`` 取第一个存在者，令
+    apktool-2.9.3 压过 apktool-3.0.2（'2'<'3'），与轴2 漂移事故同款形态；
+    2.10.x 类版本字典序还会排在 2.9.x 之前。排序键复用同文件
+    ``_version_key``（与 ``_build_tools_candidates`` 同源，勿另造轮子）。
+    """
     out: list[Path] = [ROOT / ".tools/bin" / binary]
     if versioned_prefix:
-        for path in sorted(ROOT.glob(f".tools/{versioned_prefix}-*/bin/{binary}")):
-            out.append(path)
-        for path in sorted(ROOT.glob(f".tools/{versioned_prefix}-*/{binary}")):
-            out.append(path)
+        prefix_tag = versioned_prefix + "-"
+
+        def _version_of(path: Path) -> tuple[int, ...]:
+            # 版本号位于 .tools 下的目录段（apktool-3.0.2/apktool、
+            # android-build-tools-37.0.0/bin/aapt2）；取带前缀的那一段解析。
+            for part in path.parts:
+                if part.startswith(prefix_tag):
+                    return _version_key(part[len(prefix_tag):])
+            return (0,)
+
+        for pattern in (
+            f".tools/{versioned_prefix}-*/bin/{binary}",
+            f".tools/{versioned_prefix}-*/{binary}",
+        ):
+            out.extend(sorted(ROOT.glob(pattern), key=_version_of, reverse=True))
     return out
 
 
