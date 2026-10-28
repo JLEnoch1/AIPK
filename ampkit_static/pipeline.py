@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # Re-export from stages.infra for backward compatibility
 from ampkit_static.stages.infra import (
     ScanError,
+    cache_root,
     now_iso,
     new_scan_id,
     sha256_file,
@@ -1419,7 +1420,8 @@ def scan_apk(
             raise ScanError(f"output directory must be absent or empty: {output}")
     output.mkdir(parents=True, exist_ok=True)
     output = output.resolve()  # Ensure absolute path for subprocess calls
-    cache_dir = (cache_dir or ROOT / ".ampkit-cache").resolve()
+    # 缓存根可外置（$AMPKIT_CACHE_ROOT，见 stages/infra.cache_root）；默认仍是仓内 .ampkit-cache
+    cache_dir = (cache_dir or cache_root()).resolve()
     cache_dir.mkdir(parents=True, exist_ok=True)
     apk = apk.resolve()
     resolved_apk_name = apk_name or apk.stem

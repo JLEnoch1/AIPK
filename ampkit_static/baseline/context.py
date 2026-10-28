@@ -33,7 +33,7 @@ from pathlib import Path
 from ampkit_static.baseline.find_tools import describe_toolchain
 from ampkit_static.baseline.surfaces.apk_zip import DEFAULT_LIMITS, Limits
 from ampkit_static.flutter.flutter_detect import FlutterTarget, detect_flutter
-from ampkit_static.stages.infra import ROOT
+from ampkit_static.stages.infra import ROOT, cache_root
 
 __all__ = [
     "BaselineError",
@@ -138,7 +138,7 @@ def _jadx_sources(scan_dir: Path) -> Path | None:
             meta = {}
         key = (meta.get("cache") or {}).get("key")
         if key:
-            sources = ROOT / ".ampkit-cache/jadx" / str(key) / "sources"
+            sources = cache_root() / "jadx" / str(key) / "sources"
             if sources.is_dir():
                 return sources
     local = scan_dir / "stage/jadx/sources"

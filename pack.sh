@@ -11,7 +11,8 @@
 #   bash pack.sh --verify    # 只检测「包内代码 vs 工作区」漂移，不重打（exit 1 = 有过时）
 #
 # 约定（与 merge-deploy.sh 对齐）:
-#   * 输出到 dist/ 目录（gitignored），命名 aipk-<VERSION>-partN-*.tar.gz
+#   * 输出到 dist/ 目录（gitignored；$AMPKIT_DIST_DIR 可外置到仓库之外），
+#     命名 aipk-<VERSION>-partN-*.tar.gz
 #   * VERSION 取自 ampkit_static/__init__.py 的 __version__
 #   * part1 包内写有 VERSION 文件，merge-deploy 部署时校验
 #   * 顶层无 ./ 前缀，tar xzf 直接落盘到正确相对路径
@@ -39,7 +40,9 @@ PY
 [ -n "$VERSION" ] && [ "$VERSION" != "unknown" ] || {
   echo "!! 无法从 ampkit_static/__init__.py 读取 __version__" >&2; exit 1; }
 
-DIST_DIR="dist"
+# 发布产物目录可外置：AMPKIT_DIST_DIR=<路径> bash pack.sh --all
+# （相对路径按仓库根解析——脚本开头已 cd 到自身所在目录；默认 dist/ 不变）
+DIST_DIR="${AMPKIT_DIST_DIR:-dist}"
 mkdir -p "$DIST_DIR"
 
 PART1="$DIST_DIR/aipk-${VERSION}-part1-code.tar.gz"

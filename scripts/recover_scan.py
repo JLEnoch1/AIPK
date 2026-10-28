@@ -39,6 +39,7 @@ from ampkit_static.pipeline import (
     write_jsonl,
 )
 from ampkit_static.scenario_pack import ScenarioPack
+from ampkit_static.stages.infra import cache_root
 
 
 def _stable_hash(*parts: str, length: int = 20) -> str:
@@ -59,7 +60,7 @@ def recover_scan(output_dir: Path, *, profile: str, llm_enabled: bool, llm_model
     # ─── Reconstruct artifact info ───
     # We need the APK SHA256 - try to find it from the jadx cache
     artifact_sha = None
-    for cache_dir in (ROOT / ".ampkit-cache" / "jadx").glob("*"):
+    for cache_dir in (cache_root() / "jadx").glob("*"):
         meta = cache_dir / "ampkit-cache.json"
         if meta.is_file():
             artifact_sha = cache_dir.name

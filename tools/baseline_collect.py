@@ -64,6 +64,7 @@ def collect_apk_baseline(
       - findings: per-scenario verdicts and evidence levels
     """
     from ampkit_static.pipeline import scan_apk
+    from ampkit_static.stages.infra import cache_root
 
     if not apk_path.is_file():
         return {"error": f"APK not found: {apk_path}"}
@@ -79,7 +80,7 @@ def collect_apk_baseline(
             apk=apk_path,
             output=scan_output,
             profile=profile,
-            cache_dir=ROOT / ".ampkit-cache",
+            cache_dir=cache_root(),
             use_cache=True,
             always_deep=False,
             inject_fault=None,

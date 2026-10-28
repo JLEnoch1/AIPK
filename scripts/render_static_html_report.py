@@ -20,6 +20,7 @@ if str(ROOT) not in sys.path:
 
 from ampkit_static.report_admission import admission_decision
 from ampkit_static.report_fields import report_fields_for
+from ampkit_static.stages.infra import externalized_cache_root
 
 
 LAYER_NAMES = {
@@ -370,8 +371,13 @@ def discover_source_root(bundle: Path, run: dict[str, Any]) -> Path | None:
             break
     if not cache_key:
         return None
-    for parent in [bundle, *bundle.parents]:
-        candidate = parent / ".ampkit-cache" / "jadx" / str(cache_key) / "sources"
+    # 解析顺序：$AMPKIT_CACHE_ROOT（仅当运维显式外置）→ 沿 bundle 父目录找仓内 .ampkit-cache。
+    # 未设 env 时 roots 与原实现逐项相同 ⇒ 渲染产物零变化（仓外 bundle 仍返回 None，
+    # 不因本轮改动突然多出源码内联）。
+    ext = externalized_cache_root()
+    roots = ([ext] if ext else []) + [p / ".ampkit-cache" for p in [bundle, *bundle.parents]]
+    for root in roots:
+        candidate = root / "jadx" / str(cache_key) / "sources"
         if candidate.is_dir():
             return candidate.resolve()
     return None

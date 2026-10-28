@@ -11,6 +11,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from ampkit_static.pipeline import ScanError, scan_apk
+from ampkit_static.stages.infra import cache_root
 
 
 def _output_root() -> Path:
@@ -102,7 +103,8 @@ def build_parser() -> argparse.ArgumentParser:
              "APK and aligns Dart channel names with Java/Kotlin handlers",
     )
     flutter.add_argument("--cache-dir", type=Path, default=None,
-                         help="JADX cache directory (default: <repo>/.ampkit-cache)")
+                         help="JADX cache directory (default: $AMPKIT_CACHE_ROOT, "
+                              "else <repo>/.ampkit-cache)")
 
     # Baseline compliance subcommand (DEC-034) — fully independent track:
     # own pack (baseline-pack.json), own five-tier value domain, own report.
@@ -168,8 +170,7 @@ def _run_jadx_for_native(args):
 
     from ampkit_static.stages.jadx import run_jadx
 
-    root = Path(__file__).resolve().parent.parent
-    cache_dir = (args.cache_dir or root / ".ampkit-cache").resolve()
+    cache_dir = (args.cache_dir or cache_root()).resolve()
     artifact_sha = hashlib.sha256(args.apk.read_bytes()).hexdigest()
     stage_dir = args.output / "stage" / "jadx"
     jadx, sources = run_jadx(

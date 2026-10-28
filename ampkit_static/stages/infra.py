@@ -18,6 +18,38 @@ from typing import Any, Callable, Iterable
 
 ROOT = Path(__file__).resolve().parent.parent.parent  # ampkit_static/stages/ → project root
 
+#: 缓存根外置口（2026-10-28 目录结构规范轮）。命名与 cli.py `_output_root()` 的
+#: $AMPKIT_OUTPUT_ROOT 同形（扫描产物早已默认外置到 ~/.ampkit/out）。
+#: ⚠️ 默认值**刻意**保持仓内 `<repo>/.ampkit-cache`，不学 output 默认到家目录：
+#: 部署树 find_jadx()（DEC-032）、docker-compose.yml 的 `./.ampkit-cache:/app/.ampkit-cache`
+#: 挂载、以及 tests/test_llm_real.py:45 等都按仓内路径解析——改默认值 = 非零行为变化，
+#: 属发布轮，不在本轮范围。
+CACHE_ENV = "AMPKIT_CACHE_ROOT"
+CACHE_DIR_NAME = ".ampkit-cache"
+
+
+def externalized_cache_root() -> Path | None:
+    """$AMPKIT_CACHE_ROOT 显式设置的缓存根；未设置返回 None。
+
+    给「本来有自己的解析规则」的调用方用（如 scripts/render_static_html_report.py
+    沿 bundle 父目录找缓存）：只在运维显式外置时才改变解析，未设置时**逐字节保持
+    原有行为**，避免顺带改动产物（仓外 bundle 的报告会突然多出源码内联）。
+    """
+    env = os.environ.get(CACHE_ENV)
+    return Path(env).expanduser().resolve() if env else None
+
+
+def cache_root() -> Path:
+    """JADX/Semgrep/AppShark 缓存根；$AMPKIT_CACHE_ROOT 可把它外置到仓库之外。
+
+    为什么需要外置口：缓存是纯可再生产物（`stages/jadx.py:63`
+    cache_key = stable_hash(artifact_sha, version, args_key)，未命中即重跑），
+    但体积能长到 GB 级——2026-10 实测 `<repo>/.ampkit-cache` 达 1.37 GB /
+    179,715 文件，与 `.tools`(1.1 GB)、`dist`(247 MB) 一起占掉仓库 98% 体积。
+    结构规范：代码与配置留在项目内，大文件与缓存可外置。
+    """
+    return externalized_cache_root() or (ROOT / CACHE_DIR_NAME).resolve()
+
 SCHEMA_VERSIONS = {
     "run": "run/v1",
     "fact": "fact/v1",
