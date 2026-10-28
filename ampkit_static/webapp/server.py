@@ -331,7 +331,7 @@ class BaselineJob(BaseJob):
         self._index = {s["key"]: i for i, s in enumerate(self.stages)}
 
     def progress(self, stage: str, detail: str) -> None:
-        """Progress callback handed to run_baseline(); also used for log lines."""
+        """Progress callback handed to the skill scanner's run(); also used for log lines."""
         self._push({"type": "log", "text": f"stage: {stage} — {detail}"})
         self._advance_stage(stage, detail)
 
