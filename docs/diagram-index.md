@@ -2,7 +2,7 @@
 
 ## 当前事实源
 
-当前工作区的架构评审统一使用 [`miro-current-architecture/README.md`](miro-current-architecture/README.md)。该图集以 2026-08-05 工作区（Git HEAD `02ace426…` + 未提交内容）为事实基线，包含工具—产物依赖、阶段时序、模块依赖、单/多场景、finding 生命周期、项目内部结构及阶段必要性分析。
+当前工作区的架构评审统一使用 [`miro-current-architecture/README.md`](miro-current-architecture/README.md)。该图集以 2026-08-05 工作区（Git HEAD `146542e3…` + 未提交内容）为事实基线，包含工具—产物依赖、阶段时序、模块依赖、单/多场景、finding 生命周期、项目内部结构及阶段必要性分析。
 
 ## 历史图资产
 

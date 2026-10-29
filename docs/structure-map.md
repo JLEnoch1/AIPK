@@ -86,7 +86,7 @@ golden 按路径钉死产物；part1 清单按**根级文件名**打包；数十
 
 | 保护 | 对象 | 守护 | 违反后果 |
 |------|------|------|----------|
-| **IT-11 只读文件** | `flowdroid_adapter.py`、`flutter/**`（除 orchestrate.py 白名单）、`full_validation.py`、`scenario-pack.json`（fork 区间）；`pipeline.py`（d8ae59de..HEAD 基准点钉死） | `scripts/gate_it11.sh`（pr_gate step 3） | CI 红；检测语义保护区 |
+| **IT-11 只读文件** | `flowdroid_adapter.py`、`flutter/**`（除 orchestrate.py 白名单）、`full_validation.py`、`scenario-pack.json`（fork 区间）；`pipeline.py`（a3a47146..HEAD 基准点钉死） | `scripts/gate_it11.sh`（pr_gate step 3） | CI 红；检测语义保护区 |
 | **golden 字节钉死** | E2E-09 run.json/findings.json（含 stage 顺序、producer 版本、cache 字段） | pr_gate step 5（**本地不可跑**——semgrep/aapt2/apksigner 缺失，仅 CI） | 产物新增字段/顺序变化 = 红 |
 | **R1 禁字面量** | baseline 源（含 tests/test_baseline*.py）禁 `Library/Android/sdk`、`/usr/local/(bin|opt)/` | `scripts/gate_r1.sh`（step 4） | 绝对路径泄漏 |
 | **part1 清单** | PART1_ROOT_FILES 11 文件 + `ampkit_static/`（cp -R）+ VERSION（包内生成） | `tests/test_part1_clone_completeness.py` + `pack.sh --verify` | clone 断链/部署漂移 |
@@ -101,10 +101,10 @@ golden 按路径钉死产物；part1 清单按**根级文件名**打包；数十
 
 ### 已执行（结构治理轮，2026-10-28）
 
-- **13 项 SAFE 删除**（`91742773`，−4470 行）：`ampkit_static/skeleton.py`（零 importer 死模块）、`prototype/webview-file-access-poc/`（5 文件，已 untrack 的 PoC 残留）、`scripts/verify_plan_d{,_v2}.py`、`scripts/verify_cache_invalidation.{py,sh}`（一次性验证脚本，结论已沉淀进 findings 文档）、`tools/analyze_reachability.py`、`tools/measure_simplelocaldefs_corpus.py`——删除标准：零 importer/零调用方 + 非证据存档 + 非 part1。
-- **untrack + gitignore**（`32b9ab57`）：根级 graph*.html/svg（scripts/graph-*.py 现场再生）；`work/pty-*.exp` 反忽略入库（runbook 依赖）。
-- **dist 清陈**（`2f564e40`）：2.1.1 时代 part4/part5 分片（37M，被 2.1.14 三轮重打取代）→ `clean.sh --dist` 口径化。
-- **clean.sh 治理**（`32b9ab57`）：project-state.yaml 移出误删路径；work/ 移出 artifacts.txt。
+- **13 项 SAFE 删除**（`47a594b3`，−4470 行）：`ampkit_static/skeleton.py`（零 importer 死模块）、`prototype/webview-file-access-poc/`（5 文件，已 untrack 的 PoC 残留）、`scripts/verify_plan_d{,_v2}.py`、`scripts/verify_cache_invalidation.{py,sh}`（一次性验证脚本，结论已沉淀进 findings 文档）、`tools/analyze_reachability.py`、`tools/measure_simplelocaldefs_corpus.py`——删除标准：零 importer/零调用方 + 非证据存档 + 非 part1。
+- **untrack + gitignore**（`fc2822f2`）：根级 graph*.html/svg（scripts/graph-*.py 现场再生）；`work/pty-*.exp` 反忽略入库（runbook 依赖）。
+- **dist 清陈**（`6d8078a0`）：2.1.1 时代 part4/part5 分片（37M，被 2.1.14 三轮重打取代）→ `clean.sh --dist` 口径化。
+- **clean.sh 治理**（`fc2822f2`）：project-state.yaml 移出误删路径；work/ 移出 artifacts.txt。
 
 ### Stage C（需用户拍板，本轮仅登记不动）
 
@@ -116,5 +116,5 @@ golden 按路径钉死产物；part1 清单按**根级文件名**打包；数十
 | validation/ 4.7M、prototype/ 1.5M、根级历史文稿归档到 docs/archive/ | ~6M | 证据引用散见 findings 文档；搬动=引用断裂，需全量 grep 核对 |
 | evidence_manifest 簇退役、.specify/+speckit skills 清点 | 小 | 与外部工作流耦合未审计完 |
 | `render_html_report.py`（scripts/）迁入包内 | 小 | 消费者路径核对 |
-| `.git` 历史重写（filter-repo：>10MiB blob strip + tmp/output/evidence/.tools 死路径删除；2026-10-28 磁盘瘦身轮提出） | 1.39GiB → 预计 0.2~0.4G | 零误伤依据 = 现行最大被追踪文件 6.2M（B1-flutter-clean.apk）；需 force push 协调 + 全部 clone 重建 + 用户拍板；增量已由大 blob 体积门堵住（`af867620`，>10MiB 拒入，pr_gate+CI 共用 `scripts/gate_blob_size.sh` 单一源） |
-| Web 产物 retention 产品化（漏洞轨 `/data/scans/*/stage` ~1.1G/次、`/data/uploads` ~95M/次，均无清理；2026-10-29 审计登记） | 容器磁盘唯一活体增长源（2026-10-28 清理轮实证：清前 baselines 15G/scans 2.6G/uploads 4.6G，清后共 ~0.4G） | `_disk_scan_job`（`b54bb282`）只依赖顶层文件 → stage 在 done 后即死重；baseline 轨已有 `_baseline_keep_decode` done-即清先例可对称复刻（留 `AMPKIT_SCAN_KEEP_STAGE` 调试口）；retention 口径（即清 vs 留最近 N）= 产品拍板 + 发布轮；手动兜底 = `work/size-cleanup-remote.sh`（实证 −24G，历史 50 条零损失） |
+| `.git` 历史重写（filter-repo：>10MiB blob strip + tmp/output/evidence/.tools 死路径删除；2026-10-28 磁盘瘦身轮提出） | 1.39GiB → 预计 0.2~0.4G | 零误伤依据 = 现行最大被追踪文件 6.2M（B1-flutter-clean.apk）；需 force push 协调 + 全部 clone 重建 + 用户拍板；增量已由大 blob 体积门堵住（`a294b37d`，>10MiB 拒入，pr_gate+CI 共用 `scripts/gate_blob_size.sh` 单一源） |
+| Web 产物 retention 产品化（漏洞轨 `/data/scans/*/stage` ~1.1G/次、`/data/uploads` ~95M/次，均无清理；2026-10-29 审计登记） | 容器磁盘唯一活体增长源（2026-10-28 清理轮实证：清前 baselines 15G/scans 2.6G/uploads 4.6G，清后共 ~0.4G） | `_disk_scan_job`（`b929d176`）只依赖顶层文件 → stage 在 done 后即死重；baseline 轨已有 `_baseline_keep_decode` done-即清先例可对称复刻（留 `AMPKIT_SCAN_KEEP_STAGE` 调试口）；retention 口径（即清 vs 留最近 N）= 产品拍板 + 发布轮；手动兜底 = `work/size-cleanup-remote.sh`（实证 −24G，历史 50 条零损失） |

@@ -15,7 +15,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-FORK_REF="${BASELINE_FORK_REF:-c178b8c8}"
+FORK_REF="${BASELINE_FORK_REF:-a8df4421}"
 
 echo "== [1/6] 大 blob 体积门（>10MiB 拒入；依赖实体是「商品」，只提交「账单」）=="
 # 单一事实源 = scripts/gate_blob_size.sh（与 ci.yml 共用）。阈值零误伤依据、白名单

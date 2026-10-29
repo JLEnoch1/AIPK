@@ -64,13 +64,13 @@ work/pty-run.exp '<单条命令>'                    # 执行命令 + CMD_RC=<rc
 |---|---|---|---|---|
 | M1 | `shard() = ls aipk-*-part$1-*.tar.gz \| head -1`，**字母序取第一个** | `merge-deploy.sh:20` | `2.0.0 < 2.1.0 < 2.1.1`，旧 part1 还在就解旧包 | 步骤 2：旧分片**全部挪走**（不是删，留证据） |
 | M2 | `[5/6]` 指望 supervisor，但容器是**无 supervisor 的 nohup 进程** | `merge-deploy.sh:74-95` | 脚本打印「supervisor 不可用」后**退出码仍为 0**；文件解开了，老进程还在内存里跑旧代码 | 步骤 5：显式 `pkill` + 重启，且**断言进程启动时间晚于解包时间** |
-| M3 | `_deploy_tree()` 用 `sorted(glob(".tools/apktool-*/…"))` = **字典序取最低版本**；解 part5 只增不删旧目录 | `ampkit_static/baseline/find_tools.py:85-93` | 旧 `apktool-2.9.3/` 与新 `apktool-3.0.2/` 并存时**2.9.3 胜出** → `d1de18ab` 的版本对齐被静默抵消 → 五档 covered 19 掉回 8/9 | 步骤 4：解包后**移走旧 apktool 目录**，断言 `.tools/apktool-*` **有且仅有一个** |
+| M3 | `_deploy_tree()` 用 `sorted(glob(".tools/apktool-*/…"))` = **字典序取最低版本**；解 part5 只增不删旧目录 | `ampkit_static/baseline/find_tools.py:85-93` | 旧 `apktool-2.9.3/` 与新 `apktool-3.0.2/` 并存时**2.9.3 胜出** → `f71c89bf` 的版本对齐被静默抵消 → 五档 covered 19 掉回 8/9 | 步骤 4：解包后**移走旧 apktool 目录**，断言 `.tools/apktool-*` **有且仅有一个** |
 | **M4** | `f5=$(shard 5)`，而 `shard()` = `ls …part5-*.tar.gz 2>/dev/null \| head -1`。**无 part5 分片时 ls 退出 2** → `pipefail` 使 shard 非零 → **`set -e` 下命令替换赋值失败 = 整个脚本静默退出** | `merge-deploy.sh:20,56` | 注释（L54-55）声称「part5 可选，缺失只影响 baseline」，实为**硬中止**；且中止点落在「part1/part4 已解包、`deploy.sh` 未跑、`start.sh` 未重生成」之间 = **最危险的半部署态**（VERSION 已是新版，此时重启就跑新代码但依赖未装）。日志无任何错误行，`ls -la` 也看不出异常。 | 步骤 4：不带 part5 时**不要指望 merge-deploy 跑完**，改为手动补 `bash deploy.sh`；实证复现见下 |
 
 > **✅ 修复状态（2026-10-28 结构治理轮，2026-10-29 审计核对）**：**M1/M3/M4 已代码级修复**——
-> M1：`shard()` 改按版本号逐段零填充数值排序取最高，多候选 stderr 告警（`d6ff0464`）；
-> M3：`_deploy_tree()` 改数值版本降序，排序键复用同文件 `_version_key`（`b67b337c`，守护 `tests/test_baseline_find_tools_versions.py`）；
-> M4：`shard()` 空命中显式 `return 0`，part5 缺失打印 `⚠️ 无 part5 分片` 并**继续跑完**（不再静默中止）；解包失败指名道姓（`d6ff0464`）。
+> M1：`shard()` 改按版本号逐段零填充数值排序取最高，多候选 stderr 告警（`a399847d`）；
+> M3：`_deploy_tree()` 改数值版本降序，排序键复用同文件 `_version_key`（`b710355b`，守护 `tests/test_baseline_find_tools_versions.py`）；
+> M4：`shard()` 空命中显式 `return 0`，part5 缺失打印 `⚠️ 无 part5 分片` 并**继续跑完**（不再静默中止）；解包失败指名道姓（`a399847d`）。
 > 上表 M1/M3/M4 的「对策」降级为**卫生兜底**（挪旧分片/旧工具目录仍是好实践）；下文 M4 实证复现与处置段落是**历史证据**（2026-09-22 旧代码行为），阅读时以本注记区分新旧。
 > ⚠️ 修复随 part1 走——**容器上生效以最近一次发布轮解包+重启为准**（2026-10-29 审计时容器仍跑 10-13 的 2.1.14 part1，不含上述修复；彼时容器 `.tools/apktool-*` 仅一个目录，M3 处于潜伏而非触发态）。
 > **M2（supervisor 静默成功）仍未修**——见文末「遗留」2，步骤 5 的手动 `pkill` + 重启 + lstart 断言仍是必须动作。
@@ -87,7 +87,7 @@ CTRL_RC=0        # 对照组正常：单行短输出在 head 关管道前写完�
 
 > M1/M3/M4 是同一个病灶的三种表现：**`shard()`/`_deploy_tree()` 这类「glob + 取第一个」的解析，在缺失或多命中时都不吭声**。修复方向一致 —— 命中 0 个要区分「可选缺失」与「必选缺失」，命中多个要申报歧义，任何情况下都不得静默。
 
-> M3 的同文件对照：`_build_tools_candidates()` 对 SDK build-tools 用 `_version_key(...)` **逆序取最高**，`_deploy_tree()` 却没有 —— 内部不一致，属代码缺陷，需独立修（见文末「遗留」）。**runbook 的步骤 4 只是运维兜底，不替代修复。**（✅ 修复已落地 `b67b337c`，2026-10-28；`describe_toolchain()` 的多版本歧义申报未实现，降级为可选增强——见遗留 1。⚠️ **同款形态在 `stages/jadx.py find_jadx()` 仍存活**——见遗留 4。）
+> M3 的同文件对照：`_build_tools_candidates()` 对 SDK build-tools 用 `_version_key(...)` **逆序取最高**，`_deploy_tree()` 却没有 —— 内部不一致，属代码缺陷，需独立修（见文末「遗留」）。**runbook 的步骤 4 只是运维兜底，不替代修复。**（✅ 修复已落地 `b710355b`，2026-10-28；`describe_toolchain()` 的多版本歧义申报未实现，降级为可选增强——见遗留 1。⚠️ **同款形态在 `stages/jadx.py find_jadx()` 仍存活**——见遗留 4。）
 
 ---
 
@@ -154,7 +154,7 @@ ls -la aipk-*-part*.tar.gz 2>/dev/null || echo "OK: 分片区已清空"
 - **part4 免传法**：part4 只含一个文件 `android-30/android.jar`。比对**三处** sha256 —— 本机 `part4-<新版>` 内、容器 `part4-<旧版>` 内、容器树里已解出的那份；三者全等（实测均为 `96ccfdc8…3a424`）即可保留旧分片让 `shard 4` 复用。⚠️ **tarball 级 sha256 相同尺寸却不同哈希是常态**（tar 元数据/gzip 流差异，实测两包同为 19440595 B 而 sha 不同），**不能据此判定内容不同**，必须比载荷本身。
 - **part5 免传法**：容器有公网出口（GitHub/Maven 均 200）。part5 的实质变化通常只有 apktool 一个 jar，于是：容器上直接 `curl` 官方发布件 → **与本机 part5 内同文件的 sha256 比对**（实测 `eee4669a…ae8b5fd`，15476804 B 全等）→ 逐字节相同，零漂移。wrapper 脚本仅 143 B，用 `pty-upload-test.exp` 传即可（sha256 `63bf4511…` 比对）。
   ⚠️ 前提是**比过 sha256**。「版本相同」不等于「字节相同」，未比对的替代就是漂移。
-- 免传 part5 会触发 **M4**（merge-deploy 静默中止），处置见步骤 4。（⚠️ 2026-10-28 起已修 `d6ff0464`：新 merge-deploy 打印 `⚠️ 无 part5 分片` 并跑完；但**容器上的 merge-deploy.sh 是哪个版本以实传为准**——它不在 part1 里，旧脚本仍会静默中止。）
+- 免传 part5 会触发 **M4**（merge-deploy 静默中止），处置见步骤 4。（⚠️ 2026-10-28 起已修 `a399847d`：新 merge-deploy 打印 `⚠️ 无 part5 分片` 并跑完；但**容器上的 merge-deploy.sh 是哪个版本以实传为准**——它不在 part1 里，旧脚本仍会静默中止。）
 
 **上传后立刻校验字节完整**（本机 `shasum -a 256 dist/aipk-<VER>-part*.tar.gz merge-deploy.sh` 的值与之逐一对比）：
 
@@ -280,7 +280,7 @@ echo "== A5 工具目录唯一性 =="
 test "$(ls -d .tools/apktool-* | wc -l)" = "1" && echo PASS || echo "FAIL: 多个 apktool 目录并存"
 ```
 
-**A2 为什么关键**：`16c89389` 之前 openapi 版本是硬编码字面量 `"2.1.0"`，脏包与干净包在 openapi 上**不可区分**——本次事故取证正是踩了这个陷阱。现在它从 `__version__` 派生，才真正成为「进程是否重启」的鉴别器。**若 A1 PASS 而 A2 FAIL，就是 M2 触发（文件新、进程旧）。**
+**A2 为什么关键**：`58b00115` 之前 openapi 版本是硬编码字面量 `"2.1.0"`，脏包与干净包在 openapi 上**不可区分**——本次事故取证正是踩了这个陷阱。现在它从 `__version__` 派生，才真正成为「进程是否重启」的鉴别器。**若 A1 PASS 而 A2 FAIL，就是 M2 触发（文件新、进程旧）。**
 
 `<VER>` / `<REV>` 替换为本次目标值（当前：`2.1.14` / `9`）。⚠️ 本脚本**不在 part1 包内**（`tar tzf dist/aipk-<VER>-part1-code.tar.gz | grep -c deploy-verify` = 0，包内 `scripts/` 只有 `render_html_report.py`）——容器上 `/tmp/deploy-verify.sh` 是上一轮传的副本，**每轮必须重传**，否则踩「期望值过期」。
 
@@ -322,13 +322,13 @@ curl -sS https://snow.lingji.cai-inc.com/api/scan/<id>/artifact/matrix.json | \
   python3 -c "import sys,json;d=json.load(sys.stdin);print(json.dumps(d.get('toolchain'),ensure_ascii=False,indent=1))"
 ```
 
-`matrix.json` 的 `toolchain` 段必须是 `{path, version}` 形态且 `apktool.version` = 3.0.2（`1e406c2d` 的 F2 修复就是为了让这个证据落盘）。
+`matrix.json` 的 `toolchain` 段必须是 `{path, version}` 形态且 `apktool.version` = 3.0.2（`0c1156fd` 的 F2 修复就是为了让这个证据落盘）。
 
 ---
 
 ## 遗留（不阻塞部署，需独立排期）
 
-1. **`_deploy_tree()` 版本选择缺陷**（M3 的根因）：✅ **已修**（`b67b337c`，2026-10-28：按 `_version_key` 数值降序取最高 + 守护 `tests/test_baseline_find_tools_versions.py`）。未落地的后半：glob 命中多个版本时在 `describe_toolchain()` 里显式申报 `ambiguous_versions: [...]`——降序修复后多命中已不致命（最高版确定性胜出），此项降级为可选增强 🟡。
+1. **`_deploy_tree()` 版本选择缺陷**（M3 的根因）：✅ **已修**（`b710355b`，2026-10-28：按 `_version_key` 数值降序取最高 + 守护 `tests/test_baseline_find_tools_versions.py`）。未落地的后半：glob 命中多个版本时在 `describe_toolchain()` 里显式申报 `ambiguous_versions: [...]`——降序修复后多命中已不致命（最高版确定性胜出），此项降级为可选增强 🟡。
 2. **`merge-deploy.sh` 无 supervisor 时的静默成功**（M2）：**仍未修** 🟠。`[5/6]` 失败应让脚本**非零退出**或至少打印醒目「⚠️ 服务未重启，必须手动 pkill + start」，否则 M2 会一直复发。现状靠本 runbook 步骤 5 的人工动作兜底。
 3. **本 runbook 的步骤 6 应固化为 `scripts/deploy-verify.sh`** 并纳入 CI/发布检查表：✅ **已建成**（A1~A6；不在 part1 内、每轮重传）。残余缺口：**只断言 apktool 解析版本（A4），无 jadx 解析版本断言**——见遗留 4。
-4. **jadx 新旧并存解析漂移（2026-10-29 审计新发现，活体）** 🟠：`find_jadx()` 候选序 = `JADX_BIN` env → **平铺 `.tools/bin/jadx`** → `sorted(glob(".tools/jadx-*/bin/jadx"))`（**字典序**，M3 同款形态；skill 侧 `scan_baseline.py` 同序）。容器实测（2026-10-29，PID 14130）：解析到 `.tools/bin/jadx` = **1.5.0**（09-22 平铺残留），进程环境 `JADX_BIN=` 空，无 `.tools/jadx-*` 目录；而仓内 `945cffdc` 已把 deploy.sh/ci.yml/SBOM/golden 钉到 **1.5.5**（守护 `tests/test_toolchain_pin_sync.py` §6）。即：**生产实跑 1.5.0 = 2.1.13/2.1.14 云端祝圣复验的产出工具**（现行为一致，无当下故障）；但下个发布轮 deploy.sh 会拉 1.5.5 进带版本目录——届时若旧平铺不挪走，`JADX_BIN` 注入路径跑 1.5.5、手动重启路径（`/data/start-aipk-web.sh`，env 无 JADX_BIN）跑 1.5.0，**同一容器两轨解析不同版本**，且 deploy-verify 无 jadx 断言查不出。处置（下个发布轮三件套）：① 部署卫生：挪走旧平铺 `.tools/bin/jadx*` + `.tools/lib/jadx-1.5.0-all.jar`（M3 步骤 4 同款动作）② deploy-verify 增 A4b：jadx 解析版本 = 钉版（`find_jadx()` + `--version`，与 A4 apktool 同构）③ `find_jadx()` 带版本 glob 改数值降序（复用 `_version_key`，勿另造轮子）。**1.5.0→1.5.5 切换本身是 C4 级非零变化**（换反编译器 = 换 semgrep 锚点看到的内容），发布轮需按纪律做切换前后全量 diff + 重验，不能静默生效。
+4. **jadx 新旧并存解析漂移（2026-10-29 审计新发现，活体）** 🟠：`find_jadx()` 候选序 = `JADX_BIN` env → **平铺 `.tools/bin/jadx`** → `sorted(glob(".tools/jadx-*/bin/jadx"))`（**字典序**，M3 同款形态；skill 侧 `scan_baseline.py` 同序）。容器实测（2026-10-29，PID 14130）：解析到 `.tools/bin/jadx` = **1.5.0**（09-22 平铺残留），进程环境 `JADX_BIN=` 空，无 `.tools/jadx-*` 目录；而仓内 `70eab7ac` 已把 deploy.sh/ci.yml/SBOM/golden 钉到 **1.5.5**（守护 `tests/test_toolchain_pin_sync.py` §6）。即：**生产实跑 1.5.0 = 2.1.13/2.1.14 云端祝圣复验的产出工具**（现行为一致，无当下故障）；但下个发布轮 deploy.sh 会拉 1.5.5 进带版本目录——届时若旧平铺不挪走，`JADX_BIN` 注入路径跑 1.5.5、手动重启路径（`/data/start-aipk-web.sh`，env 无 JADX_BIN）跑 1.5.0，**同一容器两轨解析不同版本**，且 deploy-verify 无 jadx 断言查不出。处置（下个发布轮三件套）：① 部署卫生：挪走旧平铺 `.tools/bin/jadx*` + `.tools/lib/jadx-1.5.0-all.jar`（M3 步骤 4 同款动作）② deploy-verify 增 A4b：jadx 解析版本 = 钉版（`find_jadx()` + `--version`，与 A4 apktool 同构）③ `find_jadx()` 带版本 glob 改数值降序（复用 `_version_key`，勿另造轮子）。**1.5.0→1.5.5 切换本身是 C4 级非零变化**（换反编译器 = 换 semgrep 锚点看到的内容），发布轮需按纪律做切换前后全量 diff + 重验，不能静默生效。

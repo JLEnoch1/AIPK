@@ -17,7 +17,7 @@ CI（`.github/workflows/ci.yml` + `scripts/pr_gate.sh`）能守的都不在此�
     report.md/json/summary.json/pytest-output.txt）+ 取证记录
     `docs/findings/2026-09-18-baseline-a-path-first-run.md`（含首跑 3 失败的
     根修对照，红线 4：全程修 scanner 未动夹具）
-  - ⚠️ 发布前仍须按本项重跑一次当期代码（本勾对应 commit `098535f3` 后状态）
+  - ⚠️ 发布前仍须按本项重跑一次当期代码（本勾对应 commit `b83786f4` 后状态）
 - [x] **真值不一致时修 scanner 不修夹具**（红线 4）——若 diff 失败，
   修复后重跑，禁止改 `tests/fixtures/baseline-ground-truth-A.json` 或 pack
   ground_truth 来「过测试」（改真值 = 需求级决策，须先修需求文档 + regen pack + IT-16 过）
@@ -27,7 +27,7 @@ CI（`.github/workflows/ci.yml` + `scripts/pr_gate.sh`）能守的都不在此�
 
 ## B. C4 主功能零变化（首次合并前 + 每次触碰共享文件后）
 
-- [x] **E2E-09 golden 已入库并 CI-gated**（`3e3c2487`）
+- [x] **E2E-09 golden 已入库并 CI-gated**（`81b01088`）
   - golden：`tests/fixtures/scan-golden-normalized.json`（从 `prototype/flutter-methodchannel/apks/safe.apk` + static-m0 bless）
   - CI 已通电：`.github/workflows/ci.yml` 装 jadx 1.5.5 + semgrep 1.171.0 + build-tools 37.0.0（aapt2 2.20-15087165，与 golden producer.version 钉死同版本），末步 `scripts/e2e09_golden.py --compare` **硬 fail**（不再 warn-skip）
   - 本地：`scripts/pr_gate.sh` 的「E2E-09 golden 字节比对」那一步同源硬 fail
@@ -81,7 +81,7 @@ CI（`.github/workflows/ci.yml` + `scripts/pr_gate.sh`）能守的都不在此�
   0 命中降未检测；更新走 pack rev 递增 + IT-16 常规流程）
 - [x] pack 若有改动：`pack_revision` 已递增 + `test_baseline_pack_doc_sync.py`
   全绿 + 夹具 A 已 regen（`scripts/gen_baseline_fixture_a.py`）（复核 2026-09-20：
-  pack_revision=4〔rev4=O6 关闭，真值零变化，commit `f02475d6`〕；doc_sync 31 passed；
+  pack_revision=4〔rev4=O6 关闭，真值零变化，commit `4a0c4ff1`〕；doc_sync 31 passed；
   regen→临时文件 diff 入库夹具**字节一致**，sha256 `d18c6f3e…` 双侧相同，15 条目账本原样）
 
 ## E. 已知局限（发布说明必须如实携带）
@@ -96,7 +96,7 @@ CI（`.github/workflows/ci.yml` + `scripts/pr_gate.sh`）能守的都不在此�
   fixture_b_app/README 与设计稿 §11.3）——账本 diff **15/15**、E2E-03 同型断言
   14/14、五档与 gpcclient A 路径一致、种入+重签字节级可重现；构建源
   `tests/fixtures/fixture_b_app/`（README 含环境实证与跑法）。**2c CI 接线已
-  完成**（`7fda7a57`）：E2E-02/03 双源解析（A 路径人工红线优先 / B1 兜底），
+  完成**（`10a38a81`）：E2E-02/03 双源解析（A 路径人工红线优先 / B1 兜底），
   CI 不再 allowed-skip；`test_fixture_b_is_regenerable` 常绿守护（sha pin +
   种入串 + caliber 红线）；ci.yml 装 apktool 2.9.3 + ANDROID_HOME 注入。
   剩余：AndResGuard guarded 变体（jar 无官方二进制发行，渠道待定；W5/R2

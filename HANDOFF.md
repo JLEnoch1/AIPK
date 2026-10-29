@@ -1,22 +1,22 @@
 # HANDOFF —— rev8 判据改造车（2.1.6）**已收口**；下一车 = 挂账队列（2026-09-24）
 
 > 只含后续工作需要的有效状态。历史讨论与已证伪推测不入档（更正/撤回记录见各 findings 文档与计划「红绿基线存档」节）。
-> 上一份交棒（rev8 开工前）= git `4cbf2135`；其运维/部署/契约段仍有效部分已压缩并入本档 §3/§11。
+> 上一份交棒（rev8 开工前）= git `1bdfae52`；其运维/部署/契约段仍有效部分已压缩并入本档 §3/§11。
 
 ## 1. 总目标（已达成状态）
 
 AIPK 合规轨（`ampkit baseline`，37 项五档）**单样本过拟合治理收口车 rev8（=2.1.6）已全部落地并上线**：双向冲突修复（3.1.1/3.1.2 过宽假安全向 / 3.1.6 过严漏真防护向）+ R5 复合键 + E2E A/A2 双源常绿 + 容器发布 + W2R 对账 OK。**M5 治理终态：①③④达成，②（Phase 1 C4 独立探针）仍挂账——不得宣告「治理全闭环」**。下一车从 §9 挂账队列取件。
 
-## 2. 本车完成结果（全部 push，回填后 HEAD=`8f2794a2`）
+## 2. 本车完成结果（全部 push，回填后 HEAD=`e98debd0`）
 
 | 件 | 状态 |
 |---|---|
-| **#7 四件修复（`e595b7ec`）** | R1 形态过滤 · R2 frida 族三落点 · R3 elf count-cap 机制性消除 · R4 B-lite 共现；红基线 7 红同 commit 转绿；G0~G3 兼容绿 |
-| **#8 pack rev8 全链（`d53848a5`）** | R5 复合键 45 条（26→71，作者化记录 `docs/findings/2026-09-24-r5-sensitive-keys-authoring.md`）· pack_revision=8+EXPECTED 同 commit · 夹具 A regen 恰一行 · **W-1 触发→用户重拍板=接受翻档，白名单扩 {3.1.1,3.1.2,3.1.6,3.2.3}** · **A2 夹具 3.2.3 副署重开 v1.1**（安全→风险，pin `86ddee4c`→`30aaab72`，附录 A v1.1）· deploy-verify/runbook/CLAUDE.md/memory 联动 |
-| **#9 E2E 双源+R1 收紧（`1dac9a17`）** | A2 红线首跑抓到 R1 三条假认证通道（cert 日志文案名词 / checkSign⊂checkSignature B 域子串 / anet 验签日志标签动词自我合取）→ **认证集收紧**（pack `self_check_verbs` × A 域 string × 真 api 桶合取；**用户确认认证集**）；守护 R1e/f/g 先红后绿；E2E-02'/03' A2 解析链接线（独立 env/缓存目录/sha pin，G-A2-4 AST 断言）；**caps 口径更正如实申报**（W-1 15 文件=穷举视图；生产 caps 存活 1 命中 GPCClientApp，verdict 两口径一致） |
-| **#10 发布轮** | GAP-9 gpcclient 补跑=**N27 检测实锤**（`e7160a13`，frida@0x1090d 唯一 xref=strstr 栈缓冲形态，PLT 32B 逐槽核验，🔴1 预设定语义机械适用→3.1.6 安全前置闭合）· 换号 2.1.6（`835a187b`）· part1 sha `8369c30b…` 两端比对 · 部署 DEPLOY_RC=OK（rev8 特征断言全过）· 重启 RESTART_RC=OK+PPID=1 · **deploy-verify 6/6 PASS @2.1.6/rev8**（显式 env——容器副本系旧版，坑速查「期望值过期」再现实证）· 公网 openapi=2.1.6 · **W2R TRUTH_RC=OK**（gpc `25ab9d`+zlb `e6554c`：diff 均恰好 4 项白名单、五档双样本 19/10/1/1/6、方向全过） |
+| **#7 四件修复（`794c1066`）** | R1 形态过滤 · R2 frida 族三落点 · R3 elf count-cap 机制性消除 · R4 B-lite 共现；红基线 7 红同 commit 转绿；G0~G3 兼容绿 |
+| **#8 pack rev8 全链（`e68b0638`）** | R5 复合键 45 条（26→71，作者化记录 `docs/findings/2026-09-24-r5-sensitive-keys-authoring.md`）· pack_revision=8+EXPECTED 同 commit · 夹具 A regen 恰一行 · **W-1 触发→用户重拍板=接受翻档，白名单扩 {3.1.1,3.1.2,3.1.6,3.2.3}** · **A2 夹具 3.2.3 副署重开 v1.1**（安全→风险，pin `86ddee4c`→`30aaab72`，附录 A v1.1）· deploy-verify/runbook/CLAUDE.md/memory 联动 |
+| **#9 E2E 双源+R1 收紧（`f8321933`）** | A2 红线首跑抓到 R1 三条假认证通道（cert 日志文案名词 / checkSign⊂checkSignature B 域子串 / anet 验签日志标签动词自我合取）→ **认证集收紧**（pack `self_check_verbs` × A 域 string × 真 api 桶合取；**用户确认认证集**）；守护 R1e/f/g 先红后绿；E2E-02'/03' A2 解析链接线（独立 env/缓存目录/sha pin，G-A2-4 AST 断言）；**caps 口径更正如实申报**（W-1 15 文件=穷举视图；生产 caps 存活 1 命中 GPCClientApp，verdict 两口径一致） |
+| **#10 发布轮** | GAP-9 gpcclient 补跑=**N27 检测实锤**（`4927edfd`，frida@0x1090d 唯一 xref=strstr 栈缓冲形态，PLT 32B 逐槽核验，🔴1 预设定语义机械适用→3.1.6 安全前置闭合）· 换号 2.1.6（`de8d7982`）· part1 sha `8369c30b…` 两端比对 · 部署 DEPLOY_RC=OK（rev8 特征断言全过）· 重启 RESTART_RC=OK+PPID=1 · **deploy-verify 6/6 PASS @2.1.6/rev8**（显式 env——容器副本系旧版，坑速查「期望值过期」再现实证）· 公网 openapi=2.1.6 · **W2R TRUTH_RC=OK**（gpc `25ab9d`+zlb `e6554c`：diff 均恰好 4 项白名单、五档双样本 19/10/1/1/6、方向全过） |
 | 验证总账 | 全量 812 passed/0 failed · pr_gate 全 5 段 · E2E-09 字节一致 · **发布字节本地双红线 9/9 绿（A 15/15 + A2 16/16 零特判 = M5④）** |
-| off-car | §10.3 默安口径→分层条款（`ea69918f`，已授权 trivial doc） |
+| off-car | §10.3 默安口径→分层条款（`06c292fa`，已授权 trivial doc） |
 
 ## 3. 已确认事实（后续要用的）
 
@@ -72,7 +72,7 @@ AIPK 合规轨（`ampkit baseline`，37 项五档）**单样本过拟合治理�
 
 ## 7. 当前代码分支和提交
 
-- 分支 `004-baseline-phase1`，与 origin 同步。里程碑链：`4cbf2135`(rev8 计划+旧HANDOFF) → `e595b7ec`(#7 四件修复) → `d53848a5`(#8 pack rev8) → `ea69918f`(§10.3 off-car) → `e7160a13`(N27 GAP-9) → `1dac9a17`(#9 R1 收紧+E2E 双源) → `835a187b`(2.1.6 换号) → `8f2794a2`(发布轮回填：CLAUDE.md 2.1.6 段+本档收口重写) → 本档定稿 commit。工作树干净（`/tmp/w1-*` 解码树与 work/ 脚本均不入库）。
+- 分支 `004-baseline-phase1`，与 origin 同步。里程碑链：`1bdfae52`(rev8 计划+旧HANDOFF) → `794c1066`(#7 四件修复) → `e68b0638`(#8 pack rev8) → `06c292fa`(§10.3 off-car) → `4927edfd`(N27 GAP-9) → `f8321933`(#9 R1 收紧+E2E 双源) → `de8d7982`(2.1.6 换号) → `e98debd0`(发布轮回填：CLAUDE.md 2.1.6 段+本档收口重写) → 本档定稿 commit。工作树干净（`/tmp/w1-*` 解码树与 work/ 脚本均不入库）。
 - 线上容器 = **2.1.6/rev8**（deploy-verify 6/6 + W2R OK + 公网 openapi 2.1.6）。
 
 ## 8. 已执行测试及结果

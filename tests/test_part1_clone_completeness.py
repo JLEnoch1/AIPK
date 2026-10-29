@@ -1,6 +1,6 @@
 """守护：全新 clone 出来的树必须能直接 `bash pack.sh` 打出 part1。
 
-对应缺陷（2026-10-28 实测，已修 `072eed0d`）：
+对应缺陷（2026-10-28 实测，已修 `ef215083`）：
   `.gitignore:6` 的 `.env*`（本意挡真密钥）把**模板** `.env.example` 一起吞了，
   而它是 `pack.sh` 的 `PART1_ROOT_FILES` 第 2 项 ⇒
 
@@ -226,7 +226,7 @@ def test_fresh_checkout_can_build_part1(tmp_path):
     assert r.returncode == 0, f"归档失败：{r.stderr}"
     assert not (work / ".git").exists(), "净树里不该有 .git"
     assert (work / ".env.example").is_file(), (
-        "净树里没有 .env.example —— 这正是 072eed0d 修掉的断链，回归了"
+        "净树里没有 .env.example —— 这正是 ef215083 修掉的断链，回归了"
     )
 
     pack = subprocess.run(["bash", "pack.sh"], cwd=str(work),

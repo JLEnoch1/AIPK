@@ -5,7 +5,7 @@
 ## 事实基线
 
 - 生成日期：2026-08-05（Asia/Shanghai）。
-- Git HEAD：`02ace4267c4dc8def24f0da8b3eac9ea19912c54`。
+- Git HEAD：`146542e3916907c3d46a127e6879a60ce8699b39`。
 - 工作区口径：**HEAD + 当日未提交工作区内容**。这不是纯 HEAD 架构快照。
 - 场景包：`static-m2@2.0.0`，28 个场景（13 taint + 15 heuristic）；14 个 taint taxonomy 项映射到 13 个场景。
 - 运行口径：共享 Manifest/JADX/Semgrep 各一次；AppShark 对 3 条受支持规则单批次一次；FlowDroid 对 13 个场景模型的 source/sink 并集单进程一次，再按 source 与 sink 双端路由。

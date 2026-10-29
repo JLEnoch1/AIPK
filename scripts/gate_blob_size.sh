@@ -7,7 +7,7 @@
 # 为什么必须有这道门（2026-10-28「只提交账单不提交商品」审计轮）：
 #   .git 现 1.4GB = 全仓 78%，其中 ~960MB 是历史混入的 >10MB 死 blob：292MB stderr
 #   日志、~500MB AppShark、19 个 android.jar ~350MB、3×26MB semgrep 结果。
-#   ed5c73c1「chore: stop tracking generated artifacts」只是**停止跟踪**，blob 仍
+#   94c17bea「chore: stop tracking generated artifacts」只是**停止跟踪**，blob 仍
 #   永久留在历史里 —— 入库一次即永久膨胀，事后只能 filter-repo 重写（代价：全部
 #   commit hash 变更）。所以防线必须前移到「拒入」，而不是事后清。
 #

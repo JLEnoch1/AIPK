@@ -345,7 +345,7 @@ decisions:
 deltas:
   - date: 2026-08-18
     events:
-      - "AliasProblem null injection patch committed (a4a9dfc)"
+      - "AliasProblem null injection patch committed (08b91fd)"
     experiments: []
     evidence:
       - "Patch file: docs/flowdroid-patches/alias-null-fix.patch"

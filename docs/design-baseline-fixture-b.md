@@ -224,7 +224,7 @@ baseline 源码硬编码 mac SDK 路径，find_tools 走 env-declared SDK root�
   Flutter release 构建的 R8 收缩将其整类剥除——入库 APK 内不存在真 DES 字面量。
   3.3.2 的 B1「风险」判果全靠 androidx 常量 `DESTROYED`⊃`DES` 等 A 域**子串
   假阳性**撑起（§11.2 的 15/15 含此幻影对齐，当时未识破）。B3/2.1.5 词边界
-  改造（`057c1151`）出清子串噪音后 → B1 路径 3.3.2 翻「安全」≠ 账本「风险」；
+  改造（`4351bb5c`）出清子串噪音后 → B1 路径 3.3.2 翻「安全」≠ 账本「风险」；
   A 路径（gpcclient 真 DES 整值/cipher-spec 命中 24 处）不受影响仍绿 →
   本地 pr_gate（A 路径优先）全绿掩盖 CI（B1 兜底）红。教训与 N3 同款：
   **双源设计的验证结论必须两源各自独立复核**，单源绿不代表另一源绿。
@@ -248,6 +248,6 @@ baseline 源码硬编码 mac SDK 路径，find_tools 走 env-declared SDK root�
   种入+重签**字节级可重现**（重跑同 sha256）；apksigner V1+V2+V3 verify 通过。
   构建环境同 §11.2（JDK 11 + Flutter 3.22.0 + 代理）。
 - **同车修复（CI 密封性）**：`tests/test_baseline_phase3_semantic.py` 两个
-  scan_semantic 测试（期3 `2d72330e` 引入）漏打 `LLMConfig.from_env` 桩——
+  scan_semantic 测试（期3 `e88c3400` 引入）漏打 `LLMConfig.from_env` 桩——
   干净环境（CI 无 LLM key）走 not_applicable 早退 → 断言假红；开发机有
   ANTHROPIC_* 环境变量 → 假绿。按同文件 §6 既有 `_EnabledConfig` 模式补桩。

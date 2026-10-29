@@ -3,8 +3,8 @@
 > 对应任务：对 AIPK 进行技术债梳理与规范化重构（8 项要求）。本报告 = 要求 7
 > 的交付物（改动清单/按模块变更点/删除项/目录前后对比/验证步骤）+ 要求 8
 > 的风险标注与回滚路径。
-> 分支 `004-baseline-phase1`，基线 fork 点 `c178b8c8`；本轮 18 个 commit
-> （`5fee71e9`…`cbdfe426`），每 commit 一个逻辑变更、可独立 revert。
+> 分支 `004-baseline-phase1`，基线 fork 点 `a8df4421`；本轮 18 个 commit
+> （`b6521fa6`…`e7412a2d`），每 commit 一个逻辑变更、可独立 revert。
 
 ## 0. TL;DR
 
@@ -36,7 +36,7 @@
 - 每 commit 独立逻辑变更 + 详尽中文 commit message（改什么/为什么/证据/验证），
   revert 任意单 commit 不影响其余。
 - 全程未触碰：IT-11 保护文件（flowdroid_adapter.py / flutter/** /
-  full_validation.py / scenario-pack.json / pipeline.py@d8ae59de 后区间）、
+  full_validation.py / scenario-pack.json / pipeline.py@a3a47146 后区间）、
   golden 钉死的产物字段、vendor 字节同步文件（baseline_skill 三份）、
   00-05 冻结文档、decision_log（append-only）、reverse-skill/（保持 untracked）。
 - 每次 commit 前核对 `git log`/`git status`（同日另一会话在跑磁盘瘦身轮与
@@ -50,23 +50,23 @@
 
 | Step | commit | 主题 | 文件面 | 风险 |
 |---|---|---|---|---|
-| 1 | `5fee71e9` | IT-11 恢复绿：pipeline.py 基准点钉死（追认 d8ae59de）；IT-11/R1 断言收敛单一事实源脚本 | scripts/gate_it11.sh、gate_r1.sh | 低（治理脚本） |
-| 2 | `32b9ab57` | clean.sh 治理三连修：不删 project-state.yaml（跟踪 SSOT）/work 移出 artifacts.txt；graph 生成物 untrack+gitignore 现场再生 | scripts/clean.sh、artifacts.txt、.gitignore | 低 |
-| 3 | `91742773` | 13 项 SAFE 删除（−4470 行）：skeleton.py、webview POC×5、verify_plan_d v1/v2、verify_cache_invalidation×2、tools 孤儿×2 | 5 目录 13 文件 | 低（零引用实证） |
-| 4 | `4c0c218d` | DEC-031 代码级兑现：find_appshark 恒 None、run_appshark 恒 unavailable；修 tempfile NameError 地雷；清 4 死 import；守护 tests/test_ifds_dec031.py×4 | stages/ifds.py、tests/ | 低（生产已降级运行数月） |
-| 5 | `9dd8e604` | index.html 合规卡文案 37 项五档→25 项三态（对齐现役 skill 引擎）+ 文案守护测试（钉新文案 + 禁旧口径回潮） | webapp/static/index.html、tests/test_webapp.py | 低（纯呈现） |
-| 6 | `945cffdc` | jadx 钉版 1.5.0→1.5.5 对齐 CI/golden；deploy.sh 解包布局修正（原 JADX_BIN 死指针，靠 find_jadx 兜底碰巧能用）；pin-sync 守护扩展到 jadx（§6×4 测试，golden stages 见证版本） | deploy.sh、tests/test_toolchain_pin_sync.py | 中（部署面；fresh deploy 才生效，见 §8-R2） |
-| 7 | `d6ff0464` | merge-deploy.sh：分片选择 awk 数值版本排序取最高（原字典序 2.1.9>2.1.14 会选错）；tar 解包失败指名报错（原静默吞）；part5 chmod 失败改警告 | merge-deploy.sh | 中（部署关键路径，修的是真 bug） |
-| 8 | `b67b337c` | baseline/find_tools.py：部署树多版本候选改数值降序（apktool-2.9.3 不再压 3.0.2——轴2 事故 12/37 项失能的同款病理）；tests×4 | baseline/find_tools.py、tests/ | 中（工具解析；单候选环境行为不变） |
-| 9 | `594295f8` | 哈希 helper 收敛 stages/infra 单一事实源：llm_adapter 逐字节重复副本改 import；cross_validation 死 `_stable_hash` 删除（零调用方注记）；baseline/context sha256_file 改别名复用 | llm_adapter.py、cross_validation.py、baseline/context.py | 低（字节等价实证） |
-| 10 | `3c5989a8` | requirements-web.txt：pydantic>=2 显式声明（server.py 直接 import，httpx 同款隐式耦合病）；pyyaml 保留+用途注记（审计判「未用」是错的——7 个 scripts/*.py 消费） | requirements-web.txt | 低 |
-| 11 | `a5631bb0` | Dockerfile/README 对齐 DEC-031：AppShark 引擎行删除+注记、JDK/JRE 说明修正、static-m2 默认路径说明、prototype/static-scanner 目录性质修正（evidence 存档非夹具） | Dockerfile、README.md | 低 |
-| 12 | `b54bb282` | webapp 重启持久化补漏洞轨对称侧：_disk_scan_ids/_disk_scan_job 磁盘重建 done 态 scan job（run.json/findings.json 反解；verdict_counts 重算与 pipeline 同式；guard 测试 5→10） | webapp/server.py、tests/test_webapp_restart_persistence.py | 中（新代码路径；只增不改既有） |
-| 12b | `b20f0ef0`、`9ce47dca` | server.py 注释对齐换水管现状（run_baseline 旧引擎引用、五段→六段 stage 清单、progress 回调去向） | webapp/server.py | 低 |
-| 13 | `2f564e40` | 缓存策略单一事实源 docs/cache-policy.md（A1-A7 登记+失效模型+清理口）；clean.sh 增 --cache/--dist（未知 flag 报错退出）；实跑清 dist 陈旧分片 37MB | docs/、scripts/clean.sh | 低 |
-| 14 | `bea6b19b` | baseline_skill/`__init__` docstring 除虚构：`_TOOLS_BRIDGED` 桥接层（全仓唯一出现处=该句自指）、「适配段豁免」（实为 read_bytes 全文比对）、「无需 sys.path 自举」（实有自举）三点实证不成立 | baseline_skill/__init__.py | 低（VENDOR_EXTRA_ALLOWED） |
-| 15 | `47a2f6c1` | CLAUDE.md 除漂移：pack rev8→rev9（双重实证）、CURRENT_PHASE 2→3、Module Map 24 行 wc -l 实测刷新+as-of 注记+新增 web 轨两行、AppShark 架构图/不变式/DEC-014/018/031 对齐、pipeline 行数 | CLAUDE.md | 低（钉死字面量守护绿） |
-| 16 | `cbdfe426` | docs/structure-map.md 单一事实源（分区/调用链/保护矩阵/清理台账）+ CLAUDE.md Document Hierarchy 补链 | docs/、CLAUDE.md | 低 |
+| 1 | `b6521fa6` | IT-11 恢复绿：pipeline.py 基准点钉死（追认 a3a47146）；IT-11/R1 断言收敛单一事实源脚本 | scripts/gate_it11.sh、gate_r1.sh | 低（治理脚本） |
+| 2 | `fc2822f2` | clean.sh 治理三连修：不删 project-state.yaml（跟踪 SSOT）/work 移出 artifacts.txt；graph 生成物 untrack+gitignore 现场再生 | scripts/clean.sh、artifacts.txt、.gitignore | 低 |
+| 3 | `47a594b3` | 13 项 SAFE 删除（−4470 行）：skeleton.py、webview POC×5、verify_plan_d v1/v2、verify_cache_invalidation×2、tools 孤儿×2 | 5 目录 13 文件 | 低（零引用实证） |
+| 4 | `92d7abb7` | DEC-031 代码级兑现：find_appshark 恒 None、run_appshark 恒 unavailable；修 tempfile NameError 地雷；清 4 死 import；守护 tests/test_ifds_dec031.py×4 | stages/ifds.py、tests/ | 低（生产已降级运行数月） |
+| 5 | `ae2cd5b1` | index.html 合规卡文案 37 项五档→25 项三态（对齐现役 skill 引擎）+ 文案守护测试（钉新文案 + 禁旧口径回潮） | webapp/static/index.html、tests/test_webapp.py | 低（纯呈现） |
+| 6 | `70eab7ac` | jadx 钉版 1.5.0→1.5.5 对齐 CI/golden；deploy.sh 解包布局修正（原 JADX_BIN 死指针，靠 find_jadx 兜底碰巧能用）；pin-sync 守护扩展到 jadx（§6×4 测试，golden stages 见证版本） | deploy.sh、tests/test_toolchain_pin_sync.py | 中（部署面；fresh deploy 才生效，见 §8-R2） |
+| 7 | `a399847d` | merge-deploy.sh：分片选择 awk 数值版本排序取最高（原字典序 2.1.9>2.1.14 会选错）；tar 解包失败指名报错（原静默吞）；part5 chmod 失败改警告 | merge-deploy.sh | 中（部署关键路径，修的是真 bug） |
+| 8 | `b710355b` | baseline/find_tools.py：部署树多版本候选改数值降序（apktool-2.9.3 不再压 3.0.2——轴2 事故 12/37 项失能的同款病理）；tests×4 | baseline/find_tools.py、tests/ | 中（工具解析；单候选环境行为不变） |
+| 9 | `bc40d5c7` | 哈希 helper 收敛 stages/infra 单一事实源：llm_adapter 逐字节重复副本改 import；cross_validation 死 `_stable_hash` 删除（零调用方注记）；baseline/context sha256_file 改别名复用 | llm_adapter.py、cross_validation.py、baseline/context.py | 低（字节等价实证） |
+| 10 | `75620887` | requirements-web.txt：pydantic>=2 显式声明（server.py 直接 import，httpx 同款隐式耦合病）；pyyaml 保留+用途注记（审计判「未用」是错的——7 个 scripts/*.py 消费） | requirements-web.txt | 低 |
+| 11 | `b8012453` | Dockerfile/README 对齐 DEC-031：AppShark 引擎行删除+注记、JDK/JRE 说明修正、static-m2 默认路径说明、prototype/static-scanner 目录性质修正（evidence 存档非夹具） | Dockerfile、README.md | 低 |
+| 12 | `b929d176` | webapp 重启持久化补漏洞轨对称侧：_disk_scan_ids/_disk_scan_job 磁盘重建 done 态 scan job（run.json/findings.json 反解；verdict_counts 重算与 pipeline 同式；guard 测试 5→10） | webapp/server.py、tests/test_webapp_restart_persistence.py | 中（新代码路径；只增不改既有） |
+| 12b | `91f2714e`、`1e74663b` | server.py 注释对齐换水管现状（run_baseline 旧引擎引用、五段→六段 stage 清单、progress 回调去向） | webapp/server.py | 低 |
+| 13 | `6d8078a0` | 缓存策略单一事实源 docs/cache-policy.md（A1-A7 登记+失效模型+清理口）；clean.sh 增 --cache/--dist（未知 flag 报错退出）；实跑清 dist 陈旧分片 37MB | docs/、scripts/clean.sh | 低 |
+| 14 | `c52ce88d` | baseline_skill/`__init__` docstring 除虚构：`_TOOLS_BRIDGED` 桥接层（全仓唯一出现处=该句自指）、「适配段豁免」（实为 read_bytes 全文比对）、「无需 sys.path 自举」（实有自举）三点实证不成立 | baseline_skill/__init__.py | 低（VENDOR_EXTRA_ALLOWED） |
+| 15 | `2d507b00` | CLAUDE.md 除漂移：pack rev8→rev9（双重实证）、CURRENT_PHASE 2→3、Module Map 24 行 wc -l 实测刷新+as-of 注记+新增 web 轨两行、AppShark 架构图/不变式/DEC-014/018/031 对齐、pipeline 行数 | CLAUDE.md | 低（钉死字面量守护绿） |
+| 16 | `e7412a2d` | docs/structure-map.md 单一事实源（分区/调用链/保护矩阵/清理台账）+ CLAUDE.md Document Hierarchy 补链 | docs/、CLAUDE.md | 低 |
 
 ## 3. 按模块变更点（要求 7）
 
@@ -94,7 +94,7 @@
 - **部署面**：deploy.sh（jadx 1.5.5×3 处+解包布局+chmod）、merge-deploy.sh
   （分片数值排序/解包失败显式报错/chmod 警告）、Dockerfile（DEC-031 对齐+
   生产运行时注记）、requirements-web.txt（pydantic 显式化+pyyaml 注记）。
-- **治理脚本**：gate_it11.sh（pipeline.py 基准点钉死 d8ae59de..HEAD）、
+- **治理脚本**：gate_it11.sh（pipeline.py 基准点钉死 a3a47146..HEAD）、
   gate_r1.sh（单一事实源化）、clean.sh（SSOT 保护+--cache/--dist+未知
   flag 拒绝）、artifacts.txt（work/ 移出）。
 - **测试**：新增 18 项守护（test_ifds_dec031×4、jadx pin-sync §6×4、
@@ -154,7 +154,7 @@ DEC-031 死亡 + verify_cache_invalidation 旧验证器删除；统一读写入�
 |---|---|---|
 | 全量测试 | `python3 -m pytest tests/ -q` | **992 passed / 14 skipped**（33s） |
 | blob 体积门 | `bash scripts/gate_blob_size.sh` | ok（最大 6.5MB < 10MiB） |
-| IT-11 只读门 | `bash scripts/gate_it11.sh` | ok（fork c178b8c8；pipeline 基准 d8ae59de） |
+| IT-11 只读门 | `bash scripts/gate_it11.sh` | ok（fork a8df4421；pipeline 基准 a3a47146） |
 | R1 禁字面量门 | `bash scripts/gate_r1.sh` | ok grep-clean |
 | C3 出处断言 | 含于全量 pytest（test_baseline_provenance_assertion） | 绿 |
 | import 冒烟 | `python3 -c "import ampkit_static.{pipeline,webapp.server,baseline_skill,cli}"` | OK |
@@ -217,16 +217,16 @@ validation/+prototype/ 归档、evidence_manifest 簇、render_html_report
 ## 9. 回滚路径与 commit 归属
 
 **本会话 18 commit**（revert 顺序 = 逆时间序，互相独立）：
-`5fee71e9`→`32b9ab57`→`91742773`→`4c0c218d`→`9dd8e604`→`945cffdc`→
-`d6ff0464`→`b67b337c`→`594295f8`→`3c5989a8`→`a5631bb0`→`b54bb282`→
-`b20f0ef0`→`9ce47dca`→`2f564e40`→`bea6b19b`→`47a2f6c1`→`cbdfe426`
+`b6521fa6`→`fc2822f2`→`47a594b3`→`92d7abb7`→`ae2cd5b1`→`70eab7ac`→
+`a399847d`→`b710355b`→`bc40d5c7`→`75620887`→`b8012453`→`b929d176`→
+`91f2714e`→`1e74663b`→`6d8078a0`→`c52ce88d`→`2d507b00`→`e7412a2d`
 
 **同日另一会话 10 commit**（独立归属，勿混入本轮回滚）：晨间磁盘瘦身轮
-`fb019239`/`d8ae59de`/`bdee904c`/`029652bd`；gate 与 pack 修复
-`66b7b7a3`（semgrep 钉版）/`af867620`（blob 门）/`ad275b59`（步骤序号）/
-`072eed0d`（.env.example 入库）/`2115daf7`（clone 守护测试）/`662a62b5`
+`0bcacd74`/`a3a47146`/`f57d0344`/`41b43114`；gate 与 pack 修复
+`a599adab`（semgrep 钉版）/`a294b37d`（blob 门）/`7a5e7049`（步骤序号）/
+`ef215083`（.env.example 入库）/`9fa8d311`（clone 守护测试）/`0678579c`
 （porting-manifest 跟进）。
 
-整轮回滚 = `git revert --no-commit 5fee71e9^..cbdfe426` 后剔除另一会话
+整轮回滚 = `git revert --no-commit b6521fa6^..e7412a2d` 后剔除另一会话
 commit（或按上表逐个 revert）。删除类操作（Step 3/13）回滚即恢复文件；
 dist 分片可由 `pack.sh` 重打再生。

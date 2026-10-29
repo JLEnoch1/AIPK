@@ -3,7 +3,7 @@
 > **This is the single source of truth for every new Claude session.**
 > Read this first, then branch into specific files as needed.
 > 历史轮次全文归档：`docs/CLAUDE.md.archive-20261013.md`（2026-09-28 版 45k 全量）；git log 有各轮 commit 细目。
-> Last updated: 2026-10-28
+> Last updated: 2026-10-29
 
 ## What This Project Is
 
@@ -18,7 +18,7 @@ Developer submits APK → pipeline runs static analysis → produces a vulnerabi
 - **Web 合规轨引擎（2.1.9 起换管）**：`/api/baseline` 从老 37 项 `ampkit_static.baseline.run_baseline` 整体切到 **baseline-compliance-detect skill scanner**（25 项用户指定清单；vendor 运行源 `ampkit_static/baseline_skill/` **整目录三份入库** = 引擎 `scan_baseline.py` + `SKILL.md`（工作流/判据口径）+ `references/criteria-notes.md`（防坑笔记）；`reverse-skill/` checkout 只是作者源——独立仓库、上游对该 skill 目录长期 untracked、不进 AIPK 包，所以 vendor 副本是唯一入库/进容器的来源；同步守护 `test_baseline_skill_sync` = 整目录结构比对（映射表 + 孤儿门 + 未 vendor 门 + 内容锚）+ 逐文件字节一致）；六阶段 decode/decompile/faces/detect/review/report；产物 findings.json + report-baseline.html→report.html（`/report` 路由零改动）；三态值域 风险/安全/未检测；review = LLM 形态复核（单向棘轮：LLM 只能收紧，放松一律拒绝留痕）。容器 LLM 通路坑（已修）：容器默认网关无资源分配（biz_error 400），`/data/aipk-web.env` 钉 `AMPKIT_LLM_API_KEY`+`ANTHROPIC_BASE_URL`+`AMPKIT_LLM_MODEL` 修复。**注意**：CLI `ampkit baseline`（老 37 项轨）未动，仅 web 接口换管。
 - **Scenario pack**: `static-m2@2.0.0`（28 scenarios，漏洞轨）
 - **Baseline pack**: `baseline-37` rev 9（仓内现行 CLI 老轨口径；`pack.py` `EXPECTED_PACK_REVISION=9` 加载期握手。rev9 = 10-09 双证据晋级通则车（判「安全」需 ≥2 独立证据线或 1 条强证据，详下）——web skill 轨的 GREY 硬化部分已按 2.1.14 回退（见上），CLI pack 维持 rev9；rev8 = 2.1.6 判据改造车：3.1.6 frida 族入判据 + TracerPid B-lite 共现 + 3.1.1/3.1.2 窄读形态过滤 + sensitive_keys 26→71；W2R 白名单 {3.1.1,3.1.2,3.1.6,3.2.3}）
-- **Active branch**: `004-baseline-phase1`（合规轨期1；fork 点 `c178b8c8`；与 origin 同步）
+- **Active branch**: `004-baseline-phase1`（合规轨期1；fork 点 `a8df4421`；与 origin 同步）
 - **Main branch**: `main`
 
 ### Web 端功能演进速查（2.1.0→2.1.14，细节见归档）
@@ -52,7 +52,7 @@ APK → preflight → manifest → JADX → Semgrep
                               └─ Report (Markdown + HTML)
 ```
 
-**Key invariant**: FlowDroid runs 1 process per APK. LLM is opt-in.（原「AppShark runs 1 process per APK」不变式随 DEC-031 引擎移除退役——`find_appshark()` 恒 None、stage 槽位恒 unavailable，代码级兑现见 `4c0c218d` + `tests/test_ifds_dec031.py`。）
+**Key invariant**: FlowDroid runs 1 process per APK. LLM is opt-in.（原「AppShark runs 1 process per APK」不变式随 DEC-031 引擎移除退役——`find_appshark()` 恒 None、stage 槽位恒 unavailable，代码级兑现见 `92d7abb7` + `tests/test_ifds_dec031.py`。）
 
 ## Module Map
 
@@ -143,7 +143,7 @@ Superseded DECs are struck through. Only the **effective** decision matters:
 | DEC-028 | `callgraph_verified_llm` evidence level — implemented | — |
 | DEC-029 | AIOOBE/OOM/timeout/TerminationState≠Success → PARTIAL/ERROR; completeness=0 | DEC-022 |
 | DEC-030 | Classpath-first patch loading; unified _classify_flowdroid_result(); two-pass AIOOBE parser; callgraph-only classification | DEC-029 |
-| DEC-031 | AppShark 彻底删除; FlowDroid 改 Maven 在线拉取; android.jar 打包 part4 只留 android-30。**代码级已兑现**（2026-10-28 `4c0c218d`）：find_appshark() 恒 None、run_appshark 恒 unavailable/skipped、守护 tests/test_ifds_dec031.py；stage/appshark/* 槽位与 rules/appshark/ 保留（golden schema + ifds 兼容层），**完全切除属 Stage C**（需 golden re-bless + 用户签核） | DEC-018 |
+| DEC-031 | AppShark 彻底删除; FlowDroid 改 Maven 在线拉取; android.jar 打包 part4 只留 android-30。**代码级已兑现**（2026-10-28 `92d7abb7`）：find_appshark() 恒 None、run_appshark 恒 unavailable/skipped、守护 tests/test_ifds_dec031.py；stage/appshark/* 槽位与 rules/appshark/ 保留（golden schema + ifds 兼容层），**完全切除属 Stage C**（需 golden re-bless + 用户签核） | DEC-018 |
 | DEC-032 | scan_id 单一来源(修复 submit 重复生成); find_jadx() 补部署树 .tools 路径(与 find_semgrep 对齐) | — |
 | DEC-033 | 公网入口大文件上传策略固化 `platform-nginx.conf`：`client_max_body_size 256m` + 四个 600s 超时；`pack.sh` 纳入 part1 | — |
 | DEC-034 | **通用合规基准层（新功能轨）**：37 项基线自动化；双轨（漏洞轨 `is_security` 过滤不动 / `ampkit baseline` 独立入口+pack+值域+报告）；3.1.x 按「防护代码存在性」判定；取证面**非对称规则**（负面结论需全面成功/正面命中只需一面）+ 三态 `success\|failed\|not_applicable`；pack 37 记录 = 对外 37 项（A12）；polarity 记录级（A14），9 项 `hit_is_safe`（3.2.3 = hit_is_risk，A13）；五档 `covered/未检测/proxy/not_applicable/floor`（A10）；**A17 真值合成函数**（真值 = findings 裸观察 × A1 scope × §6.6 归属 × §6.7 合成；账本 14 记录 15 条 = 唯一机器可消费真值；验收门 = 账本口径，D22）；**A18** 3.7.5 polarity=hit_is_risk（D21）。需求 `12_baseline_compliance_requirements.md` | 10_goal_scope §2.1 |
@@ -156,7 +156,7 @@ Superseded DECs are struck through. Only the **effective** decision matters:
 
 1. **pipeline.py is 3063 lines** — decomposed into 7 stage modules (PLAN-011); further reduction possible
 5. **FlowDroid solver AIOOBE on large APKs** — DEC-029/030 fixes applied; CHA-only default path (PLAN-008) bypasses IFDS solver entirely
-6. **磁盘/漂移审计残余（2026-10-29，三项均已登记单一事实源）** — ① **jadx 解析漂移活体**：容器实跑平铺 `.tools/bin/jadx`=1.5.0（进程 `JADX_BIN=` 空），仓内钉版已是 1.5.5（`945cffdc`）；`find_jadx()` 平铺优先+字典序 glob 是 M3 同款未修形态，deploy-verify 无 jadx 断言 → 下个发布轮三件套处置，详 runbook 遗留 4。② **Web 产物 retention 未产品化**：漏洞轨 `stage/` ~1.1G/次、`uploads/` ~95M/次无清理（baseline 轨已有 done-即清先例；`_disk_scan_job` 只依赖顶层文件）→ Stage C 台账待拍板。③ **`.git` 1.39GiB 历史债**：filter-repo 重写待拍板（零误伤依据=最大被追踪文件 6.2M）；增量已由大 blob 体积门堵住（`af867620`，>10MiB 拒入）。
+6. **磁盘/漂移审计残余（2026-10-29，三项均已登记单一事实源）** — ① **jadx 解析漂移活体**：容器实跑平铺 `.tools/bin/jadx`=1.5.0（进程 `JADX_BIN=` 空），仓内钉版已是 1.5.5（`70eab7ac`）；`find_jadx()` 平铺优先+字典序 glob 是 M3 同款未修形态，deploy-verify 无 jadx 断言 → 下个发布轮三件套处置，详 runbook 遗留 4。② **Web 产物 retention 未产品化**：漏洞轨 `stage/` ~1.1G/次、`uploads/` ~95M/次无清理（baseline 轨已有 done-即清先例；`_disk_scan_job` 只依赖顶层文件）→ Stage C 台账待拍板。③ ~~`.git` 1.39GiB 历史债~~ **已销账（2026-10-29）**：filter-repo `--strip-blobs-bigger-than 10M`（与体积门同口径）全历史重写 + force-push GitHub——`.git` 1.39GiB→47M；162/162 commit 守恒（origin/main 独有 2 commit 收编 `rescue/origin-main` 分支）、工作区 tree 逐字节一致（`20c20519`）、4 个旧分支 tip 仅失去 >10M 历史 blob 28 个（.tools jar/tmp/output/evidence）；活文档/脚本/CI 旧 SHA 已按 commit-map 批量替换（132 处/22 文件，含 ci.yml `BASELINE_FORK_REF`、gate_it11.sh `FORK_REF`/`PIPELINE_GRANDFATHER_REF` 等功能性引用），翻译表入库 `docs/git-rewrite-sha-map-20261029.txt`；冻结档（docs/CLAUDE.md.archive-20261013.md、validation/**）保持原文、凭翻译表换算；旧史 bundle `tmp/aipk-pre-rewrite-20261029.bundle`（278M）+ 旧 `.git` 完整克隆 `tmp/git-backup-20261029/` 待移机归档后可删。增量仍由大 blob 体积门堵住（`a294b37d`，>10MiB 拒入）。
 
 ### PLAN-001~011 Progress
 
@@ -232,7 +232,7 @@ docs/                       ← architecture docs, findings, runbooks
 
 - **A 路径真值**：gpcclient 4.80.1 账本 15/15 祝圣（2026-09-18，五档 covered 20｜未检测 9｜proxy 1｜NA 1｜floor 6）；夹具 A 入库可再生成；B1 已建成（E2E-02/03 双源常绿）；A2 夹具（浙里报）16/16 零特判。
 - **pub 判据撤出（rev6，用户拍板）**：内网 pub 镜像不作产品真值来源。3.7.1 恢复路径不依赖内网（assets JS/smali Log.x/libapp.so strings 三层）；在此之前恒「未检测+缺口声明」，**绝不误判安全**（`test_371_negative_blocked_until_scope_complete` 锁死）。能力净减已认领：默安 3.7.1 假阴性纠正（V2）永久失去，实错纠正 3 项→2 项。
-- **`pub_deps` 整体 90s daemon-线程 deadline**（`23ef75e8`）：`PubFetcher(timeout=4.0)` 挡不住 TCP 建立后对端静默，daemon 线程强制到点 break（`daemon=True` 必须——防 atexit join 卡退出）；未尝试依赖数如实进 scope。
+- **`pub_deps` 整体 90s daemon-线程 deadline**（`578079de`）：`PubFetcher(timeout=4.0)` 挡不住 TCP 建立后对端静默，daemon 线程强制到点 break（`daemon=True` 必须——防 atexit join 卡退出）；未尝试依赖数如实进 scope。
 - **未修设计债（独立排期）**：① 内容类机制半接线（`_SCOPE_CLASS_HINTS` 只映射 6 种 scope 串形态，12 内容类里 6 个永不被要求 → `SURFACE_COVERS` 登记装饰性、截断走钝刀阻塞；补它属非零变化）② AD-10 工具绝对路径泄漏（`_redact_volatile` 未覆盖 runner 的 render_report 对象；两次跑同机守护查不出）③ 内网引用散落非合规轨（`flutter/pub_fetcher.py:35` 功能性常量/`report_admission.py` 注释——rev6 授权范围档 A 未触碰，清需先定档 C）。
 - **判据演进史（rev6→rev8）**：rev6=3.7.1 撤 pub；rev7=G4 文本卫生（零变化）；**rev8=判据改造车（2.1.6）**——3.1.6 frida 族三落点 + TracerPid B-lite 库级共现 + 3.1.1/3.1.2 窄读合取（认证键 `self_check_verbs` × A 域 string × 真 api 桶同文件，SDK 类名豁免）+ sensitive_keys 26→71（R5 复合键，作者化记录 `docs/findings/2026-09-24-r5-sensitive-keys-authoring.md`）；elf `_strings` count-cap 机制性消除（ANTI_DEBUG_STRINGS 直接正则，TracerPid@39,957 活体恢复）。W2R 白名单 {3.1.1,3.1.2,3.1.6,3.2.3}，双样本 19/10/1/1/6。
 - **B3 子串坑与词边界**：`blackfriday`⊃frida、`DESCRIPTION`⊃DES、`phoneModel`⊃phone——字符串命中必须 `\b` 词边界（2.1.5 落码，A 域纯标识符 token）；教训=全局结论只能由改造前后全量 diff 产生。

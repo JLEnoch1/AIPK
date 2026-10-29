@@ -87,11 +87,11 @@ jobs:
 
       - name: IT-11 只读库 diff 断言（baseline commit range 相对 fork point）
         env:
-          BASELINE_FORK_REF: c178b8c8
+          BASELINE_FORK_REF: a8df4421
         run: |
           # 断言逻辑单一事实源 = scripts/gate_it11.sh（与 pr_gate.sh 共用，杜绝两份
           # 拷贝漂移）。豁免清单（orchestrate.py）与 pipeline.py「基准点钉死」口径
-          # （d8ae59de 缓存外置轮追认，其后零触碰）见该脚本头注。
+          # （a3a47146 缓存外置轮追认，其后零触碰）见该脚本头注。
           if ! git rev-parse --verify "$BASELINE_FORK_REF" >/dev/null 2>&1; then
             echo "❌ fork ref $BASELINE_FORK_REF 不可见（fetch-depth 配置错误）"; exit 1
           fi

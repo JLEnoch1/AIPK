@@ -82,7 +82,7 @@ VERSION                 打包时由 __version__ 生成（merge-deploy 校验）
 |---|---|---|
 | fastapi/uvicorn[standard]/python-multipart/pyyaml/androguard/starlette<1.8/httpx | pip（requirements-web.txt，版本钉死防 starlette 1.8 漂移） | ~100M 安装后 |
 | semgrep（实证 1.171.0） | pip | **~250M 安装后**（最大单项依赖） |
-| jadx-1.5.5.zip | GitHub Releases | 100M 下载 → 解进 `.tools/jadx-1.5.5/`，入口 `.tools/jadx-1.5.5/bin/jadx`（`find_jadx()` 的 DEC-032 第二级 glob 命中点）。**版本与 CI / golden `producer.version` / SBOM 三处互指认，守护 = `tests/test_toolchain_pin_sync.py` §6**。`945cffdc` 起；此前 deploy.sh 是 1.5.0 且平铺解到 `.tools/`，导出的 `JADX_BIN` 是死指针（实际靠 `.tools/bin/jadx` 平铺兜底偶然命中） |
+| jadx-1.5.5.zip | GitHub Releases | 100M 下载 → 解进 `.tools/jadx-1.5.5/`，入口 `.tools/jadx-1.5.5/bin/jadx`（`find_jadx()` 的 DEC-032 第二级 glob 命中点）。**版本与 CI / golden `producer.version` / SBOM 三处互指认，守护 = `tests/test_toolchain_pin_sync.py` §6**。`70eab7ac` 起；此前 deploy.sh 是 1.5.0 且平铺解到 `.tools/`，导出的 `JADX_BIN` 是死指针（实际靠 `.tools/bin/jadx` 平铺兜底偶然命中） |
 | soot-infoflow-cmd-2.15.1-jar-with-dependencies.jar | Maven Central | 27M → `.tools/flowdroid/` |
 
 已彻底移除、**不需要**携带：AppShark（DEC-031）、FlowDroid 源码树（补丁固化于 tools/soot-patches.jar）、android-14~33 其余平台 jar。
@@ -106,7 +106,7 @@ AMPKIT_BASELINE_KEEP_DECODE=1    # 可选：保留 baseline stage/ 调试（默�
 
 1. 取代码：`git clone`（或新仓库：推 14.3MB 被追踪内容，历史清零）。
 2. 传分片：`dist/aipk-<VER>-part{1,4,5}-*.tar.gz`（共 38.2MB，2026-10-28 起三片统一 2.1.14 命名）；或 `bash pack.sh --all` 现打（part5 源缺 build-tools zip 时需代理 `--fetch-tools`）。
-3. 部署：`merge-deploy.sh` → `bash deploy.sh`（在线拉 Layer 3）。⚠️ runbook 的 M1/M3/M4 三个「部署了但没生效」机制**已于 2026-10-28 代码级修复**（`d6ff0464`/`b67b337c`，随 part1/merge-deploy.sh 实传生效）；**M2（无 supervisor 静默成功）仍未修**——步骤 4 的手动重启 + lstart 断言不可省。
+3. 部署：`merge-deploy.sh` → `bash deploy.sh`（在线拉 Layer 3）。⚠️ runbook 的 M1/M3/M4 三个「部署了但没生效」机制**已于 2026-10-28 代码级修复**（`a399847d`/`b710355b`，随 part1/merge-deploy.sh 实传生效）；**M2（无 supervisor 静默成功）仍未修**——步骤 4 的手动重启 + lstart 断言不可省。
 4. 配置：写 `/data/aipk-web.env`（Layer 4）→ `bash /data/start-aipk-web.sh`（nohup，无 supervisor；重启是唯一代码同步点）。⚠️ 若容器残留旧平铺 `.tools/bin/jadx`，此手动重启路径（env 无 `JADX_BIN`）会解析到旧版——发布轮先挪走，详 runbook 遗留 4。
 5. 验证：容器内 `127.0.0.1:8000/healthz`（公网域名发夹 502）+ `describe_toolchain()` 判 apktool=3.0.2 + A1~A6（`deploy-verify.sh`，不在 part1，每轮重传）。已知缺口：A 断言只覆盖 apktool 解析版本，**无 jadx 版本断言**（runbook 遗留 4 ②）。
 
@@ -148,8 +148,8 @@ AIPK/
 
 | 源 | 增速 | 现状 |
 |---|---|---|
-| `/data/scans/<id>/stage/` | **~1.1G/次漏洞轨扫描**（jadx 源树 + cha-export 400M+），无清理 | 🟠 **未修，已登记 Stage C 待拍板**（structure-map 清理台账）。`_disk_scan_job`（`b54bb282`）只依赖顶层文件 → stage 在 done 后即死重；建议对称复刻 baseline 轨 `_baseline_keep_decode` done-即清 + `AMPKIT_SCAN_KEEP_STAGE` 调试口。手动兜底 = `work/size-cleanup-remote.sh`（2026-10-28 实证 −24G，历史 50 条零损失） |
+| `/data/scans/<id>/stage/` | **~1.1G/次漏洞轨扫描**（jadx 源树 + cha-export 400M+），无清理 | 🟠 **未修，已登记 Stage C 待拍板**（structure-map 清理台账）。`_disk_scan_job`（`b929d176`）只依赖顶层文件 → stage 在 done 后即死重；建议对称复刻 baseline 轨 `_baseline_keep_decode` done-即清 + `AMPKIT_SCAN_KEEP_STAGE` 调试口。手动兜底 = `work/size-cleanup-remote.sh`（2026-10-28 实证 −24G，历史 50 条零损失） |
 | `.ampkit-cache/` | jadx/semgrep 内容寻址缓存，无淘汰，可达 GB 级 | ✅ **登记制闭环**（`docs/cache-policy.md`）：无 TTL/LRU 是**登记的刻意选择**（禁区：加淘汰逻辑）；磁盘问题走 `AMPKIT_CACHE_ROOT` 外置口 + `clean.sh --cache` 手动清理；生产水位检查（>80%）已写入 runbook §1 事实采集 |
 | `/data/uploads/` | ~95M/次上传（大 APK），不删 | 🟠 未修，与 scans stage 同车登记 Stage C（retention 口径 = 产品拍板） |
-| `.git` | 大文件再入库即永久膨胀 | ✅ **增量已堵**：大 blob 体积门 `af867620`（>10MiB 拒入；pr_gate 第 1 步 + CI 第一步，单一源 `scripts/gate_blob_size.sh`）。存量 1.39GiB 历史债 filter-repo 重写**待拍板**（已登记 Stage C；零误伤依据 = 最大被追踪文件 6.2M） |
-| jadx 解析漂移（新增） | 一次性（发布轮触发） | 🟠 **活体**：容器实跑平铺 `.tools/bin/jadx`=1.5.0，仓内钉版 1.5.5（`945cffdc`）；`find_jadx()` 平铺优先 + 字典序 glob = M3 同款未修形态，deploy-verify 无 jadx 断言。下个发布轮三件套处置，详 runbook 遗留 4 |
+| `.git` | 大文件再入库即永久膨胀 | ✅ **增量已堵**：大 blob 体积门 `a294b37d`（>10MiB 拒入；pr_gate 第 1 步 + CI 第一步，单一源 `scripts/gate_blob_size.sh`）。存量 1.39GiB 历史债 filter-repo 重写**待拍板**（已登记 Stage C；零误伤依据 = 最大被追踪文件 6.2M） |
+| jadx 解析漂移（新增） | 一次性（发布轮触发） | 🟠 **活体**：容器实跑平铺 `.tools/bin/jadx`=1.5.0，仓内钉版 1.5.5（`70eab7ac`）；`find_jadx()` 平铺优先 + 字典序 glob = M3 同款未修形态，deploy-verify 无 jadx 断言。下个发布轮三件套处置，详 runbook 遗留 4 |

@@ -150,7 +150,7 @@ def test_self_reported_classes_actually_covered_by_that_surface():
 
 def test_vocabulary_single_source():
     """detectors 的 CONTENT_CLASSES 必须是 surfaces 词汇层的**同一个对象**（re-export，
-    不是复制）。复制即漂移 —— 58dbe74d 收敛过的四类信息泄露之一。"""
+    不是复制）。复制即漂移 —— 4d68bda5 收敛过的四类信息泄露之一。"""
     assert CONTENT_CLASSES is VOCAB_SOURCE
 
 

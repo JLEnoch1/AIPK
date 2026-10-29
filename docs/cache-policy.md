@@ -26,7 +26,7 @@
 | 项 | 值 |
 |---|---|
 | 默认根 | `<repo>/.ampkit-cache`（`infra.CACHE_DIR_NAME`） |
-| 外置口 | `$AMPKIT_CACHE_ROOT`（`infra.externalized_cache_root()`；pipeline.py 的引入 hunk 经 IT-11 基准点 `d8ae59de` 追认） |
+| 外置口 | `$AMPKIT_CACHE_ROOT`（`infra.externalized_cache_root()`；pipeline.py 的引入 hunk 经 IT-11 基准点 `a3a47146` 追认） |
 | 实测体积 | 1.37 GB / 179,715 文件（2026-10，`infra.py` cache_root 文档串）——与 `.tools`(1.1 GB)、`dist`(247 MB) 合计占仓库体积 98% |
 | git 状态 | `.gitignore` 忽略，永不入库 |
 
@@ -42,7 +42,7 @@
 |----|------|------|------|--------|--------|------|
 | A1 | jadx 反编译源 | `stages/jadx.py:63-158` | `<root>/jadx/<key>/{metadata.json, sources/}` | `stable_hash(artifact_sha, jadx_version, args_key)` | 反编译成功后原子提交（`tempfile.mkdtemp` 于缓存父目录 + rename，半成品不可见） | **live**——消费方：pipeline 扫描、A6 探针、报告源码内联 |
 | A2 | semgrep 结果 | `stages/semgrep.py:365-445` | `<root>/semgrep/<key>/results.json` | `stable_hash(artifact_sha, semgrep_version, combined_rule_sha)` | 仅 `status == "complete"` 才写（部分失败不入缓存） | **live** |
-| A3 | appshark 结果 | `stages/ifds.py:171-190,429-442` | `<root>/appshark/<key>/{results.json, completion.json, main.log}` | `stable_hash(artifact_sha, engine_sha, combined_rule_sha, "maxThread=1")` | complete 后写 | **dead**（DEC-031；`4c0c218d` 后 `find_appshark()` 恒 None ⇒ unavailable 分支先于缓存读取返回，命中分支不可达，**旧缓存不可能泄漏进产物**）。存量条目 = 孤儿，`clean.sh --cache` 可清 |
+| A3 | appshark 结果 | `stages/ifds.py:171-190,429-442` | `<root>/appshark/<key>/{results.json, completion.json, main.log}` | `stable_hash(artifact_sha, engine_sha, combined_rule_sha, "maxThread=1")` | complete 后写 | **dead**（DEC-031；`92d7abb7` 后 `find_appshark()` 恒 None ⇒ unavailable 分支先于缓存读取返回，命中分支不可达，**旧缓存不可能泄漏进产物**）。存量条目 = 孤儿，`clean.sh --cache` 可清 |
 
 ### 扫描内 memoization（stage 目录内，文件存在性判据）
 

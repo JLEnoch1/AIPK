@@ -54,7 +54,7 @@ from ampkit_static.baseline.surfaces import (
     _compile_bounded,
     _IDENTIFIER_TOKEN_RE,
 )
-# DEX_MAGICS 只读复用（不复制清单 —— 58dbe74d 收敛过的四类信息泄露之一）。
+# DEX_MAGICS 只读复用（不复制清单 —— 4d68bda5 收敛过的四类信息泄露之一）。
 # 3.1.3 的 dex 面与本面对「什么是合法 DEX 魔数」必须是同一个事实源。
 from ampkit_static.baseline.surfaces.dex_pack import DEX_MAGICS
 from ampkit_static.report_admission import THIRD_PARTY_PREFIXES, classify_component_ownership
