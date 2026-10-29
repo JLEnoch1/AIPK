@@ -105,10 +105,10 @@ AMPKIT_BASELINE_KEEP_DECODE=1    # 可选：保留 baseline stage/ 调试（默�
 ## 3. 移植步骤（新机器 / 新容器）
 
 1. 取代码：`git clone`（或新仓库：推 14.3MB 被追踪内容，历史清零）。
-2. 传分片：`dist/aipk-<VER>-part{1,4,5}-*.tar.gz`（共 36.5MB）；或 `bash pack.sh --all` 现打（part5 源缺 build-tools zip 时需代理 `--fetch-tools`）。
-3. 部署：`merge-deploy.sh`（⚠️ runbook 的 M1/M3/M4 三个「部署了但没生效」机制）→ `bash deploy.sh`（在线拉 Layer 3）。
-4. 配置：写 `/data/aipk-web.env`（Layer 4）→ `bash /data/start-aipk-web.sh`（nohup，无 supervisor；重启是唯一代码同步点）。
-5. 验证：容器内 `127.0.0.1:8000/healthz`（公网域名发夹 502）+ `describe_toolchain()` 判 apktool=3.0.2 + A1~A6（`deploy-verify.sh`，不在 part1，每轮重传）。
+2. 传分片：`dist/aipk-<VER>-part{1,4,5}-*.tar.gz`（共 38.2MB，2026-10-28 起三片统一 2.1.14 命名）；或 `bash pack.sh --all` 现打（part5 源缺 build-tools zip 时需代理 `--fetch-tools`）。
+3. 部署：`merge-deploy.sh` → `bash deploy.sh`（在线拉 Layer 3）。⚠️ runbook 的 M1/M3/M4 三个「部署了但没生效」机制**已于 2026-10-28 代码级修复**（`d6ff0464`/`b67b337c`，随 part1/merge-deploy.sh 实传生效）；**M2（无 supervisor 静默成功）仍未修**——步骤 4 的手动重启 + lstart 断言不可省。
+4. 配置：写 `/data/aipk-web.env`（Layer 4）→ `bash /data/start-aipk-web.sh`（nohup，无 supervisor；重启是唯一代码同步点）。⚠️ 若容器残留旧平铺 `.tools/bin/jadx`，此手动重启路径（env 无 `JADX_BIN`）会解析到旧版——发布轮先挪走，详 runbook 遗留 4。
+5. 验证：容器内 `127.0.0.1:8000/healthz`（公网域名发夹 502）+ `describe_toolchain()` 判 apktool=3.0.2 + A1~A6（`deploy-verify.sh`，不在 part1，每轮重传）。已知缺口：A 断言只覆盖 apktool 解析版本，**无 jadx 版本断言**（runbook 遗留 4 ②）。
 
 部署后足迹（实测）：`/workspace` **183M** = 代码 3.2M + jadx 110M + flowdroid 27M + android-30 21M + apktool 15M + build-tools 6.8M；另系统 python 依赖 ~350M。合计 **~0.55G**。
 
@@ -120,7 +120,7 @@ AMPKIT_BASELINE_KEEP_DECODE=1    # 可选：保留 baseline stage/ 调试（默�
 AIPK/
 ├── .git            1.4G   ⚠️ 历史债（960M >10M 死 blob）——filter-repo 重写待拍板；新仓库口径 ≈12M
 ├── .tools          298M   本地工具链(gitignored)：semgrep-venv 250M + flowdroid jar 27M + android-30 21M
-├── dist             58M   部署分片(gitignored, pack.sh 可重建)：part1-2.1.14 + part4/part5-2.1.1 + tools-cache 22M
+├── dist             58M   部署分片(gitignored, pack.sh 可重建)：part1/4/5-2.1.14 (38M) + tools-cache 22M（build-tools zip 已删，重下需代理）
 ├── reverse-skill    16M   skill 作者源(独立仓 checkout, untracked)——vendor 副本已入库 ampkit_static/baseline_skill/
 ├── tests            11M   测试全量 + fixtures（B1 apk 6.2M 入库；build/.dart_tool 中间产物已清）
 ├── validation      4.7M   验证证据（2.0M 入库）
@@ -144,11 +144,12 @@ AIPK/
 
 ---
 
-## 5. 已知增长源（移植后防复肥）
+## 5. 已知增长源与漂移（移植后防复肥；2026-10-29 审计刷新）
 
 | 源 | 增速 | 现状 |
 |---|---|---|
-| `/data/scans/<id>/stage/` | **~1.1G/次漏洞轨扫描**（jadx 源树 + cha-export 400M+），无清理 | 🟠 待修：建议 done 即删或保留最近 N 份（baseline 轨已有 `_baseline_keep_decode` 先例） |
-| `.ampkit-cache/` | jadx 缓存无淘汰，可达 GB 级 | 🟡 `AMPKIT_CACHE_ROOT` 外置口已有（2026-10-28），淘汰策略未做 |
-| `/data/uploads/` | ~95M/次上传（大 APK），不删 | 本轮保留最近 3 份；建议随 scans retention 一并产品化 |
-| `.git` | 大文件再入库即永久膨胀 | 守护：CI 可加 blob 体积门（>10M 拒入） |
+| `/data/scans/<id>/stage/` | **~1.1G/次漏洞轨扫描**（jadx 源树 + cha-export 400M+），无清理 | 🟠 **未修，已登记 Stage C 待拍板**（structure-map 清理台账）。`_disk_scan_job`（`b54bb282`）只依赖顶层文件 → stage 在 done 后即死重；建议对称复刻 baseline 轨 `_baseline_keep_decode` done-即清 + `AMPKIT_SCAN_KEEP_STAGE` 调试口。手动兜底 = `work/size-cleanup-remote.sh`（2026-10-28 实证 −24G，历史 50 条零损失） |
+| `.ampkit-cache/` | jadx/semgrep 内容寻址缓存，无淘汰，可达 GB 级 | ✅ **登记制闭环**（`docs/cache-policy.md`）：无 TTL/LRU 是**登记的刻意选择**（禁区：加淘汰逻辑）；磁盘问题走 `AMPKIT_CACHE_ROOT` 外置口 + `clean.sh --cache` 手动清理；生产水位检查（>80%）已写入 runbook §1 事实采集 |
+| `/data/uploads/` | ~95M/次上传（大 APK），不删 | 🟠 未修，与 scans stage 同车登记 Stage C（retention 口径 = 产品拍板） |
+| `.git` | 大文件再入库即永久膨胀 | ✅ **增量已堵**：大 blob 体积门 `af867620`（>10MiB 拒入；pr_gate 第 1 步 + CI 第一步，单一源 `scripts/gate_blob_size.sh`）。存量 1.39GiB 历史债 filter-repo 重写**待拍板**（已登记 Stage C；零误伤依据 = 最大被追踪文件 6.2M） |
+| jadx 解析漂移（新增） | 一次性（发布轮触发） | 🟠 **活体**：容器实跑平铺 `.tools/bin/jadx`=1.5.0，仓内钉版 1.5.5（`945cffdc`）；`find_jadx()` 平铺优先 + 字典序 glob = M3 同款未修形态，deploy-verify 无 jadx 断言。下个发布轮三件套处置，详 runbook 遗留 4 |

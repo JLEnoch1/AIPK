@@ -156,6 +156,7 @@ Superseded DECs are struck through. Only the **effective** decision matters:
 
 1. **pipeline.py is 3063 lines** — decomposed into 7 stage modules (PLAN-011); further reduction possible
 5. **FlowDroid solver AIOOBE on large APKs** — DEC-029/030 fixes applied; CHA-only default path (PLAN-008) bypasses IFDS solver entirely
+6. **磁盘/漂移审计残余（2026-10-29，三项均已登记单一事实源）** — ① **jadx 解析漂移活体**：容器实跑平铺 `.tools/bin/jadx`=1.5.0（进程 `JADX_BIN=` 空），仓内钉版已是 1.5.5（`945cffdc`）；`find_jadx()` 平铺优先+字典序 glob 是 M3 同款未修形态，deploy-verify 无 jadx 断言 → 下个发布轮三件套处置，详 runbook 遗留 4。② **Web 产物 retention 未产品化**：漏洞轨 `stage/` ~1.1G/次、`uploads/` ~95M/次无清理（baseline 轨已有 done-即清先例；`_disk_scan_job` 只依赖顶层文件）→ Stage C 台账待拍板。③ **`.git` 1.39GiB 历史债**：filter-repo 重写待拍板（零误伤依据=最大被追踪文件 6.2M）；增量已由大 blob 体积门堵住（`af867620`，>10MiB 拒入）。
 
 ### PLAN-001~011 Progress
 

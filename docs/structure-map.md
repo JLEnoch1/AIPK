@@ -116,3 +116,5 @@ golden 按路径钉死产物；part1 清单按**根级文件名**打包；数十
 | validation/ 4.7M、prototype/ 1.5M、根级历史文稿归档到 docs/archive/ | ~6M | 证据引用散见 findings 文档；搬动=引用断裂，需全量 grep 核对 |
 | evidence_manifest 簇退役、.specify/+speckit skills 清点 | 小 | 与外部工作流耦合未审计完 |
 | `render_html_report.py`（scripts/）迁入包内 | 小 | 消费者路径核对 |
+| `.git` 历史重写（filter-repo：>10MiB blob strip + tmp/output/evidence/.tools 死路径删除；2026-10-28 磁盘瘦身轮提出） | 1.39GiB → 预计 0.2~0.4G | 零误伤依据 = 现行最大被追踪文件 6.2M（B1-flutter-clean.apk）；需 force push 协调 + 全部 clone 重建 + 用户拍板；增量已由大 blob 体积门堵住（`af867620`，>10MiB 拒入，pr_gate+CI 共用 `scripts/gate_blob_size.sh` 单一源） |
+| Web 产物 retention 产品化（漏洞轨 `/data/scans/*/stage` ~1.1G/次、`/data/uploads` ~95M/次，均无清理；2026-10-29 审计登记） | 容器磁盘唯一活体增长源（2026-10-28 清理轮实证：清前 baselines 15G/scans 2.6G/uploads 4.6G，清后共 ~0.4G） | `_disk_scan_job`（`b54bb282`）只依赖顶层文件 → stage 在 done 后即死重；baseline 轨已有 `_baseline_keep_decode` done-即清先例可对称复刻（留 `AMPKIT_SCAN_KEEP_STAGE` 调试口）；retention 口径（即清 vs 留最近 N）= 产品拍板 + 发布轮；手动兜底 = `work/size-cleanup-remote.sh`（实证 −24G，历史 50 条零损失） |
